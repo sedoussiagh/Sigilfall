@@ -6,6 +6,9 @@ The M0 backlog. One task = one session = one commit. Do them in order.
 **Read** lists everything needed; don't load other docs. Check the box in the commit that finishes the task.
 `[15 §3]` means section 3 of [15](15-rules-reference.md).
 
+Progress is tracked on the [project board](https://github.com/users/sedoussiagh/projects/5). Issue numbers match: M0-05 is issue #5,
+and its commit says `Closes #5`. This file stays the reference for what a task means.
+
 **Done means:** acceptance tests written and green with `tools/test.sh`, no untyped declaration, `core/` uses no Node.
 
 ## Foundation

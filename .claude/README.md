@@ -30,6 +30,13 @@ The `blender` server in `../.mcp.json` lets Claude build and export models in an
 - Save your `.blend` first: scripts change the open scene. Keep the add-on on `localhost`, it has no password.
 - Ask for it in the main conversation: `sigilfall-dev` has no Blender tools, which keeps coding sessions cheap.
 
+## Project board
+[SIGILFALL board](https://github.com/users/sedoussiagh/projects/5): one issue per M0 task, one per later milestone.
+- Each task commit closes its issue once pushed; the card then moves to Done by itself.
+- When a milestone starts, write its tasks in the docs. `tools/github_tasks.sh` reads only docs 13 and 16 for now.
+- The script previews by default; `--apply` creates what is missing. It needs the GitHub CLI signed in with the `project` scope.
+- If `gh` says you are not signed in inside the Claude app, set `GH_CONFIG_DIR` to a folder outside `AppData`.
+
 ## Keeping it cheap
 - **One task per session**, then `/clear`. Long conversations cost more at every message.
 - The agent uses **Sonnet**. Change `model:` to `opus` only for a task that failed twice or a design decision.
