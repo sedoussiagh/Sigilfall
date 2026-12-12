@@ -50,7 +50,7 @@ func refresh() -> void:
 
 
 ## A unit is about to act. `duration` is the time before the effect; 0 = no animation.
-func begin_cast(_player: int, _target: Vector2i, _duration: float) -> void:
+func begin_cast(_player: int, _ability_id: StringName, _target: Vector2i, _duration: float) -> void:
 	pass
 
 
@@ -63,7 +63,12 @@ func show_hit(_player: int, _duration: float) -> void:
 
 
 ## Walking or dashing: the unit faces where it goes. Pushed: it doesn't.
-func begin_move(_player: int, _to: Vector2i, _pushed: bool) -> void:
+func begin_move(_player: int, _to: Vector2i, _kind: HeroModel.Move) -> void:
+	pass
+
+
+## The unit falls. It fades afterwards, through `unit_alpha`.
+func begin_death(_player: int, _duration: float) -> void:
 	pass
 
 

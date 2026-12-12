@@ -55,6 +55,9 @@ func _fit_resolution() -> void:
 func show_state(state: MatchState) -> void:
 	if _map == null or _map.map != state.board.map:
 		_build(state)
+	for unit: UnitState in state.units:
+		if unit.hp > 0:
+			_heroes[unit.player].revive()
 	super.show_state(state)
 	_animated = true
 
@@ -144,16 +147,16 @@ func tile_at(pixel: Vector2) -> Vector2i:
 	return tile if shown.board.map.contains(tile) else NO_TILE
 
 
-func begin_cast(player: int, target: Vector2i, duration: float) -> void:
+func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration: float) -> void:
 	if duration <= 0.0:
 		return
 	var hero: HeroModel = _heroes[player]
 	var from: Vector3 = hero.position + Vector3.UP * CHEST
 	var to: Vector3 = _spot(Vector2(target)) + Vector3.UP * CHEST
 	hero.face(to)
-	hero.cast(duration)
+	hero.cast(ability_id, target == shown.units[player].pos, duration)
 	if MapDef.distance(shown.units[player].pos, target) > 1:
-		_bolt.material_override = Toon.flat(hero.accent)
+		_bolt.material_override = Toon.flat(hero.accent())
 		_bolt.position = from
 		var tween: Tween = _bolt.create_tween()
 		tween.tween_interval(duration * 0.6)
@@ -171,9 +174,14 @@ func show_hit(player: int, duration: float) -> void:
 		_heroes[player].hit(duration)
 
 
-func begin_move(player: int, to: Vector2i, pushed: bool) -> void:
-	_heroes[player].set_pushed(pushed)
-	if not pushed:
+func begin_death(player: int, duration: float) -> void:
+	if duration > 0.0:
+		_heroes[player].die(duration)
+
+
+func begin_move(player: int, to: Vector2i, kind: HeroModel.Move) -> void:
+	_heroes[player].set_move(kind)
+	if kind != HeroModel.Move.PUSH:
 		_heroes[player].face(_spot(Vector2(to)))
 
 
@@ -184,7 +192,6 @@ func _place_hero(player: int) -> void:
 	if hero.visible:
 		hero.position = _spot(unit_tiles[player])
 		hero.set_fade(unit_alpha[player])
-		hero.set_falling(1.0 - unit_alpha[player])
 		hero.set_shield(unit.shield > 0)
 
 

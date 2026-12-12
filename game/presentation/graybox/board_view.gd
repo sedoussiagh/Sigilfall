@@ -49,7 +49,7 @@ func tile_at(pixel: Vector2) -> Vector2i:
 	return tile if shown.board.map.contains(tile) else NO_TILE
 
 
-func begin_cast(player: int, target: Vector2i, _duration: float) -> void:
+func begin_cast(player: int, _ability_id: StringName, target: Vector2i, _duration: float) -> void:
 	if target != shown.units[player].pos:
 		attack_line = [unit_tiles[player], Vector2(target)]
 		queue_redraw()

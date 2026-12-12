@@ -1,0 +1,63 @@
+extends GutTest
+## Every class stands on the same skeleton and has the same clips.
+
+const CLASSES: Array[StringName] = [&"pyra", &"kael"]
+const MAX_TRIANGLES: int = 15000
+
+
+func test_classes_share_the_rig_and_the_animations() -> void:
+	var bones: Array = []
+	var clips: Array = []
+	for id: StringName in CLASSES:
+		var character: Node3D = autofree(CharacterAssembler.build(id))
+		var skeleton: Skeleton3D = character.find_children("*", "Skeleton3D", true, false)[0]
+		var names: Array = range(skeleton.get_bone_count()).map(func(i: int) -> String: return skeleton.get_bone_name(i))
+		bones.append(names)
+		clips.append(CharacterAssembler.animations_of(character).get_animation_list())
+	assert_eq(bones[0], bones[1])
+	assert_eq(clips[0], clips[1])
+	var profile: SkeletonProfileHumanoid = SkeletonProfileHumanoid.new()
+	for i: int in profile.bone_size:
+		if profile.is_required(i):
+			assert_true(String(profile.get_bone_name(i)) in bones[0], profile.get_bone_name(i))
+
+
+func test_each_class_has_its_parts_within_the_budget() -> void:
+	for id: StringName in CLASSES:
+		var character: Node3D = autofree(CharacterAssembler.build(id))
+		var names: Array = []
+		var triangles: int = 0
+		for part: MeshInstance3D in CharacterAssembler.meshes_of(character):
+			names.append(StringName(part.name))
+			triangles += part.mesh.get_faces().size() / 3
+		assert_eq(names.size(), 2 + CharacterAssembler.ACCESSORIES[id].size(), id)
+		assert_true(CharacterAssembler.OUTFITS[id] in names)
+		assert_lt(triangles, MAX_TRIANGLES, id)
+
+
+func test_every_ability_has_a_clip() -> void:
+	for id: StringName in CLASSES:
+		var hero: HeroModel = HeroModel.create(id, 0)
+		add_child_autofree(hero)
+		for ability: AbilityDef in Fixture.data().classes[id].abilities:
+			for on_self: bool in [true, false]:
+				hero.cast(ability.id, on_self, 0.4)
+				assert_true(hero.clips.is_playing(), ability.id)
+				assert_ne(hero.clips.current_animation, "idle_ready", ability.id)
+
+
+func test_a_hero_falls_then_gets_up_for_the_next_round() -> void:
+	var hero: HeroModel = HeroModel.create(&"kael", 1)
+	add_child_autofree(hero)
+	hero.die(0.8)
+	hero.hit(0.2)
+	assert_eq(hero.clips.current_animation, "death")
+	hero.revive()
+	assert_eq(hero.clips.current_animation, "idle_ready")
+
+
+func test_attacks_hit_at_the_same_time() -> void:
+	var hero: HeroModel = HeroModel.create(&"pyra", 0)
+	add_child_autofree(hero)
+	for clip: StringName in [&"cast_ranged", &"cast_self", &"melee_light", &"melee_heavy", &"shield_bash"]:
+		assert_gt(hero.clips.get_animation(clip).length, HeroModel.IMPACT, clip)

@@ -5,8 +5,11 @@ extends Node
 signal shown_changed
 signal logged(text: String)
 
-const STEP: float = 0.16
-const CAST: float = 0.4
+const STEP: float = 0.24
+const DASH: float = 0.32
+## Time before the effect: attack clips hit then.
+const CAST: float = HeroModel.IMPACT
+const DEATH: float = 0.8
 const HIT: float = 0.35
 const FLOAT: float = 0.9
 const BANNER: float = 1.4
@@ -45,13 +48,13 @@ func _show(event: GameEvent) -> void:
 			board.shown.round_turn = data["round_turn"]
 		&"UnitMoved":
 			for tile: Vector2i in data["path"]:
-				board.begin_move(unit.player, tile, false)
-				await _slide(unit, tile, STEP * (2.0 if data["dash"] else 1.0))
+				board.begin_move(unit.player, tile, HeroModel.Move.DASH if data["dash"] else HeroModel.Move.WALK)
+				await _slide(unit, tile, DASH if data["dash"] else STEP)
 		&"UnitPushed":
-			board.begin_move(unit.player, data["to"], true)
-			await _slide(unit, data["to"], STEP * 2.0)
+			board.begin_move(unit.player, data["to"], HeroModel.Move.PUSH)
+			await _slide(unit, data["to"], DASH)
 		&"AbilityCast":
-			board.begin_cast(unit.player, data["target"], CAST * time_scale)
+			board.begin_cast(unit.player, data["ability"], data["target"], CAST * time_scale)
 			await _wait(CAST)
 			board.end_cast()
 		&"DamageDealt", &"SigilBurned":
@@ -88,6 +91,8 @@ func _show(event: GameEvent) -> void:
 			board.shown.board.shards.erase(data["tile"])
 			await _wait(HIT * 0.5)
 		&"UnitEliminated":
+			board.begin_death(unit.player, DEATH * time_scale)
+			await _wait(DEATH)
 			await _fade(unit.player)
 		&"RoundEnded":
 			board.shown.score.assign(data["score"])

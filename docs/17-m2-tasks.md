@@ -16,8 +16,9 @@ Order: first what survives a rule change, last what doesn't ([ADR-0014](decision
   - Read: 05 §4 and §6, 06 §1–3 and §6–9
   - Result: 23 pieces, ≤ 1.6k triangles each, 89 fps at 1080p in medium quality (tactical mode 120).
   - Accept: no primitive left on the map; triangle budgets respected.
-- [ ] **M2-04 Humanoid rig and animations.** Shared rig, placeholder body, walk, idle, cast, hit, death; `CharacterAssembler`.
+- [x] **M2-04 Humanoid rig and animations.** Shared rig, placeholder body, walk, idle, cast, hit, death; `CharacterAssembler`.
   - Read: 06 §3–5 and §7–8
+  - Result: 10 clips, ≤ 6k triangles per hero. Full scene on Intel UHD 620 at 1920×1080: 87 / 85 / 48 fps in low / medium / high quality, tactical mode 116.
   - Accept: Pyra and Kael use the same rig and animation set.
 
 After the M0 playtest (they depend on the final abilities):

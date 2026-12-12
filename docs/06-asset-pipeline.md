@@ -25,7 +25,7 @@ game/assets/                 # exported, imported by Godot (Git LFS for .glb/.pn
 └── shaders/
 ```
 
-Models are built by scripts in `tools/blender/` (`build.sh temple [preview.png]`), so a change is a change of code and the result can be
+Models are built by scripts in `tools/blender/` (`build.sh <temple|heroes> [preview.png]`), so a change is a change of code and the result can be
 rebuilt. `kit.py` has the shared shapes. A `.blend` edited by hand replaces its script: delete the script then.
 Small props of one map share one file (`props_temple.glb`), loaded by `PropKit`.
 
@@ -58,29 +58,28 @@ Bones: Godot humanoid names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUppe
 ## 4. Rig
 
 - One shared humanoid skeleton for body A and B (same bone names, different proportions via rest pose allowed).
-- Use Godot's **SkeletonProfileHumanoid** retargeting on import so animations can be shared.
+- Bone names of Godot's **SkeletonProfileHumanoid**, T-pose. No retargeting needed while every body uses this skeleton.
+- Skeleton, placeholder body, outfits, accessories and clips are in one file for now: `game/assets/characters/heroes.glb`. `CharacterAssembler` keeps the parts of a class. Final models (M2-05) get their own files.
 - Max 4 bone influences per vertex. Clothing and hair are skinned to the same skeleton (outfits) or rigid on a socket (accessories, most hair).
 
 ## 5. Animations
 
-Animation list (per body type, shared across classes unless marked):
+Made by `tools/blender/build_heroes.py` (poses in the `CLIPS` table), shared by every class:
 
-| Clip | Loop | Notes |
-|------|------|-------|
-| `idle_calm` / `idle_proud` / `idle_ready` | ✅ | The 3 stances |
-| `walk` | ✅ | 1 tile per 0.35 s |
-| `run` | ✅ | Haste |
-| `hit_light`, `hit_heavy` | ❌ | |
-| `death` | ❌ | Then dissolve VFX |
-| `victory`, `defeat` | ✅ | End screens |
-| `cast_ranged` (Pyra, Warden) | ❌ | Wind-up 0.3 s, release frame marked |
-| `cast_self` | ❌ | Shields, Glide |
-| `melee_light`, `melee_heavy` (Shade, Kael) | ❌ | Impact frame marked |
-| `dash` / `charge` / `blink_out` / `blink_in` | ❌ | Mobility |
-| `ult_<class>` | ❌ | One per class, ≤ 2.5 s |
+| Clip | Loop | Use |
+|------|------|-----|
+| `idle_ready` | ✅ | Default |
+| `walk` | ✅ | 2 tiles per loop; the game sets the speed (1 tile = 0.24 s) |
+| `dash` | ✅ | 3 tiles per loop |
+| `cast_ranged`, `cast_self` | ❌ | Pyra's attacks; every ability used on oneself |
+| `melee_light`, `melee_heavy`, `shield_bash` | ❌ | Kael |
+| `hit_light`, `death` | ❌ | Then the hero dissolves |
 
-- Mark gameplay timings with **animation method/call tracks** in Godot (`on_release`, `on_impact`), never hardcoded delays.
-- Export clips as actions in the `.glb`; in Godot, save them into an `AnimationLibrary` resource.
+Still to make: `idle_calm`, `idle_proud`, `run`, `hit_heavy`, `victory`, `defeat`, `blink_out`, `blink_in`, `ult_<class>`.
+
+- **Every attack hits at 0.4 s** (`IMPACT` in the script, `HeroModel.IMPACT` in the game). The game changes the speed of the clip, never this moment.
+- `HeroModel` chooses the clip of an ability (`ATTACKS`, `ABILITIES`).
+- Export clips as actions in the `.glb`.
 
 ## 6. Materials
 

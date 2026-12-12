@@ -21,6 +21,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - 3D quality setting, and the Mobile renderer ([ADR-0015](docs/decisions/ADR-0015-mobile-renderer.md)): 67 fps at 1080p on an Intel UHD 620 instead of 26.
 - Sunken Temple map made in Blender from scripts (`tools/blender/`): floor, obstacles, chasms, grass, columns, water, shards.
 - Tactical mode (`T`): the board without decoration.
+- Shared humanoid skeleton, placeholder body, outfits for Pyra and Kael, and 10 animations, also built from a Blender script. Walking is slower (0.24 s per tile) and heroes fall before they fade.
 - [17 — M2 tasks](docs/17-m2-tasks.md) and [ADR-0014](docs/decisions/ADR-0014-start-m2-early.md): M2 starts before the M0 playtest.
 
 ## [docs-0.4.0] — 2026-12-12

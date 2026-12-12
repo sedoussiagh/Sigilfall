@@ -1,0 +1,57 @@
+class_name CharacterAssembler
+extends RefCounted
+## Builds a character from parts on the shared skeleton. Every class uses the same body, the same
+## bones and the same animations (docs/06 sections 4 and 5).
+
+const PARTS: String = "res://assets/characters/heroes.glb"
+const BODY: StringName = &"body_a"
+const LOOPS: Array[StringName] = [&"idle_ready", &"walk", &"dash"]
+## Per class: the clothes that bend with the body, and the rigid parts with their socket bone.
+const OUTFITS: Dictionary[StringName, StringName] = {&"pyra": &"outfit_pyra", &"kael": &"outfit_kael"}
+const ACCESSORIES: Dictionary[StringName, Dictionary] = {
+	&"pyra": {&"hair_flame": &"socket_head", &"acc_staff": &"socket_hand_r"},
+	&"kael": {&"acc_helmet": &"socket_head", &"acc_hammer": &"socket_hand_r", &"acc_shield": &"socket_hand_l"},
+}
+
+
+## The character faces -Z. It holds a Skeleton3D and an AnimationPlayer.
+static func build(class_id: StringName) -> Node3D:
+	var character: Node3D = (load(PARTS) as PackedScene).instantiate()
+	character.rotation.y = PI
+	var skeleton: Skeleton3D = character.find_children("*", "Skeleton3D", true, false)[0]
+	var accessories: Dictionary = ACCESSORIES.get(class_id, {})
+	for part: MeshInstance3D in character.find_children("*", "MeshInstance3D", true, false):
+		var id: StringName = StringName(part.name)
+		if accessories.has(id):
+			PropKit.use_game_materials(part.mesh)
+			_attach(part, skeleton, accessories[id])
+		elif id == BODY or id == OUTFITS.get(class_id, &""):
+			PropKit.use_game_materials(part.mesh)
+		else:
+			part.free()
+	var player: AnimationPlayer = animations_of(character)
+	for clip: StringName in LOOPS:
+		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	return character
+
+
+static func animations_of(character: Node3D) -> AnimationPlayer:
+	return character.find_children("*", "AnimationPlayer", true, false)[0]
+
+
+static func meshes_of(character: Node3D) -> Array[MeshInstance3D]:
+	var meshes: Array[MeshInstance3D] = []
+	meshes.assign(character.find_children("*", "MeshInstance3D", true, false))
+	return meshes
+
+
+static func _attach(part: MeshInstance3D, skeleton: Skeleton3D, socket: StringName) -> void:
+	var holder: BoneAttachment3D = BoneAttachment3D.new()
+	holder.name = "%s_holder" % part.name
+	skeleton.add_child(holder)
+	holder.bone_name = socket
+	part.get_parent().remove_child(part)
+	part.owner = null
+	holder.add_child(part)
+	# Accessories are modeled in the axes of the T-pose, not in those of the bone.
+	part.transform = Transform3D(skeleton.get_bone_global_rest(skeleton.find_bone(socket)).basis.inverse(), Vector3.ZERO)
