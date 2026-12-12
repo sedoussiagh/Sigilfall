@@ -10,6 +10,11 @@ var classes: Dictionary[StringName, ClassDef] = {}
 var maps: Dictionary[StringName, MapDef] = {}
 var shards: Array[ShardDef] = []
 var first_shard_type: StringName
+## In file order.
+var boons: Dictionary[StringName, BoonDef] = {}
+## Bonuses offered to each player between two rounds, and seconds to choose.
+var boon_choices: int
+var boon_seconds: int
 var errors: Array[String] = []
 
 
@@ -28,6 +33,15 @@ static func load_all(root: String = "res://data") -> GameData:
 		data.shards.append(ShardDef.from_dict(source, data.errors))
 	if data.shard(data.first_shard_type) == null:
 		data.errors.append("shards: first_type \"%s\" is not in the list" % data.first_shard_type)
+	var boon_file: Dictionary = data._read("%s/boons.json" % root)
+	if JsonReader.require(boon_file, ["choices", "seconds", "boons"], "boons", data.errors):
+		data.boon_choices = boon_file["choices"]
+		data.boon_seconds = boon_file["seconds"]
+		for source: Dictionary in boon_file["boons"]:
+			var boon: BoonDef = BoonDef.from_dict(source, data.errors)
+			if boon.class_id != &"" and not data.classes.has(boon.class_id):
+				data.errors.append("boon %s: unknown class \"%s\"" % [boon.id, boon.class_id])
+			data.boons[boon.id] = boon
 	return data
 
 

@@ -17,11 +17,13 @@ func test_round_end_resets_and_helps_the_loser() -> void:
 	state.units[0].sigil_stacks = 2
 	engine.apply(state, Command.ability(0, &"basic", Vector2i(5, 6)))
 	assert_eq(state.score, [1, 0] as Array[int])
+	for player: int in [1, 0]:
+		engine.apply(state, Command.pick_boon(player, &"keen_eye" if &"keen_eye" in state.offers[player] else state.offers[player][0]))
 	assert_eq(state.phase, MatchState.Phase.SPAWN_PICK)
 	assert_eq(state.active_player, 1, "the loser plays second, so picks first")
 	assert_eq(state.first_player, 0)
 	assert_eq(state.units[1].saved_ap, 2)
-	assert_eq(state.units[1].hp, 300)
+	assert_eq(state.units[1].hp, state.units[1].max_hp)
 	assert_eq(state.units[0].sigil_stacks + state.units[0].saved_ap, 0)
 	assert_eq(state.round_index, 2)
 
@@ -43,6 +45,8 @@ func test_passing_players_always_finish() -> void:
 		var player: int = state.active_player
 		if state.phase == MatchState.Phase.SPAWN_PICK:
 			engine.apply(state, Command.pick_spawn(player, engine.legal_spawns(state, player)[0]))
+		elif state.phase == MatchState.Phase.BOON_PICK:
+			engine.apply(state, Command.pick_boon(player, state.offers[player][0]))
 		else:
 			engine.apply(state, Command.end_turn(player))
 		commands += 1

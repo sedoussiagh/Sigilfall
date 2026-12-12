@@ -1,7 +1,8 @@
 class_name MatchState
 extends RefCounted
 
-enum Phase { SPAWN_PICK, TURN, MATCH_END }
+## BOON_PICK comes between two rounds. It is last because the numbers are saved in files.
+enum Phase { SPAWN_PICK, TURN, MATCH_END, BOON_PICK }
 
 const FNV_OFFSET: int = 0x811C9DC5
 const FNV_PRIME: int = 0x01000193
@@ -19,6 +20,10 @@ var round_turn: int = 1
 var score: Array[int] = [0, 0]
 ## -1 until the match ends.
 var winner: int = -1
+## Ids of the bonuses each player has, kept until the end of the match.
+var boons: Array[Array] = [[], []]
+## Ids each player can choose from, during BOON_PICK.
+var offers: Array[Array] = [[], []]
 
 # Current turn
 var move_left: int
@@ -64,6 +69,8 @@ func duplicate_state() -> MatchState:
 	copy.round_turn = round_turn
 	copy.score = score.duplicate()
 	copy.winner = winner
+	copy.boons = boons.duplicate(true)
+	copy.offers = offers.duplicate(true)
 	copy.move_left = move_left
 	copy.ap = ap
 	return copy
@@ -75,7 +82,12 @@ func to_dict() -> Dictionary:
 		"units": [units[0].to_dict(), units[1].to_dict()], "phase": int(phase),
 		"active_player": active_player, "first_player": first_player, "round_index": round_index,
 		"round_turn": round_turn, "score": score, "winner": winner, "move_left": move_left, "ap": ap,
+		"boons": boons.map(_to_strings), "offers": offers.map(_to_strings),
 	}
+
+
+static func _to_strings(ids: Array) -> Array:
+	return ids.map(func(id: StringName) -> String: return String(id))
 
 
 ## FNV-1a 32-bit of the sorted JSON.
@@ -90,11 +102,15 @@ func state_hash() -> int:
 static func from_dict(source: Dictionary, layout: MapDef) -> MatchState:
 	var state: MatchState = MatchState.new()
 	for key: String in source:
-		if key not in ["rng", "board", "units", "score"]:
+		if key not in ["rng", "board", "units", "score", "boons", "offers"]:
 			state.set(key, source[key])
 	state.rng = SigilRng.new(source["rng"])
 	state.board = BoardState.from_dict(source["board"], layout)
 	for unit: Dictionary in source["units"]:
 		state.units.append(UnitState.from_dict(unit))
 	state.score.assign(source["score"])
+	for player: int in 2:
+		for key: String in ["boons", "offers"]:
+			for id: String in source.get(key, [[], []])[player]:
+				state.get(key)[player].append(StringName(id))
 	return state

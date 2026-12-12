@@ -124,13 +124,16 @@ func shown_player(shown: MatchState) -> int:
 func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 	var who: String = EventText.player_name(shown.active_player)
 	var picking: bool = shown.phase == MatchState.Phase.SPAWN_PICK
+	var choosing: bool = shown.phase == MatchState.Phase.BOON_PICK
+	var doing: String = "UI_TO_PLAY" if not picking else "UI_PICK_SPAWN" if playable else "UI_THEY_PICK_SPAWN"
 	title.text = "%s   |   %s   |   %s   |   %s" % [
 		tr("UI_ROUND") % shown.round_index, tr("UI_SCORE") % shown.score, tr("UI_TURN") % shown.round_turn,
-		tr("UI_TO_PLAY" if not picking else "UI_PICK_SPAWN" if playable else "UI_THEY_PICK_SPAWN") % who]
+		tr("BOON_THEY_CHOOSE" if choosing else doing) % who]
 	title.add_theme_color_override("font_color", Palette.PLAYERS[shown.active_player].lightened(0.3))
 	_update_notice(shown)
 	var mine: UnitState = shown.units[shown_player(shown)]
 	var active: bool = mine == shown.active_unit() and not picking
+	column.boons = shown.boons[mine.player]
 	column.show_unit(mine, shown.ap if active else engine.ap_next_turn(mine), shown.move_left if active else engine.move_next_turn(mine))
 	for id: StringName in ability_buttons:
 		var button: SpellButton = ability_buttons[id]
@@ -138,11 +141,11 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 		button.set_pressed_no_signal(id == selected)
 		button.queue_redraw()
 	_selected = selected
-	_spends = playable and active and not picking
+	_spends = playable and active and not picking and not choosing
 	_update_cost()
 	_hint.visible = picking and playable
 	end_button.text = tr("UI_READY" if picking else "UI_END_TURN")
-	end_button.disabled = not playable
+	end_button.disabled = not playable or choosing
 
 
 ## The other hero, if the mouse is over it.
@@ -155,6 +158,9 @@ func show_enemy(board: BoardDisplay) -> void:
 
 
 func show_clock(clock: TurnClock, player: int) -> void:
+	if clock.is_choosing:
+		clock_label.text = ""
+		return
 	clock_label.text = tr("UI_CLOCK") % [ceili(clock.turn_left), ceili(clock.reserves[player])]
 	clock_label.add_theme_color_override("font_color", Palette.DANGER if clock.turn_left <= LOW_TIME else Palette.TEXT)
 
@@ -207,7 +213,7 @@ func _hover_ability(ability_id: StringName) -> void:
 	var button: SpellButton = ability_buttons[ability_id]
 	_detail_title.text = button.title
 	_detail_facts.text = _facts(button)
-	_detail_text.text = EventText.ability_detail(column.hero, button.ability, engine.rules)
+	_detail_text.text = EventText.ability_detail(column.hero, button.ability, engine.rules, column.boost(&"crit"))
 	detail.reset_size()
 	_place_detail.call_deferred(button)
 
@@ -224,7 +230,7 @@ func _facts(button: SpellButton) -> String:
 	var parts: Array[String] = [tr("UI_COST") % button.ability.cost]
 	match button.ability.targeting_type():
 		"unit", "tile", "enemy_within", "tile_pair", "own_wall", "free_tile":
-			parts.append(tr("EFFECT_range") % [button.ability.min_range(), button.ability.max_range()])
+			parts.append(tr("EFFECT_range") % [button.ability.min_range(), button.ability.max_range() + column.boost(button.ability.range_boost)])
 	if button.wait > 0:
 		parts.append(tr("UI_WAIT") % button.wait)
 	elif button.ability.cooldown > 0:

@@ -1,6 +1,6 @@
 # 02 — Classes & Combat
 
-> **Doc version:** 0.8.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.9.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## Universal combat model
 
@@ -114,6 +114,31 @@ Every class has:
 - **Slow:** −X Move on the target's next turn only. **Root:** can't walk or dash next turn.
 - **Shields:** absorb damage before HP. One at a time (highest wins). Expire after the opponent's next 2 turns.
 - **Sigil stacks** (from shards): +10 damage on each damaging ability for the rest of the round, max 3. Not on fire, comets, collisions or chasms.
+
+## Bonuses between rounds
+
+After each round except the last, each player keeps one of three bonuses until the end of the match. The loser picks first. Rulings: [15](15-rules-reference.md) §14.
+
+| For | Bonus | Effect |
+|-----|-------|--------|
+| All | Light Boots | +1 MP every turn |
+| All | Reserve | Keeps up to 3 AP instead of 2 |
+| All | Tough Skin | +30 max HP |
+| All | Opening Guard | Starts each round with a shield of 40 |
+| All | Keen Eye | +10% critical hits |
+| All | Shard Hunter | Each shard also heals 30 |
+| All | Ember Feet | Fire deals 10 instead of 20 |
+| All | Last Breath | Once per round, starting a turn at 30% HP or less: +2 AP |
+| Pyra | Lasting Embers | Her fire burns one more turn |
+| Pyra | Shielding Dash | Flame Dash gives a shield of 20 |
+| Kael | Brutal Impact | +15 damage when he pushes against an obstacle |
+| Kael | Long Chain | Chain Hook reaches 5 tiles |
+| Warden | Thick Ice | 50 HP per wall tile instead of 30 |
+| Warden | Biting Cold | Ice Dart gives 2 Chill instead of 1 |
+| Shade | Lasting Shadow | The shadow stays one more turn |
+| Shade | Dense Smoke | −30 damage in the smoke instead of −20 |
+
+The numbers are placeholders, like those of the classes.
 
 ## Balance check (bots)
 

@@ -47,7 +47,7 @@ static func supports(def: ClassDef) -> bool:
 
 func run() -> void:
 	if ability.crit > 0:
-		critical = state.rng.chance(ability.crit)
+		critical = state.rng.chance(ability.crit + caster.boost(&"crit"))
 	var hits_wall: bool = ability.targeting_type() in ["unit", "tile"] and state.board.walls.has(target)
 	for effect: Dictionary in ability.effects:
 		if caster.hp <= 0:
@@ -97,7 +97,8 @@ func _op_heal(effect: Dictionary) -> void:
 
 
 func _op_push(effect: Dictionary) -> void:
-	Combat.push(state, shards, caster, enemy, effect["tiles"], effect["collision_damage"], events)
+	Combat.push(state, shards, caster, enemy, effect["tiles"],
+		effect["collision_damage"] + caster.boost(&"collision"), events)
 
 
 func _op_pull(_effect: Dictionary) -> void:
@@ -105,7 +106,10 @@ func _op_pull(_effect: Dictionary) -> void:
 
 
 func _op_apply_status(effect: Dictionary) -> void:
-	Combat.apply_status(enemy, effect["status"], effect["amount"], events)
+	var amount: int = effect["amount"]
+	if ability.id == &"basic" and effect["status"] == "chill":
+		amount += caster.boost(&"basic_chill")
+	Combat.apply_status(enemy, effect["status"], amount, events)
 
 
 func _op_ignite(effect: Dictionary) -> void:
@@ -133,6 +137,8 @@ func _op_dash_to_target(effect: Dictionary) -> void:
 	shards.enter(state, caster, events)
 	if caster.hp > 0 and effect.has("slow_if_adjacent") and MapDef.distance(caster.pos, enemy.pos) == 1:
 		Combat.apply_status(enemy, "slow", effect["slow_if_adjacent"], events)
+	if caster.hp > 0 and caster.boost(&"dash_shield") > 0:
+		Combat.give_shield(rules, caster, caster.boost(&"dash_shield"), {}, events)
 
 
 ## Straight on, until something stops the unit.
@@ -145,7 +151,7 @@ func _op_teleport(effect: Dictionary) -> void:
 	var from: Vector2i = caster.pos
 	caster.pos = target
 	events.append(GameEvent.new(&"UnitTeleported", {"player": caster.player, "from": from, "to": target}))
-	_place_shadow(from, effect["leave_shadow"])
+	_place_shadow(from, effect["leave_shadow"] + caster.boost(&"shadow_turns"))
 	shards.enter(state, caster, events)
 
 
@@ -165,18 +171,20 @@ func _op_create_smoke(effect: Dictionary) -> void:
 	var tiles: Array[Vector2i] = state.board.strike_tiles(caster.pos, effect["radius"])
 	for tile: Vector2i in tiles:
 		state.board.smoke[tile] = {
-			"owner": caster.player, "timer": effect["duration"], "reduction": effect["owner_damage_reduction"]}
+			"owner": caster.player, "timer": effect["duration"], 
+			"reduction": effect["owner_damage_reduction"] + caster.boost(&"smoke_reduction")}
 	events.append(GameEvent.new(&"SmokeCreated", {"player": caster.player, "tiles": tiles, "timer": effect["duration"]}))
 
 
 ## Puts out the fire under it.
 func _op_raise_wall(effect: Dictionary) -> void:
 	var tiles: Array[Vector2i] = [target, second]
+	var hp: int = effect["hp"] + caster.boost(&"wall_hp")
 	for tile: Vector2i in tiles:
 		state.board.fire.erase(tile)
-		state.board.walls[tile] = {"hp": effect["hp"], "owner": caster.player, "timer": effect["duration"]}
+		state.board.walls[tile] = {"hp": hp, "owner": caster.player, "timer": effect["duration"]}
 	events.append(GameEvent.new(&"WallRaised", {
-		"player": caster.player, "tiles": tiles, "hp": effect["hp"], "timer": effect["duration"]}))
+		"player": caster.player, "tiles": tiles, "hp": hp, "timer": effect["duration"]}))
 
 
 func _op_shatter_wall(effect: Dictionary) -> void:

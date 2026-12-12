@@ -129,7 +129,7 @@ func test_fire_can_kill_on_the_way() -> void:
 	_light([Vector2i(4, 4)])
 	engine.apply(state, Command.move(0, [Vector2i(4, 4), Vector2i(5, 4)]))
 	assert_eq(state.score, [0, 1] as Array[int])
-	assert_eq(state.phase, MatchState.Phase.SPAWN_PICK)
+	assert_eq(state.phase, MatchState.Phase.BOON_PICK)
 
 
 func test_fire_lasts_two_enemy_turns() -> void:

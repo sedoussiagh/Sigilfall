@@ -40,7 +40,7 @@ Abilities go on cooldown (in your turns). The ultimate is ready on your 3rd turn
 ## Win condition & match format
 - Reduce the enemy's **HP to 0** → **elimination**. **First to 2 eliminations wins.**
 - Round 1: random first player. Afterward the **round loser plays second** (first access to each new shard) **and starts with 2 AP kept**.
-- Between rounds: HP, cooldowns, shields, Sigil stacks and kept AP reset.
+- Between rounds: HP, cooldowns, shields, Sigil stacks and kept AP reset. Each player then takes **one bonus out of three** for the rest of the match ([02](02-classes-and-combat.md)), the loser first.
 
 ## Why matches end (no shrinking zone)
 **Sigil Shards** land anywhere on the map, announced one round-turn before (first one on round-turn 2). **Walk over a shard**

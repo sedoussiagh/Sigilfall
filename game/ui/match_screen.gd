@@ -28,6 +28,8 @@ var first_tile: Vector2i = BoardDisplay.NO_TILE
 ## "Your turn" message. Never blocks anything: the player can already act.
 var announcement: Label
 var result: VBoxContainer
+## Choice of a bonus between two rounds.
+var boon_panel: BoonPanel
 ## F3. Null until it is opened.
 var debug: DebugPanel
 
@@ -36,6 +38,8 @@ var _announce_tween: Tween
 var _tab_held: float = -1.0
 var _round_shown: int = 1
 var _turn_owner: int = -1
+## Who is choosing a bonus, or -1.
+var _chooser: int = -1
 ## The match no longer starts from its seed, so it can't be saved as a replay.
 var _from_scenario: bool = false
 var _bot: GreedyBot
@@ -58,7 +62,7 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 	else:
 		controller.start(data, options.pick_map(data, match_seed), options.class_ids.duplicate(), match_seed)
 		if options.use_timer:
-			clock = TurnClock.new(data.rules)
+			clock = TurnClock.new(data)
 	_build()
 	controller.events_applied.connect(_on_events)
 	if options.opponent == MatchOptions.Opponent.COMPUTER:
@@ -126,9 +130,15 @@ func _second_tiles() -> Array[Vector2i]:
 	return Targeting.second_tiles(controller.state, unit, ability, first_tile)
 
 
+## Takes one of the bonuses offered. Anything else is ignored.
+func pick_boon(id: StringName) -> void:
+	if is_playable() and controller.state.phase == MatchState.Phase.BOON_PICK:
+		_submit(Command.pick_boon(controller.state.active_player, id))
+
+
 ## Ends the turn or, before the first one, keeps the start tile where the hero stands.
 func end_turn() -> void:
-	if not is_playable():
+	if not is_playable() or controller.state.phase == MatchState.Phase.BOON_PICK:
 		return
 	var active: int = controller.state.active_player
 	if controller.state.phase == MatchState.Phase.SPAWN_PICK:
@@ -195,6 +205,10 @@ func _build() -> void:
 	_center_announcement()
 	announcement.hide()
 	add_child(announcement)
+	boon_panel = BoonPanel.new()
+	add_child(boon_panel)
+	boon_panel.setup(controller.engine.data)
+	boon_panel.picked.connect(pick_boon)
 	_build_result()
 	player.shown_changed.connect(_refresh)
 	player.logged.connect(hud.add_log)
@@ -324,6 +338,12 @@ func _on_events(events: Array[GameEvent]) -> void:
 
 
 func _update_turn_owner(state: MatchState) -> void:
+	if state.phase != MatchState.Phase.BOON_PICK:
+		_chooser = -1
+	elif state.active_player != _chooser:
+		_chooser = state.active_player
+		if clock != null:
+			clock.start_choice()
 	if state.round_index != _round_shown:
 		_round_shown = state.round_index
 		_turn_owner = -1
@@ -372,7 +392,18 @@ func _refresh() -> void:
 		hud.show_clock(clock, board.shown.active_player)
 	if _is_debugging():
 		debug.show_state(controller.state, controller.replay.commands.size())
+	_refresh_choice()
 	_refresh_highlights()
+
+
+## The bonuses of this window's player, whoever is choosing.
+func _refresh_choice() -> void:
+	var state: MatchState = controller.state
+	boon_panel.visible = state.phase == MatchState.Phase.BOON_PICK and options.replay == null \
+		and not player.is_playing and not result.visible
+	if boon_panel.visible:
+		var viewer: int = options.local_player if options.local_player != -1 else state.active_player
+		boon_panel.show_choice(state, viewer, Rect2(Vector2.ZERO, size))
 
 
 func _refresh_highlights() -> void:
@@ -382,7 +413,7 @@ func _refresh_highlights() -> void:
 		debug.show_tile(state, board.hovered)
 	if _is_debugging() and debug.show_sight and board.hovered != BoardDisplay.NO_TILE:
 		_mark_sight(marks, state)
-	elif is_playable():
+	elif is_playable() and state.phase != MatchState.Phase.BOON_PICK:
 		if state.phase == MatchState.Phase.SPAWN_PICK:
 			marks.targets = controller.engine.legal_spawns(state, state.active_player)
 		elif Input.is_key_pressed(KEY_ALT):
@@ -543,6 +574,11 @@ func _process(delta: float) -> void:
 		hud.show_clock(clock, controller.state.active_player)
 		if out_of_time:
 			end_turn()
+	elif clock != null and boon_panel.visible:
+		var too_late: bool = clock.advance(controller.state.active_player, delta)
+		boon_panel.show_time(clock.turn_left)
+		if too_late and is_playable():
+			pick_boon(controller.state.offers[controller.state.active_player][0])
 
 
 func _play_opponent(delta: float) -> void:
@@ -587,6 +623,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _press_key(key: Key) -> void:
+	if boon_panel.visible and key >= KEY_1 and key < KEY_1 + boon_panel.cards.size():
+		pick_boon(controller.state.offers[controller.state.active_player][key - KEY_1])
+		return
 	match key:
 		KEY_ESCAPE:
 			cancel()

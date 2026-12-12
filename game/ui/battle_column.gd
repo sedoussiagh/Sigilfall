@@ -20,6 +20,8 @@ const PADDING: float = 8.0
 const LOW_HP: float = 0.3
 const STATUSES: Array[String] = ["chill", "slow", "root", "power", "haste", "energy", "next_basic_bonus"]
 const TOOL: float = 22.0
+## In front of a bonus, among the effects on the hero.
+const BOON_MARK: String = "◆ "
 const SHIELD_ICON: Texture2D = preload("res://assets/icons/ui/shield.svg")
 
 var engine: GameEngine
@@ -30,6 +32,9 @@ var buttons: Dictionary[StringName, SpellButton] = {}
 var tools: Dictionary[StringName, Button] = {}
 ## Cost of the spell aimed or under the mouse: these points blink.
 var cost: int = 0
+
+## Ids of the bonuses of this hero.
+var boons: Array = []
 
 var _unit: UnitState
 var _ap: int
@@ -91,6 +96,10 @@ func show_unit(unit: UnitState, ap: int, mp: int) -> void:
 		buttons[id].show_wait(unit.cooldowns[id])
 	_show_tags()
 	queue_redraw()
+
+
+func boost(effect: StringName) -> int:
+	return _unit.boost(effect) if _unit != null else 0
 
 
 ## The portrait answers what happens to its hero.
@@ -205,6 +214,8 @@ func _add_spell(ability: AbilityDef, key: Key) -> void:
 ## Effects on the hero, one small label each.
 func _show_tags() -> void:
 	var texts: Array[String] = []
+	for id: StringName in boons:
+		texts.append(BOON_MARK + EventText.boon(id))
 	for status: String in STATUSES:
 		if _unit.get(status) > 0:
 			texts.append(EventText.status(status, _unit.get(status)))
@@ -223,7 +234,7 @@ func _show_tags() -> void:
 		tag.text = text
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tag.add_theme_font_size_override("font_size", 13)
-		tag.add_theme_color_override("font_color", Palette.SIGIL)
+		tag.add_theme_color_override("font_color", LaunchTheme.GOLD if text.begins_with(BOON_MARK) else Palette.SIGIL)
 		var box: StyleBoxFlat = StyleBoxFlat.new()
 		box.bg_color = Color(Palette.BACKGROUND, 0.85)
 		box.set_corner_radius_all(4)
@@ -266,12 +277,12 @@ func _draw() -> void:
 	if wide:
 		var half: float = inner * 0.5
 		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, y, half - 4.0, 0), 22)
-		_points(tr("UI_MP") % _mp, _mp, engine.class_of(_unit).move, 0, Palette.MP, Rect2(PADDING + half + 4.0, y, half - 4.0, 0), 22)
+		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING + half + 4.0, y, half - 4.0, 0), 22)
 		if _unit.shield > 0:
 			draw_shield(self, Vector2(PADDING + inner - 40.0, portrait.position.y + portrait.size.y + 7.0), _unit.shield)
 	else:
 		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, y, inner, 0), 18)
-		_points(tr("UI_MP") % _mp, _mp, engine.class_of(_unit).move, 0, Palette.MP, Rect2(PADDING, y + 31.0, inner, 0), 18)
+		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING, y + 31.0, inner, 0), 18)
 
 
 ## A number, and one dot per point. The last `spent` ones blink.

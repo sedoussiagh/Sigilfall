@@ -6,12 +6,15 @@ const MOVE: StringName = &"move"
 const ABILITY: StringName = &"ability"
 const END_TURN: StringName = &"end_turn"
 const PICK_SPAWN: StringName = &"pick_spawn"
+const PICK_BOON: StringName = &"pick_boon"
 
 var type: StringName
 var player: int
 ## Move: start tile excluded.
 var path: Array[Vector2i] = []
 var ability_id: StringName
+## Bonus taken between two rounds.
+var boon_id: StringName
 ## Ability and spawn pick. See Targeting.legal_targets for what it means per targeting type.
 var target: Vector2i
 ## Second tile of a Frozen Wall, NO_POS for everything else.
@@ -42,6 +45,12 @@ static func pick_spawn(by: int, at: Vector2i) -> Command:
 	return cmd
 
 
+static func pick_boon(by: int, id: StringName) -> Command:
+	var cmd: Command = _create(PICK_BOON, by)
+	cmd.boon_id = id
+	return cmd
+
+
 static func _create(command_type: StringName, by: int) -> Command:
 	var cmd: Command = Command.new()
 	cmd.type = command_type
@@ -55,6 +64,8 @@ func to_dict() -> Dictionary:
 		result["path"] = path.map(func(tile: Vector2i) -> Array: return [tile.x, tile.y])
 	if type == ABILITY:
 		result["ability"] = String(ability_id)
+	if type == PICK_BOON:
+		result["boon"] = String(boon_id)
 	if type == ABILITY or type == PICK_SPAWN:
 		result["target"] = [target.x, target.y]
 	if second != UnitState.NO_POS:
@@ -65,6 +76,7 @@ func to_dict() -> Dictionary:
 static func from_dict(source: Dictionary) -> Command:
 	var cmd: Command = _create(StringName(source["type"]), int(source["player"]))
 	cmd.ability_id = StringName(source.get("ability", ""))
+	cmd.boon_id = StringName(source.get("boon", ""))
 	for step: Array in source.get("path", []):
 		cmd.path.append(Vector2i(int(step[0]), int(step[1])))
 	if source.has("target"):

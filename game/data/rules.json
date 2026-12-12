@@ -1,5 +1,5 @@
 {
-  "rules_version": "0.8.0",
+  "rules_version": "0.9.0",
   "eliminations_to_win": 2,
   "ap_per_turn": 6,
   "ap_saved_max": 2,

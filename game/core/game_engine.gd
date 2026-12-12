@@ -7,12 +7,14 @@ const OK: String = ""
 var data: GameData
 var rules: RulesDef
 var shards: ShardSystem
+var boons: BoonSystem
 
 
 func _init(game_data: GameData) -> void:
 	data = game_data
 	rules = game_data.rules
 	shards = ShardSystem.new(game_data)
+	boons = BoonSystem.new(game_data)
 
 
 func new_match(map: MapDef, class_ids: Array[StringName], match_seed: int) -> MatchState:
@@ -82,13 +84,18 @@ func why_unusable(state: MatchState, player: int, ability_id: StringName) -> Str
 func validate(state: MatchState, cmd: Command) -> String:
 	if cmd.player != state.active_player:
 		return "not_your_turn"
-	var expected: MatchState.Phase = \
-		MatchState.Phase.SPAWN_PICK if cmd.type == Command.PICK_SPAWN else MatchState.Phase.TURN
+	var expected: MatchState.Phase = MatchState.Phase.TURN
+	if cmd.type == Command.PICK_SPAWN:
+		expected = MatchState.Phase.SPAWN_PICK
+	elif cmd.type == Command.PICK_BOON:
+		expected = MatchState.Phase.BOON_PICK
 	if state.phase != expected:
 		return "wrong_phase"
 	match cmd.type:
 		Command.PICK_SPAWN:
 			return OK if cmd.target in legal_spawns(state, cmd.player) else "bad_target"
+		Command.PICK_BOON:
+			return OK if cmd.boon_id in state.offers[cmd.player] else "bad_boon"
 		Command.MOVE:
 			return _validate_path(state, cmd)
 		Command.ABILITY:
@@ -110,6 +117,7 @@ func apply(state: MatchState, cmd: Command) -> Array[GameEvent]:
 		return events
 	match cmd.type:
 		Command.PICK_SPAWN: _pick_spawn(state, cmd, events)
+		Command.PICK_BOON: _pick_boon(state, cmd, events)
 		Command.MOVE: _move(state, cmd, events)
 		Command.ABILITY: _use_ability(state, cmd, events)
 		Command.END_TURN: _end_turn(state, events)
@@ -232,6 +240,9 @@ func _start_turn(state: MatchState, events: Array[GameEvent]) -> void:
 	state.move_left = move_next_turn(unit)
 	unit.haste = 0
 	state.ap = ap_next_turn(unit)
+	if last_breath(unit) > 0:
+		unit.last_breath_used = true
+		events.append(GameEvent.new(&"LastBreath", {"player": unit.player, "amount": unit.boost(&"last_breath_ap")}))
 	unit.saved_ap = 0
 	unit.energy = 0
 	events.append(GameEvent.new(&"TurnReady", {"player": unit.player, "ap": state.ap, "move": state.move_left}))
@@ -239,7 +250,18 @@ func _start_turn(state: MatchState, events: Array[GameEvent]) -> void:
 
 ## Action points this unit will start its next turn with, if nothing changes.
 func ap_next_turn(unit: UnitState) -> int:
-	return rules.ap_per_turn + unit.saved_ap + unit.energy
+	return rules.ap_per_turn + unit.saved_ap + unit.energy + last_breath(unit)
+
+
+## Points the Last Breath bonus would give now: once per round, when the unit is badly hurt.
+func last_breath(unit: UnitState) -> int:
+	var ready: bool = not unit.last_breath_used and unit.hp * 100 <= unit.max_hp * unit.boost(&"last_breath_pct")
+	return unit.boost(&"last_breath_ap") if ready else 0
+
+
+## Points this unit can keep for its next turn.
+func ap_saved_max(unit: UnitState) -> int:
+	return rules.ap_saved_max + unit.boost(&"ap_saved")
 
 
 ## Steps this unit will start its next turn with, if nothing changes.
@@ -285,7 +307,7 @@ func _end_turn(state: MatchState, events: Array[GameEvent]) -> void:
 		return
 	unit.slow = 0
 	unit.root = 0
-	unit.saved_ap = mini(state.ap, rules.ap_saved_max)
+	unit.saved_ap = mini(state.ap, ap_saved_max(unit))
 	events.append(GameEvent.new(&"TurnEnded", {"player": unit.player}))
 	if unit.player != state.first_player:
 		state.round_turn += 1
@@ -293,7 +315,7 @@ func _end_turn(state: MatchState, events: Array[GameEvent]) -> void:
 	_start_turn(state, events)
 
 
-## Docs/15 section 13.
+## Docs/15 sections 13 and 14.
 func _end_round(state: MatchState, events: Array[GameEvent]) -> void:
 	var loser: int = 0 if state.units[0].hp <= 0 else 1
 	var round_winner: int = 1 - loser
@@ -304,12 +326,31 @@ func _end_round(state: MatchState, events: Array[GameEvent]) -> void:
 		state.winner = round_winner
 		events.append(GameEvent.new(&"MatchEnded", {"winner": round_winner}))
 		return
+	state.first_player = round_winner
+	state.active_player = loser
+	state.phase = MatchState.Phase.BOON_PICK
+	for player: int in [loser, round_winner]:
+		state.offers[player] = boons.draw(state, player)
+
+
+## The loser chooses first, then the winner, who has seen the choice. Then the next round starts.
+func _pick_boon(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
+	state.boons[cmd.player].append(cmd.boon_id)
+	events.append(GameEvent.new(&"BoonPicked", {"player": cmd.player, "boon": cmd.boon_id}))
+	if cmd.player == state.first_player:
+		_start_round(state, events)
+	else:
+		state.active_player = state.first_player
+
+
+func _start_round(state: MatchState, events: Array[GameEvent]) -> void:
 	for player: int in 2:
-		state.units[player] = UnitState.create(player, class_of(state.units[player]))
+		state.units[player] = UnitState.create(player, class_of(state.units[player]), boons.total(state, player))
 	state.board = BoardState.create(state.board.map)
 	_place_units(state)
+	state.offers = [[], []]
+	var loser: int = 1 - state.first_player
 	state.units[loser].saved_ap = rules.loser_bonus_ap
-	state.first_player = round_winner
 	state.active_player = loser
 	state.round_index += 1
 	state.round_turn = 1
@@ -317,6 +358,11 @@ func _end_round(state: MatchState, events: Array[GameEvent]) -> void:
 	state.ap = 0
 	state.phase = MatchState.Phase.SPAWN_PICK
 	events.append(GameEvent.new(&"RoundStarted", {"round": state.round_index}))
+	for unit: UnitState in state.units:
+		if unit.boost(&"start_shield") > 0:
+			Combat.give_shield(rules, unit, unit.boost(&"start_shield"), {}, events)
+			# The first player's own first turn doesn't count: both are covered for as many enemy turns.
+			unit.shield_expires_in += int(unit.player == state.first_player)
 
 
 ## Tiles where this player could deal damage on their next turn, walking first. For display.

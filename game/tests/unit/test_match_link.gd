@@ -103,7 +103,7 @@ func test_nobody_there() -> void:
 
 
 func test_unreadable_commands_are_refused() -> void:
-	for source: Variant in [null, 3.0, {}, {"type": "move"}, {"type": "move", "player": "0"},
+	for source: Variant in [null, 3.0, {}, {"type": "pick_boon", "player": 0.0, "boon": 3.0}, {"type": "move"}, {"type": "move", "player": "0"},
 			{"type": "move", "player": 0.0, "path": 4.0}, {"type": "move", "player": 0.0, "path": [[1.0]]},
 			{"type": "ability", "player": 0.0, "ability": [], "target": [1.0, 2.0]},
 			{"type": "ability", "player": 0.0, "ability": "basic", "target": ["a", 2.0]},
@@ -112,6 +112,8 @@ func test_unreadable_commands_are_refused() -> void:
 	var cmd: Command = Command.move(1, [Vector2i(2, 3), Vector2i(2, 4)])
 	var read: Command = MatchLink.read_command(JSON.parse_string(JSON.stringify(cmd.to_dict())))
 	assert_eq(read.to_dict(), cmd.to_dict())
+	cmd = Command.pick_boon(0, &"keen_eye")
+	assert_eq(MatchLink.read_command(JSON.parse_string(JSON.stringify(cmd.to_dict()))).to_dict(), cmd.to_dict())
 
 
 func test_names() -> void:

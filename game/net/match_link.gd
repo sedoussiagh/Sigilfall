@@ -246,6 +246,8 @@ static func read_command(source: Variant) -> Command:
 		return null
 	if source.has("ability") and not source["ability"] is String:
 		return null
+	if source.has("boon") and not source["boon"] is String:
+		return null
 	var tiles: Array = []
 	if source.has("target"):
 		tiles.append(source["target"])

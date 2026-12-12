@@ -47,6 +47,8 @@ func collect(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> vo
 		"shield": Combat.give_shield(data.rules, unit, amount, {}, events)
 		"heal": Combat.heal(unit, amount, events)
 		_: push_error("Unknown shard op \"%s\"" % def.effect["op"])
+	if unit.boost(&"shard_heal") > 0 and unit.hp < unit.max_hp:
+		Combat.heal(unit, unit.boost(&"shard_heal"), events)
 	if unit.sigil_stacks < data.rules.max_sigil_stacks:
 		unit.sigil_stacks += 1
 		events.append(GameEvent.new(&"SigilStackGained", {"player": unit.player, "stacks": unit.sigil_stacks}))

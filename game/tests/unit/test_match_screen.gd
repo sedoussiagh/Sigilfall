@@ -65,6 +65,10 @@ func _play_with_clicks(played: MatchOptions) -> void:
 			Command.PICK_SPAWN:
 				_click(cmd.target)
 				screen.hud.end_button.pressed.emit()
+			Command.PICK_BOON:
+				assert_true(screen.boon_panel.visible)
+				var index: int = screen.controller.state.offers[cmd.player].find(cmd.boon_id)
+				screen.boon_panel.cards[index].pressed.emit()
 			Command.MOVE: _click(cmd.path.back())
 			Command.END_TURN: screen.hud.end_button.pressed.emit()
 			Command.ABILITY:
@@ -243,3 +247,32 @@ func test_the_start_tile_can_change_until_ready() -> void:
 	screen.end_turn()
 	assert_eq(state.units[1 - active].pos, middle, "ready at once keeps the default tile")
 	assert_eq(state.phase, MatchState.Phase.TURN)
+
+
+func test_the_first_bonus_is_taken_when_time_is_up() -> void:
+	var options: MatchOptions = _options()
+	options.use_timer = true
+	_open(options)
+	var state: MatchState = screen.controller.state
+	screen.controller.engine._end_round(state, _killed(state))
+	screen.board.show_state(state)
+	screen._update_turn_owner(state)
+	screen._refresh()
+	assert_true(screen.boon_panel.visible)
+	var first: StringName = state.offers[1][0]
+	screen._process(15.0)
+	assert_eq(state.boons[1].size(), 0)
+	assert_true(screen.hud.end_button.disabled)
+	screen._process(6.0)
+	assert_eq(state.boons[1], [first])
+	# The second player has the whole time again.
+	screen._process(15.0)
+	assert_eq(state.boons[0].size(), 0)
+	screen._press_key(KEY_2)
+	assert_eq(state.phase, MatchState.Phase.SPAWN_PICK)
+	assert_false(screen.boon_panel.visible)
+
+
+func _killed(state: MatchState) -> Array[GameEvent]:
+	state.units[1].hp = 0
+	return []

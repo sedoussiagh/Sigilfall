@@ -36,7 +36,8 @@ func test_saved_files_still_give_the_same_result() -> void:
 		var errors: Array[String] = []
 		var scenario: Scenario = ScenarioFolder.read(path, Fixture.data(), errors)
 		assert_eq(errors, [] as Array[String])
-		assert_eq(scenario.run(engine).to_dict(), scenario.expected, path)
+		# Read as a state: files saved before a field existed still count.
+		assert_eq(scenario.run(engine).to_dict(), scenario.expected_state().to_dict(), path)
 	assert_gt(count, 0)
 
 

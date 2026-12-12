@@ -17,6 +17,9 @@ func choose(state: MatchState) -> Command:
 	var player: int = state.active_player
 	if state.phase == MatchState.Phase.SPAWN_PICK:
 		return Command.pick_spawn(player, _pick(engine.legal_spawns(state, player)))
+	if state.phase == MatchState.Phase.BOON_PICK:
+		var offer: Array = state.offers[player]
+		return Command.pick_boon(player, offer[rng.roll(offer.size())])
 	var options: Array[Command] = []
 	for ability: AbilityDef in engine.class_of(state.active_unit()).abilities:
 		for target: Vector2i in engine.legal_targets(state, player, ability.id):

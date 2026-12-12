@@ -27,7 +27,7 @@ static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDe
 					targets.append(tile)
 		"free_tile":
 			for tile: Vector2i in state.board.map.all_tiles():
-				if state.is_free(tile) and _in_range(unit.pos, tile, ability):
+				if state.is_free(tile) and _in_range(unit, tile, ability):
 					targets.append(tile)
 		"tile_pair":
 			for tile: Vector2i in state.board.map.all_tiles():
@@ -35,13 +35,13 @@ static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDe
 					targets.append(tile)
 		"own_wall":
 			for tile: Vector2i in BoardState.sorted(state.board.walls):
-				if state.board.walls[tile]["owner"] == unit.player and _in_range(unit.pos, tile, ability):
+				if state.board.walls[tile]["owner"] == unit.player and _in_range(unit, tile, ability):
 					targets.append(tile)
 		"own_shadow":
 			if unit.has_shadow() and state.is_free(unit.shadow):
 				targets.append(unit.shadow)
 		"enemy_within":
-			if _in_range(unit.pos, enemy.pos, ability):
+			if _in_range(unit, enemy.pos, ability):
 				targets.append(enemy.pos)
 		"line_tile":
 			for direction: Vector2i in MapDef.DIRECTIONS:
@@ -141,7 +141,7 @@ static func _can_cross(state: MatchState, tile: Vector2i, crosses: Array) -> boo
 
 
 static func _can_hold_wall(state: MatchState, unit: UnitState, ability: AbilityDef, tile: Vector2i) -> bool:
-	return state.is_free(tile) and _in_range(unit.pos, tile, ability) and not state.board.shards.has(tile) \
+	return state.is_free(tile) and _in_range(unit, tile, ability) and not state.board.shards.has(tile) \
 		and state.board.beam.get("pos", UnitState.NO_POS) != tile
 
 
@@ -150,16 +150,16 @@ static func _can_be_hit(state: MatchState, tile: Vector2i) -> bool:
 
 
 static func _reaches(state: MatchState, unit: UnitState, tile: Vector2i, ability: AbilityDef) -> bool:
-	if not _in_range(unit.pos, tile, ability):
+	if not _in_range(unit, tile, ability):
 		return false
 	if ability.targeting.get("line", false) and unit.pos.x != tile.x and unit.pos.y != tile.y:
 		return false
 	return not ability.targeting.get("los", false) or LineOfSight.is_clear(state.board, unit.pos, tile)
 
 
-static func _in_range(from: Vector2i, to: Vector2i, ability: AbilityDef) -> bool:
-	var gap: int = MapDef.distance(from, to)
-	return gap >= ability.min_range() and gap <= ability.max_range()
+static func _in_range(unit: UnitState, to: Vector2i, ability: AbilityDef) -> bool:
+	var gap: int = MapDef.distance(unit.pos, to)
+	return gap >= ability.min_range() and gap <= ability.max_range() + unit.boost(ability.range_boost)
 
 
 static func _hidden_in_grass(state: MatchState, unit: UnitState, enemy: UnitState) -> bool:

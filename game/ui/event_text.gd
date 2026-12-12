@@ -25,12 +25,21 @@ static func numbers(low: int, high: int) -> String:
 
 
 ## What the ability does, and its critical hits.
-static func ability_detail(class_id: StringName, ability: AbilityDef, rules: RulesDef) -> String:
+## `more_crit` is what the bonuses of the hero add.
+static func ability_detail(class_id: StringName, ability: AbilityDef, rules: RulesDef, more_crit: int = 0) -> String:
 	var text: String = translate("DETAIL_%s_%s" % [class_id, ability.id])
 	if ability.crit == 0:
 		return text
 	var limits: Array = ability.damage_range().map(func(amount: int) -> int: return amount * rules.critical_damage_pct / 100)
-	return text + " " + translate("DETAIL_CRIT") % [ability.crit, numbers(limits[0], limits[1])]
+	return text + " " + translate("DETAIL_CRIT") % [ability.crit + more_crit, numbers(limits[0], limits[1])]
+
+
+static func boon(id: StringName) -> String:
+	return translate("BOON_%s" % id)
+
+
+static func boon_detail(id: StringName) -> String:
+	return translate("BOON_DETAIL_%s" % id)
 
 
 static func status(id: String, amount: int) -> String:
@@ -89,6 +98,10 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			return translate("LOG_COLLECTED") % [who, translate("SHARD_%s" % data["type"])]
 		&"UnitEliminated":
 			return translate("LOG_ELIMINATED") % who
+		&"LastBreath":
+			return translate("LOG_LAST_BREATH") % [who, data["amount"]]
+		&"BoonPicked":
+			return translate("BOON_THEY_TOOK") % [who, boon(data["boon"])]
 		&"RoundEnded":
 			return translate("UI_ROUND_WON") % player_name(data["winner"])
 	return ""

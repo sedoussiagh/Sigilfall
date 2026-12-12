@@ -81,7 +81,7 @@ static func ignite(state: MatchState, rules: RulesDef, owner: int, tiles: Array[
 	var lit: Array[Vector2i] = []
 	for tile: Vector2i in tiles:
 		if state.board.is_walkable(tile):
-			state.board.fire[tile] = {"owner": owner, "timer": rules.fire_duration_enemy_turns}
+			state.board.fire[tile] = {"owner": owner, "timer": rules.fire_duration_enemy_turns + state.units[owner].boost(&"fire_turns")}
 			lit.append(tile)
 	if not lit.is_empty():
 		events.append(GameEvent.new(&"FireLit", {"player": owner, "tiles": lit}))
@@ -90,7 +90,11 @@ static func ignite(state: MatchState, rules: RulesDef, owner: int, tiles: Array[
 ## The fire under this unit hurts it, whoever lit it.
 static func burn(state: MatchState, rules: RulesDef, unit: UnitState, events: Array[GameEvent]) -> void:
 	if state.board.fire.has(unit.pos):
-		deal(state, state.enemy_of(unit.player), unit, rules.fire_damage, &"fire", events, false)
+		deal(state, state.enemy_of(unit.player), unit, fire_damage(rules, unit), &"fire", events, false)
+
+
+static func fire_damage(rules: RulesDef, unit: UnitState) -> int:
+	return maxi(0, rules.fire_damage - unit.boost(&"fire_reduction"))
 
 
 static func push(state: MatchState, shards: ShardSystem, attacker: UnitState, target: UnitState, tiles: int,

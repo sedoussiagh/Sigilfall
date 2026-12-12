@@ -195,6 +195,11 @@ func _show(event: GameEvent) -> void:
 			await _wait(DEATH / SLOW * 0.6)
 			await _fade(unit.player, 1.0, 0.0, HIT * 2.0)
 			board.end_close_up(CLOSE_OUT * time_scale)
+		&"LastBreath":
+			board.float_text(unit.player, tr("UI_LAST_BREATH") % data["amount"], Palette.AP, FLOAT * time_scale)
+			await _wait(HIT)
+		&"BoonPicked":
+			await _show_banner(EventText.describe(event, board.shown))
 		&"RoundEnded":
 			board.shown.score.assign(data["score"])
 			shown_changed.emit()

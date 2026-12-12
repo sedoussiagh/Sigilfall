@@ -1,6 +1,6 @@
 # 15 — Rules Reference
 
-> **Doc version:** 0.8.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.9.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 Exact rulings for `core/`. Read only the section your task names. Numbers live in `game/data/`;
 this doc defines **behavior**. If a case is missing here, add a ruling before coding it.
@@ -15,7 +15,7 @@ this doc defines **behavior**. If a case is missing here, add a ruling before co
 5. U's shield timer −1; at 0 the shield is removed. Same for U's shadow.
 6. Tick the walls, smoke and fire **created by U** (−1); at 0 they are removed.
 7. If U has 3 Chill or more, U is rooted for this turn and its Chill goes back to 0 (§7). `move_left` = 0 if rooted, else `max(0, move + haste − slow)`. Haste is consumed.
-8. `ap` = 6 + points kept + energy. Both are consumed.
+8. `ap` = 6 + points kept + energy (+ Last Breath, §14). All are consumed.
 
 **During the turn**, in any order: moves (split freely while `move_left` > 0) and abilities. An ability needs its cost in AP,
 a cooldown at 0 and, if it has a limit per turn, a use left. The ultimate has no other condition. A command is final.
@@ -23,7 +23,7 @@ a cooldown at 0 and, if it has a limit per turn, a use left. The ultimate has no
 **End of turn:**
 1. If U stands on a shard, U takes it (§10): only possible if it landed on U.
 2. If U stands in fire, it burns (§8). If U dies, the round ends.
-3. Remove slow and root from U. U keeps `min(ap, 2)` points.
+3. Remove slow and root from U. U keeps `min(ap, 2)` points (3 with Reserve).
 4. The other player's turn starts. After the second player, `round_turn` +1.
 
 A cooldown of 2 means: used on your turn *t*, usable again on your turn *t+2*. The ultimate starts each round with a cooldown of 3: usable on your 3rd turn.
@@ -205,6 +205,7 @@ Weighted draw: `r = roll(sum of weights)`, then walk the list in file order.
 
 **Order of rolls in a match:** first player (`roll(2)`), then per beam: tile, then type (except the first beam of a round); per cast of an ability with a `crit` chance: critical (`roll(100) < crit`),
 then each damage op that hits: `lowest + roll(highest − lowest + 1)`. The comet draws when it is cast.
+At the end of a round that isn't the last: the 3 bonuses of the loser, then the 3 of the winner (§14).
 
 **State hash:** FNV-1a 32-bit over the UTF-8 bytes of `JSON.stringify(state.to_dict(), "", true)` (sorted keys, ints only).
 
@@ -234,8 +235,37 @@ All on `game/data/maps/graybox_01.map.json`, coordinates `(x, y)`.
 ## 13. Rounds
 
 - Round 1: random first player. Next rounds: the loser plays **second**, and starts with 2 AP kept.
-- Reset between rounds: everything except the score and the RNG state.
+- Reset between rounds: everything except the score, the bonuses (§14) and the RNG state.
 - **Spawns:** at the start of each round, both heroes stand on the middle tile of their list of spawns (by y, then x). The second player
   keeps it or picks another of their spawns, then the first player does. The tile is final once the player is ready; until then, the enemy sees the default one.
 - The round ends at the first unit at HP ≤ 0. Damage is applied one hit at a time, so both can't die together.
 - Timers live outside `core/`: on timeout, `MatchController` sends `EndTurnCommand`.
+
+## 14. Bonuses between rounds
+
+After every round except the last, each player takes one bonus out of three and keeps it until the end of the match. Numbers: `game/data/boons.json`.
+
+- **Offer:** drawn when the round ends, for the loser, then for the winner. Pool: the bonuses for all heroes and those of the player's hero, in file order,
+  without the ones the player already has. Three times: `roll(size of the pool)`, and the bonus drawn leaves the pool. Both players may be offered the same one.
+- **Order:** the loser picks first, then the winner, who has seen that pick. Then the next round starts (§13). Nothing else is legal in between.
+- **Time:** 20 s each, outside `core/`. Then the first bonus of the offer is taken. The reserve of the turn doesn't count.
+- The bonuses of both players are visible all the time.
+
+| Bonus | Ruling |
+|-------|--------|
+| Light Boots | +1 Move, before slow and haste |
+| Reserve | Keeps up to 3 AP at the end of a turn |
+| Tough Skin | +30 max HP, from the start of the round. Percentages count the new maximum |
+| Opening Guard | Shield 40 at the start of each round. It covers the first 2 enemy turns, whoever plays first. Breaking it does nothing special |
+| Keen Eye | +10 to the critical chance of abilities that have one |
+| Shard Hunter | Taking a shard heals 30, after the effect of the shard |
+| Ember Feet | Fire deals 10 to this hero, whoever lit it. Comets and Inferno don't change |
+| Last Breath | At step 8 of a turn, if HP × 100 ≤ max HP × 30: +2 AP. Once per round |
+| Lasting Embers | Pyra's fire has timer 3 instead of 2 |
+| Shielding Dash | After the landing and its fire, shield 20, by the rule of §8: it never replaces a higher one |
+| Brutal Impact | +15 to the collision damage of Kael's pushes. Chasms don't change |
+| Long Chain | Chain Hook: range 2–5 |
+| Thick Ice | Each wall tile raised has 50 HP |
+| Biting Cold | Ice Dart gives 2 Chill. Walls still take none |
+| Lasting Shadow | Shadow Step leaves a shadow with timer 3 |
+| Dense Smoke | −30 instead of −20 in their own smoke |

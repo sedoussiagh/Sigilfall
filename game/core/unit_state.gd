@@ -33,19 +33,27 @@ var shadow_timer: int
 var cooldowns: Dictionary[StringName, int] = {}
 ## Uses of each ability this turn.
 var uses: Dictionary[StringName, int] = {}
+## What the bonuses of this player add, by effect (see BoonDef). Never changes during a round.
+var boosts: Dictionary[StringName, int] = {}
+var last_breath_used: bool
 
 
-static func create(owner: int, def: ClassDef) -> UnitState:
+static func create(owner: int, def: ClassDef, with_boosts: Dictionary[StringName, int] = {}) -> UnitState:
 	var unit: UnitState = UnitState.new()
 	unit.player = owner
 	unit.class_id = def.id
-	unit.hp = def.hp
-	unit.max_hp = def.hp
-	unit.move = def.move
+	unit.boosts = with_boosts
+	unit.max_hp = def.hp + unit.boost(&"max_hp")
+	unit.hp = unit.max_hp
+	unit.move = def.move + unit.boost(&"move")
 	for ability: AbilityDef in def.abilities:
 		unit.cooldowns[ability.id] = ability.start_cooldown
 		unit.uses[ability.id] = 0
 	return unit
+
+
+func boost(effect: StringName) -> int:
+	return boosts.get(effect, 0)
 
 
 func is_placed() -> bool:
@@ -95,12 +103,17 @@ func duplicate_state() -> UnitState:
 	copy.shadow_timer = shadow_timer
 	copy.cooldowns = cooldowns.duplicate()
 	copy.uses = uses.duplicate()
+	copy.boosts = boosts.duplicate()
+	copy.last_breath_used = last_breath_used
 	return copy
 
 
 func to_dict() -> Dictionary:
 	var cooldown_dict: Dictionary = {}
 	var use_dict: Dictionary = {}
+	var boost_dict: Dictionary = {}
+	for effect: StringName in boosts:
+		boost_dict[String(effect)] = boosts[effect]
 	for id: StringName in cooldowns:
 		cooldown_dict[String(id)] = cooldowns[id]
 		use_dict[String(id)] = uses[id]
@@ -114,6 +127,7 @@ func to_dict() -> Dictionary:
 		"slow": slow, "root": root, "power": power, "haste": haste, "energy": energy,
 		"next_basic_bonus": next_basic_bonus,
 		"cooldowns": cooldown_dict, "uses": use_dict,
+		"boosts": boost_dict, "last_breath_used": last_breath_used,
 	}
 
 
@@ -121,7 +135,7 @@ func to_dict() -> Dictionary:
 static func from_dict(source: Dictionary) -> UnitState:
 	var unit: UnitState = UnitState.new()
 	for key: String in source:
-		if key not in ["class_id", "pos", "shadow", "cooldowns", "uses"]:
+		if key not in ["class_id", "pos", "shadow", "cooldowns", "uses", "boosts"]:
 			unit.set(key, source[key])
 	unit.class_id = StringName(source["class_id"])
 	unit.pos = Vector2i(source["pos"][0], source["pos"][1])
@@ -129,4 +143,6 @@ static func from_dict(source: Dictionary) -> UnitState:
 	for id: String in source["cooldowns"]:
 		unit.cooldowns[StringName(id)] = source["cooldowns"][id]
 		unit.uses[StringName(id)] = source["uses"][id]
+	for effect: String in source.get("boosts", {}):
+		unit.boosts[StringName(effect)] = source["boosts"][effect]
 	return unit

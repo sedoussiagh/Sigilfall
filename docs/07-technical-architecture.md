@@ -1,6 +1,6 @@
 # 07 — Technical Architecture
 
-> **Doc version:** 0.8.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.9.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 This is the doc to read before writing code. Rules referenced here are defined in
 [02](02-classes-and-combat.md) and [03](03-maps-and-shards.md); exact rulings are in
@@ -78,7 +78,8 @@ var active_player: int           # 0 or 1
 var round_index: int             # 1..3
 var round_turn: int              # full exchanges in this round
 var score: Array[int] = [0, 0]   # eliminations
-var phase: Phase                 # ROUND_START, TURN, ROUND_END, MATCH_END
+var phase: Phase                 # SPAWN_PICK, TURN, MATCH_END, BOON_PICK
+var boons: Array[Array]          # ids of the bonuses of each player; offers: the ones to choose from
 var move_left: int               # steps left this turn
 var ap: int                      # action points left this turn
 
@@ -95,6 +96,7 @@ var saved_ap: int                # kept for the next turn
 var sigil_stacks: int
 var cooldowns: Dictionary        # ability_id -> int
 var uses: Dictionary             # ability_id -> uses this turn
+var boosts: Dictionary           # what the bonuses add, by effect: boost(&"crit")
 var slow: int                    # also root, power, haste, energy, next_basic_bonus: 0 = none
 ```
 State must be **cloneable** (`duplicate_state()`) cheaply: the AI clones it thousands of times.
@@ -105,6 +107,7 @@ Command.move(player, path: Array[Vector2i])
 Command.ability(player, ability_id: StringName, target: Vector2i)   # basic attack = ability "basic"
 Command.end_turn(player)
 Command.pick_spawn(player, tile: Vector2i)
+Command.pick_boon(player, boon_id: StringName)
 ```
 Commands are serializable to JSON (`to_dict()` / `from_dict()`) for replays and network.
 
@@ -126,7 +129,7 @@ func preview(state: MatchState, cmd: Command) -> Array[GameEvent]    # on a clon
 `SigilStackGained`, `AbilityCast`, `DamageDealt(amount, absorbed, source)`, `ShieldGained`,
 `ShieldBroken`, `ShieldExpired`, `UnitPushed(from, to, collided)`, `StatusApplied`,
 `WallRaised`, `WallDamaged`, `WallMelted`, `SmokeCreated`, `ShardBeam`, `ShardSpawned`,
-`UnitSpawned`, `Healed`, `TileEffectExpired`, `UnitEliminated`, `RoundStarted`, `RoundEnded(winner)`, `MatchEnded(winner)`, `TurnEnded`.
+`UnitSpawned`, `Healed`, `TileEffectExpired`, `UnitEliminated`, `RoundStarted`, `RoundEnded(winner)`, `BoonPicked(boon)`, `LastBreath(amount)`, `MatchEnded(winner)`, `TurnEnded`.
 
 The presentation layer has an **EventPlayer** that plays events one by one, awaiting each animation.
 The engine never waits.
@@ -134,7 +137,7 @@ The engine never waits.
 ## 5. Turn state machine
 
 ```
-ROUND_START ─► (spawn pick) ─► TURN(p) ─► TURN(other) ─► … ─► ROUND_END ─► ROUND_START | MATCH_END
+ROUND_START ─► (spawn pick) ─► TURN(p) ─► TURN(other) ─► … ─► ROUND_END ─► (bonus pick) ─► ROUND_START | MATCH_END
 ```
 
 The exact order of start-of-turn and end-of-turn steps is in [15](15-rules-reference.md) §1.

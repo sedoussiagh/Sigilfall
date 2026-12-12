@@ -26,6 +26,8 @@ var per_turn: int
 var crit: int
 var targeting: Dictionary
 var effects: Array[Dictionary] = []
+## Boost that makes it reach farther (see BoonDef).
+var range_boost: StringName
 
 
 static func from_dict(source: Dictionary, label: String, errors: Array[String]) -> AbilityDef:
@@ -33,6 +35,7 @@ static func from_dict(source: Dictionary, label: String, errors: Array[String]) 
 	if not JsonReader.require(source, ["id", "kind", "cost", "targeting", "effects"], label, errors):
 		return def
 	def.id = StringName(source["id"])
+	def.range_boost = StringName("%s_range" % def.id)
 	def.kind = StringName(source["kind"])
 	def.cost = source["cost"]
 	def.cooldown = source.get("cooldown", 0)

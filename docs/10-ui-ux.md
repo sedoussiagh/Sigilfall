@@ -1,6 +1,6 @@
 # 10 — UI / UX
 
-> **Doc version:** 0.8.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.9.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 ## 1. Principles
 
@@ -62,6 +62,9 @@ Boot → Launch screen
 - **Log** (`L`) and **controls** (`H`): hidden at first, on the side away from the column.
 - Same order and position of the spells for every class: muscle memory transfers.
 - Before the first turn, the heroes are already on the board. A click on a highlighted tile moves yours, as often as you like; "Ready" (the End turn button) confirms.
+
+- **Bonus between rounds:** three cards in the middle (click, or `1` `2` `3`), with the seconds left. The winner of the round also sees what the other took.
+  Each player's bonuses (◆) stay beside the column, and on the enemy card.
 
 ## 4. Board feedback
 

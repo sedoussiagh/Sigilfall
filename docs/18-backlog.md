@@ -1,6 +1,6 @@
 # 18 — Backlog
 
-> **Doc version:** 0.8.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.9.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 Every open task. Each `##` is a milestone card and each `###` a task card on the
 [project board](https://github.com/users/sedoussiagh/projects/5). Finished tasks are in [16](16-m0-tasks.md) and [17](17-m2-tasks.md).
@@ -384,6 +384,22 @@ As in Dofus: a spell deals between two numbers, and sometimes a critical hit.
 
 **Accept**
 - Over many casts, every number of the range comes out and critical hits match their percentage
+
+### M1-19 Bonus between rounds
+P1 · L · After: M1-18
+
+Asked on 2026-12-12: a reason to want the next round.
+
+**Steps**
+- [x] Rulings, `boons.json`, 16 bonuses
+- [x] The loser picks first, then the winner; 20 s each
+- [x] Three cards on screen, bonuses shown for both players
+- [x] Computer and friend in another window
+
+**Read:** doc 15 §14
+
+**Accept**
+- Both windows agree on the bonuses; a replay gives the same match
 
 ---
 

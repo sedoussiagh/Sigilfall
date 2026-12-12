@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Bonus between rounds**: after each round except the last, keep one of three bonuses until the end of the match, the loser first. 8 for all heroes, 2 more for each.
 - **Blows you can feel**: an effect for each of the 24 spells, a short stop and a recoil when a blow lands, camera shake on strong and critical hits, a close-up in slow motion on the final blow. "Reduce motion" setting.
 - `tools/export.sh` builds the Windows game to share. The version shows on the launch screen.
 - **Warden**, the control hero: Chill that adds up until the enemy can't walk, ice walls to raise in two clicks then blow up, a slide, a blizzard.

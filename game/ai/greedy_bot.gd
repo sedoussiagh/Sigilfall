@@ -21,6 +21,10 @@ const SHADOW: int = 5
 const SMOKE: int = 12
 ## Landing tiles tried for a teleport.
 const MAX_TELEPORTS: int = 6
+## Bonuses it likes best first. The others follow in the order of the offer.
+const BOONS: Array[StringName] = [
+	&"biting_cold", &"brutal_impact", &"light_boots", &"lasting_shadow", &"lasting_embers", &"thick_ice", &"tough_skin",
+	&"reserve", &"opening_guard", &"keen_eye", &"long_chain", &"dense_smoke", &"shielding_dash", &"shard_hunter"]
 ## Distance to the enemy each class likes.
 const DISTANCE: Dictionary[StringName, int] = {&"pyra": 5, &"kael": 1, &"warden": 3, &"shade": 1}
 
@@ -40,12 +44,22 @@ func choose(state: MatchState) -> Command:
 		_plan.clear()
 		var spawns: Array[Vector2i] = engine.legal_spawns(state, player)
 		return Command.pick_spawn(player, spawns[rng.roll(spawns.size())])
+	if state.phase == MatchState.Phase.BOON_PICK:
+		_plan.clear()
+		return Command.pick_boon(player, _best_boon(state.offers[player]))
 	# The damage drawn may have changed what is possible.
 	if _plan.is_empty() or engine.validate(state, _plan[0]) != GameEngine.OK:
 		var copy: MatchState = state.duplicate_state()
 		copy.rng.luck = SigilRng.Luck.AVERAGE
 		_plan = _search(copy)
 	return _plan.pop_front()
+
+
+static func _best_boon(offer: Array) -> StringName:
+	for id: StringName in BOONS:
+		if id in offer:
+			return id
+	return offer[0]
 
 
 ## The best chain found, ended by an end of turn.
@@ -118,7 +132,7 @@ func _score(state: MatchState, me: int) -> int:
 		var winner: int = state.winner if state.phase == MatchState.Phase.MATCH_END else state.first_player
 		return KILL if winner == me else -KILL
 	var score: int = (HP * (unit.hp - enemy.hp) + SHIELD * (unit.shield - enemy.shield)) / 10
-	score += STACK * (unit.sigil_stacks - enemy.sigil_stacks) + SAVED_AP * mini(state.ap, engine.rules.ap_saved_max)
+	score += STACK * (unit.sigil_stacks - enemy.sigil_stacks) + SAVED_AP * mini(state.ap, engine.ap_saved_max(unit))
 	score += SLOW * enemy.slow + unit.next_basic_bonus / 5
 	score += CHILL * (enemy.chill - unit.chill)
 	if engine.move_next_turn(enemy) == 0:
@@ -141,7 +155,7 @@ func _place(state: MatchState, me: int, tile: Vector2i) -> int:
 	var gap: int = MapDef.distance(tile, state.enemy_of(me).pos)
 	var score: int = -4 * absi(gap - DISTANCE.get(state.units[me].class_id, 3))
 	if state.board.fire.has(tile):
-		score -= HP * engine.rules.fire_damage / 10
+		score -= HP * Combat.fire_damage(engine.rules, state.units[me]) / 10
 	if state.board.shards.has(tile):
 		score += STACK
 	for shard: Vector2i in state.board.shards:

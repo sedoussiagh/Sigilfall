@@ -1,6 +1,6 @@
 # 03 — Maps & Sigil Shards
 
-> **Doc version:** 0.8.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.9.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## 1. Grid basics
 
