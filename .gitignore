@@ -1,0 +1,41 @@
+# Godot 4
+.godot/
+*.translation
+export.cfg
+export_credentials.cfg
+.import/
+/game/build/
+/game/exports/
+*.tmp
+
+# Mono / C# (unused for now, kept safe)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Blender
+*.blend1
+*.blend2
+*.blend@
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python tools
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets
+.env
+*.keystore
+
+# Java
+*.class
+
+# Claude Code (personal settings)
+.claude/settings.local.json
