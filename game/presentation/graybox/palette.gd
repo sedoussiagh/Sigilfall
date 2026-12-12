@@ -1,0 +1,25 @@
+class_name Palette
+extends RefCounted
+## Graybox colors. Each meaning also has a shape, so color is never the only cue.
+
+const BACKGROUND: Color = Color("14161c")
+const PANEL: Color = Color("1f232d")
+const PANEL_ACTIVE: Color = Color("2b3242")
+const TEXT: Color = Color("e8eaf0")
+const TEXT_DIM: Color = Color("9aa1b2")
+const FLOOR_A: Color = Color("39404f")
+const FLOOR_B: Color = Color("343a48")
+const OBSTACLE: Color = Color("8b8f99")
+const CHASM: Color = Color("08090c")
+const GRASS: Color = Color("3f6b45")
+const SIGIL: Color = Color("c9a6ff")
+const REACH: Color = Color("4c9be8")
+const RANGE: Color = Color("e8a24c")
+const DANGER: Color = Color("ee5a5a")
+const HEAL: Color = Color("6fd08c")
+const SHIELD: Color = Color("8fd3ff")
+const PLAYERS: Array[Color] = [Color("35b8a6"), Color("f08c4a")]
+const SHARDS: Dictionary[StringName, Color] = {
+	&"power": Color("ff6b5e"), &"haste": Color("ffd75e"), &"charge": Color("b98cff"),
+	&"ward": Color("8fd3ff"), &"mend": Color("6fd08c"),
+}

@@ -12,6 +12,7 @@
 ## Commands
 - Tests: `tools/test.sh [filter]` (needs `GODOT` = path to the Godot console executable)
 - Balance: `java tools/balance/DuelSim.java v04 40`
+- Play: `play.cmd` (or `"$GODOT" --path game`)
 
 ## Rules
 - Never invent a rule. If doc 15 doesn't cover a case, ask, or add a ruling there in the same commit.

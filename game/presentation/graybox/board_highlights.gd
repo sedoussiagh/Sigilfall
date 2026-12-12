@@ -1,0 +1,15 @@
+class_name BoardHighlights
+extends RefCounted
+## What the board draws on top of the tiles while the player chooses.
+
+var reachable: Dictionary[Vector2i, Array] = {}
+var in_range: Array[Vector2i] = []
+var targets: Array[Vector2i] = []
+var path: Array[Vector2i] = []
+var area: Array[Vector2i] = []
+var threat: Array[Vector2i] = []
+## Where a unit would end up after a push or a dash. UnitState.NO_POS = none.
+var ghost: Vector2i = UnitState.NO_POS
+var ghost_player: int
+## tile -> text
+var labels: Dictionary[Vector2i, String] = {}

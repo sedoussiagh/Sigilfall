@@ -55,13 +55,13 @@ and its commit says `Closes #5`. This file stays the reference for what a task m
 
 ## Graybox
 
-- [ ] **M0-13 Board view.** `MatchController`, 2D board, units as circles with HP, `EventPlayer` with simple tweens.
+- [x] **M0-13 Board view.** `MatchController`, 2D board, units as circles with HP, `EventPlayer` with simple tweens.
   - Read: 07 §8
   - Accept: a replay plays from start to end on screen.
-- [ ] **M0-14 Input.** Click to move with path preview and undo, ability buttons, target highlight, exact damage preview, spawn pick.
+- [x] **M0-14 Input.** Click to move with path preview and undo, ability buttons, target highlight, exact damage preview, spawn pick.
   - Read: 10 §4–5
   - Accept: a full hot-seat match can be played with the mouse.
-- [ ] **M0-15 HUD.** HP, shield, stacks, cooldowns, ult, timer and reserve, score, next shard, burn warning, event log, pass-device screen.
+- [x] **M0-15 HUD.** HP, shield, stacks, cooldowns, ult, timer and reserve, score, next shard, burn warning, event log, pass-device screen.
   - Read: 10 §3
   - Accept: every value changes live; a timeout ends the turn.
 - [ ] **M0-16 Debug panel.** LoS overlay, state dump, seed display, load scenario.

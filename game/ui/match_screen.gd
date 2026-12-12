@@ -1,0 +1,364 @@
+class_name MatchScreen
+extends Control
+## One local match: turns clicks and keys into commands, and shows what they would do first.
+
+signal menu_requested
+signal rematch_requested
+## Every event of the last command has been shown.
+signal settled
+
+const MAP_ID: StringName = &"graybox_01"
+const END_TURN_HOLD: float = 0.3
+const FAST_SCALE: float = 0.35
+
+var options: MatchOptions
+var controller: MatchController
+var board: BoardView
+var hud: Hud
+var player: EventPlayer
+## Null when the timer is off.
+var clock: TurnClock
+var selected: StringName = &""
+## "Your turn" screen. Blocks the match until it is clicked.
+var overlay: Button
+var result: VBoxContainer
+
+var _result_label: Label
+var _tab_held: float = -1.0
+var _round_shown: int = 1
+var _turn_owner: int = -1
+
+
+func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void:
+	options = match_options
+	controller = MatchController.new()
+	add_child(controller)
+	if options.replay != null:
+		controller.watch(data, options.replay)
+	else:
+		controller.start(data, MAP_ID, options.class_ids.duplicate(), match_seed)
+		if options.use_timer:
+			clock = TurnClock.new(data.rules)
+	_build()
+	controller.events_applied.connect(_on_events)
+	controller.move_undone.connect(_on_move_undone)
+	_refresh()
+	if options.replay != null:
+		_run_replay(options.replay.commands)
+
+
+## True when the player can act.
+func is_playable() -> bool:
+	return options.replay == null and not player.is_playing and not overlay.visible \
+		and controller.state.phase != MatchState.Phase.MATCH_END
+
+
+## Aims an ability, or stops aiming if it was already selected.
+func select(ability_id: StringName) -> void:
+	if is_playable():
+		var state: MatchState = controller.state
+		var usable: bool = controller.engine.why_unusable(state, state.active_player, ability_id) == GameEngine.OK
+		selected = ability_id if usable and ability_id != selected else &""
+	_refresh()
+
+
+func click_tile(tile: Vector2i) -> void:
+	if not is_playable():
+		return
+	var state: MatchState = controller.state
+	if state.phase == MatchState.Phase.SPAWN_PICK:
+		controller.submit(Command.pick_spawn(state.active_player, tile))
+	elif selected != &"":
+		controller.submit(Command.ability(state.active_player, selected, _target_for(tile)))
+	else:
+		var moves: Dictionary[Vector2i, Array] = controller.engine.legal_moves(state, state.active_player)
+		if moves.has(tile):
+			controller.submit(Command.move(state.active_player, _typed_path(moves[tile])))
+
+
+func end_turn() -> void:
+	if is_playable():
+		controller.submit(Command.end_turn(controller.state.active_player))
+
+
+func cancel() -> void:
+	selected = &""
+	_refresh()
+
+
+func undo() -> void:
+	if is_playable():
+		selected = &""
+		controller.undo_move()
+
+
+func _build() -> void:
+	hud = Hud.new()
+	hud.size = size
+	add_child(hud)
+	hud.setup(controller.engine)
+	if clock == null:
+		hud.clock_label.text = tr("UI_NO_TIMER" if options.replay == null else "UI_REPLAY")
+	board = BoardView.new()
+	board.position = hud.board_rect().position
+	board.size = hud.board_rect().size
+	add_child(board)
+	board.show_state(controller.state)
+	player = EventPlayer.new()
+	player.board = board
+	player.banner = _big_label(44)
+	player.banner.position = Vector2(0, size.y * 0.5 - 60.0)
+	player.banner.size = Vector2(size.x, 120)
+	player.banner.hide()
+	player.time_scale = FAST_SCALE if options.fast else 1.0
+	add_child(player.banner)
+	add_child(player)
+	overlay = Button.new()
+	overlay.size = size
+	overlay.focus_mode = Control.FOCUS_NONE
+	overlay.modulate.a = 0.8
+	overlay.add_theme_font_size_override("font_size", 36)
+	overlay.hide()
+	overlay.pressed.connect(_close_overlay)
+	add_child(overlay)
+	_build_result()
+	board.tile_clicked.connect(click_tile)
+	board.tile_hovered.connect(func(_tile: Vector2i) -> void: _refresh_highlights())
+	player.shown_changed.connect(_refresh)
+	player.logged.connect(hud.add_log)
+	hud.ability_pressed.connect(select)
+	hud.end_turn_pressed.connect(end_turn)
+	hud.undo_pressed.connect(undo)
+	hud.menu_pressed.connect(func() -> void: menu_requested.emit())
+
+
+func _build_result() -> void:
+	result = VBoxContainer.new()
+	result.position = Vector2(size.x * 0.5 - 260.0, size.y * 0.5 - 110.0)
+	result.size = Vector2(520, 200)
+	result.add_theme_constant_override("separation", 14)
+	_result_label = _big_label(40)
+	result.add_child(_result_label)
+	if options.replay == null:
+		_result_button("UI_REMATCH", func() -> void: rematch_requested.emit())
+	_result_button("UI_MENU", func() -> void: menu_requested.emit())
+	result.hide()
+	add_child(result)
+
+
+func _result_button(key: String, pressed: Callable) -> void:
+	var button: Button = Button.new()
+	button.text = tr(key)
+	button.custom_minimum_size = Vector2(0, 48)
+	button.pressed.connect(pressed)
+	result.add_child(button)
+
+
+func _big_label(font_size: int) -> Label:
+	var label: Label = Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_constant_override("outline_size", 14)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _on_events(events: Array[GameEvent]) -> void:
+	selected = &""
+	board.set_highlights(BoardHighlights.new())
+	await player.play(events, controller.state)
+	if controller.state.phase == MatchState.Phase.MATCH_END:
+		_show_result()
+	else:
+		_update_turn_owner(controller.state)
+	_refresh()
+	settled.emit()
+
+
+func _on_move_undone() -> void:
+	board.show_state(controller.state)
+	_refresh()
+
+
+func _update_turn_owner(state: MatchState) -> void:
+	if state.round_index != _round_shown:
+		_round_shown = state.round_index
+		_turn_owner = -1
+		if clock != null:
+			clock.start_round()
+	if state.phase != MatchState.Phase.TURN or state.active_player == _turn_owner:
+		return
+	_turn_owner = state.active_player
+	if clock != null:
+		clock.start_turn()
+	if options.pass_screen and options.replay == null:
+		overlay.text = tr("UI_PASS") % EventText.player_name(_turn_owner)
+		overlay.show()
+
+
+func _close_overlay() -> void:
+	overlay.hide()
+	_refresh()
+
+
+func _show_result() -> void:
+	if options.replay == null and options.save_replay:
+		ReplayFile.save(controller.replay)
+	_result_label.text = tr("UI_MATCH_WON") % EventText.player_name(controller.state.winner)
+	result.show()
+
+
+func _run_replay(commands: Array[Command]) -> void:
+	for cmd: Command in commands:
+		controller.submit(cmd)
+		if player.is_playing:
+			await settled
+
+
+func _refresh() -> void:
+	hud.update(board.shown, is_playable(), selected, controller.can_undo())
+	if clock != null:
+		hud.show_clock(clock, board.shown.active_player)
+	_refresh_highlights()
+
+
+func _refresh_highlights() -> void:
+	var marks: BoardHighlights = BoardHighlights.new()
+	var state: MatchState = controller.state
+	if is_playable():
+		if state.phase == MatchState.Phase.SPAWN_PICK:
+			marks.targets = controller.engine.legal_spawns(state, state.active_player)
+		elif Input.is_key_pressed(KEY_ALT):
+			marks.threat = controller.engine.threat_tiles(state, 1 - state.active_player)
+		elif selected == &"":
+			_mark_moves(marks, state)
+		else:
+			_mark_ability(marks, state)
+	board.set_highlights(marks)
+
+
+func _mark_moves(marks: BoardHighlights, state: MatchState) -> void:
+	marks.reachable = controller.engine.legal_moves(state, state.active_player)
+	var tile: Vector2i = board.hovered
+	if marks.reachable.has(tile):
+		marks.path = _typed_path(marks.reachable[tile])
+		marks.labels[tile] = str(state.move_left - marks.path.size())
+	var here: Vector2i = state.active_unit().pos
+	if state.board.shards.has(here):
+		marks.labels[here] = tr("UI_COLLECT_HINT")
+
+
+func _mark_ability(marks: BoardHighlights, state: MatchState) -> void:
+	var unit: UnitState = state.active_unit()
+	var ability: AbilityDef = controller.engine.class_of(unit).ability(selected)
+	marks.in_range = Targeting.tiles_in_range(state, unit, ability)
+	marks.targets = controller.engine.legal_targets(state, unit.player, selected)
+	var target: Vector2i = _target_for(board.hovered)
+	if not target in marks.targets:
+		if marks.targets.size() != 1:
+			return
+		target = marks.targets[0]
+	if ability.targeting_type() == "direction":
+		marks.area = Targeting.line_tiles(state, unit.pos, target - unit.pos, ability.targeting["length"])
+	elif ability.targeting_type() == "self":
+		marks.labels[unit.pos] = tr("UI_CONFIRM_SELF")
+	_mark_preview(marks, state, Command.ability(unit.player, selected, target))
+
+
+## Shows the result computed by the engine itself.
+func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> void:
+	var damage: Array[int] = [0, 0]
+	var killed: Array[bool] = [false, false]
+	for event: GameEvent in controller.engine.preview(state, cmd):
+		match event.type:
+			&"DamageDealt":
+				damage[event.data["player"]] += event.data["amount"]
+			&"UnitEliminated":
+				killed[event.data["player"]] = true
+			&"UnitPushed":
+				marks.ghost = event.data["to"]
+				marks.ghost_player = event.data["player"]
+			&"UnitMoved":
+				marks.ghost = event.data["path"].back()
+				marks.ghost_player = event.data["player"]
+	for index: int in 2:
+		if damage[index] > 0:
+			var suffix: String = " " + tr("UI_LETHAL") if killed[index] else ""
+			marks.labels[state.units[index].pos] = "-%d%s" % [damage[index], suffix]
+
+
+## For a direction, any tile of the line counts as the first one.
+func _target_for(tile: Vector2i) -> Vector2i:
+	var unit: UnitState = controller.state.active_unit()
+	var ability: AbilityDef = controller.engine.class_of(unit).ability(selected)
+	if ability != null and ability.targeting_type() == "direction" and tile != BoardView.NO_TILE:
+		var gap: Vector2i = tile - unit.pos
+		if gap != Vector2i.ZERO and (gap.x == 0 or gap.y == 0):
+			return unit.pos + gap.sign()
+	return tile
+
+
+func _typed_path(source: Array) -> Array[Vector2i]:
+	var path: Array[Vector2i] = []
+	path.assign(source)
+	return path
+
+
+func _process(delta: float) -> void:
+	if controller == null:
+		return
+	if _tab_held >= 0.0:
+		_tab_held += delta
+		if _tab_held >= END_TURN_HOLD:
+			_tab_held = -1.0
+			end_turn()
+	if clock != null and is_playable() and controller.state.phase == MatchState.Phase.TURN:
+		var out_of_time: bool = clock.advance(controller.state.active_player, delta)
+		hud.show_clock(clock, controller.state.active_player)
+		if out_of_time:
+			end_turn()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		cancel()
+	elif event is InputEventKey and not event.echo:
+		if event.keycode == KEY_ALT:
+			_refresh_highlights.call_deferred()
+		elif event.keycode == KEY_TAB:
+			_tab_held = 0.0 if event.pressed else -1.0
+		elif event.pressed:
+			_press_key(event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode)
+
+
+func _press_key(key: Key) -> void:
+	if overlay.visible:
+		if key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			_close_overlay()
+		return
+	match key:
+		KEY_ESCAPE:
+			cancel()
+		Hud.UNDO_KEY:
+			undo()
+		KEY_L:
+			hud.toggle_log()
+		KEY_F:
+			player.time_scale = 1.0 if player.time_scale < 1.0 else FAST_SCALE
+		KEY_ENTER, KEY_KP_ENTER:
+			_confirm_only_target()
+		_:
+			var ability: StringName = hud.ability_for_key(key)
+			if ability != &"":
+				select(ability)
+
+
+func _confirm_only_target() -> void:
+	if selected == &"":
+		return
+	var state: MatchState = controller.state
+	var targets: Array[Vector2i] = controller.engine.legal_targets(state, state.active_player, selected)
+	if targets.size() == 1:
+		click_tile(targets[0])

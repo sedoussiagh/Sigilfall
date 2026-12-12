@@ -4,8 +4,13 @@
 Dofus-inspired maps, with 3D movement, spells and effects. Learn it in one minute,
 **15–25 minute** matches, desktop-first and mobile-later.
 
-> **Status:** pre-production. Design docs **v0.4.0** are approved for the graybox prototype.
-> Next step: **Milestone M0 — Graybox** (see [`docs/13-roadmap.md`](docs/13-roadmap.md)).
+> **Status:** M0 graybox. A two-player match on one PC is playable, with Pyra and Kael (2D, no art, unbalanced numbers).
+> Next: debug panel and playtest (see [`docs/16-m0-tasks.md`](docs/16-m0-tasks.md)).
+
+## Play it
+
+Install Godot 4.7 and set the `GODOT` variable to its executable, then run `play.cmd` (Windows) or
+`"$GODOT" --path game`. Texts are in English and French.
 
 ---
 

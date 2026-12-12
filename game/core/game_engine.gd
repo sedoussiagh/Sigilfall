@@ -247,3 +247,25 @@ func _end_round(state: MatchState, events: Array[GameEvent]) -> void:
 	state.damage_charge_gained = false
 	state.phase = MatchState.Phase.SPAWN_PICK
 	events.append(GameEvent.new(&"RoundStarted", {"round": state.round_index}))
+
+
+## Tiles where this player could deal damage on their next turn, walking first. For display.
+func threat_tiles(state: MatchState, player: int) -> Array[Vector2i]:
+	var clone: MatchState = state.duplicate_state()
+	var unit: UnitState = clone.units[player]
+	var steps: int = 0 if unit.root > 0 else maxi(0, unit.move + unit.haste - unit.slow)
+	var attacks: Array[AbilityDef] = class_of(unit).abilities.filter(
+		func(ability: AbilityDef) -> bool: return _is_attack_ready_next_turn(unit, ability))
+	var found: Dictionary[Vector2i, bool] = {}
+	for start: Vector2i in Pathfinding.reachable(state, unit.pos, steps):
+		unit.pos = start
+		for ability: AbilityDef in attacks:
+			for tile: Vector2i in Targeting.tiles_in_range(clone, unit, ability):
+				found[tile] = true
+	return found.keys()
+
+
+func _is_attack_ready_next_turn(unit: UnitState, ability: AbilityDef) -> bool:
+	if ability.kind == &"ultimate" and unit.ult_charge + 1 < rules.ult_threshold:
+		return false
+	return unit.cooldowns[ability.id] <= 1 and (ability.has_op("damage") or ability.has_op("damage_line"))
