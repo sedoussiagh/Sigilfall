@@ -23,8 +23,10 @@ func test_choices_are_kept() -> void:
 	GameSettings.quality = GameSettings.Quality.HIGH
 	GameSettings.tactical = true
 	GameSettings.column_right = true
+	GameSettings.reduce_motion = true
 	GameSettings.column_wide = true
 	GameSettings.write()
+	GameSettings.reduce_motion = false
 	GameSettings.column_right = false
 	GameSettings.column_wide = false
 	GameSettings.quality = GameSettings.Quality.LOW
@@ -33,6 +35,8 @@ func test_choices_are_kept() -> void:
 	assert_eq(GameSettings.quality, GameSettings.Quality.HIGH)
 	assert_true(GameSettings.tactical)
 	assert_true(GameSettings.column_right and GameSettings.column_wide)
+	assert_true(GameSettings.reduce_motion)
+	GameSettings.reduce_motion = false
 
 
 func test_a_missing_or_wrong_file_is_harmless() -> void:

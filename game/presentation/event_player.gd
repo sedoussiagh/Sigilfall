@@ -21,6 +21,20 @@ const FLOAT: float = 0.9
 ## A critical hit stays longer on screen, in bigger letters.
 const CRITICAL_TIME: float = 1.6
 const CRITICAL_SIZE: int = 30
+## Damage of the hardest blows: more doesn't shake more.
+const HARD: float = 110.0
+## The camera shakes from this damage on, and for every critical or final blow.
+const SHAKE_FROM: int = 40
+const SHAKE_TIME: float = 0.45
+const CRITICAL_POWER: float = 0.45
+## Everything stops when a blow lands: seconds for the weakest and the hardest.
+const HOLD: Vector2 = Vector2(0.04, 0.12)
+## Final blow: how much slower, time for the camera to come and to go back.
+const SLOW: float = 0.35
+const CLOSE_IN: float = 0.35
+const CLOSE_OUT: float = 0.5
+## Damage that comes from the ground or the Sigil, not from a blow.
+const SOFT: Array[StringName] = [&"fire", &"burn"]
 const BANNER: float = 1.4
 const FALL: float = 0.3
 
@@ -29,6 +43,9 @@ var banner: Label
 ## 1 = normal, smaller = faster, 0 = no animation.
 var time_scale: float = 1.0
 var is_playing: bool = false
+
+## Who cast the last ability of this turn, or -1.
+var _caster: int = -1
 
 
 func play(events: Array[GameEvent], final_state: MatchState) -> void:
@@ -57,6 +74,7 @@ func _show(event: GameEvent) -> void:
 			board.shown.phase = MatchState.Phase.TURN
 			board.shown.active_player = unit.player
 			board.shown.round_turn = data["round_turn"]
+			_caster = -1
 		&"TurnReady":
 			board.shown.ap = data["ap"]
 			board.shown.move_left = data["move"]
@@ -109,13 +127,17 @@ func _show(event: GameEvent) -> void:
 			await _slide(unit, data["to"], DASH)
 		&"AbilityCast":
 			board.shown.ap = data["ap"]
+			_caster = unit.player
 			board.begin_cast(unit.player, data["ability"], data["target"], CAST * time_scale)
 			await _wait(CAST)
 			board.end_cast()
 		&"DamageDealt", &"SigilBurned":
 			unit.hp = data["hp"]
 			unit.shield = data.get("shield", unit.shield)
-			board.show_hit(unit.player, HIT * time_scale)
+			if event.type == &"SigilBurned" or data["source"] in SOFT:
+				board.show_hit(unit.player, HIT * time_scale)
+			else:
+				await _blow(unit, data)
 			if data.get("critical", false):
 				var text: String = tr("UI_CRITICAL") % data["amount"]
 				board.float_text(unit.player, text, Palette.CRITICAL, FLOAT * CRITICAL_TIME * time_scale, CRITICAL_SIZE)
@@ -151,6 +173,7 @@ func _show(event: GameEvent) -> void:
 			board.begin_strike(data["tile"], FALL * time_scale)
 			await _wait(FALL)
 			_remove_strike(data["tile"], unit.player)
+			board.shake(1.0, SHAKE_TIME * time_scale)
 		&"StatusApplied":
 			unit.set(data["status"], data["amount"])
 			var text: String = EventText.status(data["status"], data["amount"])
@@ -167,13 +190,35 @@ func _show(event: GameEvent) -> void:
 			board.shown.board.shards.erase(data["tile"])
 			await _wait(HIT * 0.5)
 		&"UnitEliminated":
-			board.begin_death(unit.player, DEATH * time_scale)
-			await _wait(DEATH)
+			board.close_up(unit.player, CLOSE_IN * time_scale, SLOW)
+			board.begin_death(unit.player, DEATH / SLOW * 0.6 * time_scale)
+			await _wait(DEATH / SLOW * 0.6)
 			await _fade(unit.player, 1.0, 0.0, HIT * 2.0)
+			board.end_close_up(CLOSE_OUT * time_scale)
 		&"RoundEnded":
 			board.shown.score.assign(data["score"])
 			shown_changed.emit()
 			await _show_banner(tr("UI_ROUND_WON") % EventText.player_name(data["winner"]))
+
+
+## A blow lands: the hero is thrown back, everything stops an instant, then the camera shakes.
+func _blow(unit: UnitState, data: Dictionary) -> void:
+	var critical: bool = data["critical"]
+	var last: bool = unit.hp <= 0
+	var power: float = minf(data["amount"] / HARD, 1.0) + (CRITICAL_POWER if critical else 0.0)
+	var from: Vector2i = BoardDisplay.NO_TILE
+	if _caster >= 0 and _caster != unit.player and data["source"] != &"strike":
+		from = board.shown.units[_caster].pos
+	board.show_hit(unit.player, HIT * time_scale / (SLOW if last else 1.0), from, power)
+	if last:
+		board.close_up(unit.player, CLOSE_IN * time_scale, SLOW)
+	var still: float = HOLD.y if critical or last else lerpf(HOLD.x, HOLD.y, minf(power, 1.0))
+	if time_scale > 0.0:
+		board.hold(true)
+		await _wait(still * (0.4 if GameSettings.reduce_motion else 1.0))
+		board.hold(false)
+	if critical or last or data["amount"] >= SHAKE_FROM:
+		board.shake(power + (0.3 if last else 0.15), SHAKE_TIME * time_scale)
 
 
 func _remove_strike(tile: Vector2i, owner_player: int) -> void:

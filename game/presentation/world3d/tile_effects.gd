@@ -50,30 +50,19 @@ func update(board: BoardState) -> void:
 			_comets[i].position = WorldMap.place(board.strikes[i]["pos"], _size) + Vector3.UP * SKY
 
 
-## The comet over this tile falls, then bursts.
+## The comet over this tile falls. SpellFx makes it burst.
 func fall(tile: Vector2i, duration: float) -> void:
 	var ground: Vector3 = WorldMap.place(tile, _size)
 	for comet: MeshInstance3D in _comets:
 		if comet.visible and comet.position.is_equal_approx(ground + Vector3.UP * SKY):
 			var tween: Tween = comet.create_tween()
 			tween.tween_property(comet, "position", ground, duration).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-			tween.tween_callback(_burst.bind(ground, duration))
 			return
 
 
 ## Number of tiles drawn on fire.
 func burning() -> int:
 	return _fire.visible_instance_count
-
-
-func _burst(at: Vector3, duration: float) -> void:
-	var wave: MeshInstance3D = Toon.instance(Toon.ring(0.75, 1.0), Toon.flat(Color(GLOW, 0.9)), at + Vector3.UP * 0.1)
-	wave.scale = Vector3.ONE * 0.3
-	add_child(wave)
-	var tween: Tween = wave.create_tween().set_parallel()
-	tween.tween_property(wave, "scale", Vector3.ONE * 1.9, duration).set_ease(Tween.EASE_OUT)
-	tween.tween_property(wave.material_override, "albedo_color:a", 0.0, duration)
-	tween.chain().tween_callback(wave.queue_free)
 
 
 func _add(mesh: Mesh, material: Material, height: float) -> MultiMesh:

@@ -14,6 +14,8 @@ const IMPACT: float = 0.4
 const STRIDE: Dictionary[StringName, float] = {&"walk": 2.0, &"dash": 3.0}
 ## A short stop between two tiles isn't the end of the walk.
 const PAUSE: float = 0.08
+## Tiles a hero is thrown back by the hardest blow, before coming back.
+const RECOIL: float = 0.34
 const ACCENT: Dictionary[StringName, Color] = {&"pyra": Color("ffd27a"), &"kael": Color("fff1c9"),
 	&"warden": Color("dff6ff"), &"shade": Color("ff3d6e")}
 const SELF_CLIP: StringName = &"cast_self"
@@ -39,6 +41,8 @@ var _move: Move = Move.WALK
 var _fade: float = 1.0
 var _alive: bool = true
 var _flash: Tween
+var _body: Node3D
+var _recoil: Tween
 
 
 static func create(hero_class: StringName, player: int, is_ghost: bool = false) -> HeroModel:
@@ -46,6 +50,7 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 	hero.class_id = hero_class
 	var body: Node3D = CharacterAssembler.build(hero_class)
 	hero.add_child(body)
+	hero._body = body
 	hero.clips = CharacterAssembler.animations_of(body)
 	hero._parts = CharacterAssembler.meshes_of(body)
 	hero._ring = Toon.instance(Toon.ring(0.38, 0.47, 1 if player == 0 else 7), Toon.flat(TEAM[player]), Vector3.UP * 0.03)
@@ -113,13 +118,23 @@ func cast(ability_id: StringName, on_self: bool, duration: float) -> void:
 	clips.play(clip_for(class_id, ability_id, on_self), BLEND, IMPACT / duration)
 
 
-func hit(duration: float) -> void:
+## `away` is the direction of the blow on the ground, zero if from nowhere. `power` goes from 0 to about 1.5.
+func hit(duration: float, away: Vector3 = Vector3.ZERO, power: float = 0.0) -> void:
 	if _alive:
 		clips.play(&"hit_light", 0.05, clips.get_animation(&"hit_light").length / duration)
 	if _flash != null:
 		_flash.kill()
+	_set_flash(1.0)
 	_flash = create_tween()
-	_flash.tween_method(_set_flash, 1.0, 0.0, duration * 0.6)
+	_flash.tween_method(_set_flash, 1.0, 0.0, duration * (0.6 + power * 0.5))
+	if _recoil != null:
+		_recoil.kill()
+	_body.position = Vector3.ZERO
+	if away != Vector3.ZERO and _alive:
+		var back: Vector3 = basis.inverse() * away.normalized() * RECOIL * clampf(power + 0.25, 0.0, 1.0)
+		_recoil = create_tween()
+		_recoil.tween_property(_body, "position", back, duration * 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_recoil.tween_property(_body, "position", Vector3.ZERO, duration * 0.75).set_trans(Tween.TRANS_SINE)
 
 
 func die(duration: float) -> void:

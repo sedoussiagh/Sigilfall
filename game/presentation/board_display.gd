@@ -11,6 +11,8 @@ const FLOAT_RISE: float = 32.0
 const NAME_SIZE: int = 15
 
 var shown: MatchState
+## The classes of the match, to know the shape of a spell. Optional.
+var classes: Dictionary[StringName, ClassDef] = {}
 var highlights: BoardHighlights = BoardHighlights.new()
 var hovered: Vector2i = NO_TILE
 ## Position (in tiles) and opacity per unit, animated by EventPlayer.
@@ -64,7 +66,27 @@ func end_cast() -> void:
 	pass
 
 
-func show_hit(_player: int, _duration: float) -> void:
+## `from` is where the blow came from, NO_TILE if from nowhere. `power` goes from 0 to about 1.5.
+func show_hit(_player: int, _duration: float, _from: Vector2i = NO_TILE, _power: float = 0.0) -> void:
+	pass
+
+
+## Strength from 0 to about 1.5.
+func shake(_strength: float, _duration: float) -> void:
+	pass
+
+
+## Stops everything on the board, for the instant of a blow.
+func hold(_still: bool) -> void:
+	pass
+
+
+## The camera comes near this unit, and what flies slows down.
+func close_up(_player: int, _duration: float, _slow: float) -> void:
+	pass
+
+
+func end_close_up(_duration: float) -> void:
 	pass
 
 

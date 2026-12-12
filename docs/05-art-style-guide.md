@@ -91,6 +91,10 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
   - **Iron Skin:** steel plates snap onto the body, golden glint; they fly off when an attack breaks the shield.
   - **Chain Hook:** steel chain, taut while it pulls.
   - **Earthbreaker:** ground slam, ring of stone shards, golden shield bubble.
+- **In the game:** `SpellFx` holds one line of effects per spell, before and at the hit. A new spell needs its line (tested).
+- **A blow:** white flash, the hero thrown back, everything stops 40 to 120 ms, then the camera shakes from 40 damage on and for every critical hit.
+  Fire and the Sigil Burn do none of that. The numbers are in `EventPlayer`.
+- **Final blow:** the camera comes near, the fall is slower (1.4 s).
 - **Sigil stack:** shard bursts into a rune that flies into the hero and joins an orbit (1–3 runes visible).
 
 ## 8. UI style

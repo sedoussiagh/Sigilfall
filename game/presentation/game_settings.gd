@@ -21,6 +21,8 @@ static var quality: Quality = Quality.MEDIUM
 ## 3D board without decoration.
 static var tactical: bool = false
 static var fullscreen: bool = false
+## No camera shake, no close-up, shorter stops.
+static var reduce_motion: bool = false
 ## Column of the match: on the right instead of the left, wide instead of thin.
 static var column_right: bool = false
 static var column_wide: bool = false
@@ -46,6 +48,7 @@ static func read() -> void:
 	speed = clampi(_value(file, SECTION, "speed", speed), 0, SPEEDS.size() - 1)
 	tactical = _value(file, SECTION, "tactical", tactical)
 	fullscreen = _value(file, SECTION, "fullscreen", fullscreen)
+	reduce_motion = _value(file, SECTION, "reduce_motion", reduce_motion)
 	column_right = _value(file, SECTION, "column_right", column_right)
 	column_wide = _value(file, SECTION, "column_wide", column_wide)
 	use_timer = _value(file, PLAYER, "use_timer", use_timer)
@@ -68,6 +71,7 @@ static func write() -> void:
 	file.set_value(SECTION, "speed", speed)
 	file.set_value(SECTION, "tactical", tactical)
 	file.set_value(SECTION, "fullscreen", fullscreen)
+	file.set_value(SECTION, "reduce_motion", reduce_motion)
 	file.set_value(SECTION, "column_right", column_right)
 	file.set_value(SECTION, "column_wide", column_wide)
 	file.set_value(PLAYER, "use_timer", use_timer)

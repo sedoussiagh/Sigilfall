@@ -17,6 +17,8 @@ func setup(screen_size: Vector2, rules: RulesDef) -> void:
 		language_changed.emit())
 	_choice(tr("SETTING_SPEED"), [tr("SETTING_SPEED_0"), tr("SETTING_SPEED_1"), tr("SETTING_SPEED_2")], GameSettings.speed,
 		func(index: int) -> void: GameSettings.speed = index)
+	_choice(tr("SETTING_MOTION"), [tr("SETTING_MOTION_FULL"), tr("SETTING_MOTION_LESS")], int(GameSettings.reduce_motion),
+		func(index: int) -> void: GameSettings.reduce_motion = index == 1)
 	_choice(tr("UI_QUALITY"), [tr("UI_QUALITY_0"), tr("UI_QUALITY_1"), tr("UI_QUALITY_2")], GameSettings.quality,
 		func(index: int) -> void:
 			GameSettings.quality = index as GameSettings.Quality

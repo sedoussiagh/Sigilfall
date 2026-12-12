@@ -221,7 +221,7 @@ Same level of finish as the other classes today.
 - Triangle budget respected, frame rate not lower than before by more than 10%
 
 ### M1-09 Computer opponent: the brain
-P1 · L · After: —
+P2 · L · After: —
 
 Today's test bot plans its own turn but ignores the answer. This one looks at what the enemy can do next, so it fears comets and traps.
 
@@ -418,11 +418,11 @@ P1 · L · After: M0-17
 Every spell must feel like a moment. Fire, comet and chain already have simple versions.
 
 **Steps**
-- [ ] Pyra: 6 effects (bolt, fireball, comet, shield, dash, inferno)
-- [ ] Kael: 6 effects (hammer, bash, chain, iron skin, rush, earthbreaker)
-- [ ] Short freeze and camera shake on strong hits
-- [ ] "Reduce motion" setting: no shake, softer freeze
-- [ ] All effects work with fast animations
+- [x] Pyra: 6 effects (bolt, fireball, comet, shield, dash, inferno)
+- [x] Kael: 6 effects (hammer, bash, chain, iron skin, rush, earthbreaker)
+- [x] Short freeze and camera shake on strong hits
+- [x] "Reduce motion" setting: no shake, softer freeze
+- [x] All effects work with fast animations
 
 **Read:** doc 05 §7, doc 10 §8
 
@@ -431,7 +431,7 @@ Every spell must feel like a moment. Fire, comet and chain already have simple v
 - 60 fps in medium quality at 1080p on an Intel UHD 620
 
 ### M2-07 Placeholder sounds
-P1 · M · After: —
+P2 · M · After: —
 
 The game is silent today. Free sounds are enough to judge the rhythm.
 
@@ -450,8 +450,11 @@ The game is silent today. Free sounds are enough to judge the rhythm.
 ### M2-08 Test by 5 people outside the project
 P1 · M · After: M2-05, M2-06, M2-07, M1-10 · human
 
+Waits for the gameplay work asked on 2026-12-12 (impact, bonus between rounds), so that the opinions are worth more.
+Chosen: people next to the owner and far away, build on GitHub, questions in a message to copy.
+
 **Steps**
-- [ ] Windows build to share
+- [ ] Windows build to share (`tools/export.sh` works; not published)
 - [ ] 5 people play at least 2 matches each, without help
 - [ ] One question at the end: "do you want to play again?"
 
@@ -566,9 +569,9 @@ P1 · L · After: M1-08, M2-05, M1-15
 P1 · L · After: M2-06, M1-04, M1-08, M1-15
 
 **Steps**
-- [ ] Warden: 6 effects (dart, wall, shatter, ward, glide, blizzard)
-- [ ] Shade: 6 effects (dagger, backstab, swap, smoke, step, assassinate)
-- [ ] Freeze, shake, reduce motion and fast animations, as for Pyra and Kael
+- [x] Warden: 6 effects (dart, wall, shatter, ward, glide, blizzard)
+- [x] Shade: 6 effects (dagger, backstab, swap, smoke, step, assassinate)
+- [x] Freeze, shake, reduce motion and fast animations, as for Pyra and Kael
 
 **Read:** doc 05 §7, doc 10 §8
 

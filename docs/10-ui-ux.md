@@ -125,7 +125,7 @@ button, rematch, back to menu. No currency popups, no "come back tomorrow".
 
 - Colorblind modes (deuteranopia, protanopia, tritanopia) — gameplay colors swap; shapes already differ.
 - Text size 100–150%, UI scale 80–130%.
-- Reduce motion: no camera shake, no chromatic aberration, softer hit-stop.
+- Reduce motion (done, in the settings): no camera shake, no close-up on the final blow, shorter stops.
 - Turn timer option in local/AI modes: off / 45 s / 90 s.
 - Full keyboard play; screen-reader-friendly event log (later).
 

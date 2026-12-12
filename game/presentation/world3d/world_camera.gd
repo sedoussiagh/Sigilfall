@@ -8,6 +8,7 @@ const ZOOMS: Array[float] = [1.0, 0.72, 0.5]
 const TURN_TIME: float = 0.35
 const HEAD_ROOM: float = 0.9
 const BASE: float = 0.0
+const CLOSE: float = 0.5
 
 ## Quarter turns from the start angle.
 var turns: int = 0
@@ -23,6 +24,8 @@ var _scale: float = 1.0
 var _focus: Vector3
 var _focus_wanted: Vector3
 var _tween: Tween
+## Near a hero for the final blow: the zoom of the player waits.
+var _close: bool = false
 
 
 func _init() -> void:
@@ -56,11 +59,32 @@ func look(at: Vector3, animated: bool) -> void:
 			_go(animated)
 
 
+func close_up(at: Vector3, duration: float) -> void:
+	_close = true
+	_glide(CLOSE, at, duration)
+
+
+func end_close_up(duration: float) -> void:
+	if _close:
+		_close = false
+		_glide(ZOOMS[zoom], _focus_wanted if zoom > 0 else Vector3.ZERO, duration)
+
+
+func _glide(to_scale: float, focus: Vector3, duration: float) -> void:
+	if _tween != null:
+		_tween.kill()
+	var yaw: float = YAW_START + turns * PI / 2.0
+	_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_method(_step.bind(_yaw, yaw, _scale, to_scale, _focus, focus), 0.0, 1.0, maxf(0.01, duration))
+
+
 func is_moving() -> bool:
 	return _tween != null and _tween.is_running()
 
 
 func _go(animated: bool) -> void:
+	if _close:
+		return
 	if _tween != null:
 		_tween.kill()
 	var yaw: float = YAW_START + turns * PI / 2.0

@@ -10,13 +10,11 @@ const SHARD_LETTER: float = 1.65
 ## Abilities without anything flying to the target.
 const NO_BOLT: Array[StringName] = [
 	&"comet", &"frozen_wall", &"shatter", &"glide", &"blizzard", &"shadow_step", &"shadow_swap"]
-const BLIZZARD: StringName = &"blizzard"
-## Size of its ring, in tiles.
-const BLIZZARD_RING: float = 3.5
 const GLIDE: StringName = &"glide"
 const CUTS: Array[StringName] = [&"backstab", &"assassinate"]
-const SMOKE_BOMB: StringName = &"smoke_bomb"
 const CHAIN: StringName = &"chain_hook"
+## Tiles the camera moves at strength 1.
+const SHAKE: float = 0.2
 const BAR: Vector2 = Vector2(46.0, 6.0)
 
 ## Part of the view not covered by the HUD. Set before adding to the tree; empty = everything.
@@ -25,6 +23,7 @@ var camera: WorldCamera = WorldCamera.new()
 var marks: TileMarks
 var effects: TileEffects
 var objects: TileObjects
+var fx: SpellFx
 
 var _viewport: SubViewport = SubViewport.new()
 var _map: WorldMap
@@ -41,6 +40,8 @@ var _chain: MeshInstance3D
 var _chain_from: int = -1
 var _time: float
 var _animated: bool = false
+var _shake: float = 0.0
+var _shake_length: float = 1.0
 
 
 func _ready() -> void:
@@ -80,7 +81,7 @@ func show_state(state: MatchState) -> void:
 
 func _build(state: MatchState) -> void:
 	if _map != null:
-		for node: Node in [_map, marks, effects, objects, _beam, _bolt, _chain] + _heroes + _ghosts + _shards.values():
+		for node: Node in [_map, marks, effects, objects, fx, _beam, _bolt, _chain] + _heroes + _ghosts + _shards.values():
 			if node != null:
 				node.queue_free()
 		_heroes.clear()
@@ -91,6 +92,7 @@ func _build(state: MatchState) -> void:
 	marks = TileMarks.create(map.size)
 	effects = TileEffects.create(map.size)
 	objects = TileObjects.create(map.size)
+	fx = SpellFx.new()
 	_chain = Toon.instance(Toon.cylinder(0.045, 0.045, 1.0, 6), Toon.material(Color("c9ced8")))
 	_chain.hide()
 	_beam = Toon.instance(Toon.cylinder(0.32, 0.18, 5.0), null)
@@ -101,7 +103,7 @@ func _build(state: MatchState) -> void:
 	_bolt.hide()
 	for unit: UnitState in state.units:
 		_heroes.append(HeroModel.create(unit.class_id, unit.player))
-	for node: Node in [marks, effects, objects, _beam, _bolt, _chain] + _heroes:
+	for node: Node in [marks, effects, objects, fx, _beam, _bolt, _chain] + _heroes:
 		_viewport.add_child(node)
 	camera.setup(map.size, size, free_area)
 
@@ -191,28 +193,50 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 		thrown.tween_interval(duration * 0.6)
 		thrown.tween_callback(func() -> void: _chain_from = player)
 	if MapDef.distance(shown.units[player].pos, target) > 1 and not ability_id in NO_BOLT:
+		var key: StringName = "%s_%s" % [hero.class_id, ability_id]
+		var shape: Array = SpellFx.BOLTS.get(key, [1.0, 0.0, hero.accent()])
 		_bolt.material_override = Toon.flat(hero.accent())
 		_bolt.position = from
+		_bolt.scale = Vector3.ONE * shape[0]
 		var tween: Tween = _bolt.create_tween()
 		tween.tween_interval(duration * 0.6)
 		tween.tween_callback(_bolt.show)
-		tween.tween_property(_bolt, "position", to, duration * 0.35)
+		tween.tween_callback(func() -> void: fx.trail(_bolt, shape[2], shape[0], duration * 0.35))
+		tween.tween_method(_fly.bind(from, to, shape[1]), 0.0, 1.0, duration * 0.35)
 		tween.tween_callback(_bolt.hide)
 
 
 ## What some spells draw on the ground or on their target, when they hit.
 func _show_spell(player: int, ability_id: StringName, target: Vector2i, duration: float) -> void:
 	var here: Vector2i = shown.units[player].pos
-	if ability_id == BLIZZARD:
-		_after(duration * 0.85, objects.wave.bind(Vector2(here), BLIZZARD_RING, TileObjects.FROST, duration * 1.6))
-	elif ability_id == SMOKE_BOMB:
-		_after(duration * 0.85, objects.wave.bind(Vector2(here), 1.9, TileObjects.SMOKE, duration))
-	elif ability_id == GLIDE:
-		var path: Array[Vector2i] = Targeting.slide_tiles(shown, here, target - here)
-		if not path.is_empty():
-			_after(duration, objects.trail.bind(Vector2(here), Vector2(path.back()), duration))
+	var key: StringName = "%s_%s" % [shown.units[player].class_id, ability_id]
+	var path: Array[Vector3] = _path_of(player, ability_id, target)
+	fx.prepare(key, path, _spot(Vector2(target)), duration)
+	_after(duration, fx.hit.bind(key, path, _spot(Vector2(target)), duration))
+	if ability_id == GLIDE:
+		var tiles: Array[Vector2i] = Targeting.slide_tiles(shown, here, target - here)
+		if not tiles.is_empty():
+			_after(duration, objects.trail.bind(Vector2(here), Vector2(tiles.back()), duration))
 	elif ability_id in CUTS:
 		objects.slash(Vector2(target), _heroes[player].accent(), duration * 0.85, duration)
+
+
+## From the hero to the end of the spell: the whole line for Inferno, else the target.
+func _path_of(player: int, ability_id: StringName, target: Vector2i) -> Array[Vector3]:
+	var here: Vector2i = shown.units[player].pos
+	var path: Array[Vector3] = [_spot(Vector2(here))]
+	var hero: ClassDef = classes.get(shown.units[player].class_id)
+	var ability: AbilityDef = hero.ability(ability_id) if hero != null else null
+	if ability != null and ability.has_op("damage_line"):
+		for tile: Vector2i in Targeting.line_tiles(shown, here, target - here, ability.targeting["length"]):
+			path.append(_spot(Vector2(tile)))
+	else:
+		path.append(_spot(Vector2(target)))
+	return path
+
+
+func _fly(weight: float, from: Vector3, to: Vector3, height: float) -> void:
+	_bolt.position = from.lerp(to, weight) + Vector3.UP * sin(weight * PI) * height
 
 
 func _after(delay: float, action: Callable) -> void:
@@ -228,11 +252,47 @@ func end_cast() -> void:
 func begin_strike(tile: Vector2i, duration: float) -> void:
 	if duration > 0.0:
 		effects.fall(tile, duration)
+		_after(duration, fx.comet_lands.bind(_spot(Vector2(tile)), 1.0, duration))
 
 
-func show_hit(player: int, duration: float) -> void:
-	if duration > 0.0:
-		_heroes[player].hit(duration)
+func show_hit(player: int, duration: float, from: Vector2i = NO_TILE, power: float = 0.0) -> void:
+	if duration <= 0.0:
+		return
+	var hero: HeroModel = _heroes[player]
+	var away: Vector3 = Vector3.ZERO if from == NO_TILE else hero.position - _spot(Vector2(from))
+	hero.hit(duration, Vector3(away.x, 0.0, away.z), power)
+	fx.blood(hero.position, power, duration * 1.4)
+
+
+func shake(strength: float, duration: float) -> void:
+	if duration > 0.0 and not GameSettings.reduce_motion:
+		_shake = maxf(_shake, strength)
+		_shake_length = duration
+
+
+## Bars and texts are outside the 3D scene: they go on.
+func hold(still: bool) -> void:
+	_viewport.process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
+
+
+func close_up(player: int, duration: float, slow: float) -> void:
+	fx.slow_down(slow)
+	if duration > 0.0 and not GameSettings.reduce_motion:
+		camera.close_up(_heroes[player].position, duration)
+
+
+func end_close_up(duration: float) -> void:
+	camera.end_close_up(duration)
+
+
+func _shake_camera(delta: float) -> void:
+	if _shake <= 0.0:
+		return
+	_shake = maxf(0.0, _shake - delta / _shake_length)
+	var reach: float = SHAKE * _shake * _shake
+	camera.h_offset = sin(_time * 71.0) * reach
+	camera.v_offset = cos(_time * 93.0) * reach
+	queue_redraw()
 
 
 func begin_death(player: int, duration: float) -> void:
@@ -307,6 +367,7 @@ func _process(delta: float) -> void:
 		_shards[tile].rotation.y = _time * 1.5
 		_shards[tile].position.y = 0.75 + sin(_time * 2.0 + tile.x) * 0.07
 	_hold_chain()
+	_shake_camera(delta)
 	if camera.is_moving() and shown != null:
 		_reveal()
 		queue_redraw()

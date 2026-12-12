@@ -218,6 +218,7 @@ func _open_board() -> void:
 		flat.size = hud.board_rect().size
 		flat.isometric = options.view == MatchOptions.View.ISOMETRIC
 		board = flat
+	board.classes = controller.engine.data.classes
 	add_child(board)
 	move_child(board, 0)
 	player.board = board
