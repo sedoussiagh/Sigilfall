@@ -13,7 +13,7 @@ and its commit says `Closes #5`. This file stays the reference for what a task m
 
 ## Foundation
 
-- [ ] **M0-01 Project.** Godot project in `game/`, folders from 07 §3, GUT addon, one passing test, untyped-declaration warning on, GitHub Actions running the tests.
+- [x] **M0-01 Project.** Godot project in `game/`, folders from 07 §3, GUT addon, one passing test, untyped-declaration warning on, GitHub Actions running the tests.
   - Read: 07 §2–3, §10–11
   - Accept: `tools/test.sh` prints a pass; CI is green.
 - [ ] **M0-02 Data loading.** `core/data/`: `ClassDef`, `AbilityDef`, `MapDef`, `RulesDef`, `ShardDef` + loaders. `Data` autoload.
