@@ -48,13 +48,13 @@ static func supports(def: ClassDef) -> bool:
 func run() -> void:
 	if ability.crit > 0:
 		critical = state.rng.chance(ability.crit + caster.boost(&"crit"))
-	var hits_wall: bool = ability.targeting_type() in ["unit", "tile"] and state.board.walls.has(target)
+	var hits_object: bool = ability.targeting_type() in ["unit", "tile"] and target in state.board.breakables()
 	for effect: Dictionary in ability.effects:
 		if caster.hp <= 0:
 			return
-		if hits_wall and effect["op"] in ENEMY_OPS:
+		if hits_object and effect["op"] in ENEMY_OPS:
 			if effect["op"] == "damage":
-				_damage_wall(_with_bonuses(_draw(effect["amount"])))
+				Scenery.strike(state, rules, caster.player, target, _with_bonuses(_draw(effect["amount"])), caster.pos, events)
 			continue
 		if enemy.hp <= 0 and effect["op"] in ENEMY_OPS:
 			continue
@@ -84,8 +84,16 @@ func _op_damage_line(effect: Dictionary) -> void:
 		for tile: Vector2i in tiles:
 			if state.board.walls.has(tile):
 				_remove_wall(tile)
+	var objects: Array[Vector2i] = tiles.filter(state.board.is_solid)
+	if not enemy.pos in tiles and objects.is_empty():
+		return
+	var amount: int = _with_bonuses(_draw(effect["amount"]))
 	if enemy.pos in tiles:
-		_hit(_draw(effect["amount"]))
+		Combat.deal(state, caster, enemy, amount, ability.id, events, true, critical)
+	for tile: Vector2i in objects:
+		if state.has_dead_unit():
+			return
+		Scenery.strike(state, rules, caster.player, tile, amount, caster.pos, events)
 
 
 func _op_shield(effect: Dictionary) -> void:
@@ -151,6 +159,7 @@ func _op_teleport(effect: Dictionary) -> void:
 	var from: Vector2i = caster.pos
 	caster.pos = target
 	events.append(GameEvent.new(&"UnitTeleported", {"player": caster.player, "from": from, "to": target}))
+	Scenery.leave(state, from, events)
 	_place_shadow(from, effect["leave_shadow"] + caster.boost(&"shadow_turns"))
 	shards.enter(state, caster, events)
 
@@ -160,6 +169,7 @@ func _op_swap_shadow(_effect: Dictionary) -> void:
 	var from: Vector2i = caster.pos
 	caster.pos = caster.shadow
 	events.append(GameEvent.new(&"UnitTeleported", {"player": caster.player, "from": from, "to": caster.pos}))
+	Scenery.leave(state, from, events)
 	_place_shadow(from, caster.shadow_timer)
 	shards.enter(state, caster, events)
 
@@ -202,6 +212,7 @@ func _dash_to(tile: Vector2i) -> Vector2i:
 	var from: Vector2i = caster.pos
 	caster.pos = tile
 	events.append(GameEvent.new(&"UnitMoved", {"player": caster.player, "from": from, "path": [tile], "dash": true}))
+	Scenery.leave(state, from, events)
 	return from
 
 
@@ -210,14 +221,6 @@ func _place_shadow(tile: Vector2i, timer: int) -> void:
 	caster.shadow = tile
 	caster.shadow_timer = timer
 	events.append(GameEvent.new(&"ShadowPlaced", {"player": caster.player, "tile": tile, "timer": timer}))
-
-
-func _damage_wall(amount: int) -> void:
-	var wall: Dictionary = state.board.walls[target]
-	wall["hp"] = maxi(0, wall["hp"] - amount)
-	events.append(GameEvent.new(&"WallDamaged", {"tile": target, "amount": amount, "hp": wall["hp"]}))
-	if wall["hp"] == 0:
-		_remove_wall(target)
 
 
 func _remove_wall(tile: Vector2i) -> void:

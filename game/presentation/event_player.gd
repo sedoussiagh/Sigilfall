@@ -40,6 +40,10 @@ const CLOSE_OUT: float = 0.5
 const SOFT: Array[StringName] = [&"fire", &"burn"]
 const BANNER: float = 1.4
 const FALL: float = 0.3
+## A barrel blows up, a pillar comes down, a slab goes.
+const EXPLOSION: float = 0.28
+const TOPPLE: float = 0.45
+const CRUMBLE: float = 0.3
 
 var board: BoardDisplay
 var banner: Label
@@ -120,6 +124,30 @@ func _show(event: GameEvent) -> void:
 			board.shown.board.walls.erase(data["tile"])
 			board.refresh()
 			await _wait(HIT * 0.5)
+		&"BarrelExploded":
+			board.shown.board.props.erase(data["tile"])
+			board.begin_explosion(data["tile"], EXPLOSION * time_scale)
+			board.shake(0.8, SHAKE_TIME * time_scale)
+			board.refresh()
+			await _wait(EXPLOSION * 0.5)
+		&"PillarDamaged":
+			board.shown.board.props[data["tile"]]["hp"] = data["hp"]
+			board.float_text_at(data["tile"], "-%d" % data["amount"], Palette.TEXT, FLOAT * time_scale)
+			board.refresh()
+			await _wait(HIT)
+		&"PillarFell":
+			board.begin_fall(data["tile"], data["direction"], data["tiles"], TOPPLE * time_scale)
+			await _wait(TOPPLE)
+			board.shown.board.props.erase(data["tile"])
+			board.shake(0.9, SHAKE_TIME * time_scale)
+			board.refresh()
+		&"SlabFell":
+			board.shown.board.props.erase(data["tile"])
+			board.shown.board.holes[data["tile"]] = true
+			board.shown.board.fire.erase(data["tile"])
+			board.begin_crumble(data["tile"], CRUMBLE * time_scale)
+			board.refresh()
+			await _wait(CRUMBLE * 0.5)
 		&"UnitFrozen":
 			unit.chill = 0
 			unit.root = 1
@@ -220,7 +248,7 @@ func _blow(unit: UnitState, data: Dictionary) -> void:
 	var last: bool = unit.hp <= 0
 	var power: float = minf(data["amount"] / HARD, 1.0) + (CRITICAL_POWER if critical else 0.0)
 	var from: Vector2i = BoardDisplay.NO_TILE
-	if _caster >= 0 and _caster != unit.player and data["source"] != &"strike":
+	if _caster >= 0 and _caster != unit.player and not data["source"] in [&"strike", &"explosion", &"pillar"]:
 		from = board.shown.units[_caster].pos
 	board.show_hit(unit.player, HIT * time_scale / (SLOW if last else 1.0), from, power)
 	if last:

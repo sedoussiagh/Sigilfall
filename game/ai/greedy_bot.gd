@@ -19,6 +19,8 @@ const CHILL: int = 5
 const ROOT: int = 12
 const SHADOW: int = 5
 const SMOKE: int = 12
+## A barrel next to where it stops is a gift for the enemy.
+const BARREL: int = 6
 ## Landing tiles tried for a teleport.
 const MAX_TELEPORTS: int = 6
 ## Bonuses it likes best first. The others follow in the order of the offer.
@@ -158,6 +160,9 @@ func _place(state: MatchState, me: int, tile: Vector2i) -> int:
 		score -= HP * Combat.fire_damage(engine.rules, state.units[me]) / 10
 	if state.board.shards.has(tile):
 		score += STACK
+	for prop: Vector2i in state.board.props:
+		if state.board.is_barrel(prop) and Vector2(prop).distance_to(tile) < 1.5:
+			score -= BARREL
 	for shard: Vector2i in state.board.shards:
 		score -= MapDef.distance(tile, shard)
 	if not state.board.beam.is_empty():

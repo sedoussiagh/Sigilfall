@@ -3,6 +3,10 @@ extends RefCounted
 ## Turns events into lines for the log.
 
 
+## What hurts without being a spell.
+const SOURCES: Dictionary[StringName, String] = {
+	&"fire": "LOG_FIRE", &"strike": "LOG_COMET", &"explosion": "LOG_EXPLOSION", &"pillar": "LOG_PILLAR"}
+
 ## Chosen names of the two players. Empty = "Player 1".
 static var names: Array[String] = ["", ""]
 
@@ -59,8 +63,8 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			var text: String = translate("LOG_DAMAGE") % [who, data["amount"]]
 			if data["critical"]:
 				text += translate("LOG_CRITICAL")
-			if data["source"] in [&"fire", &"strike"]:
-				text += translate("LOG_FIRE" if data["source"] == &"fire" else "LOG_COMET")
+			if SOURCES.has(data["source"]):
+				text += translate(SOURCES[data["source"]])
 			if data["smoke"] > 0:
 				text += translate("LOG_SMOKE") % data["smoke"]
 			return text + (translate("LOG_ABSORBED") % data["absorbed"] if data["absorbed"] > 0 else "")
@@ -82,6 +86,14 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			return translate("LOG_WALL_BROKEN")
 		&"WallShattered":
 			return translate("LOG_WALL_SHATTERED") % who
+		&"BarrelExploded":
+			return translate("LOG_BARREL")
+		&"PillarDamaged":
+			return translate("LOG_PILLAR_DAMAGE") % [data["amount"], data["hp"]]
+		&"PillarFell":
+			return translate("LOG_PILLAR_FELL")
+		&"SlabFell":
+			return translate("LOG_SLAB")
 		&"ShadowPlaced":
 			return translate("LOG_SHADOW") % who
 		&"ShadowFaded":

@@ -34,10 +34,13 @@ static func place(tile: Vector2, size: Vector2i) -> Vector3:
 ## Obstacles between the camera and one of these points become see-through.
 func reveal(points: Array[Vector3], camera: Vector3) -> void:
 	for tile: Vector2i in _obstacles:
-		var corner: Vector3 = place(tile, map.size) - Vector3(0.5, 0.0, 0.5)
-		var bounds: AABB = AABB(corner, Vector3(1.0, OBSTACLE_HEIGHT, 1.0))
-		var hides: bool = points.any(func(at: Vector3) -> bool: return bounds.intersects_segment(at, camera) != null)
-		Toon.fade(_obstacles[tile], SEE_THROUGH if hides else 1.0)
+		Toon.fade(_obstacles[tile], SEE_THROUGH if hides(tile, map.size, OBSTACLE_HEIGHT, points, camera) else 1.0)
+
+
+## True if something this high on the tile is between the camera and one of these points.
+static func hides(tile: Vector2i, size: Vector2i, height: float, points: Array[Vector3], camera: Vector3) -> bool:
+	var bounds: AABB = AABB(place(tile, size) - Vector3(0.5, 0.0, 0.5), Vector3(1.0, height, 1.0))
+	return points.any(func(at: Vector3) -> bool: return bounds.intersects_segment(at, camera) != null)
 
 
 ## 0 = normal light, 1 = dark world: only what shines stays bright.
@@ -48,6 +51,11 @@ func dim(weight: float) -> void:
 
 func _build() -> void:
 	pass
+
+
+## A chasm, or a slab that will leave one.
+func _is_hole(tile: Vector2i) -> bool:
+	return map.at(tile) == MapDef.CHASM or map.props.get(tile, {}).get("kind", "") == MapDef.SLAB
 
 
 func _add_obstacle(tile: Vector2i, node: MeshInstance3D) -> void:

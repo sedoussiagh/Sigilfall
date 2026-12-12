@@ -5,6 +5,10 @@ extends RefCounted
 var map: MapDef
 ## tile -> {"hp", "owner", "timer"}
 var walls: Dictionary[Vector2i, Dictionary] = {}
+## tile -> {"kind", "hp"}: what is left of the barrels, pillars and slabs of the map.
+var props: Dictionary[Vector2i, Dictionary] = {}
+## Slabs that fell: chasms until the end of the round.
+var holes: Dictionary[Vector2i, bool] = {}
 ## tile -> {"owner", "timer", "reduction"}: how much less the owner is hurt inside.
 var smoke: Dictionary[Vector2i, Dictionary] = {}
 ## tile -> {"owner", "timer"}
@@ -21,16 +25,50 @@ var first_type_given: bool
 static func create(layout: MapDef) -> BoardState:
 	var board: BoardState = BoardState.new()
 	board.map = layout
+	board.props = layout.props.duplicate(true)
 	return board
 
 
 func is_walkable(tile: Vector2i) -> bool:
-	return map.is_floor(tile) and not walls.has(tile)
+	return map.is_floor(tile) and not walls.has(tile) and not holes.has(tile) and not is_solid(tile)
+
+
+func is_chasm(tile: Vector2i) -> bool:
+	return map.at(tile) == MapDef.CHASM or holes.has(tile)
+
+
+func is_barrel(tile: Vector2i) -> bool:
+	return _kind(tile) == MapDef.BARREL
+
+
+func is_pillar(tile: Vector2i) -> bool:
+	return _kind(tile) == MapDef.PILLAR
+
+
+func is_slab(tile: Vector2i) -> bool:
+	return _kind(tile) == MapDef.SLAB
+
+
+## Barrel or pillar: blocks movement, and attacks can target it.
+func is_solid(tile: Vector2i) -> bool:
+	return is_barrel(tile) or is_pillar(tile)
+
+
+## What attacks can target besides the enemy, by y, then x.
+func breakables() -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = sorted(walls)
+	tiles.append_array(sorted(props).filter(is_solid))
+	return tiles
+
+
+func _kind(tile: Vector2i) -> String:
+	return props[tile]["kind"] if props.has(tile) else ""
 
 
 func is_opaque(tile: Vector2i) -> bool:
 	var tile_char: String = map.at(tile)
-	return tile_char == MapDef.WALL or tile_char == MapDef.GRASS or walls.has(tile) or smoke.has(tile)
+	return tile_char == MapDef.WALL or tile_char == MapDef.GRASS or walls.has(tile) or smoke.has(tile) \
+		or is_pillar(tile)
 
 
 ## Something happens to a unit that enters this tile.
@@ -65,6 +103,8 @@ func tick(player: int) -> Array[Vector2i]:
 func duplicate_state() -> BoardState:
 	var copy: BoardState = BoardState.create(map)
 	copy.walls = walls.duplicate(true)
+	copy.props = props.duplicate(true)
+	copy.holes = holes.duplicate()
 	copy.smoke = smoke.duplicate(true)
 	copy.fire = fire.duplicate(true)
 	copy.strikes = strikes.duplicate(true)
@@ -77,6 +117,7 @@ func duplicate_state() -> BoardState:
 func to_dict() -> Dictionary:
 	return {
 		"map": String(map.id), "walls": _layer_to_list(walls), "smoke": _layer_to_list(smoke),
+		"props": _layer_to_list(props), "holes": sorted(holes).map(func(tile: Vector2i) -> Array: return [tile.x, tile.y]),
 		"fire": _layer_to_list(fire), "strikes": strikes.map(_strike_to_list),
 		"shards": _layer_to_list(shards), "first_type_given": first_type_given,
 		"beam": [] if beam.is_empty() else [beam["pos"].x, beam["pos"].y, String(beam["type"])],
@@ -107,6 +148,11 @@ static func from_dict(source: Dictionary, layout: MapDef) -> BoardState:
 	var board: BoardState = BoardState.create(layout)
 	for entry: Array in source["walls"]:
 		board.walls[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
+	board.props.clear()
+	for entry: Array in source.get("props", []):
+		board.props[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
+	for entry: Array in source.get("holes", []):
+		board.holes[Vector2i(entry[0], entry[1])] = true
 	for entry: Array in source["smoke"]:
 		board.smoke[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
 	for entry: Array in source["fire"]:

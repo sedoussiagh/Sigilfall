@@ -406,20 +406,13 @@ P1 · L · After: M1-19
 
 Asked on 2026-12-12: a board that changes during the round. Numbers are placeholders.
 
-**Proposed rulings**
-- Barrel: blocks movement, not sight. Any damage, or a hero pushed into it, makes it explode: 40 damage to everyone within 1 tile, diagonals
-  included, and fire on its tile. A barrel reached by the explosion explodes too.
-- Cracked pillar: blocks movement and sight, 40 HP. Destroyed, it falls away from the attacker: 50 damage to a hero on the 2 tiles in that direction. Its tile is then free.
-- Cracked slab: becomes a chasm when a hero leaves it.
-- Attacks that target an enemy or a tile can target a barrel or a pillar. This damage hits everyone and is never critical.
-- Everything is back at the start of each round, placed with the symmetry of the map. Slabs that fall never cut the map in two.
-- Sunken Temple: 2 pillars, 2 barrels. Frozen Pass: 4 slabs (thin ice), 2 pillars. Ashen Ruins: 4 barrels, 2 slabs.
+Rulings: doc 15 §15. Frozen Pass got a floor tile on each side of its center, so that the thin ice makes a shortcut.
 
 **Steps**
-- [ ] Rulings in doc 15, numbers in data, the three maps
-- [ ] Preview before the click: who is hit, which way the pillar falls
-- [ ] Models, also in tactical mode
-- [ ] The computer knows about them
+- [x] Rulings in doc 15, numbers in data, the three maps
+- [x] Preview before the click: who is hit, which way the pillar falls
+- [x] Models, also in tactical mode
+- [x] The computer knows about them
 
 **Read:** doc 15 §2–6, doc 03 §5–7
 

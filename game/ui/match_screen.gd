@@ -421,6 +421,7 @@ func _refresh_highlights() -> void:
 		elif Input.is_key_pressed(KEY_ALT):
 			marks.threat = controller.engine.threat_tiles(state, 1 - state.active_player)
 		elif selected == &"":
+			_mark_scenery(marks, state)
 			_mark_moves(marks, state)
 		else:
 			_mark_ability(marks, state)
@@ -441,6 +442,8 @@ func _mark_moves(marks: BoardHighlights, state: MatchState) -> void:
 	if marks.reachable.has(tile):
 		marks.path = _typed_path(marks.reachable[tile])
 		marks.labels[tile] = str(state.move_left - marks.path.size())
+		if state.board.is_slab(tile):
+			marks.labels[tile] += " · " + tr("UI_SLAB")
 		# Shows the damage of the fire on the way.
 		_mark_preview(marks, state, Command.move(state.active_player, marks.path))
 		for step: Vector2i in marks.path:
@@ -449,6 +452,19 @@ func _mark_moves(marks: BoardHighlights, state: MatchState) -> void:
 	var here: Vector2i = state.active_unit().pos
 	if state.board.shards.has(here):
 		marks.labels[here] = tr("UI_COLLECT_HINT")
+
+
+## What the barrel, pillar or slab under the mouse does.
+func _mark_scenery(marks: BoardHighlights, state: MatchState) -> void:
+	var tile: Vector2i = board.hovered
+	var rules: RulesDef = controller.engine.rules
+	if state.board.is_barrel(tile):
+		marks.area = state.board.strike_tiles(tile, rules.barrel_radius)
+		marks.labels[tile] = tr("UI_BARREL") % rules.barrel_damage
+	elif state.board.is_pillar(tile):
+		marks.labels[tile] = tr("UI_PILLAR") % [state.board.props[tile]["hp"], rules.pillar_damage]
+	elif state.board.is_slab(tile) and state.unit_at(tile) == null:
+		marks.labels[tile] = tr("UI_SLAB")
 
 
 func _mark_ability(marks: BoardHighlights, state: MatchState) -> void:
@@ -511,12 +527,23 @@ func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> v
 			&"UnitTeleported":
 				marks.ghost = event.data["to"]
 				marks.ghost_player = event.data["player"]
-			&"WallDamaged":
-				marks.labels[event.data["tile"]] = "-%s" % _wall_damage(low, high)
+			&"WallDamaged", &"PillarDamaged":
+				if event.data["tile"] == cmd.target:
+					marks.labels[cmd.target] = "-%s" % _object_damage(low, high)
 			&"UnitMoved":
 				if event.data["dash"]:
 					marks.ghost = event.data["path"].back()
 					marks.ghost_player = event.data["player"]
+	# What the decor may do, at worst.
+	for event: GameEvent in high:
+		match event.type:
+			&"BarrelExploded":
+				marks.area.append_array(state.board.strike_tiles(event.data["tile"], controller.engine.rules.barrel_radius))
+			&"PillarFell":
+				marks.area.append_array(event.data["tiles"])
+			&"SlabFell":
+				marks.area.append(event.data["tile"])
+	marks.area = _without_twins(marks.area)
 	for index: int in 2:
 		var least: int = _damage_in(low, index)
 		var most: int = maxi(least, _damage_in(high, index))
@@ -529,11 +556,18 @@ func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> v
 			marks.labels[state.units[index].pos] = "-%s%s" % [EventText.numbers(least, most), suffix]
 
 
-func _wall_damage(low: Array[GameEvent], high: Array[GameEvent]) -> String:
+static func _without_twins(tiles: Array[Vector2i]) -> Array[Vector2i]:
+	var seen: Dictionary[Vector2i, bool] = {}
+	for tile: Vector2i in tiles:
+		seen[tile] = true
+	return seen.keys()
+
+
+func _object_damage(low: Array[GameEvent], high: Array[GameEvent]) -> String:
 	var limits: Array[int] = []
 	for events: Array[GameEvent] in [low, high]:
 		for event: GameEvent in events:
-			if event.type == &"WallDamaged":
+			if event.type in [&"WallDamaged", &"PillarDamaged"]:
 				limits.append(event.data["amount"])
 	return EventText.numbers(limits[0], limits[1])
 

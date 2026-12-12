@@ -3,7 +3,7 @@ extends RefCounted
 ## Which tiles an ability can target. Docs/15 section 4.
 ##
 ## What Command.target means: `unit` and `enemy_within`: the enemy's tile. `self`: the caster's tile.
-## `unit` and `tile` can also be a Frozen Wall. `tile`: any tile to hit. `line_tile`: the landing tile. `direction`: the tile next to the caster in that direction.
+## `unit` and `tile` can also be a Frozen Wall, a barrel or a pillar. `tile`: any tile to hit. `line_tile`: the landing tile. `direction`: the tile next to the caster in that direction.
 ## `free_tile`: the landing tile. `own_shadow`: its tile. `own_wall`: the wall. `tile_pair`: one of the two tiles, the other is
 ## Command.second.
 
@@ -18,7 +18,7 @@ static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDe
 		"unit":
 			if _reaches(state, unit, enemy.pos, ability) and not _hidden_in_grass(state, unit, enemy):
 				targets.append(enemy.pos)
-			for tile: Vector2i in BoardState.sorted(state.board.walls):
+			for tile: Vector2i in state.board.breakables():
 				if _reaches(state, unit, tile, ability):
 					targets.append(tile)
 		"tile":
@@ -135,7 +135,7 @@ static func _line_landings(state: MatchState, unit: UnitState, ability: AbilityD
 
 
 static func _can_cross(state: MatchState, tile: Vector2i, crosses: Array) -> bool:
-	if state.board.map.at(tile) == MapDef.CHASM:
+	if state.board.is_chasm(tile):
 		return "chasm" in crosses
 	return state.board.is_walkable(tile) and "unit" in crosses
 
@@ -146,7 +146,7 @@ static func _can_hold_wall(state: MatchState, unit: UnitState, ability: AbilityD
 
 
 static func _can_be_hit(state: MatchState, tile: Vector2i) -> bool:
-	return state.board.is_walkable(tile) or state.board.walls.has(tile)
+	return state.board.is_walkable(tile) or state.board.walls.has(tile) or state.board.is_solid(tile)
 
 
 static func _reaches(state: MatchState, unit: UnitState, tile: Vector2i, ability: AbilityDef) -> bool:

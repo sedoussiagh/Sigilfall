@@ -106,6 +106,21 @@ func begin_strike(_tile: Vector2i, _duration: float) -> void:
 	pass
 
 
+## A barrel is gone.
+func begin_explosion(_tile: Vector2i, _duration: float) -> void:
+	pass
+
+
+## A pillar tips over, on these tiles. It lands after `duration`.
+func begin_fall(_tile: Vector2i, _direction: Vector2i, _tiles: Array[Vector2i], _duration: float) -> void:
+	pass
+
+
+## A slab falls into the hole.
+func begin_crumble(_tile: Vector2i, _duration: float) -> void:
+	pass
+
+
 ## The unit falls. It fades afterwards, through `unit_alpha`.
 func begin_death(_player: int, _duration: float) -> void:
 	pass
@@ -170,6 +185,13 @@ func _draw_name(player: int, at: Vector2) -> void:
 func _draw_wall_state(tile: Vector2i, at: Vector2) -> void:
 	_text(at, str(shown.board.walls[tile]["hp"]), 15, Palette.SHIELD.lightened(0.5))
 	_dots(at + Vector2(0, 12), shown.board.walls[tile]["timer"], Palette.PLAYERS[shown.board.walls[tile]["owner"]])
+
+
+## HP of a pillar, once it has been hit.
+func _draw_pillar_state(tile: Vector2i, at: Vector2) -> void:
+	var hp: int = shown.board.props[tile]["hp"] if shown.board.is_pillar(tile) else 0
+	if hp > 0 and hp < shown.board.map.props.get(tile, {}).get("hp", 0):
+		_text(at, str(hp), 15, Palette.TEXT)
 
 
 ## Turns left of the shadows and of the smoke.

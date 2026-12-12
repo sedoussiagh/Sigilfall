@@ -122,16 +122,18 @@ static func _shove(state: MatchState, shards: ShardSystem, attacker: UnitState, 
 	var hit: String = ""
 	for i: int in tiles:
 		var next: Vector2i = target.pos + direction
-		if state.board.map.at(next) == MapDef.CHASM:
+		if state.board.is_chasm(next):
 			hit = "chasm"
 			break
 		if not state.is_free(next):
 			hit = "collision"
 			break
+		var left: Vector2i = target.pos
 		target.pos = next
-		if state.board.is_special(next):
+		if state.board.is_special(next) or state.board.is_slab(left):
 			events.append(GameEvent.new(&"UnitPushed", {"player": target.player, "from": from, "to": next, "collided": false}))
 			from = next
+			Scenery.leave(state, left, events)
 			shards.enter(state, target, events)
 			if target.hp <= 0:
 				return
@@ -141,3 +143,5 @@ static func _shove(state: MatchState, shards: ShardSystem, attacker: UnitState, 
 		deal(state, attacker, target, shards.data.rules.chasm_push_damage, &"chasm", events)
 	elif hit == "collision":
 		deal(state, attacker, target, collision_damage, &"collision", events)
+		if state.board.is_barrel(target.pos + direction) and not state.has_dead_unit():
+			Scenery.explode(state, shards.data.rules, attacker.player, target.pos + direction, events)

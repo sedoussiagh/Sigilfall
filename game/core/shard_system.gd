@@ -70,7 +70,7 @@ func _create_beam(state: MatchState, events: Array[GameEvent]) -> void:
 ## Where the next beam may appear, by y, then x.
 func landing_tiles(state: MatchState) -> Array[Vector2i]:
 	return state.board.map.all_tiles().filter(func(tile: Vector2i) -> bool:
-		return state.board.is_walkable(tile) and not state.board.shards.has(tile) and state.units.all(
+		return state.board.is_walkable(tile) and not state.board.is_slab(tile) and not state.board.shards.has(tile) and state.units.all(
 			func(unit: UnitState) -> bool: return MapDef.distance(unit.pos, tile) >= data.rules.shard_distance_to_units))
 
 

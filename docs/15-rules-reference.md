@@ -30,14 +30,14 @@ A cooldown of 2 means: used on your turn *t*, usable again on your turn *t+2*. T
 
 ## 2. Movement
 
-- 4 directions, 1 point per tile. `#`, `~`, Frozen Walls and the enemy block. Grass, smoke and shards don't.
+- 4 directions, 1 point per tile. `#`, `~`, Frozen Walls, barrels, cracked pillars (§15) and the enemy block. Grass, smoke and shards don't.
 - Entering a tile with a shard takes it (§10), and the walk goes on. Each burning tile entered hurts (§8); if the unit dies, it stops there.
 - The path offered to the player crosses as little fire as the steps left allow, then is as short as possible.
 - `MoveCommand.path` excludes the start tile. Each step must be adjacent to the previous one.
 
 ## 3. Line of sight
 
-Opaque tiles: `#`, tall grass, Frozen Wall, smoke. Start and target tiles are never tested. Units don't block.
+Opaque tiles: `#`, tall grass, Frozen Wall, smoke, cracked pillar. Start and target tiles are never tested. Units don't block.
 
 ```
 los(a, b):
@@ -59,8 +59,8 @@ It is symmetric: `los(a, b) == los(b, a)` for every pair. Test values are in §1
 
 | Type | Legal target |
 |------|--------------|
-| `unit` | The enemy, or a Frozen Wall tile, at Manhattan distance in `range`, with LoS if `los`, in the same row or column if `line` |
-| `tile` | Any walkable or Frozen Wall tile in `range`, with LoS if `los`, with or without a unit. Damage only hits the enemy or the wall on it |
+| `unit` | The enemy, or a Frozen Wall, barrel or pillar tile, at Manhattan distance in `range`, with LoS if `los`, in the same row or column if `line` |
+| `tile` | Any walkable, Frozen Wall, barrel or pillar tile in `range`, with LoS if `los`, with or without a unit. Damage only hits the enemy or the object on it |
 | `self` | No target |
 | `line_tile` | Free tile in a cardinal line within `range`. Every tile before it must be free floor, or be listed in `crosses` |
 | `direction` | One of 4 directions; affects the next `length` tiles, through everything. For a slide: a direction whose first tile is free |
@@ -70,7 +70,7 @@ It is symmetric: `los(a, b) == los(b, a)` for every pair. Test values are in §1
 | `own_wall` | One of the caster's Frozen Wall tiles within `range`, no LoS needed |
 | `own_shadow` | The caster's shadow, at any distance, if its tile is free |
 
-- *Free tile* = floor, grass, smoke, or spawn, with no unit and no wall.
+- *Free tile* = floor, grass, smoke, or spawn, with no unit, wall, barrel or pillar. A fallen slab is a chasm.
 - **Tall grass:** a unit standing in it can be targeted by `unit` abilities only from distance 1. `tile`, `direction` and `enemy_within` ignore grass.
 - Min range counts: Pyra can't use Fire Bolt or Fireball at distance 1.
 - In a command, the target tile is: the enemy (`unit`, `enemy_within`), the caster (`self`), the landing tile (`line_tile`),
@@ -90,9 +90,9 @@ For each `damage` / `damage_line` op of an ability:
 
 - **Critical hit:** drawn once per cast, at the start, for any ability with a `crit` chance, even if it ends up hitting nothing. It counts for all
   the damage the ability draws, not for bonuses, stacks, Power, collision or chasm.
-- **Not drawn, never critical:** fire, collision, chasm, Ember Shield reflect, shields, heals, Sigil Burn.
+- **Not drawn, never critical:** fire, collision, chasm, explosion, falling pillar, Ember Shield reflect, shields, heals, Sigil Burn.
 - **Previews** show the lowest and highest damage without a critical hit, "KO!" if the lowest kills and "KO?" if the highest or a critical hit would. They never use the real draw. Bots count the middle of the range.
-- **No stacks and no Power** on: fire, comets, collision, chasm, Ember Shield reflect. Steps 4–5 still apply.
+- **No stacks and no Power** on: fire, comets, collision, chasm, explosion, falling pillar, Ember Shield reflect. Steps 4–5 still apply.
 - With several damaging abilities in a turn, stacks count on each; Power only on the first.
 - Conditional bonuses are checked when the op runs: Fire Bolt looks at the fire under the enemy at that moment.
 - **Frozen Wall target** (`unit` and `tile`, whoever raised the wall): it loses `amount` (critical included) + stacks × 10 + Power HP. Nothing else applies to it: no conditional or next basic bonus (kept),
@@ -103,8 +103,8 @@ For each `damage` / `damage_line` op of an ability:
 ## 6. Push and pull
 
 - Direction: from attacker to target on the axis with the larger difference; if equal, the x axis.
-- Tile by tile. Blocked by `#`, wall, map edge → stop, apply `collision_damage` once (even if the first step is blocked).
-- Next tile is `~` → stop on the current tile, apply 30 chasm damage. This is not a collision.
+- Tile by tile. Blocked by `#`, wall, barrel, pillar, map edge → stop, apply `collision_damage` once (even if the first step is blocked).
+- Next tile is `~` or a fallen slab → stop on the current tile, apply 30 chasm damage. This is not a collision.
 - A shard on a tile entered is taken by the target, and each burning tile entered hurts at once (§8). If the target dies, it stops there.
 - **Pull** (Chain Hook): same rules toward the attacker, until the tile next to it. Reaching the attacker is not a collision.
 
@@ -124,7 +124,7 @@ For each `damage` / `damage_line` op of an ability:
 
 - **Shield:** one at a time. A new one replaces the old one (amount, timer and break effect) only if its amount is ≥ the current amount. Timer = 2, so it covers exactly 2 enemy turns.
 - **Ember Shield:** when an attack brings it to 0 and Pyra survives, the attacker takes 40 damage if at distance 1 at that moment. Expiring doesn't trigger it.
-  "Attack" = any damage from an enemy ability, its push damage included. Fire and comets are not attacks. A reflect never triggers another reflect.
+  "Attack" = any damage from an enemy ability, its push damage included. Fire, comets, explosions and falling pillars are not attacks. A reflect never triggers another reflect.
   If it eliminates the attacker, the rest of the ability is cancelled.
 - **Iron Skin:** when an attack brings it to 0 and Kael survives, his next basic attack deals +30. Same definition of "attack". The bonus doesn't add up.
 - **Fire:** on walkable tiles only (not obstacles, chasms or Frozen Walls). 20 damage to **any** unit, its owner included, when it enters
@@ -165,7 +165,7 @@ Shard step, at the start of the **second player's** turn:
 1. If a beam is waiting, its shard lands (Greater if round-turn ≥ 9).
 2. If round-turn is 1, 4, 7, 10…, create a beam: draw the tile, then the type.
 
-- The tile is drawn among all walkable tiles without shard or Frozen Wall, at Manhattan distance 3 or more from both units. If there is none, skip the beam.
+- The tile is drawn among all walkable tiles without shard, Frozen Wall or cracked slab, at Manhattan distance 3 or more from both units. If there is none, skip the beam.
 - 2 shards on the board after step 1 → no beam this time.
 - A unit may come on the tile after the beam: the shard still lands.
 - The first type is always Power, without an RNG roll. Others: weighted draw from `shards.json`.
@@ -238,6 +238,7 @@ All on `game/data/maps/graybox_01.map.json`, coordinates `(x, y)`.
 - Reset between rounds: everything except the score, the bonuses (§14) and the RNG state.
 - **Spawns:** at the start of each round, both heroes stand on the middle tile of their list of spawns (by y, then x). The second player
   keeps it or picks another of their spawns, then the first player does. The tile is final once the player is ready; until then, the enemy sees the default one.
+- Barrels, pillars and slabs are back at the start of each round (§15).
 - The round ends at the first unit at HP ≤ 0. Damage is applied one hit at a time, so both can't die together.
 - Timers live outside `core/`: on timeout, `MatchController` sends `EndTurnCommand`.
 
@@ -269,3 +270,26 @@ After every round except the last, each player takes one bonus out of three and 
 | Biting Cold | Ice Dart gives 2 Chill. Walls still take none |
 | Lasting Shadow | Shadow Step leaves a shadow with timer 3 |
 | Dense Smoke | −30 instead of −20 in their own smoke |
+
+## 15. Living scenery
+
+Placed by the map file (doc 03 §7), numbers in `rules.json`. "Player" below is the one whose command, or comet, started it all.
+
+**Barrel** — blocks movement, not sight.
+- It explodes when an attack or a comet hits it, whatever the damage, and when a unit is pushed or pulled into it: after the collision damage, if the unit is still alive. Fire next to it does nothing.
+- Order: the barrel disappears; **40 damage** to every unit within 1 tile, diagonals included, through obstacles, the player's enemy first; its tile burns, as a fire of the player;
+  then each object within 1 tile (by y, then x) takes 40 damage: barrels explode, pillars and Frozen Walls lose HP. Each reaction ends before the next object.
+
+**Cracked pillar** — blocks movement and sight, **40 HP**.
+- Attacks and comets hurt it like a Frozen Wall (§5). A unit pushed against it doesn't.
+- At 0 it falls away from what hit it (caster, barrel, center of the comet, other pillar), on the axis of §6. Center of the comet on the pillar: away from the player.
+- It covers **2 tiles**, or fewer if a `#` or the edge stops it. **50 damage** to every unit on them, the player's enemy first, then to each object on them, the nearest first. Its tile is free afterwards.
+
+**Cracked slab** — a floor tile. When a unit leaves it, in any way, it becomes a chasm until the end of the round; its fire goes out.
+- A path can't come back on a slab it has left. Flying over it or being stopped on it does nothing.
+- A shadow left on a fallen slab stays, but its tile isn't free: no Shadow Swap.
+
+**All of them**
+- Attacks that target the enemy's tile or a tile can target a barrel or a pillar: only their damage counts on it, then their effects on the ground and on the caster. Inferno hits those in its line, after the enemy. Abilities "within" a distance (§4) only see the enemy.
+- The player can be hurt by what they start. As soon as a unit is eliminated, the rest of the reaction is cancelled.
+- A comet hits the units first, then the objects in its tiles: its center, then by y, then x. A fire lit then covers 1 enemy turn only, since the fires of its owner count down just after (§1).

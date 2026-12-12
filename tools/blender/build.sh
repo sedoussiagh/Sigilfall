@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuilds 3D models from their script. Usage: tools/blender/build.sh <temple|frost|ash|heroes> [preview.png]
+# Rebuilds 3D models from their script. Usage: tools/blender/build.sh <temple|frost|ash|living|heroes> [preview.png]
 # Needs Blender (BLENDER = path to the executable if it isn't found).
 set -euo pipefail
 cd "$(dirname "$0")/../.."

@@ -5,6 +5,7 @@ extends RefCounted
 const KEYS: Array[String] = [
 	"eliminations_to_win", "ap_per_turn", "ap_saved_max", "loser_bonus_ap", "max_sigil_stacks", "sigil_stack_damage",
 	"shield_duration_enemy_turns", "critical_damage_pct", "chill_to_root", "chasm_push_damage", "fire_damage", "fire_duration_enemy_turns",
+	"barrel_damage", "barrel_radius", "pillar_hp", "pillar_damage", "pillar_length",
 	"first_shard_round_turn",
 	"shard_interval_round_turns", "greater_shard_from_round_turn", "max_shards_on_board",
 	"shard_distance_to_units",
@@ -28,6 +29,13 @@ var chill_to_root: int
 var chasm_push_damage: int
 var fire_damage: int
 var fire_duration_enemy_turns: int
+var barrel_damage: int
+## Tiles around the barrel, diagonals included.
+var barrel_radius: int
+var pillar_hp: int
+var pillar_damage: int
+## Tiles a pillar covers when it falls.
+var pillar_length: int
 var first_shard_round_turn: int
 var shard_interval_round_turns: int
 var greater_shard_from_round_turn: int

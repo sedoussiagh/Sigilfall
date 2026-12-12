@@ -109,7 +109,7 @@ damage_to_hp = max(0, damage - shield)   # shield absorbs first
 `graybox_01`. Open, pillars, central chasm ring around the center. Teaches LoS and pushes.
 
 ### Frozen Pass
-`frozen_pass`. Two corridors split by a frozen lake (water = chasm tiles), tall-grass flanks. The center is an island reached by a narrow causeway from each corridor. Rewards Warden walls and Shade ambushes.
+`frozen_pass`. Two corridors split by a frozen lake (water = chasm tiles), tall-grass flanks. The center is an island reached by a narrow causeway from each corridor; on each side, two slabs of thin ice give a shortcut that works once. Rewards Warden walls and Shade ambushes.
 
 ### Ashen Ruins
 `ashen_ruins`. Tight corners, many obstacles, short sightlines. Kael and Shade shine, Pyra must play the edges.
@@ -143,15 +143,28 @@ Maps are plain text in `game/data/maps/<id>.map.json` so they can be edited by h
     "........#........",
     "..#...........#.."
   ],
+  "props": { "barrel": [[5, 8], [11, 4]], "pillar": [[9, 2], [7, 10]] },
   "decor_seed": 1234
 }
 ```
 
 - One string per row, one character per tile (IDs from §2).
 - The loader validates: size (both dimensions odd), exactly one `C` on the middle tile, 3–5 spawns per side, spawn distance (11–14), symmetry, connectivity (every walkable tile reachable).
+- `props`: tiles of the barrels, cracked pillars and cracked slabs (`barrel`, `pillar`, `slab`; rules in [15](15-rules-reference.md) §15). The loader checks that they are on plain floor, symmetrical,
+  and that the map stays connected with every slab fallen and every barrel and pillar standing.
 - `theme`: `temple`, `frost` or `ash`. For now it only changes the colors of the temple pieces in 3D (own pieces: M3) — gameplay never depends on it.
 - The example above is illustrative; real layouts are designed in the graybox.
 
-## 8. Elevation (post-launch)
+## 8. Living scenery
+
+| Object | Numbers | Temple | Frozen Pass | Ashen Ruins |
+|--------|---------|--------|-------------|-------------|
+| Barrel | 40 damage within 1 tile, then fire | 2 | – | 4 |
+| Cracked pillar | 40 HP, 50 damage on 2 tiles | 2 | 2 | – |
+| Cracked slab | chasm once left | – | 4 | 2 |
+
+On Frozen Pass, the slabs are thin ice: a shortcut across the lake, for one crossing on each side.
+
+## 9. Elevation (post-launch)
 
 2–3 height tiers: +1 range when shooting down, high ground blocks LoS from below. Not in launch scope.

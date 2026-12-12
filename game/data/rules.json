@@ -1,5 +1,5 @@
 {
-  "rules_version": "0.9.0",
+  "rules_version": "0.10.0",
   "eliminations_to_win": 2,
   "ap_per_turn": 6,
   "ap_saved_max": 2,
@@ -12,6 +12,11 @@
   "chasm_push_damage": 30,
   "fire_damage": 20,
   "fire_duration_enemy_turns": 2,
+  "barrel_damage": 40,
+  "barrel_radius": 1,
+  "pillar_hp": 40,
+  "pillar_damage": 50,
+  "pillar_length": 2,
   "first_shard_round_turn": 2,
   "shard_interval_round_turns": 3,
   "greater_shard_from_round_turn": 9,

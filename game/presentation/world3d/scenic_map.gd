@@ -106,7 +106,7 @@ func _build_floor() -> void:
 	for tile: Vector2i in map.all_tiles():
 		var at: Vector3 = place(tile, map.size)
 		var floor_piece: StringName = _pick_plain()
-		match map.at(tile):
+		match MapDef.CHASM if _is_hole(tile) else map.at(tile):
 			MapDef.CHASM:
 				if _colors.has("lake"):
 					_add_shore(spots, colors, tile)
@@ -141,7 +141,7 @@ func _add_shore(spots: Dictionary[StringName, Array], colors: Dictionary[StringN
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 	for side: int in 4:
-		if map.at(tile + SIDES[side]) != MapDef.CHASM:
+		if not _is_hole(tile + SIDES[side]):
 			_put(spots, colors, &"shore_01" if _random.randf() < 0.5 else &"shore_02", at, side * PI / 2.0)
 	if _random.randf() < 0.45:
 		_put(spots, colors, &"floe", at + Vector3.UP * LAKE_LEVEL, _quarter())

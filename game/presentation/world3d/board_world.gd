@@ -28,6 +28,7 @@ var camera: WorldCamera = WorldCamera.new()
 var marks: TileMarks
 var effects: TileEffects
 var objects: TileObjects
+var props: TileProps
 var fx: SpellFx
 
 var _viewport: SubViewport = SubViewport.new()
@@ -97,7 +98,7 @@ func show_state(state: MatchState) -> void:
 
 func _build(state: MatchState) -> void:
 	if _map != null:
-		for node: Node in [_map, marks, effects, objects, fx, _beam, _bolt, _chain] + _heroes + _ghosts + _shards.values():
+		for node: Node in [_map, marks, effects, objects, props, fx, _beam, _bolt, _chain] + _heroes + _ghosts + _shards.values():
 			if node != null:
 				node.queue_free()
 		_heroes.clear()
@@ -108,6 +109,7 @@ func _build(state: MatchState) -> void:
 	marks = TileMarks.create(map.size)
 	effects = TileEffects.create(map.size)
 	objects = TileObjects.create(map.size)
+	props = TileProps.create(map)
 	fx = SpellFx.new()
 	_chain = Toon.instance(Toon.cylinder(0.045, 0.045, 1.0, 6), Toon.material(Color("c9ced8")))
 	_chain.hide()
@@ -120,7 +122,7 @@ func _build(state: MatchState) -> void:
 	_bolt.hide()
 	for unit: UnitState in state.units:
 		_heroes.append(HeroModel.create(unit.class_id, unit.player))
-	for node: Node in [marks, effects, objects, fx, _beam, _bolt, _chain] + _heroes:
+	for node: Node in [marks, effects, objects, props, fx, _beam, _bolt, _chain] + _heroes:
 		_viewport.add_child(node)
 	camera.setup(map.size, size, free_area)
 	camera.zoom = 0 if GameSettings.reduce_motion else WorldCamera.DUEL
@@ -166,6 +168,8 @@ func refresh() -> void:
 	effects.update(shown.board)
 	objects.instant = not _animated
 	objects.update(shown)
+	props.instant = not _animated
+	props.update(shown.board)
 	_place_ghost()
 	_place_shards()
 	if shown.active_unit().is_placed():
@@ -349,6 +353,24 @@ func begin_strike(tile: Vector2i, duration: float) -> void:
 		_after(duration, fx.comet_lands.bind(_spot(Vector2(tile)), 1.0, duration))
 
 
+func begin_explosion(tile: Vector2i, duration: float) -> void:
+	if duration > 0.0:
+		fx.barrel_blows(_spot(Vector2(tile)), duration)
+
+
+func begin_fall(tile: Vector2i, direction: Vector2i, tiles: Array[Vector2i], duration: float) -> void:
+	if duration <= 0.0:
+		return
+	props.topple(tile, direction, duration)
+	for hit: Vector2i in tiles:
+		_after(duration * 0.95, fx.rubble.bind(_spot(Vector2(hit)), duration))
+
+
+func begin_crumble(tile: Vector2i, duration: float) -> void:
+	if duration > 0.0:
+		fx.crumble(_spot(Vector2(tile)), duration)
+
+
 func show_hit(player: int, duration: float, from: Vector2i = NO_TILE, power: float = 0.0) -> void:
 	if duration <= 0.0:
 		return
@@ -453,6 +475,7 @@ func _reveal() -> void:
 		if shown.units[player].is_placed():
 			points.append(_heroes[player].position + Vector3.UP * 0.3)
 	_map.reveal(points, camera.position)
+	props.reveal(points, camera.position)
 
 
 func _process(delta: float) -> void:
@@ -503,6 +526,8 @@ func _draw() -> void:
 		_text(_pixel(_spot(Vector2(strike["pos"])) + Vector3.UP * 0.3), "-%d" % strike["amount"], 17, Palette.DANGER.lightened(0.3))
 	for tile: Vector2i in shown.board.walls:
 		_draw_wall_state(tile, _pixel(_spot(Vector2(tile)) + Vector3.UP * (TileObjects.WALL_HEIGHT + 0.25)))
+	for tile: Vector2i in shown.board.props:
+		_draw_pillar_state(tile, _pixel(_spot(Vector2(tile)) + Vector3.UP * (TileProps.PILLAR_HEIGHT + 0.2)))
 	_draw_turns_left()
 	_draw_title()
 	for player: int in 2:
@@ -511,7 +536,8 @@ func _draw() -> void:
 			_draw_name(player, _above(unit_tiles[player]) - Vector2(0, 15))
 	for tile: Vector2i in highlights.labels:
 		var empty: bool = shown.unit_at(tile) == null
-		var anchor: Vector2 = _pixel(_spot(Vector2(tile)) + Vector3.UP * 0.35) if empty else _above(Vector2(tile)) - Vector2(0, 34)
+		var height: float = 0.35 + TileProps.HEIGHTS.get(shown.board.props.get(tile, {}).get("kind", ""), 0.0)
+		var anchor: Vector2 = _pixel(_spot(Vector2(tile)) + Vector3.UP * height) if empty else _above(Vector2(tile)) - Vector2(0, 34)
 		_text(anchor, highlights.labels[tile], 17, Palette.TEXT)
 
 

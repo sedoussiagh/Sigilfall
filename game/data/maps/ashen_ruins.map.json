@@ -1,7 +1,7 @@
 {
   "id": "ashen_ruins",
   "name": "Ashen Ruins",
-  "version": 1,
+  "version": 2,
   "size": [17, 13],
   "theme": "ash",
   "symmetry": "point",
@@ -20,5 +20,6 @@
     ".#...#.....#...#.",
     "...#....#....#..."
   ],
+  "props": { "barrel": [[6, 9], [10, 3], [8, 2], [8, 10]], "slab": [[6, 6], [10, 6]] },
   "decor_seed": 3301
 }

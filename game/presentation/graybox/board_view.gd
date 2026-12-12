@@ -130,12 +130,15 @@ func _draw_slab() -> void:
 func _draw_ground(tile: Vector2i) -> void:
 	var outline: PackedVector2Array = projection.tile_outline(tile, GAP)
 	var tile_char: String = shown.board.map.at(tile)
-	if tile_char == MapDef.CHASM:
+	if shown.board.is_chasm(tile):
 		draw_colored_polygon(projection.tile_outline(tile, 0.0), Palette.CHASM)
 		_draw_chasm_sides(tile)
 		return
 	var color: Color = Palette.FLOOR_A if (tile.x + tile.y) % 2 == 0 else Palette.FLOOR_B
 	draw_colored_polygon(outline, Palette.GRASS if tile_char == MapDef.GRASS else color)
+	if shown.board.is_slab(tile):
+		draw_line(outline[0], outline[2], Palette.CHASM, LINE_WIDTH)
+		draw_line(outline[1].lerp(outline[2], 0.3), outline[3], Palette.CHASM, LINE_WIDTH)
 
 
 ## The two far sides of the hole, where the floor stops.
@@ -147,7 +150,7 @@ func _draw_chasm_sides(tile: Vector2i) -> void:
 	var sides: Array[Array] = [
 		[tile + Vector2i.UP, outline[0], outline[1], 0.5], [tile + Vector2i.LEFT, outline[3], outline[0], 0.3]]
 	for side: Array in sides:
-		if shown.board.map.at(side[0]) == MapDef.CHASM:
+		if shown.board.is_chasm(side[0]):
 			continue
 		var face: PackedVector2Array = [side[1], side[2], side[2] + down, side[1] + down]
 		for part: PackedVector2Array in Geometry2D.intersect_polygons(face, outline):
@@ -202,6 +205,11 @@ func _draw_tile_objects(tile: Vector2i) -> void:
 			_volume(projection.tile_outline(tile, 0.06), OBSTACLE_HEIGHT, Palette.OBSTACLE)
 		MapDef.GRASS:
 			_draw_grass(tile)
+	if shown.board.is_barrel(tile):
+		_volume(projection.tile_outline(tile, 0.25), OBSTACLE_HEIGHT * 0.8, Palette.DANGER)
+	elif shown.board.is_pillar(tile):
+		_volume(projection.tile_outline(tile, 0.2), WALL_HEIGHT, Palette.OBSTACLE.lightened(0.3))
+		_draw_pillar_state(tile, center_of(tile) + projection.up(WALL_HEIGHT))
 	if shown.board.walls.has(tile):
 		_volume(projection.tile_outline(tile, 0.08), WALL_HEIGHT, Palette.ICE)
 	if shown.board.fire.has(tile):

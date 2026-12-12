@@ -136,6 +136,30 @@ func comet_lands(at: Vector3, radius: float, duration: float) -> void:
 	burst(at, SOOT, Bit.PUFF, 2.0, 16, duration * 4.5)
 
 
+func barrel_blows(at: Vector3, duration: float) -> void:
+	flash(at + Vector3.UP * 0.3, YOLK, 2.6, duration * 1.5)
+	light_up(at, EMBER, 6.0, duration * 3.0)
+	ring(at, YOLK, 2.0, duration * 1.6)
+	stain(at, SOOT, 1.7, duration * 12.0)
+	burst(at + Vector3.UP * 0.4, EMBER, Bit.FLAME, 2.2, 26, duration * 2.6)
+	burst(at + Vector3.UP * 0.4, YOLK, Bit.SPARK, 2.6, 28, duration * 3.0)
+	burst(at + Vector3.UP * 0.3, Color("6b2a1e"), Bit.SHARD, 1.7, 14, duration * 3.4)
+	burst(at + Vector3.UP * 0.5, SOOT, Bit.PUFF, 1.8, 14, duration * 4.5)
+
+
+## Stones and dust where a pillar lands.
+func rubble(at: Vector3, duration: float) -> void:
+	ring(at, DUST, 1.1, duration)
+	cracks(at, STONE, 0.7, duration * 5.0)
+	burst(at + Vector3.UP * 0.2, STONE, Bit.SHARD, 1.2, 12, duration * 1.8)
+	burst(at + Vector3.UP * 0.2, DUST, Bit.PUFF, 1.4, 10, duration * 2.6)
+
+
+func crumble(at: Vector3, duration: float) -> void:
+	burst(at, STONE, Bit.SHARD, 0.7, 8, duration * 1.8)
+	burst(at, DUST, Bit.PUFF, 0.9, 6, duration * 2.2)
+
+
 ## Small burst where a hero gets hurt, whatever the cause.
 func blood(at: Vector3, power: float, duration: float) -> void:
 	burst(at + Vector3.UP * CHEST, BLOOD, Bit.SPARK, 0.6 + power * 0.7, 5 + roundi(power * 14.0), duration)

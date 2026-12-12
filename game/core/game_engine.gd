@@ -144,10 +144,12 @@ func _validate_path(state: MatchState, cmd: Command) -> String:
 	if cmd.path.is_empty() or cmd.path.size() > state.move_left:
 		return "bad_path_length"
 	var previous: Vector2i = state.active_unit().pos
+	var left: Array[Vector2i] = []
 	for tile: Vector2i in cmd.path:
 		if MapDef.distance(previous, tile) != 1 or not state.board.is_walkable(tile) \
-				or tile == state.enemy_of(cmd.player).pos:
+				or tile == state.enemy_of(cmd.player).pos or (tile in left and state.board.is_slab(tile)):
 			return "bad_path"
+		left.append(previous)
 		previous = tile
 	return OK
 
@@ -176,14 +178,16 @@ func _move(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
 	var from: Vector2i = unit.pos
 	var walked: Array[Vector2i] = []
 	for tile: Vector2i in cmd.path:
+		var left: Vector2i = unit.pos
 		unit.pos = tile
 		state.move_left -= 1
 		walked.append(tile)
-		if tile != cmd.path.back() and not state.board.is_special(tile):
+		if tile != cmd.path.back() and not state.board.is_special(tile) and not state.board.is_slab(left):
 			continue
 		events.append(GameEvent.new(&"UnitMoved", {"player": cmd.player, "from": from, "path": walked, "dash": false}))
 		from = tile
 		walked = []
+		Scenery.leave(state, left, events)
 		shards.enter(state, unit, events)
 		if unit.hp <= 0:
 			_end_round(state, events)
@@ -282,6 +286,9 @@ func _land_strikes(state: MatchState, unit: UnitState, events: Array[GameEvent])
 		for target: UnitState in [state.enemy_of(unit.player), unit]:
 			if target.pos in tiles and not state.has_dead_unit():
 				Combat.deal(state, unit, target, strike["amount"], &"strike", events, false)
+		for tile: Vector2i in tiles:
+			if state.board.is_solid(tile) and not state.has_dead_unit():
+				Scenery.strike(state, rules, unit.player, tile, strike["amount"], strike["pos"], events)
 
 
 func _burn(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:

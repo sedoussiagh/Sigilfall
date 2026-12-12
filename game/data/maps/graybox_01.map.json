@@ -1,7 +1,7 @@
 {
   "id": "graybox_01",
   "name": "Graybox 01",
-  "version": 2,
+  "version": 3,
   "size": [17, 13],
   "theme": "temple",
   "symmetry": "point",
@@ -20,5 +20,6 @@
     "........#........",
     "..#...........#.."
   ],
+  "props": { "barrel": [[5, 8], [11, 4]], "pillar": [[9, 2], [7, 10]] },
   "decor_seed": 1234
 }

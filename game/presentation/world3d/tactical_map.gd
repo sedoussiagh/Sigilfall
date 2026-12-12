@@ -20,7 +20,7 @@ func _build() -> void:
 	for tile: Vector2i in map.all_tiles():
 		var at: Vector3 = place(tile, map.size)
 		var flat: Transform3D = Transform3D(Basis.IDENTITY, at + Vector3.UP * 0.006)
-		match map.at(tile):
+		match MapDef.CHASM if _is_hole(tile) else map.at(tile):
 			MapDef.CHASM:
 				holes.append(flat)
 				continue

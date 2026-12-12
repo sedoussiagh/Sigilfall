@@ -82,6 +82,7 @@ Boot → Launch screen
 | AoE / line | Red fill on affected tiles |
 | Fire | Flames and orange tile |
 | Ice wall | Crystals, HP left, one dot per turn left in the color of its owner; cracked once hit |
+| Barrel, pillar, slab | Under the mouse: what it does, and the tiles of the explosion in red. While aiming or walking: every tile an explosion, a falling pillar or a slab would touch, in red |
 | Aiming a wall | The first click chooses a tile, the second its neighbor; cancel goes back one step |
 | Smoke, shadow | Violet smoke on its tiles; dark see-through copy of Shade. One dot per turn left |
 | Comet waiting | Red frame on its 9 tiles, its damage, the comet in the sky |

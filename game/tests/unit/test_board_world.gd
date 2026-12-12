@@ -96,6 +96,19 @@ func test_walls_smoke_and_shadow_are_shown() -> void:
 	assert_false(board.objects.shadow_of(0).visible)
 
 
+func test_barrels_pillars_and_slabs_are_shown() -> void:
+	var map: MapDef = Fixture.data().maps[&"graybox_01"]
+	assert_eq([board.props.count(MapDef.BARREL), board.props.count(MapDef.PILLAR)], [2, 2])
+	var tile: Vector2i = board.shown.board.props.keys().filter(board.shown.board.is_barrel)[0]
+	board.shown.board.props.erase(tile)
+	board.refresh()
+	assert_eq(board.props.count(MapDef.BARREL), 1)
+	board.show_state(Fixture.duel([&"pyra", &"kael"], Vector2i(7, 6), Vector2i(9, 6), map))
+	assert_eq(board.props.count(MapDef.BARREL), 2, "back in the next round")
+	board.show_state(Fixture.duel([&"pyra", &"kael"], Vector2i(7, 6), Vector2i(8, 6), Fixture.data().maps[&"frozen_pass"]))
+	assert_eq([board.props.count(MapDef.BARREL), board.props.count(MapDef.SLAB)], [0, 4])
+
+
 func test_fire_and_comets_are_shown() -> void:
 	var world: BoardWorld = BoardWorld.new()
 	world.size = Vector2(1280, 720)
