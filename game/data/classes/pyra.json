@@ -1,0 +1,20 @@
+{
+  "id": "pyra", "name": "Pyra", "hp": 18, "move": 4,
+  "abilities": [
+    { "id": "basic", "kind": "action", "cooldown": 0,
+      "targeting": { "type": "unit", "range": [2, 5], "los": true },
+      "effects": [ { "op": "damage", "amount": 3 } ] },
+    { "id": "fireball", "kind": "action", "cooldown": 2,
+      "targeting": { "type": "unit", "range": [2, 5], "los": true },
+      "effects": [ { "op": "damage", "amount": 5 } ] },
+    { "id": "ember_shield", "kind": "action", "cooldown": 4,
+      "targeting": { "type": "self" },
+      "effects": [ { "op": "shield", "amount": 3, "on_break_damage_adjacent": 2 } ] },
+    { "id": "flame_dash", "kind": "swift", "cooldown": 3,
+      "targeting": { "type": "line_tile", "range": [1, 3], "crosses": ["unit", "chasm"] },
+      "effects": [ { "op": "dash_to_target", "damage_crossed": 1 } ] },
+    { "id": "inferno", "kind": "ultimate",
+      "targeting": { "type": "direction", "length": 5 },
+      "effects": [ { "op": "damage_line", "amount": 6, "destroy_walls": true } ] }
+  ]
+}

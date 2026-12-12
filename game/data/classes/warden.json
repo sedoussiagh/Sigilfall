@@ -1,0 +1,20 @@
+{
+  "id": "warden", "name": "Warden", "hp": 20, "move": 4,
+  "abilities": [
+    { "id": "basic", "kind": "action", "cooldown": 0,
+      "targeting": { "type": "unit", "range": [1, 3], "los": true },
+      "effects": [ { "op": "damage", "amount": 3 } ] },
+    { "id": "ice_shard", "kind": "action", "cooldown": 2,
+      "targeting": { "type": "unit", "range": [1, 4], "los": true },
+      "effects": [ { "op": "damage", "amount": 4 }, { "op": "apply_status", "status": "slow", "amount": 2 } ] },
+    { "id": "frozen_wall", "kind": "action", "cooldown": 3,
+      "targeting": { "type": "tile_pair", "range": [1, 3] },
+      "effects": [ { "op": "raise_wall", "hp": 3, "duration": 3 } ] },
+    { "id": "glide", "kind": "swift", "cooldown": 3,
+      "targeting": { "type": "self" },
+      "effects": [ { "op": "gain_move", "amount": 2, "ignore_slow": true } ] },
+    { "id": "blizzard", "kind": "ultimate",
+      "targeting": { "type": "enemy_within", "range": [1, 3] },
+      "effects": [ { "op": "damage", "amount": 5 }, { "op": "apply_status", "status": "root", "amount": 1 } ] }
+  ]
+}

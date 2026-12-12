@@ -1,0 +1,10 @@
+{
+  "first_type": "power",
+  "types": [
+    { "id": "power", "weight": 25, "effect": { "op": "apply_status", "status": "power", "amount": 2, "greater_amount": 4 } },
+    { "id": "haste", "weight": 20, "effect": { "op": "apply_status", "status": "haste", "amount": 3, "greater_amount": 5 } },
+    { "id": "charge", "weight": 20, "effect": { "op": "ult_charge", "amount": 2, "greater_amount": 4 } },
+    { "id": "ward", "weight": 20, "effect": { "op": "shield", "amount": 3, "greater_amount": 6 } },
+    { "id": "mend", "weight": 15, "effect": { "op": "heal", "amount": 3, "greater_amount": 6 } }
+  ]
+}

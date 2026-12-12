@@ -1,0 +1,17 @@
+{
+  "rules_version": "0.4.0",
+  "eliminations_to_win": 2,
+  "ult_threshold": 6,
+  "loser_bonus_ult_charge": 2,
+  "max_sigil_stacks": 3,
+  "shield_duration_enemy_turns": 2,
+  "chasm_push_damage": 3,
+  "first_shard_round_turn": 2,
+  "shard_interval_round_turns": 3,
+  "greater_shard_from_round_turn": 9,
+  "max_shards_on_board": 2,
+  "sigil_burn_from_round_turn": 13,
+  "spawn_distance": [11, 14],
+  "turn_seconds": 30,
+  "reserve_seconds_per_round": 60
+}

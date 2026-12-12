@@ -1,0 +1,5 @@
+{
+  "aggressive":   { "damage": 15, "kill": 1000, "shard": 20, "stack": 30, "threat": 5,  "hp_risk": 200 },
+  "shard_hunter": { "damage": 10, "kill": 1000, "shard": 50, "stack": 60, "threat": 8,  "hp_risk": 300 },
+  "cautious":     { "damage": 10, "kill": 1000, "shard": 30, "stack": 30, "threat": 15, "hp_risk": 600 }
+}

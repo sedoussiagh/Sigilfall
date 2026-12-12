@@ -1,0 +1,20 @@
+{
+  "id": "shade", "name": "Shade", "hp": 16, "move": 5,
+  "abilities": [
+    { "id": "basic", "kind": "action", "cooldown": 0,
+      "targeting": { "type": "unit", "range": [1, 1], "los": true },
+      "effects": [ { "op": "damage", "amount": 3 } ] },
+    { "id": "backstab", "kind": "action", "cooldown": 2,
+      "targeting": { "type": "unit", "range": [1, 1], "los": true },
+      "effects": [ { "op": "damage", "amount": 4, "bonus_if_swift_used": 2 } ] },
+    { "id": "smoke_bomb", "kind": "action", "cooldown": 4,
+      "targeting": { "type": "self" },
+      "effects": [ { "op": "create_smoke", "radius": 1, "duration": 2, "owner_damage_reduction": 1 } ] },
+    { "id": "shadow_step", "kind": "swift", "cooldown": 2,
+      "targeting": { "type": "free_tile", "range": [1, 3] },
+      "effects": [ { "op": "teleport" } ] },
+    { "id": "assassinate", "kind": "ultimate",
+      "targeting": { "type": "unit", "range": [1, 1], "los": true },
+      "effects": [ { "op": "damage", "amount": 6, "execute_amount": 10, "execute_below_pct": 50 } ] }
+  ]
+}
