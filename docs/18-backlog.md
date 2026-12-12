@@ -531,7 +531,7 @@ Message to send and table of answers: `docs/playtests/M2.md`.
 Chosen: people next to the owner and far away, build on GitHub, questions in a message to copy.
 
 **Steps**
-- [x] Windows build to share, published: v0.1.0-alpha.1
+- [x] Windows build to share, published: v0.1.0-alpha.2
 - [ ] 5 people play at least 2 matches each, without help
 - [ ] One question at the end: "do you want to play again?"
 

@@ -8,6 +8,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+## [game 0.1.0-alpha.2] — 2026-12-12
+
 ### Added
 - **Smoother game** (M2-20): the same picture for less work, and a 3D picture that shrinks a little by itself when the graphics chip is too hot to follow.
 - **Hero choice redesigned** (M2-19): a row of eight places (four heroes to come), styles and spells with their icons, and a scene that takes the color of the hero.

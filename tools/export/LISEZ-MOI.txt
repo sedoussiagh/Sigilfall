@@ -6,7 +6,7 @@ POUR JOUER
 2. Double-clique sur Sigilfall.exe. Rien à installer.
 3. Windows peut afficher "Windows a protégé votre ordinateur", car le jeu n'est pas signé.
    Si tu fais confiance à la personne qui t'a envoyé le jeu : "Informations complémentaires", puis "Exécuter quand même".
-4. Choisis un héros, écris un pseudo, clique sur "Jouer".
+4. Choisis un héros et un de ses deux styles, écris un pseudo, clique sur "Jouer".
 
 Le bouton "Comment jouer" explique les règles. Pendant le combat, la touche H montre les commandes.
 
@@ -18,7 +18,7 @@ Vous pouvez être dans deux maisons différentes, avec internet.
 Si la connexion coupe, la partie s'arrête : recréez-en une.
 
 BON À SAVOIR
-- C'est une version d'essai : il n'y a pas de son et les apparences sont provisoires.
+- C'est une version d'essai : il n'y a pas de son, et les forces des héros ne sont pas encore équilibrées.
 - Contre l'ordinateur, rien ne sort de ton PC. Contre un ami, ton pseudo, ton héros et tes coups passent par un service de Cloudflare,
   qui ne les garde pas.
 - Pour l'enlever, supprime le dossier.
@@ -29,4 +29,4 @@ SIGILFALL: test version (English)
 Extract the whole folder, then double-click Sigilfall.exe. Windows may warn you because the game is not signed.
 Language: "Réglages" / "Settings" on the first screen.
 With a friend anywhere: one creates the match and sends the code, the other types it. Same version for both.
-No sound yet, placeholder looks. Against a friend, your name, hero and moves go through a Cloudflare service that keeps nothing.
+No sound yet, and the heroes are not balanced yet. Against a friend, your name, hero and moves go through a Cloudflare service that keeps nothing.
