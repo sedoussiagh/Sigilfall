@@ -16,4 +16,6 @@ description: Conventions for Sigilfall views, HUD and input. Use when working in
 
 Read only when needed: layout `docs/10-ui-ux.md` §3–5; from M2, `docs/05-art-style-guide.md` and `docs/06-asset-pipeline.md`.
 
-Check the result: run the scene, look for errors in the output, and say what you could not see yourself.
+Check the result with the `godot` MCP server: `run_project`, wait about 15 seconds (the first start is slow), `get_debug_output`,
+then always `stop_project`. If it is not connected, run
+`"$GODOT" --path game` from Bash with a time limit. Fix every error in the output, and say what you could not see yourself.

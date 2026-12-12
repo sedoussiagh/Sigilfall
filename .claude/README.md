@@ -16,7 +16,11 @@ A Claude Code setup that builds Sigilfall task by task. Open Claude Code in the 
 - `skills/`: knowledge loaded only when needed
 
 ## Before the first task
-Install Godot 4.7, then set `GODOT` to its console executable (`Godot_v4.7-stable_win64_console.exe` or similar).
+1. Install Godot 4.7 and set the `GODOT` user variable to its console executable.
+2. Install Node.js LTS: the `godot` MCP server in `../.mcp.json` needs it.
+3. Restart Claude Code and approve the `godot` server when asked.
+
+The MCP server runs the game and reads its errors. Tests don't use it: `tools/test.sh` is shorter and cheaper.
 
 ## Keeping it cheap
 - **One task per session**, then `/clear`. Long conversations cost more at every message.
