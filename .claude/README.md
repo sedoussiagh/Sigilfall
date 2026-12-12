@@ -22,6 +22,14 @@ A Claude Code setup that builds Sigilfall task by task. Open Claude Code in the 
 
 The MCP server runs the game and reads its errors. Tests don't use it: `tools/test.sh` is shorter and cheaper.
 
+## Blender (from milestone M2)
+The `blender` server in `../.mcp.json` lets Claude build and export models in an open Blender.
+- Needs [uv](https://docs.astral.sh/uv/) and the "MCP for Blender" add-on, with its server started in Blender.
+- Server and add-on versions go together: 2.3.1 is pinned. Update both at the same time.
+- Telemetry is off and safe mode is on (scripts are checked before they run).
+- Save your `.blend` first: scripts change the open scene. Keep the add-on on `localhost`, it has no password.
+- Ask for it in the main conversation: `sigilfall-dev` has no Blender tools, which keeps coding sessions cheap.
+
 ## Keeping it cheap
 - **One task per session**, then `/clear`. Long conversations cost more at every message.
 - The agent uses **Sonnet**. Change `model:` to `opus` only for a task that failed twice or a design decision.

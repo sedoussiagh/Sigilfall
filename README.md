@@ -54,6 +54,7 @@ Decisions are recorded in [`docs/decisions/`](docs/decisions/). How the docs are
 | [Blender](https://www.blender.org/download/) | **5.3** or **5.2 LTS** | Modeling, rigging, animation |
 | [Git](https://git-scm.com/) + [Git LFS](https://git-lfs.com/) | latest | Version control (LFS for binary assets) |
 | [Node.js](https://nodejs.org/) LTS | optional | Runs the Godot MCP server used by the AI agent |
+| [uv](https://docs.astral.sh/uv/) | optional, from M2 | Runs the Blender MCP server used by the AI agent |
 | Java 17+ | optional | Balance simulator in `tools/balance/` |
 | [Claude Code](https://claude.com/claude-code) | optional | Runs the `sigilfall-dev` agent in `.claude/` |
 

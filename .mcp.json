@@ -4,6 +4,16 @@
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@coding-solo/godot-mcp@0.1.1"],
       "env": { "GODOT_PATH": "${GODOT}" }
+    },
+    "blender": {
+      "command": "cmd",
+      "args": ["/c", "uvx", "mcp-for-blender==2.3.1"],
+      "env": {
+        "DISABLE_TELEMETRY": "true",
+        "BLENDER_MCP_SAFE_MODE": "1",
+        "UV_PYTHON_INSTALL_DIR": "${USERPROFILE}/.local/share/uv/python",
+        "UV_CACHE_DIR": "${USERPROFILE}/.local/share/uv/cache"
+      }
     }
   }
 }
