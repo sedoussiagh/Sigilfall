@@ -19,6 +19,8 @@ static func create(id: StringName, silhouette: bool = false) -> HeroFigure:
 	figure.hero = id
 	var body: Node3D = CharacterAssembler.build(id)
 	figure.add_child(body)
+	# CharacterAssembler turns the body away from the camera, for the board.
+	body.rotation.y = 0.0
 	figure._clips = CharacterAssembler.animations_of(body)
 	figure._parts = CharacterAssembler.meshes_of(body)
 	figure._clips.animation_finished.connect(func(_clip: StringName) -> void: figure._clips.play(&"idle_ready", BLEND))

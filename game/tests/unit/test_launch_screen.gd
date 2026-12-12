@@ -79,3 +79,11 @@ func test_settings_are_saved() -> void:
 	GameSettings.read()
 	assert_eq(GameSettings.speed, 2)
 	GameSettings.speed = speed
+
+
+func test_heroes_face_the_player() -> void:
+	for id: StringName in launch.cards:
+		var body: Node3D = launch.cards[id]._figure.get_child(0)
+		assert_almost_eq(body.rotation.y, 0.0, 0.01, id)
+	assert_almost_eq((launch.stage._figure.get_child(0) as Node3D).rotation.y, 0.0, 0.01)
+	assert_lt(absf(launch.stage.yaw), PI / 4.0)
