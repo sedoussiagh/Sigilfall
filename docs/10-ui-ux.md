@@ -36,8 +36,8 @@ Boot → Launch screen
 
 ```
 ┌──────┬──────────────────────────────────────────────┐
-│avatar│      Round 1 | Score 0 - 0 | Turn 3 | Ada     │
-│█████░│      0:24 (+0:60)      next shard on turn 5   │
+│avatar│   [Ada   ●○]  ( Round 1 )  [○○    Bob]        │
+│█████░│   Ada to play (24 · Turn 3) next shard: turn 5│
 │216 🛡40├─────────────────────────────────────────────┤
 │ 6 AP │ [Slowed 1]                                   │
 │ 4 MP │ [Sigil +10]                                  │
@@ -52,6 +52,10 @@ Boot → Launch screen
 └──────┴──────────────────────────────────────────────┘
 ```
 
+- **Top bar:** a medallion with the seconds left (a gold ring empties around them), the round and the turn. On each side, a plate per player:
+  name, hero, and one gem per round won. The plate of the active player lights up in their color. Under them, what happens now (and the time in reserve), and the next shard or Sigil Burn.
+- **Material:** carved stone plates with a metal rim, lit from the top left like the board (`Relief`). A button that is chosen sinks and turns gold. Points and costs are glass gems,
+  HP a glass tube (`Gauge`) where the HP just lost stay pale for a moment.
 - **One column for my hero**: animated portrait, HP, shield, AP, MP, 6 spells, end turn. Thin by default; `C` or `»` makes it wide
   (name, HP out of the maximum, names of the spells). `X` or `⇄` puts it on the other side. Both choices are kept, also in the settings.
 - **Colors:** HP blood red, AP yellow, MP green, shield blue. The same on the board. Each number has its unit written next to it.

@@ -137,3 +137,19 @@ func test_the_portrait_reacts_to_its_hero_only() -> void:
 	assert_eq(figure._clips.current_animation, "death")
 	screen._refresh()
 	assert_eq(figure._clips.current_animation, "idle_ready", "on its feet for the next round")
+
+
+func test_the_top_bar_says_who_plays_and_fits_beside_the_column() -> void:
+	var top: TopBar = screen.hud.top
+	for i: int in 2:
+		for part: Rect2 in [top._plate_area(0), top._plate_area(1), top._ribbon_area(0), top._ribbon_area(1)]:
+			assert_true(Rect2(Vector2.ZERO, top.size).encloses(part), str(part))
+		assert_false(top.get_rect().intersects(screen.hud.column.get_rect()))
+		screen.hud.column.toggle_wide()
+	var clock: TurnClock = TurnClock.new(Fixture.data())
+	screen.hud.show_clock(clock, 0)
+	assert_eq(top._seconds, 45.0)
+	assert_string_contains(top._status, "60")
+	clock.advance(0, 50.0)
+	screen.hud.show_clock(clock, 0)
+	assert_eq(top._seconds, 55.0, "then the reserve runs")

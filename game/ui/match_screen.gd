@@ -190,7 +190,7 @@ func _build() -> void:
 	hud.setup(controller.engine, options.local_player)
 	hud.add_log(tr("LOG_MAP") % tr("MAP_%s" % controller.state.board.map.id))
 	if clock == null:
-		hud.clock_label.text = tr("UI_NO_TIMER" if options.replay == null else "UI_REPLAY")
+		hud.top.no_clock = tr("UI_NO_TIMER" if options.replay == null else "UI_REPLAY")
 	player = EventPlayer.new()
 	_open_board()
 	board.show_state(controller.state)

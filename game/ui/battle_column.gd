@@ -40,7 +40,13 @@ var _unit: UnitState
 var _ap: int
 var _mp: int
 var _accent: Color
-var _frame: Panel
+var _plate: Relief
+var _frame: Relief
+## Hollow in the stone that holds the points.
+var _well: Relief
+var _gauge: Gauge
+## Shield, over the portrait.
+var _badge: Control
 var _tags: VBoxContainer
 var _tags_shown: String = "-"
 var _points_y: float
@@ -49,10 +55,20 @@ var _time: float
 
 func setup(game_engine: GameEngine) -> void:
 	engine = game_engine
+	_plate = Relief.create({"corner": 14.0, "face": Color("232b3f")})
+	add_child(_plate)
+	_well = Relief.create({"corner": 7.0, "rim": 1.5, "bevel": 3.0, "depth": -1.0, "face": Relief.SUNK, "metal": Relief.IRON})
+	add_child(_well)
+	_gauge = Gauge.create(13)
+	add_child(_gauge)
 	end_button = Button.new()
 	end_button.focus_mode = Control.FOCUS_NONE
 	end_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	end_button.add_theme_font_size_override("font_size", 13)
+	end_button.add_theme_color_override("font_color", Color("fff2cf"))
+	end_button.add_theme_constant_override("outline_size", 4)
+	end_button.add_theme_color_override("font_outline_color", Color(0.15, 0.07, 0.0, 0.8))
+	Relief.dress(end_button, {"corner": 9.0, "rim": 3.0, "face": Color("9a6420")})
 	end_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	add_child(end_button)
 	_tool(&"widen", "UI_COLUMN_SIZE", toggle_wide)
@@ -64,9 +80,13 @@ func setup(game_engine: GameEngine) -> void:
 	_tags.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tags.add_theme_constant_override("separation", 3)
 	add_child(_tags)
-	_frame = Panel.new()
-	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame = Relief.create({"corner": 4.0, "rim": 4.5, "hollow": true})
+	_frame.show_behind_parent = false
 	add_child(_frame)
+	_badge = Control.new()
+	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge.draw.connect(_draw_badge)
+	add_child(_badge)
 
 
 func toggle_wide() -> void:
@@ -94,6 +114,9 @@ func show_unit(unit: UnitState, ap: int, mp: int) -> void:
 		portrait.figure.revive()
 	for id: StringName in buttons:
 		buttons[id].show_wait(unit.cooldowns[id])
+	_gauge.show_hp(unit, GameSettings.column_wide)
+	_badge.visible = unit.shield > 0
+	_badge.queue_redraw()
 	_show_tags()
 	queue_redraw()
 
@@ -117,15 +140,19 @@ func arrange(screen: Vector2) -> void:
 	var wide: bool = GameSettings.column_wide
 	size = Vector2(WIDE if wide else THIN, screen.y - EDGE * 2.0)
 	position = Vector2(screen.x - size.x - EDGE if GameSettings.column_right else EDGE, EDGE)
+	_plate.cover(Rect2(Vector2.ZERO, size))
 	if portrait == null:
 		return
 	var inner: float = size.x - PADDING * 2.0
 	var y: float = PADDING
 	portrait.position = Vector2(PADDING, y)
 	portrait.size = Vector2(inner, 132.0 if wide else 72.0)
-	_frame.position = portrait.position
-	_frame.size = portrait.size
+	_frame.cover(portrait.get_rect().grow(1.0))
+	_badge.position = portrait.get_rect().end - Vector2(34.0, 34.0)
 	_points_y = portrait.position.y + portrait.size.y + (30.0 if wide else 5.0)
+	_gauge.position = Vector2(PADDING, _points_y)
+	_gauge.size = Vector2(inner, 22.0 if wide else 18.0)
+	_well.cover(Rect2(PADDING, _points_y + (28.0 if wide else 22.0), inner, 46.0 if wide else 70.0))
 	y = _points_y + (86.0 if wide else 98.0)
 	var per_row: int = 3 if wide else 1
 	var side: float = 62.0 if wide else 54.0
@@ -147,6 +174,7 @@ func arrange(screen: Vector2) -> void:
 	_tags.size = Vector2(inner if wide else 150.0, 0)
 	if _unit != null:
 		_tags_shown = "-"
+		_gauge.show_hp(_unit, wide)
 		_show_tags()
 	queue_redraw()
 
@@ -170,6 +198,7 @@ func _tool(id: StringName, text_key: String, pressed: Callable) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.tooltip_text = tr(text_key)
 	button.pressed.connect(pressed)
+	Relief.dress(button, {"corner": 5.0, "rim": 1.8, "bevel": 3.0, "metal": Relief.IRON})
 	var icon_rect: TextureRect = TextureRect.new()
 	icon_rect.texture = load("res://assets/icons/ui/%s.svg" % id)
 	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -188,10 +217,8 @@ func _change_hero(id: StringName) -> void:
 		portrait.queue_free()
 	portrait = HeroPortrait.create(id, _accent)
 	add_child(portrait)
-	move_child(portrait, 0)
-	var line: StyleBoxFlat = LaunchTheme.box(Color.TRANSPARENT, _accent, 0.0, 0)
-	line.draw_center = false
-	_frame.add_theme_stylebox_override("panel", line)
+	move_child(portrait, _plate.get_index() + 1)
+	_plate.change({"metal": Relief.GOLD.lerp(_accent, 0.35)})
 	for button: SpellButton in buttons.values():
 		remove_child(button)
 		button.queue_free()
@@ -256,61 +283,41 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var back: StyleBoxFlat = LaunchTheme.box(Color(Palette.PANEL, 0.96), Color(_accent, 0.7), 0.0, 8)
-	draw_style_box(back, Rect2(Vector2.ZERO, size))
 	if _unit == null:
 		return
-	var wide: bool = GameSettings.column_wide
 	var inner: float = size.x - PADDING * 2.0
-	var y: float = _points_y
-	if wide:
-		_text(EventText.player_name(_unit.player) + " · " + engine.class_of(_unit).display_name, PADDING, y - 10.0, inner - 44.0, 17, Palette.PLAYERS[_unit.player].lightened(0.3))
-	draw_hp(self, Rect2(PADDING, y, inner, 18.0 if wide else 9.0), _unit)
-	if wide:
-		_text("%d / %d" % [_unit.hp, _unit.max_hp], PADDING, y + 14.0, inner, 14, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-		y += 24.0
-	else:
-		_text(str(_unit.hp), PADDING, y + 24.0, inner if _unit.shield == 0 else inner * 0.5, 16, Palette.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
-		if _unit.shield > 0:
-			draw_shield(self, Vector2(PADDING + inner * 0.5 + 2.0, y + 12.0), _unit.shield)
-		y += 32.0
-	if wide:
+	if GameSettings.column_wide:
+		var title: String = EventText.player_name(_unit.player) + " · " + engine.class_of(_unit).display_name
+		Relief.write(self, title, Vector2(PADDING, _points_y - 9.0), inner, 17, Palette.PLAYERS[_unit.player].lightened(0.35))
 		var half: float = inner * 0.5
-		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, y, half - 4.0, 0), 22)
-		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING + half + 4.0, y, half - 4.0, 0), 22)
-		if _unit.shield > 0:
-			draw_shield(self, Vector2(PADDING + inner - 40.0, portrait.position.y + portrait.size.y + 7.0), _unit.shield)
+		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, _points_y + 30.0, half, 0), 21)
+		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING + half, _points_y + 30.0, half, 0), 21)
 	else:
-		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, y, inner, 0), 18)
-		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING, y + 31.0, inner, 0), 18)
+		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, _points_y + 24.0, inner, 0), 17)
+		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING, _points_y + 57.0, inner, 0), 17)
 
 
-## A number, and one dot per point. The last `spent` ones blink.
+## A number, and one gem per point. The last `spent` ones blink.
 func _points(text: String, left: int, usual: int, spent: int, color: Color, area: Rect2, font_size: int) -> void:
-	_text(text, area.position.x, area.position.y + font_size, area.size.x, font_size, color, HORIZONTAL_ALIGNMENT_CENTER)
+	Relief.write(self, text, area.position + Vector2(0, font_size), area.size.x, font_size, color.lightened(0.1))
 	var total: int = maxi(left, usual)
-	var step: float = minf(12.0, area.size.x / total)
+	var step: float = minf(13.0, (area.size.x - 12.0) / total)
+	var radius: float = minf(4.6, step * 0.4)
 	var at: Vector2 = Vector2(area.get_center().x - step * (total - 1) * 0.5, area.position.y + font_size + 8.0)
 	for i: int in total:
-		var alpha: float = 1.0
-		if i >= left - spent and spent <= left:
-			alpha = 0.35 + 0.35 * sin(_time * 8.0)
-		if i < left:
-			draw_circle(at, 3.6, Color(color, alpha))
-		if i >= left - spent or i >= left:
-			draw_arc(at, 3.6, 0.0, TAU, 14, Color(color, 0.8) if i < left else Color(Palette.TEXT_DIM, 0.6), 1.0, true)
+		var blinks: bool = i >= left - spent and i < left and spent <= left
+		var dark: float = 0.4 + 0.4 * sin(_time * 8.0) if blinks else 0.0
+		Relief.draw_gem(self, at, radius, color.lerp(Color(0.2, 0.2, 0.25), dark), i < left)
 		at.x += step
 
 
-func _text(text: String, x: float, y: float, width: float, font_size: int, color: Color, side: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string_outline(get_theme_default_font(), Vector2(x, y), text, side, width, font_size, 4, Color(0, 0, 0, 0.7))
-	draw_string(get_theme_default_font(), Vector2(x, y), text, side, width, font_size, color)
-
-
-static func draw_hp(on: Control, bar: Rect2, unit: UnitState) -> void:
-	on.draw_rect(bar, Color("2c0a0e"))
-	on.draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, bar.size.y)), Palette.HP)
-	on.draw_rect(bar, Color(0, 0, 0, 0.8), false, 1.0)
+## A small shield in steel and blue, one half in the light.
+func _draw_badge() -> void:
+	_badge.draw_texture_rect(SHIELD_ICON, Rect2(0, 2, 38, 38), false, Color(0.02, 0.04, 0.08, 0.9))
+	_badge.draw_texture_rect(SHIELD_ICON, Rect2(1, 0, 36, 36), false, Color("c9d6e6"))
+	_badge.draw_texture_rect(SHIELD_ICON, Rect2(4, 3, 30, 30), false, Color("2d6fa8"))
+	_badge.draw_texture_rect_region(SHIELD_ICON, Rect2(4, 3, 15, 30), Rect2(0, 0, 64, 128), Color("4a9bd8"))
+	Relief.write(_badge, str(_unit.shield), Vector2(0, 23), 38, 14, Color.WHITE)
 
 
 static func draw_shield(on: Control, at: Vector2, amount: int) -> void:

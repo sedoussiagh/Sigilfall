@@ -11,6 +11,8 @@ const OFFSET: Vector2 = Vector2(46.0, -96.0)
 
 var engine: GameEngine
 
+var _plate: Relief = Relief.create({"corner": 11.0, "rim": 3.0, "bevel": 4.0, "face": Color("232b3f")})
+var _gauge: Gauge = Gauge.create(13)
 var _unit: UnitState
 var _ap: int
 var _mp: int
@@ -21,6 +23,10 @@ var _boons: Array = []
 func _init() -> void:
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_plate)
+	add_child(_gauge)
+	_gauge.position = Vector2(PADDING, 26.0)
+	_gauge.size = Vector2(SIZE.x - PADDING * 2.0, 19.0)
 	hide()
 
 
@@ -32,6 +38,9 @@ func show_unit(shown: MatchState, unit: UnitState, feet: Vector2, area: Rect2) -
 	_mp = shown.move_left if _now else engine.move_next_turn(unit)
 	_boons = shown.boons[unit.player]
 	size = SIZE + Vector2(0, LINE * _boons.size())
+	_plate.cover(Rect2(Vector2.ZERO, size))
+	_plate.change({"metal": Relief.GOLD.lerp(Palette.PLAYERS[unit.player], 0.6)})
+	_gauge.show_hp(unit, true)
 	var at: Vector2 = feet + OFFSET
 	if at.x + SIZE.x > area.end.x:
 		at.x = feet.x - OFFSET.x - SIZE.x
@@ -44,11 +53,8 @@ func _draw() -> void:
 	if _unit == null:
 		return
 	var color: Color = Palette.PLAYERS[_unit.player]
-	draw_style_box(LaunchTheme.box(Color(Palette.PANEL, 0.95), color, 0.0, 7), Rect2(Vector2.ZERO, size))
 	var inner: float = SIZE.x - PADDING * 2.0
 	_text("%s · %s" % [EventText.player_name(_unit.player), engine.class_of(_unit).display_name], 20.0, inner, 14, color.lightened(0.3))
-	BattleColumn.draw_hp(self, Rect2(PADDING, 27.0, inner, 17.0), _unit)
-	_text("%d / %d" % [_unit.hp, _unit.max_hp], 40.0, inner, 13, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	BattleColumn.draw_shield(self, Vector2(PADDING, 52.0), _unit.shield)
 	_text(tr("UI_AP") % _ap, 65.0, inner * 0.62, 16, Palette.AP, HORIZONTAL_ALIGNMENT_RIGHT)
 	_text(tr("UI_MP") % _mp, 65.0, inner, 16, Palette.MP, HORIZONTAL_ALIGNMENT_RIGHT)

@@ -12,7 +12,7 @@ const LOG_LINES: int = 20
 const SIDE_WIDTH: float = 240.0
 const LOG_HEIGHT: float = 250.0
 const MARGIN: float = 10.0
-const TOP: float = 60.0
+const TOP: float = 80.0
 ## Under the board: the nearest corner of the map stays visible.
 const BOTTOM: float = 34.0
 const DETAIL_WIDTH: float = 270.0
@@ -26,9 +26,7 @@ var engine: GameEngine
 var local_player: int = -1
 var column: BattleColumn
 var enemy_card: EnemyCard
-var title: Label
-var clock_label: Label
-var notice: Label
+var top: TopBar
 var end_button: Button
 ## What the spell under the mouse does.
 var detail: PanelContainer
@@ -40,13 +38,16 @@ var _detail_text: Label
 var _detail_title: Label
 var _detail_facts: Label
 var _hint: Label
-var _shade: ColorRect
 var _selected: StringName
 var _hovered: StringName
 ## The player can act, and the shown hero is the active one.
 var _spends: bool = false
 var _log_panel: PanelContainer
 var _help_panel: PanelContainer
+## Seconds in reserve for the active player, or -1 when they don't wait.
+var _reserve: int = -1
+var _on_reserve: bool = false
+var _status: String
 var _log: Label
 var _log_lines: Array[String] = []
 
@@ -56,12 +57,9 @@ func setup(game_engine: GameEngine, mine: int = -1) -> void:
 	local_player = mine
 	# Clicks beside the panels go to the board behind.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shade = ColorRect.new()
-	_shade.color = Color(Palette.BACKGROUND, 0.85)
-	add_child(_shade)
-	title = _label(20)
-	clock_label = _label(16)
-	notice = _label(14)
+	top = TopBar.new()
+	top.rounds_to_win = engine.rules.eliminations_to_win
+	add_child(top)
 	_hint = _label(15)
 	_hint.text = tr("UI_SPAWN_HELP")
 	_hint.add_theme_stylebox_override("normal", _hint_box())
@@ -126,11 +124,8 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 	var picking: bool = shown.phase == MatchState.Phase.SPAWN_PICK
 	var choosing: bool = shown.phase == MatchState.Phase.BOON_PICK
 	var doing: String = "UI_TO_PLAY" if not picking else "UI_PICK_SPAWN" if playable else "UI_THEY_PICK_SPAWN"
-	title.text = "%s   |   %s   |   %s   |   %s" % [
-		tr("UI_ROUND") % shown.round_index, tr("UI_SCORE") % shown.score, tr("UI_TURN") % shown.round_turn,
-		tr("BOON_THEY_CHOOSE" if choosing else doing) % who]
-	title.add_theme_color_override("font_color", Palette.PLAYERS[shown.active_player].lightened(0.3))
-	_update_notice(shown)
+	_status = tr("BOON_THEY_CHOOSE" if choosing else doing) % who
+	_show_top(shown)
 	var mine: UnitState = shown.units[shown_player(shown)]
 	var active: bool = mine == shown.active_unit() and not picking
 	column.boons = shown.boons[mine.player]
@@ -158,11 +153,22 @@ func show_enemy(board: BoardDisplay) -> void:
 
 
 func show_clock(clock: TurnClock, player: int) -> void:
+	_reserve = -1
+	_on_reserve = not clock.is_choosing and clock.turn_left <= 0.0
 	if clock.is_choosing:
-		clock_label.text = ""
-		return
-	clock_label.text = tr("UI_CLOCK") % [ceili(clock.turn_left), ceili(clock.reserves[player])]
-	clock_label.add_theme_color_override("font_color", Palette.DANGER if clock.turn_left <= LOW_TIME else Palette.TEXT)
+		top.show_clock(clock.turn_left, clock.turn_left / clock.boon_seconds)
+	elif clock.turn_left > 0.0:
+		_reserve = ceili(clock.reserves[player])
+		top.show_clock(clock.turn_left, clock.turn_left / clock.turn_seconds)
+	else:
+		# The time of the turn is over: the reserve runs.
+		top.show_clock(clock.reserves[player], clock.reserves[player] / clock.reserve_seconds)
+	_show_status()
+
+
+func _show_status() -> void:
+	var extra: String = tr("UI_ON_RESERVE") if _on_reserve else tr("UI_RESERVE") % _reserve if _reserve >= 0 else ""
+	top.set_status(_status if extra == "" else "%s · %s" % [_status, extra])
 
 
 static func key_label(key: Key) -> String:
@@ -179,21 +185,27 @@ func ability_for_key(key: Key) -> StringName:
 	return ability_buttons.keys()[index] if index >= 0 and index < ability_buttons.size() else &""
 
 
-func _update_notice(shown: MatchState) -> void:
-	notice.text = ""
+func _show_top(shown: MatchState) -> void:
+	var classes: Array[String] = []
+	for unit: UnitState in shown.units:
+		classes.append(engine.class_of(unit).display_name)
+	var burn: int = engine.burn_amount(shown.round_turn + 1)
+	top.show_match(shown, classes, _notice(shown, burn), Palette.DANGER if burn > 0 else Palette.SIGIL)
+	_show_status()
+
+
+## About the next shard, or the burn of the Sigil once it is near.
+func _notice(shown: MatchState, burn: int) -> String:
 	if shown.phase != MatchState.Phase.TURN:
-		return
+		return ""
+	if burn > 0:
+		return tr("UI_BURN") % burn
 	var beam: Dictionary = shown.board.beam
 	if beam.is_empty() and shown.board.shards.size() >= engine.rules.max_shards_on_board:
-		notice.text = tr("UI_SHARDS_FULL") % engine.rules.max_shards_on_board
-	elif beam.is_empty():
-		notice.text = tr("UI_SHARD_BEAM_IN") % _next_beam_turn(shown)
-	else:
-		notice.text = tr("UI_SHARD_LANDS") % [tr("SHARD_%s" % beam["type"]), shown.round_turn + 1]
-	var burn: int = engine.burn_amount(shown.round_turn + 1)
-	if burn > 0:
-		notice.text = tr("UI_BURN") % burn
-	notice.add_theme_color_override("font_color", Palette.DANGER if burn > 0 else Palette.SIGIL)
+		return tr("UI_SHARDS_FULL") % engine.rules.max_shards_on_board
+	if beam.is_empty():
+		return tr("UI_SHARD_BEAM_IN") % _next_beam_turn(shown)
+	return tr("UI_SHARD_LANDS") % [tr("SHARD_%s" % beam["type"]), shown.round_turn + 1]
 
 
 ## Beams appear at the start of the second player's turn.
@@ -249,11 +261,7 @@ func _arrange() -> void:
 	column.arrange(size)
 	detail.hide()
 	var area: Rect2 = board_rect()
-	_shade.position = Vector2(area.position.x, 4.0)
-	_shade.size = Vector2(area.size.x, TOP - 8.0)
-	_place(title, Rect2(area.position.x, 5, area.size.x, 28))
-	_place(clock_label, Rect2(area.position.x, 32, area.size.x * 0.4, 22))
-	_place(notice, Rect2(area.position.x + area.size.x * 0.4, 33, area.size.x * 0.6, 22))
+	top.arrange(area)
 	_hint.reset_size()
 	_hint.position = Vector2(area.get_center().x - _hint.size.x * 0.5, area.end.y - 14.0)
 	var side: Rect2 = side_panel()
