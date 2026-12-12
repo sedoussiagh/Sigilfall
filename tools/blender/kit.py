@@ -64,6 +64,71 @@ class Model:
             v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
         self._add(part, at, turn, color, jitter, **more)
 
+    def loft(self, rings, color, sides=14, axis="z", power=2.0, at=(0, 0, 0), turn=(0, 0, 0), jitter=0.0, smooth=True, **more):
+        """Skin over rings (place along the axis, radius a, radius b, shift a, shift b). power > 2: squarer rings."""
+        bend = lambda v: math.copysign(abs(v) ** (2.0 / power), v)
+        order = {"z": lambda t, a, b: (a, b, t), "x": lambda t, a, b: (t, a, b), "y": lambda t, a, b: (a, t, b)}[axis]
+        loops = []
+        for ring in rings:
+            t, a, b, da, db = (*ring, 0, 0)[:5]
+            loops.append([order(t, da + a * bend(math.cos(math.tau * i / sides)), db + b * bend(math.sin(math.tau * i / sides))) for i in range(sides)])
+        self._skin(loops, color, at, turn, jitter, smooth, **more)
+
+    def tendril(self, path, radii, color, sides=7, flat=1.0, at=(0, 0, 0), turn=(0, 0, 0), smooth=True, **more):
+        """Tube along a path: hair, horns, blades. `flat` below 1 squashes it."""
+        points = [Vector(p) for p in path]
+        loops = []
+        for i, point in enumerate(points):
+            along = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+            side = along.cross(Vector((0, 0, 1)) if abs(along.z) < 0.9 else Vector((0, 1, 0))).normalized()
+            up = side.cross(along)
+            r = max(radii[i], 0.0005)
+            loops.append([point + side * math.cos(math.tau * k / sides) * r + up * math.sin(math.tau * k / sides) * r * flat for k in range(sides)])
+        self._skin(loops, color, at, turn, 0.0, smooth, **more)
+
+    def plate(self, outline, thick, color, at=(0, 0, 0), turn=(0, 0, 0), bevel=0.0, **more):
+        """Flat shape drawn in x and z, as thick as `thick` along y."""
+        part = bmesh.new()
+        faces = [part.faces.new([part.verts.new((x, way * thick / 2, z)) for x, z in outline]) for way in (-1, 1)]
+        count = len(outline)
+        a, b = ([*f.verts] for f in faces)
+        for i in range(count):
+            part.faces.new((a[i], a[(i + 1) % count], b[(i + 1) % count], b[i]))
+        bmesh.ops.recalc_face_normals(part, faces=part.faces)
+        if bevel > 0:
+            edges = [e for e in part.edges if abs(e.verts[0].co.y - e.verts[1].co.y) < 1e-6]
+            bmesh.ops.bevel(part, geom=edges, offset=bevel, segments=1, affect="EDGES")
+        self._add(part, at, turn, color, 0.0, **more)
+
+    def cloth(self, place, across, down, thick, color, smooth=True, **more):
+        """Hanging cloth. place(u, v): point for u across and v down, both 0 to 1. `thick`: vector to its other side."""
+        part = bmesh.new()
+        sides = []
+        for shift in (Vector(), Vector(thick)):
+            sides.append([[part.verts.new(Vector(place(i / across, j / down)) + shift) for i in range(across + 1)] for j in range(down + 1)])
+        front, back = sides
+        for j in range(down):
+            for i in range(across):
+                for g, way in ((front, 1), (back, -1)):
+                    part.faces.new([g[j][i], g[j + 1][i], g[j + 1][i + 1], g[j][i + 1]][::way])
+        edge = [(0, i) for i in range(across)] + [(j, across) for j in range(down)] + [(down, i) for i in range(across, 0, -1)] + [(j, 0) for j in range(down, 0, -1)]
+        for (j, i), (l, k) in zip(edge, edge[1:] + edge[:1]):
+            part.faces.new([front[j][i], front[l][k], back[l][k], back[j][i]])
+        bmesh.ops.remove_doubles(part, verts=part.verts, dist=0.0005)
+        self._add(part, (0, 0, 0), (0, 0, 0), color, 0.0, smooth=smooth, **more)
+
+    def _skin(self, loops, color, at, turn, jitter, smooth, **more):
+        part = bmesh.new()
+        rows = [[part.verts.new(p) for p in loop] for loop in loops]
+        count = len(loops[0])
+        for low, high in zip(rows, rows[1:]):
+            for i in range(count):
+                part.faces.new((low[i], low[(i + 1) % count], high[(i + 1) % count], high[i]))
+        part.faces.new(rows[0][::-1])
+        part.faces.new(rows[-1])
+        bmesh.ops.remove_doubles(part, verts=part.verts, dist=0.0015)
+        self._add(part, at, turn, color, jitter, smooth=smooth, **more)
+
     def flat(self, points, color, **more):
         """One face, not outlined."""
         part = bmesh.new()
@@ -79,7 +144,7 @@ class Model:
             self.flat([spot(a, inner), spot(a, outer), spot(b, outer), spot(b, inner)], color, **more)
 
     def _add(self, part, at, turn, color, jitter, shade=0.0, vary=0.04, shell=True, weights=None, smooth=False):
-        """`shade`: how much darker the bottom is. `weights`: {bone: share} or a function of the position."""
+        """`shade`: how much darker the bottom is. `weights`: {bone: share} or a function of the position. `color` too can be a function."""
         place = Matrix.Translation(Vector(at)) @ Matrix.Rotation(turn[2], 4, "Z") @ Matrix.Rotation(turn[1], 4, "Y") \
             @ Matrix.Rotation(turn[0], 4, "X")
         if jitter:
@@ -104,9 +169,10 @@ class Model:
             face.smooth = smooth
             face.material_index = 0 if shell else 2
             tint = 1.0 + self.random.uniform(-vary, vary)
+            paint = color(f.calc_center_median()) if callable(color) else color
             for old, loop in zip(f.loops, face.loops):
                 deep = 1.0 - shade * (1.0 - (old.vert.co.z - low) / span)
-                loop[self.color] = (*[c * tint * deep for c in color[:3]], color[3])
+                loop[self.color] = (*[c * tint * deep for c in paint[:3]], paint[3])
         part.free()
 
     # --- result -----------------------------------------------------------

@@ -59,16 +59,17 @@ Bones: Godot humanoid names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUppe
 
 - One shared humanoid skeleton for body A and B (same bone names, different proportions via rest pose allowed).
 - Bone names of Godot's **SkeletonProfileHumanoid**, T-pose. No retargeting needed while every body uses this skeleton.
-- Skeleton, placeholder body, outfits, accessories and clips are in one file for now: `game/assets/characters/heroes.glb`. `CharacterAssembler` keeps the parts of a class. Final models (M2-05) get their own files.
+- Skeleton, body, outfits, accessories and clips are in one file: `game/assets/characters/heroes.glb`. `CharacterAssembler` keeps the parts of a class, without the body when the clothes hide it (`COVERED`).
 - Max 4 bone influences per vertex. Clothing and hair are skinned to the same skeleton (outfits) or rigid on a socket (accessories, most hair).
 
 ## 5. Animations
 
-Made by `tools/blender/build_heroes.py` (poses in the `CLIPS` table), shared by every class:
+Made by `tools/blender/build_heroes.py` (poses in the `CLIPS` table; the models are in `heroes.py`), shared by every class:
 
 | Clip | Loop | Use |
 |------|------|-----|
-| `idle_ready` | ✅ | Default |
+| `idle_ready` | ✅ | Default, as is for Pyra |
+| `idle_kael`, `idle_warden`, `idle_shade` | ✅ | `CharacterAssembler` puts them in place of `idle_ready` |
 | `walk` | ✅ | 2 tiles per loop; the game sets the speed (1 tile = 0.24 s) |
 | `dash` | ✅ | 3 tiles per loop |
 | `cast_ranged`, `cast_self` | ❌ | Pyra's and Warden's attacks; every ability used on oneself, the teleports of Shade, Frozen Wall |

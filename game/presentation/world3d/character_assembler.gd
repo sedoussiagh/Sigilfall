@@ -5,7 +5,12 @@ extends RefCounted
 
 const PARTS: String = "res://assets/characters/heroes.glb"
 const BODY: StringName = &"body_a"
-const LOOPS: Array[StringName] = [&"idle_ready", &"walk", &"dash"]
+## Their clothes hide everything: the body would only come through.
+const COVERED: Array[StringName] = [&"kael", &"warden", &"shade"]
+const IDLE: StringName = &"idle_ready"
+const LOOPS: Array[StringName] = [IDLE, &"walk", &"dash"]
+## Classes that stand in their own way: this clip takes the place of IDLE.
+const IDLES: Dictionary[StringName, StringName] = {&"kael": &"idle_kael", &"warden": &"idle_warden", &"shade": &"idle_shade"}
 ## Per class: the clothes that bend with the body, and the rigid parts with their socket bone.
 const OUTFITS: Dictionary[StringName, StringName] = {
 	&"pyra": &"outfit_pyra", &"kael": &"outfit_kael", &"warden": &"outfit_warden", &"shade": &"outfit_shade"}
@@ -28,11 +33,18 @@ static func build(class_id: StringName) -> Node3D:
 		if accessories.has(id):
 			PropKit.use_game_materials(part.mesh)
 			_attach(part, skeleton, accessories[id])
-		elif id == BODY or id == OUTFITS.get(class_id, &""):
+		elif (id == BODY and class_id not in COVERED) or id == OUTFITS.get(class_id, &""):
 			PropKit.use_game_materials(part.mesh)
 		else:
 			part.free()
 	var player: AnimationPlayer = animations_of(character)
+	if IDLES.has(class_id):
+		# A copy: the library of the file is shared by every hero.
+		var library: AnimationLibrary = player.get_animation_library(&"").duplicate()
+		library.remove_animation(IDLE)
+		library.add_animation(IDLE, player.get_animation(IDLES[class_id]))
+		player.remove_animation_library(&"")
+		player.add_animation_library(&"", library)
 	for clip: StringName in LOOPS:
 		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	return character

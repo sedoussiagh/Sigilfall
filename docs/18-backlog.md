@@ -467,14 +467,14 @@ One map and two classes at their final quality. Finished: 3D view, performance, 
 ### M2-05 Pyra and Kael: final models
 P1 · XL · After: M0-17
 
-Replaces the placeholder bodies. Waits for the playtest: the look must show the final spells.
+Replaces the placeholder bodies. Done before the playtest, on the owner's request ([ADR-0020](decisions/ADR-0020-final-heroes-early.md)).
 
 **Steps**
-- [ ] Reference sheet per class: silhouette, colors, weapon. The owner approves it before modeling
-- [ ] Pyra: body, hair, outfit
-- [ ] Kael: body, armor, hammer, chain
-- [ ] Clips adapted to the new proportions
-- [ ] Performance measured again
+- [x] Reference sheet per class: silhouette, colors, weapon. The owner approves it before modeling
+- [x] Pyra: body, hair, outfit
+- [x] Kael: body, armor, hammer, chain
+- [x] Clips adapted to the new proportions
+- [x] Performance measured again
 
 **Read:** doc 05 §4 and §6, doc 06
 
@@ -653,10 +653,10 @@ Warden and Shade at final quality, three finished maps, a tutorial and the sound
 P1 · L · After: M1-04, M2-05, M1-15
 
 **Steps**
-- [ ] Reference sheet, approved by the owner before modeling
-- [ ] Body, outfit, weapon
-- [ ] Clips checked, idle stance with character
-- [ ] Performance measured again
+- [x] Reference sheet, approved by the owner before modeling
+- [x] Body, outfit, weapon
+- [x] Clips checked, idle stance with character
+- [x] Performance measured again
 
 **Read:** doc 05 §4 and §6, doc 06
 
@@ -667,10 +667,10 @@ P1 · L · After: M1-04, M2-05, M1-15
 P1 · L · After: M1-08, M2-05, M1-15
 
 **Steps**
-- [ ] Reference sheet, approved by the owner before modeling
-- [ ] Body, hooded outfit, daggers
-- [ ] The shadow uses the same model
-- [ ] Performance measured again
+- [x] Reference sheet, approved by the owner before modeling
+- [x] Body, hooded outfit, daggers
+- [x] The shadow uses the same model
+- [x] Performance measured again
 
 **Read:** doc 05 §4 and §6, doc 06
 

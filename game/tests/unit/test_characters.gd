@@ -31,7 +31,8 @@ func test_each_class_has_its_parts_within_the_budget() -> void:
 		for part: MeshInstance3D in CharacterAssembler.meshes_of(character):
 			names.append(StringName(part.name))
 			triangles += part.mesh.get_faces().size() / 3
-		assert_eq(names.size(), 2 + CharacterAssembler.ACCESSORIES[id].size(), id)
+		var body: int = 0 if id in CharacterAssembler.COVERED else 1
+		assert_eq(names.size(), body + 1 + CharacterAssembler.ACCESSORIES[id].size(), id)
 		assert_true(CharacterAssembler.OUTFITS[id] in names)
 		assert_lt(triangles, MAX_TRIANGLES, id)
 

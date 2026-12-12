@@ -1,6 +1,6 @@
 # Sigilfall
 
-1v1 turn-based tactical duel on a grid. Godot 4.7, statically typed GDScript. Phase: M2 started early (ADR-0014), 3D with placeholder shapes; the M0 playtest is still to do.
+1v1 turn-based tactical duel on a grid. Godot 4.7, statically typed GDScript. Phase: M2 started early (ADR-0014), 3D with the final hero models; the M0 playtest is still to do.
 
 ## Where things are
 - `docs/18-backlog.md`: open tasks, same text as the board cards; the "Ready" column is what to build next. Finished ones: docs 16 and 17

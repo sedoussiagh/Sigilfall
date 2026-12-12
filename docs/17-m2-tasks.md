@@ -21,6 +21,10 @@ Order: first what survives a rule change, last what doesn't ([ADR-0014](decision
   - Result: 10 clips, ≤ 6k triangles per hero. Full scene on Intel UHD 620 at 1920×1080: 87 / 85 / 48 fps in low / medium / high quality, tactical mode 116.
   - Accept: Pyra and Kael use the same rig and animation set.
 
-The remaining tasks (M2-05 to M2-08) are in [18](18-backlog.md).
+- [x] **M2-05 Final models**, with Warden (M3-01) and Shade (M3-02). Body, outfits, weapons, one idle per class.
+  - Result: 9.5k to 12.6k triangles per hero. Intel UHD 620 at 1920×1080, medium quality: 66 to 75 fps.
+  - Done before the M0 playtest ([ADR-0020](decisions/ADR-0020-final-heroes-early.md)).
+
+The remaining tasks (M2-06 to M2-08) are in [18](18-backlog.md).
 
 The M2 gate also needs the AI opponent, which is part of M1 ([08](08-ai-design.md)).

@@ -97,3 +97,4 @@ which docs version it implements in `CHANGELOG.md`.
 | [0017](decisions/ADR-0017-shards-anywhere.md) | Shards land anywhere and are taken on the way | Accepted |
 | [0018](decisions/ADR-0018-damage-ranges-and-critical-hits.md) | Damage ranges and critical hits | Accepted |
 | [0019](decisions/ADR-0019-relay-for-friends.md) | A relay with codes to play with a friend anywhere | Accepted |
+| [0020](decisions/ADR-0020-final-heroes-early.md) | Final hero models before the playtest | Accepted |

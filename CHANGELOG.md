@@ -8,6 +8,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Added
+- **Final models of the four heroes** (M2-05, M3-01, M3-02): a face for Pyra, flames, antlers, scarf, winged helmet, new weapons, and a way of standing for each.
+
 ## [game 0.1.0-alpha.1] — 2026-12-12
 
 ### Added

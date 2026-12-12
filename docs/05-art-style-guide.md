@@ -73,12 +73,21 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 ## 6. Proportions & budgets
 
 - Characters: **slightly heroic-chibi**, ~5 heads tall, big hands and weapons (readable from far).
-- Character height ≈ 1.6 to 1.9 tiles (the M2-01 placeholders are 1.9: smaller is hard to read at default zoom).
+- Character height ≈ 1.6 to 1.9 tiles (the heroes are 1.9 with their hair or helmet: smaller is hard to read at default zoom).
+- One idea per silhouette, visible from the 4 angles:
+
+| Hero | Silhouette | Weapon | Idle |
+|------|------------|--------|------|
+| Pyra | Mane of flames, coat ending in points of fire | Staff with a ball of fire | Staff across the body |
+| Kael | Wide plates, winged helmet, cream cape, sun, chain on the hip | Hammer and shield | Upright behind the shield |
+| Warden | Antlers of ice, beard of frost, white fur on the shoulders | Staff with a blade of ice | Bent, leaning on the staff |
+| Shade | Pointed hood, long red scarf, torn cape | Two curved daggers | Low on the knees |
 
 | Asset | Triangle budget | Textures |
 |-------|-----------------|----------|
 | Character (all parts) | ≤ 15k | 1× 1024² atlas + palette ramp |
-| Hair / outfit / accessory part | ≤ 3k each | shared atlas |
+| Outfit | ≤ 8k | colors on the vertices |
+| Hair / accessory part | ≤ 3k each | colors on the vertices |
 | Environment prop | ≤ 2k | 512² or trim sheet |
 | Full map | ≤ 300k | — |
 
