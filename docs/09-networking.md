@@ -43,7 +43,7 @@ self-hosted on a small VPS, or a managed alternative. Provides accounts, storage
 - **Authoritative server:** headless Godot dedicated server running `core/`, one process hosting many matches (matches are cheap: a few KB of state).
 - Transport: Godot `WebSocketMultiplayerPeer` (works for desktop and future web build) or ENet for desktop-only.
 - Client sends commands; server validates and broadcasts **events** (or commands + hash).
-- Turn timer runs **on the server** (30 s + 60 s reserve per round); the client only displays it.
+- Turn timer runs **on the server** (45 s + 60 s reserve per round); the client only displays it.
 - **Reconnect:** client reconnects with match id + last `seq`; server sends missing commands. 60 s grace before the turn auto-passes as usual.
 - Matchmaking: simple MMR (Glicko-2) queue; widen the search over time; offer a bot match after 60 s.
 

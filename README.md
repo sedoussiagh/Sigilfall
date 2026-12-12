@@ -16,8 +16,8 @@ Install Godot 4.7 and set the `GODOT` variable to its executable, then run `play
 
 ## The pitch (30 seconds)
 
-Two heroes. One grid. Three abilities and one ultimate each. Every turn: **move, use your free
-Swift ability, act once**. Fight over the **Sigil Shards**: end your turn on
+Two heroes. One grid. Six abilities each, one of them an ultimate. Every turn: **move, and spend
+6 action points on any combo of spells**. Fight over the **Sigil Shards**: end your turn on
 one and your hits get stronger for the rest of the round. **First to 2 eliminations wins.**
 
 ## Core pillars
@@ -95,7 +95,7 @@ Sigilfall/
 │   └── archive/             # frozen snapshots of older versions
 ├── tools/
 │   └── test.sh              # headless tests, short output
-│   └── balance/DuelSim.java # bot-vs-bot duel simulator
+│   └── balance/run.sh       # bot-vs-bot matches on the real engine
 ├── game/                    # Godot project (data/ is ready, the rest comes with M0)
 └── art/                     # Blender sources (created in M2, Git LFS)
 ```

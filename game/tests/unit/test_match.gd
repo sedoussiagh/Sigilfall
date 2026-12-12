@@ -20,9 +20,9 @@ func test_round_end_resets_and_helps_the_loser() -> void:
 	assert_eq(state.phase, MatchState.Phase.SPAWN_PICK)
 	assert_eq(state.active_player, 1, "the loser plays second, so picks first")
 	assert_eq(state.first_player, 0)
-	assert_eq(state.units[1].ult_charge, 2)
-	assert_eq(state.units[1].hp, 22)
-	assert_eq(state.units[0].sigil_stacks + state.units[0].ult_charge, 0)
+	assert_eq(state.units[1].saved_ap, 2)
+	assert_eq(state.units[1].hp, 30)
+	assert_eq(state.units[0].sigil_stacks + state.units[0].saved_ap, 0)
 	assert_eq(state.round_index, 2)
 
 

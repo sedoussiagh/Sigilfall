@@ -88,7 +88,8 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
 - Per-ability VFX bible: see [`archive/v0.2`](archive/v0.2/sigilfall-design-doc.md) §8 (still valid) plus Kael entries:
   - **Shield Bash:** shield flash, heavy thud, target skids with dust; crack on the obstacle when the wall bonus triggers.
   - **Bull Rush:** dust trail, ground cracks along the path.
-  - **Iron Skin:** steel plates snap onto the body, golden glint.
+  - **Iron Skin:** steel plates snap onto the body, golden glint; they fly off when an attack breaks the shield.
+  - **Chain Hook:** steel chain, taut while it pulls.
   - **Earthbreaker:** ground slam, ring of stone shards, golden shield bubble.
 - **Sigil stack:** shard bursts into a rune that flies into the hero and joins an orbit (1–3 runes visible).
 

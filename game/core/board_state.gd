@@ -7,6 +7,10 @@ var map: MapDef
 var walls: Dictionary[Vector2i, Dictionary] = {}
 ## tile -> {"owner", "timer"}
 var smoke: Dictionary[Vector2i, Dictionary] = {}
+## tile -> {"owner", "timer"}
+var fire: Dictionary[Vector2i, Dictionary] = {}
+## Comets on their way: {"pos", "owner", "amount", "radius"}. They land when their owner plays again.
+var strikes: Array[Dictionary] = []
 ## tile -> {"type", "greater"}
 var shards: Dictionary[Vector2i, Dictionary] = {}
 ## Empty, or {"pos", "type"}
@@ -30,10 +34,21 @@ func is_opaque(tile: Vector2i) -> bool:
 	return tile_char == MapDef.WALL or tile_char == MapDef.GRASS or walls.has(tile) or smoke.has(tile)
 
 
-## Walls and smoke of this player lose 1 turn. Returns the removed wall tiles.
+## Tiles hit by a comet, its center first.
+func strike_tiles(center: Vector2i, radius: int) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = [center]
+	for y: int in range(-radius, radius + 1):
+		for x: int in range(-radius, radius + 1):
+			var tile: Vector2i = center + Vector2i(x, y)
+			if tile != center and map.contains(tile):
+				tiles.append(tile)
+	return tiles
+
+
+## Walls, smoke and fire of this player lose 1 turn. Returns the tiles where one of them ended.
 func tick(player: int) -> Array[Vector2i]:
 	var removed: Array[Vector2i] = []
-	for layer: Dictionary in [walls, smoke]:
+	for layer: Dictionary in [walls, smoke, fire]:
 		for tile: Vector2i in _sorted(layer):
 			if layer[tile]["owner"] == player:
 				layer[tile]["timer"] -= 1
@@ -47,6 +62,8 @@ func duplicate_state() -> BoardState:
 	var copy: BoardState = BoardState.create(map)
 	copy.walls = walls.duplicate(true)
 	copy.smoke = smoke.duplicate(true)
+	copy.fire = fire.duplicate(true)
+	copy.strikes = strikes.duplicate(true)
 	copy.shards = shards.duplicate(true)
 	copy.beam = beam.duplicate()
 	copy.beam_count = beam_count
@@ -57,9 +74,14 @@ func duplicate_state() -> BoardState:
 func to_dict() -> Dictionary:
 	return {
 		"map": String(map.id), "walls": _layer_to_list(walls), "smoke": _layer_to_list(smoke),
+		"fire": _layer_to_list(fire), "strikes": strikes.map(_strike_to_list),
 		"shards": _layer_to_list(shards), "beam_count": beam_count, "first_type_given": first_type_given,
 		"beam": [] if beam.is_empty() else [beam["pos"].x, beam["pos"].y, String(beam["type"])],
 	}
+
+
+static func _strike_to_list(strike: Dictionary) -> Array:
+	return [strike["pos"].x, strike["pos"].y, strike["owner"], strike["amount"], strike["radius"]]
 
 
 static func _layer_to_list(layer: Dictionary) -> Array:
@@ -84,6 +106,10 @@ static func from_dict(source: Dictionary, layout: MapDef) -> BoardState:
 		board.walls[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
 	for entry: Array in source["smoke"]:
 		board.smoke[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
+	for entry: Array in source["fire"]:
+		board.fire[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
+	for entry: Array in source["strikes"]:
+		board.strikes.append({"pos": Vector2i(entry[0], entry[1]), "owner": entry[2], "amount": entry[3], "radius": entry[4]})
 	for entry: Array in source["shards"]:
 		board.shards[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
 	var light: Array = source["beam"]

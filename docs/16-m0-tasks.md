@@ -1,8 +1,9 @@
 # 16 — M0 Tasks
 
-> **Doc version:** 0.4.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.5.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 The M0 backlog. One task = one session = one commit. Do them in order.
+Finished tasks describe what was built then; docs 02 and 15 say what the rules are now.
 **Read** lists everything needed; don't load other docs. Check the box in the commit that finishes the task.
 `[15 §3]` means section 3 of [15](15-rules-reference.md).
 
@@ -73,4 +74,6 @@ and its commit says `Closes #5`. This file stays the reference for what a task m
 
 ## Gate
 
-- [ ] **M0-17 Playtest** (human). First adjust Pyra and Kael if one clearly dominates ([14](14-assessment.md) §1). Then 10 matches, results in `docs/playtests/M0.md`. See [13](13-roadmap.md).
+- [ ] **M0-17 Playtest.** Two parts:
+  - [x] Before the matches: action points ([ADR-0016](decisions/ADR-0016-action-points.md)), richer kits for Pyra and Kael ([02](02-classes-and-combat.md)), no undo, no click between turns, bot check.
+  - [ ] 10 matches between humans, results in [playtests/M0.md](playtests/M0.md). See [13](13-roadmap.md).

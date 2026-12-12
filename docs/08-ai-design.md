@@ -1,6 +1,6 @@
 # 08 — AI Design
 
-> **Doc version:** 0.4.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.5.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## 1. Goals
 
@@ -10,16 +10,13 @@
 
 ## 2. Turn plan generation
 
-A turn plan = `[optional move part 1] + [optional Swift] + [optional move part 2] + [action or none]`.
-Full enumeration explodes, so generate candidates smartly:
+A turn plan = a chain of moves and abilities, as long as there are steps and action points.
+Full enumeration explodes, so generate candidates smartly (`game/ai/greedy_bot.gd` already does a simple version, without §3's look at the enemy's answer):
 
 1. **Destinations:** all reachable tiles (`legal_moves`), ≤ ~60 on a 17×13 map with Move 4–5.
-2. For each destination, try: each available action on each legal target, or no action.
-3. **Swift** variants: for each class, a small set of patterns:
-   - Pyra: dash away after acting / dash in then shoot.
-   - Warden: Glide then move (extended range).
-   - Shade: Step → Backstab / Step away after attacking.
-   - Kael: Rush → Bash / Rush toward shard.
+2. **Beam search:** from each kept state, try every ability on every legal target and the best destinations; keep the 8 best
+   states; repeat up to 6 times. Aim `tile` abilities only near the enemy or its ways out.
+3. Keeping 2 AP for the next turn has a value, higher when the ultimate is ready.
 4. Keep the top **K = 40** plans by a fast heuristic, then evaluate them fully (§3–4).
 
 Simple and good enough: "move → act" and "act → move" orders are both generated for melee/ranged.
@@ -33,7 +30,7 @@ score =  w_damage   * damage_dealt
        + w_kill     * (enemy eliminated ? 1 : 0)
        + w_shard    * shard_value_collected
        + w_stack    * my_sigil_stacks_gained
-       + w_ult      * (ult_ready_next_turn ? 1 : 0)
+       + w_saved_ap * ap_kept
        + w_position * position_value(my_tile)
        - w_threat   * enemy_best_damage_next_turn       # 1-ply lookahead
        - w_hp_risk  * (enemy can kill me next turn ? 1 : 0)
@@ -43,7 +40,7 @@ score =  w_damage   * damage_dealt
 preferred range for the class (Pyra 3–5, Warden 2–3, melee 1), avoid chasm edges if the enemy can push.
 
 **1-ply lookahead:** for the threat term, compute the enemy's best damage from their legal
-plans (cheap version: enemy reachable tiles × their available damage abilities, no Swift chains).
+plans (cheap version: enemy reachable tiles × their available damage abilities, within its action points).
 
 ## 4. Personalities (weights)
 

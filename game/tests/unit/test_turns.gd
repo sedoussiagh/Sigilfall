@@ -24,7 +24,8 @@ func test_new_match_picks_spawns_second_player_first() -> void:
 	engine.apply(match_state, Command.pick_spawn(first, engine.legal_spawns(match_state, first)[0]))
 	assert_eq(match_state.phase, MatchState.Phase.TURN)
 	assert_eq(match_state.active_player, first)
-	assert_eq(match_state.move_left, 4)
+	assert_eq(match_state.move_left, match_state.active_unit().move)
+	assert_eq(match_state.ap, 6)
 
 
 func test_start_1_shards_step_only_for_second_player() -> void:
@@ -38,7 +39,7 @@ func test_start_2_burn_ignores_shield() -> void:
 	state.units[1].shield = 5
 	state.units[1].shield_expires_in = 2
 	_end_turn()
-	assert_eq(state.units[1].hp, 20)
+	assert_eq(state.units[1].hp, 28)
 	assert_eq(state.units[1].shield, 5)
 
 
@@ -58,22 +59,46 @@ func test_cooldown_2_is_usable_two_turns_later() -> void:
 		assert_eq(engine.why_unusable(state, 0, &"fireball") == GameEngine.OK, usable)
 
 
-func test_start_4_charge_is_capped() -> void:
-	state.units[1].ult_charge = 5
+func test_the_ultimate_is_ready_on_the_third_turn() -> void:
+	for usable: bool in [false, true]:
+		_end_turn()
+		_end_turn()
+		assert_eq(engine.why_unusable(state, 1 - state.active_player, &"earthbreaker"), "not_your_turn")
+		assert_eq(state.units[1].cooldowns[&"earthbreaker"] == 1, usable)
 	_end_turn()
-	assert_eq(state.units[1].ult_charge, 6)
+	assert_eq(engine.why_unusable(state, 1, &"earthbreaker"), GameEngine.OK)
+
+
+func test_unused_points_are_kept_up_to_2() -> void:
+	state.ap = 5
 	_end_turn()
+	assert_eq(state.ap, 6)
+	engine.apply(state, Command.ability(1, &"iron_skin", state.units[1].pos))
+	state.ap = 1
 	_end_turn()
-	assert_eq(state.units[1].ult_charge, 6)
+	assert_eq(state.ap, 8, "player 0 kept 2 of 5")
+	_end_turn()
+	assert_eq(state.ap, 7, "player 1 kept 1")
+
+
+func test_energy_adds_points_next_turn_only() -> void:
+	state.units[0].pos = Vector2i(1, 1)
+	state.board.shards[Vector2i(1, 1)] = {"type": "energy", "greater": false}
+	state.ap = 0
+	for expected: int in [8, 8]:
+		_end_turn()
+		_end_turn()
+		assert_eq(state.ap, expected, "2 from the shard, then 2 kept")
+	assert_eq(state.units[0].energy, 0)
 
 
 func test_start_5_shield_covers_two_enemy_turns() -> void:
 	engine.apply(state, Command.ability(0, &"ember_shield", state.units[0].pos))
 	_end_turn()
-	assert_eq(state.units[0].shield, 3)
+	assert_eq(state.units[0].shield, 4)
 	_end_turn()
 	_end_turn()
-	assert_eq(state.units[0].shield, 3, "still up on the second enemy turn")
+	assert_eq(state.units[0].shield, 4, "still up on the second enemy turn")
 	assert_true(&"ShieldExpired" in Fixture.types(_end_turn()))
 	assert_eq(state.units[0].shield, 0)
 
@@ -90,26 +115,26 @@ func test_start_7_move_with_haste_slow_and_root() -> void:
 	state.units[1].haste = 3
 	state.units[1].slow = 1
 	_end_turn()
-	assert_eq(state.move_left, 6)
+	assert_eq(state.move_left, 5)
 	assert_eq(state.units[1].haste, 0)
 	state.units[0].root = 1
 	_end_turn()
 	assert_eq(state.move_left, 0)
 
 
-func test_start_8_turn_flags_reset() -> void:
-	state.action_used = true
-	state.swift_used = true
-	state.damage_charge_gained = true
+func test_start_8_points_and_uses_reset() -> void:
+	state.ap = 0
+	state.units[1].uses[&"basic"] = 1
 	_end_turn()
-	assert_false(state.action_used or state.swift_used or state.damage_charge_gained)
+	assert_eq(state.ap, 6)
+	assert_eq(state.units[1].uses[&"basic"], 0)
 
 
 func test_end_1_collects_under_the_unit() -> void:
 	state.board.shards[Vector2i(1, 1)] = {"type": "mend", "greater": false}
 	state.units[0].hp = 10
 	_end_turn()
-	assert_eq(state.units[0].hp, 13)
+	assert_eq(state.units[0].hp, 15)
 	assert_eq(state.units[0].sigil_stacks, 1)
 
 

@@ -17,10 +17,9 @@ An honest look at the project as designed in v0.3.
 
 These are self-assessments of a paper design. Only the M0 playtest can raise or lower them for real.
 
-**Known balance problem:** with the current placeholder numbers, bot-vs-bot simulations (`tools/balance/`) give
-these average win-rates: Kael 83%, Warden 65%, Pyra 38%, Shade 14%. Kael beats Pyra in 87% of matches, and those are
-the two M0 classes. Bots are crude, but gaps this large are not noise. Expect to tune Kael vs Pyra before the M0
-playtest (task M0-17) and Shade in M1.
+**Balance (v0.5):** action points and new kits replaced the v0.4 numbers. Between bots, Pyra and Kael are even
+([02](02-classes-and-combat.md)), but the first player wins 65% of their rounds. Bots don't foresee comets or fire traps:
+only human matches can tell.
 
 ## 2. Strengths
 

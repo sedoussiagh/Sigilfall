@@ -1,13 +1,13 @@
 # 10 — UI / UX
 
-> **Doc version:** 0.4.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.5.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 ## 1. Principles
 
 - **Show, don't hide math:** hovering any target shows the exact damage, shield absorption and kill/no-kill before confirming.
 - **Two clicks max** for any action (select ability → click target).
-- **Movement can be undone** (`Z`) until you use a Swift, an action or `End turn`. Walking never reveals or collects
-  anything, so undo is always safe: `MatchController` restores a copy of the state.
+- **A step can't be taken back.** The path, the steps left and the fire damage on the way are shown before the click.
+- **Nothing to dismiss:** the turn change is a short message ("Player 2, your turn!", about 1 s). The player can act at once.
 - Desktop first (mouse + keyboard), layouts designed to scale to touch.
 
 ## 2. Screen flow
@@ -31,12 +31,14 @@ Boot → Title → Main menu
 │                                                               │
 │                         (board)                               │
 │                                                               │
-│ [Move 3/4]  [Q basic] [W ability] [E ability] [R ult ▰▰▰▰▱▱]  [⚡ Swift: SPACE] [End turn] │
+│            (what the ability under the mouse does)            │
+│ [●●●●○○ AP, 3 steps]  [Q basic] [W] [E] [S] [Space mobility] [R ult] [End turn] │
 └───────────────────────────────────────────────────────────────┘
 ```
 
 - Top: both players' HP bars, shield value, Sigil stacks, round score (eliminations), timer + reserve.
-- Bottom: ability bar with cooldown numbers, Swift slot highlighted, ult charge (6 segments), End turn.
+- Bottom: action points as dots (those the aimed ability would spend are ringed), steps left, six abilities with cost and cooldown, End turn.
+- Each player panel shows the AP of the next turn: a kept point is a threat the enemy must see.
 - Event log (toggle, `L`): text history of the last 20 events.
 - Hover a unit: tooltip with statuses (slow, root, power), cooldowns of the enemy (public info).
 
@@ -48,6 +50,8 @@ Boot → Title → Main menu
 | Path preview | Dotted line + footprints |
 | Ability range | Orange fill; tiles without LoS hatched grey |
 | AoE / line | Red fill on affected tiles |
+| Fire | Flames and orange tile |
+| Comet waiting | Red frame on its 9 tiles, its damage, the comet in the sky |
 | Enemy threat (hold `Alt`) | Red outline of all tiles the enemy can hit next turn |
 | Shard beam | Light pillar + icon + "lands next turn" label |
 | Standing on a shard | "Collected if you end your turn here" label |
@@ -59,11 +63,10 @@ Boot → Title → Main menu
 | Action | Mouse | Keyboard |
 |--------|-------|----------|
 | Move | Click tile | — |
-| Basic attack / abilities / ult | Click button | `Q` `W` `E` `R` (`1` `2` `3` `4` alt.) |
-| Swift ability | Click ⚡ button | `Space` |
+| Basic attack, 3 spells | Click button | `Q` `W` `E` `S` (`1` to `4` alt.) |
+| Mobility spell, ultimate | Click button | `Space`, `R` (`5`, `6` alt.) |
 | Confirm target | Click | `Enter` |
 | Cancel | Right-click | `Esc` |
-| Undo move | Button | `Z` |
 | End turn | Button | `Tab` (hold 0.3 s to avoid accidents) |
 | Rotate camera | — | `A` / `D` (90°) |
 | Zoom | Wheel | `+` / `-` |
@@ -80,7 +83,7 @@ All rebindable. Touch (later): tap = select, tap again = confirm, long-press = i
 
 1. **Move & attack** (Kael vs dummy): move, basic attack, end turn.
 2. **Abilities & cooldowns** (Kael): Shield Bash into a rock, Iron Skin.
-3. **Swift** (Shade): Shadow Step → Backstab combo.
+3. **Action points and combos** (Shade): Shadow Step → Backstab, keep 2 AP for later.
 4. **Line of sight & range** (Pyra vs Warden bot): use pillars, minimum range.
 5. **Shards & ultimates** (any class vs Apprentice bot): grab the center, see stacks, fire the ult.
 
@@ -96,7 +99,7 @@ button, rematch, back to menu. No currency popups, no "come back tomorrow".
 - Colorblind modes (deuteranopia, protanopia, tritanopia) — gameplay colors swap; shapes already differ.
 - Text size 100–150%, UI scale 80–130%.
 - Reduce motion: no camera shake, no chromatic aberration, softer hit-stop.
-- Turn timer option in local/AI modes: off / 30 s / 60 s.
+- Turn timer option in local/AI modes: off / 45 s / 90 s.
 - Full keyboard play; screen-reader-friendly event log (later).
 
 ## 9. Localization

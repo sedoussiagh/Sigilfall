@@ -38,8 +38,7 @@ func collect(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> vo
 	var amount: int = def.amount(shard["greater"])
 	match def.effect["op"]:
 		"apply_status": Combat.apply_status(unit, def.effect["status"], amount, events)
-		"ult_charge": Combat.gain_charge(data.rules, unit, amount, events)
-		"shield": Combat.give_shield(data.rules, unit, amount, 0, events)
+		"shield": Combat.give_shield(data.rules, unit, amount, {}, events)
 		"heal": Combat.heal(unit, amount, events)
 		_: push_error("Unknown shard op \"%s\"" % def.effect["op"])
 	if unit.sigil_stacks < data.rules.max_sigil_stacks:

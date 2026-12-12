@@ -1,46 +1,45 @@
 class_name Combat
 extends RefCounted
-## Damage, shields, statuses and pushes. Docs/15 sections 5 to 8.
+## Damage, shields, statuses, fire and pushes. Docs/15 sections 5 to 8.
 
 
-## Step 5 of the damage order, plus what a hit triggers: ult charge, broken shield, elimination.
-static func deal(state: MatchState, rules: RulesDef, attacker: UnitState, target: UnitState, amount: int,
-		source: StringName, events: Array[GameEvent], can_reflect: bool = true) -> void:
+## Step 5 of the damage order, plus what a hit triggers: broken shield, elimination.
+## `is_attack`: false for fire and comets, which never trigger what a broken shield does.
+static func deal(attacker: UnitState, target: UnitState, amount: int, source: StringName,
+		events: Array[GameEvent], is_attack: bool = true) -> void:
 	if amount <= 0 or target.hp <= 0:
 		return
 	var absorbed: int = mini(amount, target.shield)
 	var break_damage: int = target.shield_break_damage
+	var break_bonus: int = target.shield_break_bonus
 	target.shield -= absorbed
 	target.hp = maxi(0, target.hp - (amount - absorbed))
 	events.append(GameEvent.new(&"DamageDealt", {
 		"player": target.player, "amount": amount, "absorbed": absorbed, "source": source,
 		"hp": target.hp, "shield": target.shield}))
-	if attacker.player == state.active_player and not state.damage_charge_gained:
-		state.damage_charge_gained = true
-		gain_charge(rules, attacker, 1, events)
-	if absorbed > 0 and target.shield == 0:
+	var broken: bool = absorbed > 0 and target.shield == 0
+	if broken:
 		target.clear_shield()
 		events.append(GameEvent.new(&"ShieldBroken", {"player": target.player}))
 	if target.hp <= 0:
 		events.append(GameEvent.new(&"UnitEliminated", {"player": target.player}))
-	elif can_reflect and absorbed > 0 and target.shield == 0 and break_damage > 0 \
-			and MapDef.distance(attacker.pos, target.pos) == 1:
-		deal(state, rules, target, attacker, break_damage, &"shield_break", events, false)
+		return
+	if not broken or not is_attack:
+		return
+	if break_bonus > 0:
+		apply_status(target, "next_basic_bonus", break_bonus, events)
+	if break_damage > 0 and MapDef.distance(attacker.pos, target.pos) == 1:
+		deal(target, attacker, break_damage, &"shield_break", events, false)
 
 
-static func gain_charge(rules: RulesDef, unit: UnitState, amount: int, events: Array[GameEvent]) -> void:
-	var before: int = unit.ult_charge
-	unit.ult_charge = mini(rules.ult_threshold, unit.ult_charge + amount)
-	if unit.ult_charge != before:
-		events.append(GameEvent.new(&"UltCharged", {"player": unit.player, "charge": unit.ult_charge}))
-
-
-static func give_shield(rules: RulesDef, unit: UnitState, amount: int, break_damage: int, events: Array[GameEvent]) -> void:
+## `effect` may hold what happens when an attack breaks the shield.
+static func give_shield(rules: RulesDef, unit: UnitState, amount: int, effect: Dictionary, events: Array[GameEvent]) -> void:
 	if amount < unit.shield:
 		return
 	unit.shield = amount
 	unit.shield_expires_in = rules.shield_duration_enemy_turns
-	unit.shield_break_damage = break_damage
+	unit.shield_break_damage = effect.get("on_break_damage_adjacent", 0)
+	unit.shield_break_bonus = effect.get("on_break_basic_bonus", 0)
 	events.append(GameEvent.new(&"ShieldGained", {"player": unit.player, "shield": amount}))
 
 
@@ -56,13 +55,50 @@ static func apply_status(unit: UnitState, status: String, amount: int, events: A
 		"root": unit.root = maxi(unit.root, amount)
 		"power": unit.power = maxi(unit.power, amount)
 		"haste": unit.haste = maxi(unit.haste, amount)
+		"energy": unit.energy = maxi(unit.energy, amount)
+		"next_basic_bonus": unit.next_basic_bonus = maxi(unit.next_basic_bonus, amount)
 		_: push_error("Unknown status \"%s\"" % status)
 	events.append(GameEvent.new(&"StatusApplied", {"player": unit.player, "status": status, "amount": amount}))
 
 
+## Sets fire to the free floor among these tiles. Nobody is hurt yet.
+static func ignite(state: MatchState, rules: RulesDef, owner: int, tiles: Array[Vector2i], events: Array[GameEvent]) -> void:
+	var lit: Array[Vector2i] = []
+	for tile: Vector2i in tiles:
+		if state.board.is_walkable(tile):
+			state.board.fire[tile] = {"owner": owner, "timer": rules.fire_duration_enemy_turns}
+			lit.append(tile)
+	if not lit.is_empty():
+		events.append(GameEvent.new(&"FireLit", {"player": owner, "tiles": lit}))
+
+
+## The fire under this unit hurts it, whoever lit it.
+static func burn(state: MatchState, rules: RulesDef, unit: UnitState, events: Array[GameEvent]) -> void:
+	if state.board.fire.has(unit.pos):
+		deal(state.enemy_of(unit.player), unit, rules.fire_damage, &"fire", events, false)
+
+
 static func push(state: MatchState, rules: RulesDef, attacker: UnitState, target: UnitState, tiles: int,
 		collision_damage: int, events: Array[GameEvent]) -> void:
-	var direction: Vector2i = push_direction(attacker.pos, target.pos)
+	_shove(state, rules, attacker, target, push_direction(attacker.pos, target.pos), tiles, collision_damage, events)
+
+
+## Draws the target next to the attacker.
+static func pull(state: MatchState, rules: RulesDef, attacker: UnitState, target: UnitState, events: Array[GameEvent]) -> void:
+	var tiles: int = MapDef.distance(attacker.pos, target.pos) - 1
+	_shove(state, rules, attacker, target, push_direction(target.pos, attacker.pos), tiles, 0, events)
+
+
+static func push_direction(from: Vector2i, to: Vector2i) -> Vector2i:
+	var gap: Vector2i = to - from
+	if absi(gap.x) >= absi(gap.y):
+		return Vector2i(signi(gap.x), 0)
+	return Vector2i(0, signi(gap.y))
+
+
+## Tile by tile, burning on the way.
+static func _shove(state: MatchState, rules: RulesDef, attacker: UnitState, target: UnitState, direction: Vector2i,
+		tiles: int, collision_damage: int, events: Array[GameEvent]) -> void:
 	var from: Vector2i = target.pos
 	var hit: String = ""
 	for i: int in tiles:
@@ -74,16 +110,15 @@ static func push(state: MatchState, rules: RulesDef, attacker: UnitState, target
 			hit = "collision"
 			break
 		target.pos = next
+		if state.board.fire.has(next):
+			events.append(GameEvent.new(&"UnitPushed", {"player": target.player, "from": from, "to": next, "collided": false}))
+			from = next
+			burn(state, rules, target, events)
+			if target.hp <= 0:
+				return
 	events.append(GameEvent.new(&"UnitPushed", {
 		"player": target.player, "from": from, "to": target.pos, "collided": hit == "collision"}))
 	if hit == "chasm":
-		deal(state, rules, attacker, target, rules.chasm_push_damage, &"chasm", events)
+		deal(attacker, target, rules.chasm_push_damage, &"chasm", events)
 	elif hit == "collision":
-		deal(state, rules, attacker, target, collision_damage, &"collision", events)
-
-
-static func push_direction(from: Vector2i, to: Vector2i) -> Vector2i:
-	var gap: Vector2i = to - from
-	if absi(gap.x) >= absi(gap.y):
-		return Vector2i(signi(gap.x), 0)
-	return Vector2i(0, signi(gap.y))
+		deal(attacker, target, collision_damage, &"collision", events)

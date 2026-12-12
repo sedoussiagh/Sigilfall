@@ -49,10 +49,12 @@ func test_any_state_survives_a_file() -> void:
 		assert_eq(copy.run(engine).state_hash(), original.state_hash())
 
 
-func test_walls_and_smoke_survive_a_file() -> void:
+func test_walls_smoke_fire_and_comets_survive_a_file() -> void:
 	var state: MatchState = _play(1, 10).expected_state()
 	state.board.walls[Vector2i(3, 3)] = {"hp": 3, "owner": 1, "timer": 2}
 	state.board.smoke[Vector2i(4, 4)] = {"owner": 0, "timer": 1}
+	state.board.fire[Vector2i(5, 4)] = {"owner": 1, "timer": 2}
+	state.board.strikes.append({"pos": Vector2i(6, 2), "owner": 0, "amount": 6, "radius": 1})
 	var copy: Scenario = _through_text(Scenario.create(state, [], state, "x"))
 	assert_eq(copy.expected_state().state_hash(), state.state_hash())
 

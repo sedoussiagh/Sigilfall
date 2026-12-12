@@ -1,9 +1,9 @@
 class_name PlayerPanel
 extends Control
-## Everything public about one player: HP, shield, stacks, ultimate, statuses, cooldowns.
+## Everything public about one player: HP, shield, stacks, action points, statuses, cooldowns.
 
 const PADDING: float = 14.0
-const STATUSES: Array[String] = ["slow", "root", "power", "haste", "next_basic_bonus"]
+const STATUSES: Array[String] = ["slow", "root", "power", "haste", "energy", "next_basic_bonus"]
 
 var player: int
 var state: MatchState
@@ -36,8 +36,8 @@ func _draw() -> void:
 	_line(hp_text, 17, Palette.SHIELD if unit.shield > 0 else Palette.TEXT)
 	_pips(unit.sigil_stacks, engine.rules.max_sigil_stacks)
 	_line(tr("UI_STACKS") % unit.sigil_stacks, 15, Palette.SIGIL, 72.0)
-	_segments(unit.ult_charge, engine.rules.ult_threshold)
-	_line(tr("UI_ULT") % [unit.ult_charge, engine.rules.ult_threshold], 15, Palette.TEXT_DIM)
+	var ap_text: String = tr("UI_AP") % state.ap if active else tr("UI_AP_NEXT") % engine.ap_next_turn(unit)
+	_line(ap_text, 15, Palette.AP)
 	for status: String in STATUSES:
 		if unit.get(status) > 0:
 			_line(EventText.status(status, unit.get(status)), 15, Palette.RANGE)
@@ -73,11 +73,3 @@ func _pips(count: int, total: int) -> void:
 		var shape: PackedVector2Array = [
 			point + Vector2(0, -8), point + Vector2(8, 0), point + Vector2(0, 8), point + Vector2(-8, 0)]
 		draw_colored_polygon(shape, Palette.SIGIL if i < count else Palette.BACKGROUND)
-
-
-func _segments(count: int, total: int) -> void:
-	var width: float = (size.x - PADDING * 2.0) / total
-	for i: int in total:
-		draw_rect(Rect2(PADDING + i * width, _y - 10.0, width - 4.0, 9.0),
-			Palette.RANGE if i < count else Palette.BACKGROUND)
-	_y += 18.0

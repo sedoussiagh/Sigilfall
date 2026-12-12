@@ -4,7 +4,6 @@ extends Control
 
 signal ability_pressed(ability_id: StringName)
 signal end_turn_pressed
-signal undo_pressed
 signal menu_pressed
 
 const LOG_LINES: int = 20
@@ -16,9 +15,9 @@ const PANEL_HEIGHT: float = 300.0
 const BUTTON_HEIGHT: float = 74.0
 const LOW_TIME: float = 5.0
 ## Physical keys, so the layout is the same on QWERTY and AZERTY.
-const ACTION_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E]
-const ULTIMATE_KEY: Key = KEY_R
-const UNDO_KEY: Key = KEY_Z
+## One per ability, in the order of the class file: basic, three spells, mobility, ultimate.
+const ABILITY_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E, KEY_S, KEY_SPACE, KEY_R]
+const ABILITY_WIDTH: float = 142.0
 
 var engine: GameEngine
 var panels: Array[PlayerPanel] = []
@@ -26,13 +25,16 @@ var title: Label
 var clock_label: Label
 var notice: Label
 var end_button: Button
-var undo_button: Button
+## What the ability under the mouse, or being aimed, does.
+var detail: Label
 var ability_buttons: Dictionary[StringName, Button] = {}
 
 var _keys: Dictionary[StringName, Array] = {}
 var _captions: Dictionary[StringName, Array] = {}
 var _buttons_for: StringName
-var _move_label: Label
+var _points: ActionPoints
+var _detail_shade: ColorRect
+var _selected: StringName
 var _ability_bar: HBoxContainer
 var _log_panel: PanelContainer
 var _log: Label
@@ -81,7 +83,7 @@ func toggle_log() -> void:
 
 
 ## `selected` is the ability being aimed, or an empty name.
-func update(shown: MatchState, playable: bool, selected: StringName, can_undo: bool) -> void:
+func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 	for panel: PlayerPanel in panels:
 		panel.update(shown)
 	var who: String = EventText.player_name(shown.active_player)
@@ -91,9 +93,12 @@ func update(shown: MatchState, playable: bool, selected: StringName, can_undo: b
 		tr("UI_PICK_SPAWN" if picking else "UI_TO_PLAY") % who]
 	title.add_theme_color_override("font_color", Palette.PLAYERS[shown.active_player].lightened(0.3))
 	_update_notice(shown)
-	_move_label.text = tr("UI_MOVE_LEFT") % shown.move_left
+	var aimed: AbilityDef = engine.class_of(shown.active_unit()).ability(selected)
+	_points.show_points(shown.ap, aimed.cost if aimed != null else 0, shown.move_left)
 	_update_abilities(shown, playable, selected)
-	undo_button.disabled = not playable or not can_undo
+	if selected != _selected:
+		_selected = selected
+		_show_detail(selected)
 	end_button.disabled = not playable or picking
 
 
@@ -146,15 +151,14 @@ func _update_abilities(shown: MatchState, playable: bool, selected: StringName) 
 		_create_ability_buttons(unit)
 	for id: StringName in ability_buttons:
 		var button: Button = ability_buttons[id]
-		var second_line: String = _captions[id][1]
+		var what: String = _captions[id][2]
 		if unit.cooldowns[id] > 0:
-			second_line = tr("UI_WAIT") % unit.cooldowns[id]
-		button.text = "%s\n%s" % [_captions[id][0], second_line]
+			what = tr("UI_WAIT") % unit.cooldowns[id]
+		button.text = "%s\n%s · %s" % [_captions[id][0], _captions[id][1], what]
 		button.disabled = not playable or engine.why_unusable(shown, unit.player, id) != GameEngine.OK
 		button.set_pressed_no_signal(id == selected)
 
 
-## Order of docs/10: basic attack and actions, ultimate, Swift.
 func _create_ability_buttons(unit: UnitState) -> void:
 	for button: Button in ability_buttons.values():
 		_ability_bar.remove_child(button)
@@ -163,29 +167,33 @@ func _create_ability_buttons(unit: UnitState) -> void:
 	_keys.clear()
 	_captions.clear()
 	_buttons_for = unit.class_id
-	var actions: int = 0
-	for kind: StringName in [&"action", &"ultimate", &"swift"]:
-		for ability: AbilityDef in engine.class_of(unit).abilities:
-			if ability.kind != kind:
-				continue
-			var keys: Array[Key] = [KEY_SPACE]
-			if kind == &"ultimate":
-				keys = [ULTIMATE_KEY, KEY_4]
-			elif kind == &"action":
-				keys = [ACTION_KEYS[actions], (KEY_1 + actions) as Key]
-				actions += 1
-			_add_ability_button(unit, ability, keys)
+	var abilities: Array[AbilityDef] = engine.class_of(unit).abilities
+	for i: int in abilities.size():
+		_add_ability_button(unit, abilities[i], [ABILITY_KEYS[i], (KEY_1 + i) as Key])
 
 
 func _add_ability_button(unit: UnitState, ability: AbilityDef, keys: Array[Key]) -> void:
 	var key_text: String = tr("UI_SPACE") if keys[0] == KEY_SPACE else key_label(keys[0])
 	_keys[ability.id] = keys
-	_captions[ability.id] = ["[%s] %s" % [key_text, EventText.ability_name(unit.class_id, ability.id)], _summary(ability)]
-	var button: Button = _button("", 150.0)
+	_captions[ability.id] = [
+		"[%s] %s" % [key_text, EventText.ability_name(unit.class_id, ability.id)],
+		tr("UI_COST") % ability.cost, _summary(ability)]
+	var button: Button = _button("", ABILITY_WIDTH)
 	button.toggle_mode = true
 	button.pressed.connect(func() -> void: ability_pressed.emit(ability.id))
+	button.mouse_entered.connect(_show_detail.bind(ability.id))
+	button.mouse_exited.connect(func() -> void: _show_detail(_selected))
+	if ability.kind == &"ultimate":
+		button.add_theme_color_override("font_color", Palette.SIGIL)
 	_ability_bar.add_child(button)
 	ability_buttons[ability.id] = button
+
+
+func _show_detail(ability_id: StringName) -> void:
+	detail.visible = ability_id != &""
+	_detail_shade.visible = detail.visible
+	if detail.visible:
+		detail.text = tr("DETAIL_%s_%s" % [_buttons_for, ability_id])
 
 
 ## Short text built from the data, so it never disagrees with the rules.
@@ -196,10 +204,14 @@ func _summary(ability: AbilityDef) -> String:
 			"damage", "damage_line": parts.append(tr("EFFECT_damage") % effect["amount"])
 			"shield": parts.append(tr("EFFECT_shield") % effect["amount"])
 			"push": parts.append(tr("EFFECT_push") % effect["tiles"])
-			"next_basic_bonus": parts.append(tr("EFFECT_bonus") % effect["amount"])
+			"pull": parts.append(tr("EFFECT_pull"))
+			"ignite": parts.append(tr("EFFECT_fire"))
+			"mark_strike": parts.append(tr("EFFECT_strike") % effect["amount"])
 			"dash_to_target": parts.append(tr("EFFECT_dash") % ability.max_range())
 	match ability.targeting_type():
-		"unit", "enemy_within": parts.append(tr("EFFECT_range") % [ability.min_range(), ability.max_range()])
+		"unit", "tile", "enemy_within":
+			if ability.max_range() > 1:
+				parts.append(tr("EFFECT_range") % [ability.min_range(), ability.max_range()])
 		"direction": parts.append(tr("EFFECT_line") % ability.targeting["length"])
 	return ", ".join(parts)
 
@@ -225,12 +237,13 @@ func _build_log() -> void:
 
 
 ## Dark strip that keeps texts readable over the board, and stops clicks from reaching it.
-func _build_shade(area: Rect2) -> void:
+func _build_shade(area: Rect2) -> ColorRect:
 	var shade: ColorRect = ColorRect.new()
 	shade.color = Color(Palette.BACKGROUND, 0.85)
 	shade.position = area.position
 	shade.size = area.size
 	add_child(shade)
+	return shade
 
 
 func _build_side_info() -> void:
@@ -253,20 +266,23 @@ func _build_bar() -> void:
 	bar.size = Vector2(size.x - MARGIN * 2.0, BUTTON_HEIGHT)
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(bar)
+	var line: Rect2 = Rect2(board_rect().position.x, size.y - BOTTOM - 46.0, board_rect().size.x, 44.0)
+	_detail_shade = _build_shade(line)
+	_detail_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	detail = _label(line.position + Vector2(10, 1), line.size - Vector2(20, 2), 14)
+	detail.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_show_detail(&"")
 	var menu: Button = _button(tr("UI_MENU"), 70.0)
 	menu.pressed.connect(func() -> void: menu_pressed.emit())
 	bar.add_child(menu)
-	_move_label = Label.new()
-	_move_label.custom_minimum_size = Vector2(104, BUTTON_HEIGHT)
-	_move_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_move_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	bar.add_child(_move_label)
+	_points = ActionPoints.new()
+	_points.custom_minimum_size = Vector2(120, BUTTON_HEIGHT)
+	_points.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(_points)
 	_ability_bar = _row()
 	bar.add_child(_ability_bar)
-	undo_button = _button(tr("UI_UNDO") % key_label(UNDO_KEY), 104.0)
-	undo_button.pressed.connect(func() -> void: undo_pressed.emit())
-	bar.add_child(undo_button)
-	end_button = _button(tr("UI_END_TURN"), 104.0)
+	end_button = _button(tr("UI_END_TURN"), 90.0)
 	end_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	bar.add_child(end_button)
 

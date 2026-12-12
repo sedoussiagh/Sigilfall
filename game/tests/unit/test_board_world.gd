@@ -55,3 +55,16 @@ func test_marks_follow_the_highlights() -> void:
 	board.set_highlights(BoardHighlights.new())
 	assert_eq(board.marks.count(&"targets"), 0)
 	assert_false(board._ghosts[1].visible)
+
+
+func test_fire_and_comets_are_shown() -> void:
+	var world: BoardWorld = BoardWorld.new()
+	world.size = Vector2(1280, 720)
+	add_child_autofree(world)
+	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(2, 4), Vector2i(5, 4), Fixture.data().maps[&"graybox_01"])
+	var engine: GameEngine = Fixture.engine()
+	engine.apply(state, Command.ability(0, &"fireball", Vector2i(5, 4)))
+	engine.apply(state, Command.ability(0, &"comet", Vector2i(5, 4)))
+	world.show_state(state)
+	assert_eq(world.effects.burning(), state.board.fire.size())
+	assert_gt(world.effects.burning(), 0)

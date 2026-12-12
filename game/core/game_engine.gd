@@ -66,14 +66,12 @@ func why_unusable(state: MatchState, player: int, ability_id: StringName) -> Str
 	var ability: AbilityDef = class_of(unit).ability(ability_id)
 	if ability == null:
 		return "unknown_ability"
-	if ability.kind == &"swift" and state.swift_used:
-		return "swift_used"
-	if ability.kind != &"swift" and state.action_used:
-		return "action_used"
 	if unit.cooldowns[ability_id] > 0:
 		return "on_cooldown"
-	if ability.kind == &"ultimate" and unit.ult_charge < rules.ult_threshold:
-		return "not_charged"
+	if ability.per_turn > 0 and unit.uses[ability_id] >= ability.per_turn:
+		return "used_up"
+	if ability.cost > state.ap:
+		return "not_enough_ap"
 	if unit.root > 0 and ability.has_op("dash_to_target"):
 		return "rooted"
 	return OK
@@ -146,23 +144,30 @@ func _pick_spawn(state: MatchState, cmd: Command, events: Array[GameEvent]) -> v
 func _move(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
 	var unit: UnitState = state.active_unit()
 	var from: Vector2i = unit.pos
-	unit.pos = cmd.path.back()
-	state.move_left -= cmd.path.size()
-	events.append(GameEvent.new(&"UnitMoved", {"player": cmd.player, "from": from, "path": cmd.path, "dash": false}))
+	var walked: Array[Vector2i] = []
+	for tile: Vector2i in cmd.path:
+		unit.pos = tile
+		state.move_left -= 1
+		walked.append(tile)
+		if tile != cmd.path.back() and not state.board.fire.has(tile):
+			continue
+		events.append(GameEvent.new(&"UnitMoved", {"player": cmd.player, "from": from, "path": walked, "dash": false}))
+		from = tile
+		walked = []
+		Combat.burn(state, rules, unit, events)
+		if unit.hp <= 0:
+			_end_round(state, events)
+			return
 
 
 func _use_ability(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
 	var unit: UnitState = state.active_unit()
 	var ability: AbilityDef = class_of(unit).ability(cmd.ability_id)
-	if ability.kind == &"swift":
-		state.swift_used = true
-	else:
-		state.action_used = true
-	if ability.kind == &"ultimate":
-		unit.ult_charge = 0
+	state.ap -= ability.cost
+	unit.uses[ability.id] += 1
 	unit.cooldowns[ability.id] = ability.cooldown
 	events.append(GameEvent.new(&"AbilityCast", {
-		"player": cmd.player, "ability": ability.id, "target": cmd.target, "from": unit.pos}))
+		"player": cmd.player, "ability": ability.id, "target": cmd.target, "from": unit.pos, "ap": state.ap}))
 	AbilityResolver.new(state, rules, unit, ability, cmd.target, events).run()
 	if state.has_dead_unit():
 		_end_round(state, events)
@@ -179,9 +184,13 @@ func _start_turn(state: MatchState, events: Array[GameEvent]) -> void:
 		if unit.hp <= 0:
 			_end_round(state, events)
 			return
+	_land_strikes(state, unit, events)
+	if state.has_dead_unit():
+		_end_round(state, events)
+		return
 	for id: StringName in unit.cooldowns:
 		unit.cooldowns[id] = maxi(0, unit.cooldowns[id] - 1)
-	Combat.gain_charge(rules, unit, 1, events)
+		unit.uses[id] = 0
 	if unit.shield_expires_in > 0:
 		unit.shield_expires_in -= 1
 		if unit.shield_expires_in == 0:
@@ -191,9 +200,28 @@ func _start_turn(state: MatchState, events: Array[GameEvent]) -> void:
 		events.append(GameEvent.new(&"TileEffectExpired", {"tile": tile}))
 	state.move_left = 0 if unit.root > 0 else maxi(0, unit.move + unit.haste - unit.slow)
 	unit.haste = 0
-	state.action_used = false
-	state.swift_used = false
-	state.damage_charge_gained = false
+	state.ap = ap_next_turn(unit)
+	unit.saved_ap = 0
+	unit.energy = 0
+	events.append(GameEvent.new(&"TurnReady", {"player": unit.player, "ap": state.ap, "move": state.move_left}))
+
+
+## Action points this unit will start its next turn with, if nothing changes.
+func ap_next_turn(unit: UnitState) -> int:
+	return rules.ap_per_turn + unit.saved_ap + unit.energy
+
+
+## The comets of this unit land. The enemy is hit first.
+func _land_strikes(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
+	for strike: Dictionary in state.board.strikes.duplicate():
+		if strike["owner"] != unit.player:
+			continue
+		state.board.strikes.erase(strike)
+		events.append(GameEvent.new(&"StrikeLanded", {"player": unit.player, "tile": strike["pos"], "radius": strike["radius"]}))
+		var tiles: Array[Vector2i] = state.board.strike_tiles(strike["pos"], strike["radius"])
+		for target: UnitState in [state.enemy_of(unit.player), unit]:
+			if target.pos in tiles and not state.has_dead_unit():
+				Combat.deal(unit, target, strike["amount"], &"strike", events, false)
 
 
 func _burn(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
@@ -213,8 +241,13 @@ func burn_amount(round_turn: int) -> int:
 func _end_turn(state: MatchState, events: Array[GameEvent]) -> void:
 	var unit: UnitState = state.active_unit()
 	shards.collect(state, unit, events)
+	Combat.burn(state, rules, unit, events)
+	if unit.hp <= 0:
+		_end_round(state, events)
+		return
 	unit.slow = 0
 	unit.root = 0
+	unit.saved_ap = mini(state.ap, rules.ap_saved_max)
 	events.append(GameEvent.new(&"TurnEnded", {"player": unit.player}))
 	if unit.player != state.first_player:
 		state.round_turn += 1
@@ -236,15 +269,13 @@ func _end_round(state: MatchState, events: Array[GameEvent]) -> void:
 	for player: int in 2:
 		state.units[player] = UnitState.create(player, class_of(state.units[player]))
 	state.board = BoardState.create(state.board.map)
-	state.units[loser].ult_charge = rules.loser_bonus_ult_charge
+	state.units[loser].saved_ap = rules.loser_bonus_ap
 	state.first_player = round_winner
 	state.active_player = loser
 	state.round_index += 1
 	state.round_turn = 1
 	state.move_left = 0
-	state.action_used = false
-	state.swift_used = false
-	state.damage_charge_gained = false
+	state.ap = 0
 	state.phase = MatchState.Phase.SPAWN_PICK
 	events.append(GameEvent.new(&"RoundStarted", {"round": state.round_index}))
 
@@ -266,6 +297,4 @@ func threat_tiles(state: MatchState, player: int) -> Array[Vector2i]:
 
 
 func _is_attack_ready_next_turn(unit: UnitState, ability: AbilityDef) -> bool:
-	if ability.kind == &"ultimate" and unit.ult_charge + 1 < rules.ult_threshold:
-		return false
-	return unit.cooldowns[ability.id] <= 1 and (ability.has_op("damage") or ability.has_op("damage_line"))
+	return unit.cooldowns[ability.id] <= 1 and ability.cost <= ap_next_turn(unit) and (ability.has_op("damage") or ability.has_op("damage_line"))

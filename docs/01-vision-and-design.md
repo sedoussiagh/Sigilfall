@@ -1,6 +1,6 @@
 # 01 — Vision & Design
 
-> **Doc version:** 0.4.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.5.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## One-line vision
 Create your own duelist, then fight to the death on tactical maps where every move
@@ -10,7 +10,7 @@ and spell **feels** 3D.
 Sigilfall is a **1v1 turn-based tactical duel** that borrows the soul of Dofus (grid,
 positioning, line-of-sight, push, terrain) and compresses it into a fast, learnable duel.
 You play **your** character — named, dressed and styled by you — while a tiny combat kit
-(3 abilities + 1 ultimate) keeps the rules simple.
+(6 abilities, one currency: action points) keeps the rules simple.
 
 ## Experience goals
 - A new player understands the rules in the **first minute**.
@@ -24,23 +24,23 @@ You play **your** character — named, dressed and styled by you — while a tin
 - Casual-to-mid strategy players (turn-based = no reflexes, phone-friendly later).
 
 ## Design pillars
-1. **Simple to learn, hard to master** — 3 abilities; depth in positioning, terrain, cooldowns and reads.
+1. **Simple to learn, hard to master** — 6 abilities, 6 action points; depth in positioning, terrain, cooldowns and reads.
 2. **Every cast is a moment** — heavy juice on movement and spells.
 3. **Yours** — full cosmetic avatar personalization.
 4. **Healthy fun** — short matches, no grind, no FOMO, no pay-to-win.
 
 ## Core loop — one turn
-1. **Move** up to your `Move` value (can be split before and after your action).
-2. **Swift** — optionally use your class's one **Swift ability** (doesn't cost your action).
-3. **Act** once: basic attack, one ability, or ultimate. Or skip.
-4. **Timer:** 30 s per turn + 60 s reserve per round; when both run out, the turn auto-passes.
+1. **Move** up to your `Move` value (can be split between your spells). Steps can't be taken back.
+2. **Spend 6 action points (AP)** on any abilities, in any order: 2 or 3 AP for a spell, 6 for the ultimate.
+3. **Keep up to 2 AP** for your next turn.
+4. **Timer:** 45 s per turn + 60 s reserve per round; when both run out, the turn auto-passes.
 
-Abilities go on cooldown (in your turns). The ultimate charges each turn and when you deal damage (ready at 6).
+Abilities go on cooldown (in your turns). The ultimate is ready on your 3rd turn of the round.
 
 ## Win condition & match format
 - Reduce the enemy's **HP to 0** → **elimination**. **First to 2 eliminations wins.**
-- Round 1: random first player. Afterward the **round loser plays second** (first access to each new shard) **and gets +2 ult charge**.
-- Between rounds: HP, cooldowns, shields, Sigil stacks and ult charge reset.
+- Round 1: random first player. Afterward the **round loser plays second** (first access to each new shard) **and starts with 2 AP kept**.
+- Between rounds: HP, cooldowns, shields, Sigil stacks and kept AP reset.
 
 ## Why matches end (no shrinking zone)
 **Sigil Shards** land at the map center (first one on round-turn 2) and at marked spots. **End your turn on a shard**
@@ -52,14 +52,14 @@ more each turn, so no round can stall forever.
 **Pure elimination stays the only win condition.** (Full rules in [`03-maps-and-shards.md`](03-maps-and-shards.md).)
 
 ## Fun & "healthy addictive" philosophy
-- **Mastery** — low floor (3 abilities), high ceiling (positioning, terrain, shard control).
-- **Moments** — a dash-into-backstab, a push into a chasm, knocking the enemy off a shard.
+- **Mastery** — low floor (one currency), high ceiling (combos, positioning, terrain, shard control).
+- **Moments** — hooking Pyra into her own comet, a push into a chasm, knocking the enemy off a shard.
 - **No dark patterns** — no energy, no loot boxes, no streak FOMO, no pay-to-win. See [`12-progression-and-healthy-engagement.md`](12-progression-and-healthy-engagement.md).
 
 ## Key design decisions (locked)
 | Decision | Choice |
 |----------|--------|
-| Pace | Turn-based, Move + Swift + 1 action |
+| Pace | Turn-based, Move + 6 action points |
 | Players | 1v1 |
 | Classes at launch | 4 (Pyra, Warden, Shade, Kael) |
 | Win condition | Pure elimination (first to 2) |

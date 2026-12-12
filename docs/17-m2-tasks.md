@@ -26,7 +26,7 @@ After the M0 playtest (they depend on the final abilities):
 - [ ] **M2-05 Pyra and Kael models.** Final silhouettes and outfits.
   - Read: 05 §4 and §6, 06
   - Accept: each class is recognized in under 1 second from the default camera.
-- [ ] **M2-06 Ability effects.** One effect per ability of Pyra and Kael, hit-stop, camera shake, reduce-motion setting.
+- [ ] **M2-06 Ability effects.** One effect per ability of Pyra and Kael (fire, comet and chain already have simple ones), hit-stop, camera shake, reduce-motion setting.
   - Read: 05 §7, 10 (accessibility)
   - Accept: durations of 05 §7 respected; every effect can be shortened with fast animations.
 - [ ] **M2-07 Placeholder audio.** One sound per event type.

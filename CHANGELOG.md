@@ -24,6 +24,16 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - Shared humanoid skeleton, placeholder body, outfits for Pyra and Kael, and 10 animations, also built from a Blender script. Walking is slower (0.24 s per tile) and heroes fall before they fade.
 - [17 — M2 tasks](docs/17-m2-tasks.md) and [ADR-0014](docs/decisions/ADR-0014-start-m2-early.md): M2 starts before the M0 playtest.
 
+### Changed
+- **Action points** replace "one action and one Swift": 6 per turn for any combo of spells, up to 2 kept for the next turn. The ultimate is a spell like the others at 6 AP, without its own gauge ([ADR-0016](docs/decisions/ADR-0016-action-points.md)).
+- **New kits.** Pyra: burning ground, Comet that lands on her next turn. Kael: Chain Hook, harder pushes, Iron Skin that rewards him when an attack breaks it. Warden and Shade redesigned on paper. More HP for everyone.
+- The turn change is a short message: no more click to start. 45 s per turn instead of 30.
+- The Charge shard is now Energy (+AP next turn). The round loser starts with 2 AP kept.
+- `tools/balance/run.sh` plays bots on the real engine and replaces `DuelSim.java`.
+
+### Removed
+- Taking back a move.
+
 ## [docs-0.4.0] — 2026-12-12
 Precise enough to start coding. First version pushed to Git.
 

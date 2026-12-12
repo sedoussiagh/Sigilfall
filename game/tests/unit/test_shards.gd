@@ -63,11 +63,11 @@ func test_each_type_and_stack_cap() -> void:
 	var unit: UnitState = state.units[0]
 	unit.sigil_stacks = 2
 	unit.hp = 5
-	for type: String in ["power", "haste", "charge", "ward", "mend"]:
+	for type: String in ["power", "haste", "energy", "ward", "mend"]:
 		state.board.shards[unit.pos] = {"type": type, "greater": true}
 		var events: Array[GameEvent] = []
 		engine.shards.collect(state, unit, events)
-	assert_eq([unit.power, unit.haste, unit.ult_charge, unit.shield, unit.hp], [4, 5, 4, 6, 11])
+	assert_eq([unit.power, unit.haste, unit.energy, unit.shield, unit.hp], [4, 5, 4, 8, 14])
 	assert_eq(unit.sigil_stacks, 3)
 
 

@@ -1,6 +1,6 @@
 # 07 — Technical Architecture
 
-> **Doc version:** 0.4.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.5.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 This is the doc to read before writing code. Rules referenced here are defined in
 [02](02-classes-and-combat.md) and [03](03-maps-and-shards.md); exact rulings are in
@@ -34,7 +34,7 @@ game/
 ├── data/
 │   ├── classes/{pyra,warden,shade,kael}.json
 │   ├── shards.json
-│   ├── rules.json               # global constants (ult threshold, timers, max stacks…)
+│   ├── rules.json               # global constants (action points, timers, max stacks…)
 │   ├── maps/*.map.json
 │   └── cosmetics/palettes.json
 ├── core/                        # ⚠️ PURE RULES ENGINE — no Node, no scene
@@ -72,14 +72,15 @@ tools/                           # (repo root) balance sims, import scripts
 class_name MatchState extends RefCounted
 var match_seed: int               # not "seed": it shadows a GDScript built-in
 var rng: SigilRng
-var board: BoardState            # tiles, walls, smoke, shards
+var board: BoardState            # tiles, walls, smoke, fire, comets (strikes), shards
 var units: Array[UnitState]      # 2 units
 var active_player: int           # 0 or 1
 var round_index: int             # 1..3
 var round_turn: int              # full exchanges in this round
 var score: Array[int] = [0, 0]   # eliminations
 var phase: Phase                 # ROUND_START, TURN, ROUND_END, MATCH_END
-var turn: TurnState              # move_left, action_used, swift_used
+var move_left: int               # steps left this turn
+var ap: int                      # action points left this turn
 
 class_name UnitState extends RefCounted
 var player: int
@@ -90,10 +91,11 @@ var max_hp: int
 var move: int
 var shield: int
 var shield_expires_in: int       # enemy turns left
-var ult_charge: int
+var saved_ap: int                # kept for the next turn
 var sigil_stacks: int
 var cooldowns: Dictionary        # ability_id -> int
-var slow: int                    # also root, power, haste, next_basic_bonus: 0 = none
+var uses: Dictionary             # ability_id -> uses this turn
+var slow: int                    # also root, power, haste, energy, next_basic_bonus: 0 = none
 ```
 State must be **cloneable** (`duplicate_state()`) cheaply: the AI clones it thousands of times.
 
@@ -120,7 +122,7 @@ func preview(state: MatchState, cmd: Command) -> Array[GameEvent]    # on a clon
 ```
 
 ### Events (what happened, in order)
-`TurnStarted`, `SigilBurned`, `CooldownsTicked`, `UltCharged`, `UnitMoved(path)`, `ShardCollected`,
+`TurnStarted`, `TurnReady(ap, move)`, `SigilBurned`, `UnitMoved(path)`, `FireLit(tiles)`, `StrikeMarked`, `StrikeLanded`, `ShardCollected`,
 `SigilStackGained`, `AbilityCast`, `DamageDealt(amount, absorbed, source)`, `ShieldGained`,
 `ShieldBroken`, `ShieldExpired`, `UnitPushed(from, to, collided)`, `StatusApplied`,
 `WallRaised`, `WallDamaged`, `WallMelted`, `SmokeCreated`, `ShardBeam`, `ShardSpawned`,
@@ -137,7 +139,7 @@ ROUND_START ─► (spawn pick) ─► TURN(p) ─► TURN(other) ─► … ─
 
 The exact order of start-of-turn and end-of-turn steps is in [15](15-rules-reference.md) §1.
 
-During the turn, in any order: `Move` (split allowed), one Swift ability, one action.
+During the turn, in any order: `Move` (split allowed) and abilities, as long as there are steps and action points.
 Turn ends on `EndTurnCommand` or timer (handled outside the engine, which then sends `EndTurnCommand`).
 
 ## 6. Abilities as data
@@ -146,21 +148,24 @@ Each ability is a list of **effect primitives** executed in order. New abilities
 rarely new code.
 
 ```json
-{ "id": "shield_bash", "kind": "action", "cooldown": 2,
+{ "id": "shield_bash", "kind": "spell", "cost": 3, "cooldown": 1,
   "targeting": { "type": "unit", "range": [1, 1], "los": true },
-  "effects": [ { "op": "damage", "amount": 4 }, { "op": "push", "tiles": 2, "collision_damage": 2 } ] }
+  "effects": [ { "op": "damage", "amount": 3 }, { "op": "push", "tiles": 2, "collision_damage": 3 } ] }
 ```
 
 The four real class files already exist in `game/data/classes/`. They define the schema.
 
 **Effect primitives for launch** (each one unit-tested):
-`damage`, `damage_line`, `shield`, `heal`, `push`, `dash_to_target`, `teleport`, `gain_move`,
-`apply_status` (slow, root, power, haste), `raise_wall`, `create_smoke`, `next_basic_bonus`, `ult_charge`.
-Conditional bonuses are parameters of the op (`collision_damage`, `bonus_if_swift_used`, `execute_amount`…), not separate ops.
+`damage`, `damage_line`, `shield`, `heal`, `push`, `pull`, `dash_to_target`, `apply_status` (slow, root, power, haste, energy),
+`ignite`, `mark_strike`. For M1: `teleport`, `swap_shadow`, `slide`, `raise_wall`, `shatter_wall`, `create_smoke`, status `chill`.
+`AbilityResolver.SUPPORTED_OPS` says what is coded: a class with another op can't be picked in the menu.
+Conditional bonuses are parameters of the op (`collision_damage`, `bonus_on_fire`, `execute_amount`…), not separate ops.
 
-**Targeting types:** `unit`, `self`, `line_tile`, `direction`, `free_tile`, `tile_pair`, `enemy_within`.
+**Targeting types:** `unit` (with `line`: same row or column only), `self`, `tile`, `line_tile`, `direction`, `enemy_within`.
+For M1: `free_tile`, `tile_pair`, `own_wall`, `own_shadow`.
 
-`kind`: `action` (uses the action), `swift` (uses the Swift slot), `ultimate` (uses the action, requires full charge).
+`cost` is in action points. Optional: `cooldown`, `start_cooldown` (at the start of a round), `per_turn` (max uses per turn).
+`kind`: `spell` or `ultimate`, for display only: both follow the same rules.
 
 Global numbers live in `game/data/rules.json` (already written).
 
@@ -179,7 +184,7 @@ Global numbers live in `game/data/rules.json` (already written).
 - `EventPlayer`: queue; for each event updates the board's copy of the state, calls `BoardDisplay`, and `await`s the animation. "Fast animations" setting scales durations.
 - `BoardDisplay`: what every view must do (show a state, highlights, tile ↔ pixel, cast, hit, move). `MatchScreen` and `EventPlayer` know only this class; `V` changes the view during a match.
 - **Graybox view (M0):** `BoardView`, simple volumes drawn in 2D, isometric or from above. `BoardProjection` converts tiles to pixels for both. Must exist forever as a debug view.
-- **3D view (M2+, default):** `BoardWorld` renders in a `SubViewport` behind the HUD, with bars and texts drawn in 2D on top. `WorldMap` (board and light; `TempleMap` or, in tactical mode, `TacticalMap`), `PropKit` (meshes from Blender), `WorldCamera`, `TileMarks` (highlights), `CharacterAssembler` (parts and sockets on the shared skeleton), `HeroModel` (clips, facing, flash, fade), `Toon` (materials and simple meshes). Repeated meshes use `MultiMesh`. `ViewSettings` keeps the quality level (shadows, smoothing, 3D resolution). Still to come: `VfxDirector` scenes per ability id (`vfx/<ability_id>.tscn`, M2-06).
+- **3D view (M2+, default):** `BoardWorld` renders in a `SubViewport` behind the HUD, with bars and texts drawn in 2D on top. `WorldMap` (board and light; `TempleMap` or, in tactical mode, `TacticalMap`), `PropKit` (meshes from Blender), `WorldCamera`, `TileEffects` (fire, comets), `TileMarks` (highlights), `CharacterAssembler` (parts and sockets on the shared skeleton), `HeroModel` (clips, facing, flash, fade), `Toon` (materials and simple meshes). Repeated meshes use `MultiMesh`. `ViewSettings` keeps the quality level (shadows, smoothing, 3D resolution). Still to come: `VfxDirector` scenes per ability id (`vfx/<ability_id>.tscn`, M2-06).
 - Input: hover tile → `preview()` → show damage numbers and affected tiles before confirming.
 
 ## 9. Autoloads (keep them few)
@@ -195,11 +200,11 @@ Gameplay state is **never** in an autoload.
 
 ## 10. Testing strategy
 
-- **Unit tests** for every rule area: pathfinding, LoS (with ASCII-map fixtures), damage calc, shields expiry, cooldowns, ult charge, each effect primitive, shard spawn timeline.
+- **Unit tests** for every rule area: pathfinding, LoS (with ASCII-map fixtures), damage calc, shields expiry, cooldowns, action points, fire, each effect primitive, shard spawn timeline.
 - **Scenario tests:** `tests/scenarios/*.json` = start state + commands + expected state (`core/scenario.gd`). Every file there is replayed by the tests. Write one for every bug found.
 - **Bug reports:** in a match, `F3` opens the debug panel, which saves the situation to `bug_reports/` (not in Git) and loads it back. To turn one into a test: fix the bug, correct `expected` in the file, move it to `tests/scenarios/`.
 - **Property test (cheap):** AI vs AI for 200 seeded matches — no crash, every match ends, no illegal command accepted.
-- **Balance sim:** headless AI vs AI matrix → CSV of win-rates per matchup (M1). Replaces `tools/balance/DuelSim.java`.
+- **Balance sim:** `tools/balance/run.sh`, headless `GreedyBot` matches on the real engine. The M1 bot will replace `GreedyBot`.
 - CI must be green before merge.
 
 Run tests headless with `tools/test.sh [filter]`: it imports the project, runs GUT and prints only failures and the summary.

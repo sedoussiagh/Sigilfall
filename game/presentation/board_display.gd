@@ -67,6 +67,11 @@ func begin_move(_player: int, _to: Vector2i, _kind: HeroModel.Move) -> void:
 	pass
 
 
+## A comet falls on this tile.
+func begin_strike(_tile: Vector2i, _duration: float) -> void:
+	pass
+
+
 ## The unit falls. It fades afterwards, through `unit_alpha`.
 func begin_death(_player: int, _duration: float) -> void:
 	pass

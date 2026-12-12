@@ -30,6 +30,8 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			return "%s : %s" % [who, ability_name(state.units[data["player"]].class_id, data["ability"])]
 		&"DamageDealt":
 			var text: String = translate("LOG_DAMAGE") % [who, data["amount"]]
+			if data["source"] in [&"fire", &"strike"]:
+				text += translate("LOG_FIRE" if data["source"] == &"fire" else "LOG_COMET")
 			return text + (translate("LOG_ABSORBED") % data["absorbed"] if data["absorbed"] > 0 else "")
 		&"SigilBurned":
 			return translate("LOG_BURN") % [who, data["amount"]]
@@ -39,6 +41,8 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			return translate("LOG_SHIELD") % [who, data["shield"]]
 		&"StatusApplied":
 			return "%s : %s" % [who, status(data["status"], data["amount"])]
+		&"StrikeMarked":
+			return translate("LOG_STRIKE") % who
 		&"ShardBeam":
 			return translate("LOG_BEAM") % translate("SHARD_%s" % data["type"])
 		&"ShardSpawned":

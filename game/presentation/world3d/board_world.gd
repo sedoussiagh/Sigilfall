@@ -7,12 +7,16 @@ const CHEST: float = 1.0
 ## Part of a hero that catches the mouse. Low enough to leave the tile behind it clickable.
 const PICK: Vector3 = Vector3(0.56, 0.75, 0.56)
 const SHARD_LETTER: float = 1.65
+## Abilities without anything flying to the target.
+const NO_BOLT: Array[StringName] = [&"comet"]
+const CHAIN: StringName = &"chain_hook"
 const BAR: Vector2 = Vector2(46.0, 6.0)
 
 ## Part of the view not covered by the HUD. Set before adding to the tree; empty = everything.
 var free_area: Rect2
 var camera: WorldCamera = WorldCamera.new()
 var marks: TileMarks
+var effects: TileEffects
 
 var _viewport: SubViewport = SubViewport.new()
 var _map: WorldMap
@@ -24,6 +28,9 @@ var _shards: Dictionary[Vector2i, MeshInstance3D] = {}
 var _shard_materials: Dictionary[StringName, ShaderMaterial] = {}
 var _beam: MeshInstance3D
 var _bolt: MeshInstance3D
+## Between Kael and what his hook holds.
+var _chain: MeshInstance3D
+var _chain_from: int = -1
 var _time: float
 var _animated: bool = false
 
@@ -58,13 +65,14 @@ func show_state(state: MatchState) -> void:
 	for unit: UnitState in state.units:
 		if unit.hp > 0:
 			_heroes[unit.player].revive()
+	_chain_from = -1
 	super.show_state(state)
 	_animated = true
 
 
 func _build(state: MatchState) -> void:
 	if _map != null:
-		for node: Node in [_map, marks, _beam, _bolt] + _heroes + _ghosts + _shards.values():
+		for node: Node in [_map, marks, effects, _beam, _bolt, _chain] + _heroes + _ghosts + _shards.values():
 			if node != null:
 				node.queue_free()
 		_heroes.clear()
@@ -73,6 +81,9 @@ func _build(state: MatchState) -> void:
 	var map: MapDef = state.board.map
 	_build_map(map)
 	marks = TileMarks.create(map.size)
+	effects = TileEffects.create(map.size)
+	_chain = Toon.instance(Toon.cylinder(0.045, 0.045, 1.0, 6), Toon.material(Color("c9ced8")))
+	_chain.hide()
 	_beam = Toon.instance(Toon.cylinder(0.32, 0.18, 5.0), null)
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_beam.hide()
@@ -81,7 +92,7 @@ func _build(state: MatchState) -> void:
 	_bolt.hide()
 	for unit: UnitState in state.units:
 		_heroes.append(HeroModel.create(unit.class_id, unit.player))
-	for node: Node in [marks, _beam, _bolt] + _heroes:
+	for node: Node in [marks, effects, _beam, _bolt, _chain] + _heroes:
 		_viewport.add_child(node)
 	camera.setup(map.size, size, free_area)
 
@@ -115,6 +126,7 @@ func refresh() -> void:
 	for player: int in 2:
 		_place_hero(player)
 	marks.update(highlights, hovered)
+	effects.update(shown.board)
 	_place_ghost()
 	_place_shards()
 	if shown.active_unit().is_placed():
@@ -155,7 +167,11 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 	var to: Vector3 = _spot(Vector2(target)) + Vector3.UP * CHEST
 	hero.face(to)
 	hero.cast(ability_id, target == shown.units[player].pos, duration)
-	if MapDef.distance(shown.units[player].pos, target) > 1:
+	if ability_id == CHAIN:
+		var thrown: Tween = _chain.create_tween()
+		thrown.tween_interval(duration * 0.6)
+		thrown.tween_callback(func() -> void: _chain_from = player)
+	if MapDef.distance(shown.units[player].pos, target) > 1 and not ability_id in NO_BOLT:
 		_bolt.material_override = Toon.flat(hero.accent())
 		_bolt.position = from
 		var tween: Tween = _bolt.create_tween()
@@ -167,6 +183,11 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 
 func end_cast() -> void:
 	_bolt.hide()
+
+
+func begin_strike(tile: Vector2i, duration: float) -> void:
+	if duration > 0.0:
+		effects.fall(tile, duration)
 
 
 func show_hit(player: int, duration: float) -> void:
@@ -245,9 +266,25 @@ func _process(delta: float) -> void:
 	for tile: Vector2i in _shards:
 		_shards[tile].rotation.y = _time * 1.5
 		_shards[tile].position.y = 0.75 + sin(_time * 2.0 + tile.x) * 0.07
+	_hold_chain()
 	if camera.is_moving() and shown != null:
 		_reveal()
 		queue_redraw()
+
+
+## The chain follows the bolt, then the unit it pulls.
+func _hold_chain() -> void:
+	if _chain == null:
+		return
+	_chain.visible = _chain_from >= 0
+	if not _chain.visible:
+		return
+	var from: Vector3 = _heroes[_chain_from].position + Vector3.UP * CHEST
+	var to: Vector3 = _bolt.position if _bolt.visible else _heroes[1 - _chain_from].position + Vector3.UP * CHEST
+	var length: float = from.distance_to(to)
+	if length > 0.05:
+		_chain.position = (from + to) * 0.5
+		_chain.basis = Basis(Quaternion(Vector3.UP, (to - from) / length)) * Basis.from_scale(Vector3(1.0, length, 1.0))
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -267,6 +304,8 @@ func _draw() -> void:
 	var beam: Dictionary = shown.board.beam
 	if not beam.is_empty():
 		_text(_pixel(_spot(Vector2(beam["pos"])) + Vector3.UP * 0.6), _shard_letter(beam["type"]), 15, Palette.TEXT)
+	for strike: Dictionary in shown.board.strikes:
+		_text(_pixel(_spot(Vector2(strike["pos"])) + Vector3.UP * 0.3), "-%d" % strike["amount"], 17, Palette.DANGER.lightened(0.3))
 	for player: int in 2:
 		if shown.units[player].is_placed() and unit_alpha[player] > 0.0:
 			_draw_health(player, Rect2(_above(unit_tiles[player]) - BAR * 0.5, BAR))

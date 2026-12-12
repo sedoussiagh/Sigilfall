@@ -1,0 +1,118 @@
+class_name GreedyBot
+extends RefCounted
+## Looks for a good chain of commands for its own turn, without thinking about the enemy's answer.
+## Used to measure the balance; the real opponent is docs/08.
+
+const WIDTH: int = 8
+const DEPTH: int = 6
+const MAX_MOVES: int = 14
+## Tiles worth aiming at: at most this far from the enemy.
+const AIM: int = 2
+const KILL: int = 1000
+const HP: int = 10
+const SHIELD: int = 6
+const STACK: int = 25
+const SAVED_AP: int = 3
+const SLOW: int = 5
+## Distance to the enemy each class likes.
+const DISTANCE: Dictionary[StringName, int] = {&"pyra": 5, &"kael": 1}
+
+var engine: GameEngine
+var rng: SigilRng
+var _plan: Array[Command] = []
+
+
+func _init(game_engine: GameEngine, bot_seed: int) -> void:
+	engine = game_engine
+	rng = SigilRng.new(bot_seed)
+
+
+func choose(state: MatchState) -> Command:
+	var player: int = state.active_player
+	if state.phase == MatchState.Phase.SPAWN_PICK:
+		_plan.clear()
+		var spawns: Array[Vector2i] = engine.legal_spawns(state, player)
+		return Command.pick_spawn(player, spawns[rng.roll(spawns.size())])
+	if _plan.is_empty():
+		_plan = _search(state)
+	return _plan.pop_front()
+
+
+## The best chain found, ended by an end of turn.
+func _search(state: MatchState) -> Array[Command]:
+	var me: int = state.active_player
+	var best: Dictionary = {"state": state, "plan": [] as Array[Command], "score": _score(state, me)}
+	var edge: Array[Dictionary] = [best]
+	for i: int in DEPTH:
+		var found: Array[Dictionary] = []
+		for node: Dictionary in edge:
+			for cmd: Command in _options(node["state"], me, node["plan"]):
+				var next: MatchState = node["state"].duplicate_state()
+				engine.apply(next, cmd)
+				var plan: Array[Command] = node["plan"].duplicate()
+				plan.append(cmd)
+				found.append({"state": next, "plan": plan, "score": _score(next, me) + rng.roll(3)})
+		if found.is_empty():
+			break
+		found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] > b["score"])
+		if found[0]["score"] > best["score"]:
+			best = found[0]
+		edge = found.slice(0, WIDTH)
+	var chain: Array[Command] = best["plan"]
+	if best["state"].phase == MatchState.Phase.TURN and best["state"].round_index == state.round_index:
+		chain.append(Command.end_turn(me))
+	return chain
+
+
+func _options(state: MatchState, me: int, plan: Array[Command]) -> Array[Command]:
+	var options: Array[Command] = []
+	if state.phase != MatchState.Phase.TURN or state.active_player != me:
+		return options
+	var enemy: Vector2i = state.enemy_of(me).pos
+	for ability: AbilityDef in engine.class_of(state.units[me]).abilities:
+		for target: Vector2i in engine.legal_targets(state, me, ability.id):
+			if ability.targeting_type() != "tile" or MapDef.distance(target, enemy) <= AIM:
+				options.append(Command.ability(me, ability.id, target))
+	if plan.is_empty() or plan.back().type != Command.MOVE:
+		var moves: Dictionary[Vector2i, Array] = engine.legal_moves(state, me)
+		var tiles: Array = moves.keys()
+		tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _place(state, me, a) > _place(state, me, b))
+		for tile: Vector2i in tiles.slice(0, MAX_MOVES):
+			var path: Array[Vector2i] = []
+			path.assign(moves[tile])
+			options.append(Command.move(me, path))
+	return options
+
+
+func _score(state: MatchState, me: int) -> int:
+	var unit: UnitState = state.units[me]
+	var enemy: UnitState = state.enemy_of(me)
+	if state.phase != MatchState.Phase.TURN:
+		# The round has just ended: whoever scored plays first, or has won the match.
+		var winner: int = state.winner if state.phase == MatchState.Phase.MATCH_END else state.first_player
+		return KILL if winner == me else -KILL
+	var score: int = HP * (unit.hp - enemy.hp) + SHIELD * (unit.shield - enemy.shield)
+	score += STACK * (unit.sigil_stacks - enemy.sigil_stacks) + SAVED_AP * mini(state.ap, engine.rules.ap_saved_max)
+	score += SLOW * enemy.slow + 2 * unit.next_basic_bonus
+	if state.board.fire.has(enemy.pos):
+		score += HP
+	for strike: Dictionary in state.board.strikes:
+		var hit: UnitState = enemy if strike["owner"] == me else unit
+		if hit.pos in state.board.strike_tiles(strike["pos"], strike["radius"]):
+			score += HP * strike["amount"] / 3 * (1 if hit == enemy else -3)
+	return score + _place(state, me, unit.pos)
+
+
+## How good it is to end the turn here.
+func _place(state: MatchState, me: int, tile: Vector2i) -> int:
+	var gap: int = MapDef.distance(tile, state.enemy_of(me).pos)
+	var score: int = -4 * absi(gap - DISTANCE.get(state.units[me].class_id, 3))
+	if state.board.fire.has(tile):
+		score -= HP * engine.rules.fire_damage
+	if state.board.shards.has(tile):
+		score += STACK
+	for shard: Vector2i in state.board.shards:
+		score -= MapDef.distance(tile, shard)
+	if not state.board.beam.is_empty():
+		score -= MapDef.distance(tile, state.board.beam["pos"])
+	return score

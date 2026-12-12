@@ -35,7 +35,7 @@ static func open_map() -> MapDef:
 	return board_map(rows)
 
 
-## Player 0 is active, turn 1 has just started with full Move.
+## Player 0 is active, turn 1 has just started with full Move and action points.
 static func duel(classes: Array[StringName], a: Vector2i, b: Vector2i, map: MapDef = null) -> MatchState:
 	var state: MatchState = MatchState.new()
 	state.rng = SigilRng.new(1)
@@ -46,6 +46,7 @@ static func duel(classes: Array[StringName], a: Vector2i, b: Vector2i, map: MapD
 	state.units[1].pos = b
 	state.phase = MatchState.Phase.TURN
 	state.move_left = state.units[0].move
+	state.ap = data().rules.ap_per_turn
 	return state
 
 

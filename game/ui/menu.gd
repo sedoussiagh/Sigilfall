@@ -24,7 +24,6 @@ func setup(game_data: GameData, last_options: MatchOptions) -> void:
 		_class_picker(player)
 	_check(tr("UI_TIMER") % [data.rules.turn_seconds, data.rules.reserve_seconds_per_round], options.use_timer,
 		func(on: bool) -> void: options.use_timer = on)
-	_check(tr("UI_PASS_SCREEN"), options.pass_screen, func(on: bool) -> void: options.pass_screen = on)
 	_check(tr("UI_FAST"), options.fast, func(on: bool) -> void: options.fast = on)
 	_quality_picker()
 	_button("UI_PLAY", func() -> void: play_requested.emit())

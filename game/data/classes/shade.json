@@ -1,20 +1,23 @@
 {
-  "id": "shade", "name": "Shade", "hp": 16, "move": 5,
+  "id": "shade", "name": "Shade", "hp": 26, "move": 5,
   "abilities": [
-    { "id": "basic", "kind": "action", "cooldown": 0,
+    { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "per_turn": 1,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
       "effects": [ { "op": "damage", "amount": 3 } ] },
-    { "id": "backstab", "kind": "action", "cooldown": 2,
+    { "id": "backstab", "kind": "spell", "cost": 3, "cooldown": 1,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
-      "effects": [ { "op": "damage", "amount": 4, "bonus_if_swift_used": 2 } ] },
-    { "id": "smoke_bomb", "kind": "action", "cooldown": 4,
+      "effects": [ { "op": "damage", "amount": 4, "bonus_near_shadow": 3 } ] },
+    { "id": "shadow_swap", "kind": "spell", "cost": 1, "cooldown": 1,
+      "targeting": { "type": "own_shadow" },
+      "effects": [ { "op": "swap_shadow" } ] },
+    { "id": "smoke_bomb", "kind": "spell", "cost": 2, "cooldown": 4,
       "targeting": { "type": "self" },
-      "effects": [ { "op": "create_smoke", "radius": 1, "duration": 2, "owner_damage_reduction": 1 } ] },
-    { "id": "shadow_step", "kind": "swift", "cooldown": 2,
+      "effects": [ { "op": "create_smoke", "radius": 1, "duration": 2, "owner_damage_reduction": 2 } ] },
+    { "id": "shadow_step", "kind": "spell", "cost": 2, "cooldown": 2,
       "targeting": { "type": "free_tile", "range": [1, 3] },
-      "effects": [ { "op": "teleport" } ] },
-    { "id": "assassinate", "kind": "ultimate",
+      "effects": [ { "op": "teleport", "leave_shadow": 2 } ] },
+    { "id": "assassinate", "kind": "ultimate", "cost": 6, "cooldown": 4, "start_cooldown": 3,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
-      "effects": [ { "op": "damage", "amount": 6, "execute_amount": 10, "execute_below_pct": 50 } ] }
+      "effects": [ { "op": "damage", "amount": 7, "execute_amount": 12, "execute_below_pct": 40 } ] }
   ]
 }

@@ -36,7 +36,7 @@ Update the header of every doc you touch, using the new set version.
    `docs(02): lower Fireball to 4 dmg`, `docs(adr): add ADR-0009 elevation`.
 3. Add an entry under `[Unreleased]` in `CHANGELOG.md`.
 4. Merge to `main`, then on release: bump `VERSION`, move `[Unreleased]` to a new version, tag:
-   `git tag -a docs-v0.4.0 -m "Docs 0.4.0"`.
+   `git tag -a docs-v0.5.0 -m "Docs 0.5.0"`.
 
 ### 4. Decisions = ADRs
 Any important or debated decision gets an **ADR** (Architecture/Design Decision Record) in
@@ -78,7 +78,7 @@ which docs version it implements in `CHANGELOG.md`.
 | ADR | Title | Status |
 |-----|-------|--------|
 | [0001](decisions/ADR-0001-godot-3d.md) | Godot 4 with real-time stylized 3D | Accepted |
-| [0002](decisions/ADR-0002-swift-abilities.md) | Swift abilities (one free ability per turn) | Accepted |
+| [0002](decisions/ADR-0002-swift-abilities.md) | Swift abilities (one free ability per turn) | Superseded by 0016 |
 | [0003](decisions/ADR-0003-sigil-stacks.md) | Sigil stacks as the anti-stalemate engine | Accepted |
 | [0004](decisions/ADR-0004-pure-rules-engine.md) | Rules engine independent from presentation | Accepted |
 | [0005](decisions/ADR-0005-graybox-first.md) | 2D graybox before any 3D | Accepted |
@@ -90,3 +90,6 @@ which docs version it implements in `CHANGELOG.md`.
 | [0011](decisions/ADR-0011-odd-grids.md) | Odd map dimensions, 17×13 standard | Accepted |
 | [0012](decisions/ADR-0012-launch-scope.md) | Smaller launch scope | Accepted |
 | [0013](decisions/ADR-0013-ai-dev-agent.md) | AI developer agent with small, scoped tasks | Accepted |
+| [0014](decisions/ADR-0014-start-m2-early.md) | Start M2 before the M0 playtest | Accepted |
+| [0015](decisions/ADR-0015-mobile-renderer.md) | Godot's Mobile renderer | Accepted |
+| [0016](decisions/ADR-0016-action-points.md) | Action points instead of one action and one Swift | Accepted |

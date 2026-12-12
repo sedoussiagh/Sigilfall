@@ -1,6 +1,6 @@
 # 03 — Maps & Sigil Shards
 
-> **Doc version:** 0.4.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.5.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## 1. Grid basics
 
@@ -79,7 +79,7 @@ Taking a shard means standing still in a known place: the enemy can deny it with
 |-------|--------|--------|--------------------------|
 | ⚡ Power | 25 | Next damaging action +2 | +4 |
 | 👟 Haste | 20 | +3 Move next turn | +5 |
-| 🔷 Charge | 20 | +2 ult charge | +4 |
+| 🔷 Energy | 20 | +2 AP next turn | +4 |
 | 🛡️ Ward | 20 | 3-point shield | 6-point shield |
 | ❤️ Mend | 15 | Heal 3 (not above max HP) | Heal 6 |
 

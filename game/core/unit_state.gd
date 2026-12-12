@@ -11,15 +11,22 @@ var max_hp: int
 var move: int
 var shield: int
 var shield_expires_in: int
+## What the shield does when an attack breaks it.
 var shield_break_damage: int
-var ult_charge: int
+var shield_break_bonus: int
+## Action points kept for the next turn.
+var saved_ap: int
 var sigil_stacks: int
 var slow: int
 var root: int
 var power: int
 var haste: int
+## Extra action points on the next turn.
+var energy: int
 var next_basic_bonus: int
 var cooldowns: Dictionary[StringName, int] = {}
+## Uses of each ability this turn.
+var uses: Dictionary[StringName, int] = {}
 
 
 static func create(owner: int, def: ClassDef) -> UnitState:
@@ -30,7 +37,8 @@ static func create(owner: int, def: ClassDef) -> UnitState:
 	unit.max_hp = def.hp
 	unit.move = def.move
 	for ability: AbilityDef in def.abilities:
-		unit.cooldowns[ability.id] = 0
+		unit.cooldowns[ability.id] = ability.start_cooldown
+		unit.uses[ability.id] = 0
 	return unit
 
 
@@ -42,6 +50,7 @@ func clear_shield() -> void:
 	shield = 0
 	shield_expires_in = 0
 	shield_break_damage = 0
+	shield_break_bonus = 0
 
 
 func duplicate_state() -> UnitState:
@@ -55,27 +64,34 @@ func duplicate_state() -> UnitState:
 	copy.shield = shield
 	copy.shield_expires_in = shield_expires_in
 	copy.shield_break_damage = shield_break_damage
-	copy.ult_charge = ult_charge
+	copy.shield_break_bonus = shield_break_bonus
+	copy.saved_ap = saved_ap
 	copy.sigil_stacks = sigil_stacks
 	copy.slow = slow
 	copy.root = root
 	copy.power = power
 	copy.haste = haste
+	copy.energy = energy
 	copy.next_basic_bonus = next_basic_bonus
 	copy.cooldowns = cooldowns.duplicate()
+	copy.uses = uses.duplicate()
 	return copy
 
 
 func to_dict() -> Dictionary:
 	var cooldown_dict: Dictionary = {}
+	var use_dict: Dictionary = {}
 	for id: StringName in cooldowns:
 		cooldown_dict[String(id)] = cooldowns[id]
+		use_dict[String(id)] = uses[id]
 	return {
 		"player": player, "class_id": String(class_id), "pos": [pos.x, pos.y], "hp": hp, "max_hp": max_hp,
 		"move": move, "shield": shield, "shield_expires_in": shield_expires_in,
-		"shield_break_damage": shield_break_damage, "ult_charge": ult_charge, "sigil_stacks": sigil_stacks,
-		"slow": slow, "root": root, "power": power, "haste": haste, "next_basic_bonus": next_basic_bonus,
-		"cooldowns": cooldown_dict,
+		"shield_break_damage": shield_break_damage, "shield_break_bonus": shield_break_bonus,
+		"saved_ap": saved_ap, "sigil_stacks": sigil_stacks,
+		"slow": slow, "root": root, "power": power, "haste": haste, "energy": energy,
+		"next_basic_bonus": next_basic_bonus,
+		"cooldowns": cooldown_dict, "uses": use_dict,
 	}
 
 
@@ -83,10 +99,11 @@ func to_dict() -> Dictionary:
 static func from_dict(source: Dictionary) -> UnitState:
 	var unit: UnitState = UnitState.new()
 	for key: String in source:
-		if key not in ["class_id", "pos", "cooldowns"]:
+		if key not in ["class_id", "pos", "cooldowns", "uses"]:
 			unit.set(key, source[key])
 	unit.class_id = StringName(source["class_id"])
 	unit.pos = Vector2i(source["pos"][0], source["pos"][1])
 	for id: String in source["cooldowns"]:
 		unit.cooldowns[StringName(id)] = source["cooldowns"][id]
+		unit.uses[StringName(id)] = source["uses"][id]
 	return unit

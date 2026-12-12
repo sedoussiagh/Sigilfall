@@ -18,9 +18,18 @@ func test_all_files_load_without_error() -> void:
 	var data: GameData = GameData.load_all()
 	assert_eq(data.errors, [] as Array[String])
 	assert_eq(data.classes.size(), 4)
-	assert_eq(data.classes[&"pyra"].hp, 18)
+	assert_eq(data.classes[&"pyra"].hp, 30)
 	assert_eq(data.shards.size(), 5)
 	assert_eq(data.rules.spawn_distance_max, 14)
+
+
+func test_every_class_has_six_abilities_and_one_ultimate() -> void:
+	for def: ClassDef in Fixture.data().classes.values():
+		assert_eq(def.abilities.size(), Hud.ABILITY_KEYS.size(), def.id)
+		var costs: Array = def.abilities.map(func(ability: AbilityDef) -> int: return ability.cost)
+		assert_eq(def.abilities.back().kind, &"ultimate", def.id)
+		assert_eq(costs.max(), def.abilities.back().cost, "the ultimate is the most expensive")
+		assert_eq(costs.count(costs.max()), 1, def.id)
 
 
 func test_every_number_is_int() -> void:

@@ -27,7 +27,7 @@ Goal: **find out if the game is fun** with colored squares. No art, no polish.
 The tasks, in order, with files and acceptance tests, are in [16 — M0 tasks](16-m0-tasks.md).
 
 ### Playtest
-- [ ] Playtest form (fun 1–5, length, most/least fun moment, confusing rules)
+- [x] Playtest form: [playtests/M0.md](playtests/M0.md)
 - [ ] 10 matches with at least 3 different people
 - [ ] Write results in `docs/playtests/M0.md`, adjust numbers, bump docs version
 

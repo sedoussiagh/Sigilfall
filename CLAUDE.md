@@ -11,7 +11,7 @@
 
 ## Commands
 - Tests: `tools/test.sh [filter]` (needs `GODOT` = path to the Godot console executable)
-- Balance: `java tools/balance/DuelSim.java v04 40`
+- Balance: `tools/balance/run.sh [matches]` (bots, real engine; 40 matches = about 4 minutes)
 - Play: `play.cmd` (or `"$GODOT" --path game`)
 
 ## Rules

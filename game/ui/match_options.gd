@@ -7,7 +7,6 @@ enum View { WORLD, ISOMETRIC, TOP }
 
 var class_ids: Array[StringName] = [&"pyra", &"kael"]
 var use_timer: bool = true
-var pass_screen: bool = true
 var fast: bool = false
 var view: View = View.WORLD
 var save_replay: bool = true

@@ -22,9 +22,8 @@ var winner: int = -1
 
 # Current turn
 var move_left: int
-var action_used: bool
-var swift_used: bool
-var damage_charge_gained: bool
+## Action points left.
+var ap: int
 
 
 func active_unit() -> UnitState:
@@ -66,9 +65,7 @@ func duplicate_state() -> MatchState:
 	copy.score = score.duplicate()
 	copy.winner = winner
 	copy.move_left = move_left
-	copy.action_used = action_used
-	copy.swift_used = swift_used
-	copy.damage_charge_gained = damage_charge_gained
+	copy.ap = ap
 	return copy
 
 
@@ -77,8 +74,7 @@ func to_dict() -> Dictionary:
 		"match_seed": match_seed, "rng": rng.state, "board": board.to_dict(),
 		"units": [units[0].to_dict(), units[1].to_dict()], "phase": int(phase),
 		"active_player": active_player, "first_player": first_player, "round_index": round_index,
-		"round_turn": round_turn, "score": score, "winner": winner, "move_left": move_left,
-		"action_used": action_used, "swift_used": swift_used, "damage_charge_gained": damage_charge_gained,
+		"round_turn": round_turn, "score": score, "winner": winner, "move_left": move_left, "ap": ap,
 	}
 
 

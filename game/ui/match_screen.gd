@@ -10,6 +10,8 @@ signal settled
 const MAP_ID: StringName = &"graybox_01"
 const END_TURN_HOLD: float = 0.3
 const FAST_SCALE: float = 0.35
+## "Your turn" message: seconds to appear, to stay, to go.
+const ANNOUNCE: Array[float] = [0.12, 0.75, 0.3]
 
 var options: MatchOptions
 var controller: MatchController
@@ -19,13 +21,14 @@ var player: EventPlayer
 ## Null when the timer is off.
 var clock: TurnClock
 var selected: StringName = &""
-## "Your turn" screen. Blocks the match until it is clicked.
-var overlay: Button
+## "Your turn" message. Never blocks anything: the player can already act.
+var announcement: Label
 var result: VBoxContainer
 ## F3. Null until it is opened.
 var debug: DebugPanel
 
 var _result_label: Label
+var _announce_tween: Tween
 var _tab_held: float = -1.0
 var _round_shown: int = 1
 var _turn_owner: int = -1
@@ -45,7 +48,6 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 			clock = TurnClock.new(data.rules)
 	_build()
 	controller.events_applied.connect(_on_events)
-	controller.move_undone.connect(_on_move_undone)
 	_refresh()
 	if options.replay != null:
 		_run_replay(options.replay.commands)
@@ -53,7 +55,7 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 
 ## True when the player can act.
 func is_playable() -> bool:
-	return options.replay == null and not player.is_playing and not overlay.visible \
+	return options.replay == null and not player.is_playing \
 		and controller.state.phase != MatchState.Phase.MATCH_END
 
 
@@ -90,12 +92,6 @@ func cancel() -> void:
 	_refresh()
 
 
-func undo() -> void:
-	if is_playable():
-		selected = &""
-		controller.undo_move()
-
-
 func toggle_debug() -> void:
 	if debug == null:
 		debug = DebugPanel.new()
@@ -127,20 +123,16 @@ func _build() -> void:
 	player.time_scale = FAST_SCALE if options.fast else 1.0
 	add_child(player.banner)
 	add_child(player)
-	overlay = Button.new()
-	overlay.size = size
-	overlay.focus_mode = Control.FOCUS_NONE
-	overlay.modulate.a = 0.8
-	overlay.add_theme_font_size_override("font_size", 36)
-	overlay.hide()
-	overlay.pressed.connect(_close_overlay)
-	add_child(overlay)
+	announcement = _big_label(36)
+	announcement.position = Vector2(0, hud.board_rect().position.y + 24.0)
+	announcement.size = Vector2(size.x, 56)
+	announcement.hide()
+	add_child(announcement)
 	_build_result()
 	player.shown_changed.connect(_refresh)
 	player.logged.connect(hud.add_log)
 	hud.ability_pressed.connect(select)
 	hud.end_turn_pressed.connect(end_turn)
-	hud.undo_pressed.connect(undo)
 	hud.menu_pressed.connect(func() -> void: menu_requested.emit())
 
 
@@ -221,11 +213,6 @@ func _on_events(events: Array[GameEvent]) -> void:
 	settled.emit()
 
 
-func _on_move_undone() -> void:
-	board.show_state(controller.state)
-	_refresh()
-
-
 func _update_turn_owner(state: MatchState) -> void:
 	if state.round_index != _round_shown:
 		_round_shown = state.round_index
@@ -237,14 +224,21 @@ func _update_turn_owner(state: MatchState) -> void:
 	_turn_owner = state.active_player
 	if clock != null:
 		clock.start_turn()
-	if options.pass_screen and options.replay == null:
-		overlay.text = tr("UI_PASS") % EventText.player_name(_turn_owner)
-		overlay.show()
+	_announce(tr("UI_YOUR_TURN") % EventText.player_name(_turn_owner), Palette.PLAYERS[_turn_owner])
 
 
-func _close_overlay() -> void:
-	overlay.hide()
-	_refresh()
+func _announce(text: String, color: Color) -> void:
+	if _announce_tween != null:
+		_announce_tween.kill()
+	announcement.text = text
+	announcement.add_theme_color_override("font_color", color.lightened(0.25))
+	announcement.modulate.a = 0.0
+	announcement.show()
+	_announce_tween = announcement.create_tween()
+	_announce_tween.tween_property(announcement, "modulate:a", 1.0, ANNOUNCE[0])
+	_announce_tween.tween_interval(ANNOUNCE[1])
+	_announce_tween.tween_property(announcement, "modulate:a", 0.0, ANNOUNCE[2])
+	_announce_tween.tween_callback(announcement.hide)
 
 
 func _show_result() -> void:
@@ -262,7 +256,7 @@ func _run_replay(commands: Array[Command]) -> void:
 
 
 func _refresh() -> void:
-	hud.update(board.shown, is_playable(), selected, controller.can_undo())
+	hud.update(board.shown, is_playable(), selected)
 	if clock != null:
 		hud.show_clock(clock, board.shown.active_player)
 	if _is_debugging():
@@ -295,6 +289,8 @@ func _mark_moves(marks: BoardHighlights, state: MatchState) -> void:
 	if marks.reachable.has(tile):
 		marks.path = _typed_path(marks.reachable[tile])
 		marks.labels[tile] = str(state.move_left - marks.path.size())
+		# Shows the damage of the fire on the way.
+		_mark_preview(marks, state, Command.move(state.active_player, marks.path))
 	var here: Vector2i = state.active_unit().pos
 	if state.board.shards.has(here):
 		marks.labels[here] = tr("UI_COLLECT_HINT")
@@ -304,17 +300,28 @@ func _mark_ability(marks: BoardHighlights, state: MatchState) -> void:
 	var unit: UnitState = state.active_unit()
 	var ability: AbilityDef = controller.engine.class_of(unit).ability(selected)
 	marks.in_range = Targeting.tiles_in_range(state, unit, ability)
-	marks.targets = controller.engine.legal_targets(state, unit.player, selected)
+	var legal: Array[Vector2i] = controller.engine.legal_targets(state, unit.player, selected)
+	if ability.targeting_type() != "tile":
+		marks.targets = legal
 	var target: Vector2i = _target_for(board.hovered)
-	if not target in marks.targets:
-		if marks.targets.size() != 1:
+	if not target in legal:
+		if legal.size() != 1:
 			return
-		target = marks.targets[0]
-	if ability.targeting_type() == "direction":
+		target = legal[0]
+	if ability.targeting_type() == "tile":
+		marks.area = _hit_tiles(state, ability, target)
+	elif ability.targeting_type() == "direction":
 		marks.area = Targeting.line_tiles(state, unit.pos, target - unit.pos, ability.targeting["length"])
 	elif ability.targeting_type() == "self":
 		marks.labels[unit.pos] = tr("UI_CONFIRM_SELF")
 	_mark_preview(marks, state, Command.ability(unit.player, selected, target))
+
+
+func _hit_tiles(state: MatchState, ability: AbilityDef, target: Vector2i) -> Array[Vector2i]:
+	for effect: Dictionary in ability.effects:
+		if effect["op"] == "mark_strike":
+			return state.board.strike_tiles(target, effect["radius"])
+	return Targeting.cross_tiles(state, target)
 
 
 ## Shows the result computed by the engine itself.
@@ -331,8 +338,9 @@ func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> v
 				marks.ghost = event.data["to"]
 				marks.ghost_player = event.data["player"]
 			&"UnitMoved":
-				marks.ghost = event.data["path"].back()
-				marks.ghost_player = event.data["player"]
+				if event.data["dash"]:
+					marks.ghost = event.data["path"].back()
+					marks.ghost_player = event.data["player"]
 	for index: int in 2:
 		if damage[index] > 0:
 			var suffix: String = " " + tr("UI_LETHAL") if killed[index] else ""
@@ -384,15 +392,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _press_key(key: Key) -> void:
-	if overlay.visible and key != KEY_F3:
-		if key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-			_close_overlay()
-		return
 	match key:
 		KEY_ESCAPE:
 			cancel()
-		Hud.UNDO_KEY:
-			undo()
 		KEY_F3:
 			toggle_debug()
 		KEY_V:
@@ -483,7 +485,6 @@ func _load_scenario(path: String) -> void:
 	debug.message.text = tr("DEBUG_LOADED" if same else "DEBUG_CHANGED") % path.get_file()
 	_from_scenario = true
 	selected = &""
-	overlay.hide()
 	result.hide()
 	_round_shown = controller.state.round_index
 	_turn_owner = controller.state.active_player if controller.state.phase == MatchState.Phase.TURN else -1

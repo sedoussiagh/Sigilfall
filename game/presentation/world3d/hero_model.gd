@@ -20,6 +20,7 @@ const SELF_CLIP: StringName = &"cast_self"
 const ATTACKS: Dictionary[StringName, StringName] = {&"pyra": &"cast_ranged", &"kael": &"melee_light"}
 const ABILITIES: Dictionary[StringName, StringName] = {
 	&"shield_bash": &"shield_bash", &"earthbreaker": &"melee_heavy", &"inferno": &"melee_heavy",
+	&"chain_hook": &"cast_ranged", &"comet": &"cast_self",
 }
 
 var class_id: StringName

@@ -3,10 +3,10 @@ extends RefCounted
 ## Which tiles an ability can target. Docs/15 section 4.
 ##
 ## What Command.target means: `unit` and `enemy_within`: the enemy's tile. `self`: the caster's tile.
-## `line_tile`: the landing tile. `direction`: the tile next to the caster in that direction.
+## `tile`: any tile to hit. `line_tile`: the landing tile. `direction`: the tile next to the caster in that direction.
 
 
-## Ignores cooldowns and used actions: GameEngine checks them.
+## Ignores cooldowns and action points: GameEngine checks them.
 static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDef) -> Array[Vector2i]:
 	var enemy: UnitState = state.enemy_of(unit.player)
 	var targets: Array[Vector2i] = []
@@ -16,6 +16,10 @@ static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDe
 		"unit":
 			if _reaches(state, unit, enemy.pos, ability) and not _hidden_in_grass(state, unit, enemy):
 				targets.append(enemy.pos)
+		"tile":
+			for tile: Vector2i in state.board.map.all_tiles():
+				if state.board.is_walkable(tile) and _reaches(state, unit, tile, ability):
+					targets.append(tile)
 		"enemy_within":
 			if _in_range(unit.pos, enemy.pos, ability):
 				targets.append(enemy.pos)
@@ -57,6 +61,15 @@ static func line_tiles(state: MatchState, start: Vector2i, direction: Vector2i, 
 	return tiles
 
 
+## The tile and its free neighbors.
+static func cross_tiles(state: MatchState, center: Vector2i) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = [center]
+	for direction: Vector2i in MapDef.DIRECTIONS:
+		if state.board.is_walkable(center + direction):
+			tiles.append(center + direction)
+	return tiles
+
+
 static func _line_landings(state: MatchState, unit: UnitState, ability: AbilityDef, direction: Vector2i) -> Array[Vector2i]:
 	var crosses: Array = ability.targeting["crosses"]
 	var landings: Array[Vector2i] = []
@@ -78,6 +91,8 @@ static func _can_cross(state: MatchState, tile: Vector2i, crosses: Array) -> boo
 
 static func _reaches(state: MatchState, unit: UnitState, tile: Vector2i, ability: AbilityDef) -> bool:
 	if not _in_range(unit.pos, tile, ability):
+		return false
+	if ability.targeting.get("line", false) and unit.pos.x != tile.x and unit.pos.y != tile.y:
 		return false
 	return not ability.targeting.get("los", false) or LineOfSight.is_clear(state.board, unit.pos, tile)
 

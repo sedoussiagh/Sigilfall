@@ -8,7 +8,7 @@ description: Conventions for Sigilfall views, HUD and input. Use when working in
 - Flow: UI builds a command → `MatchController` validates and applies → events go to `EventPlayer` → views animate.
 - Views read state and events. They never change state or compute a rule: for damage numbers call `preview()`.
 - Block input while `EventPlayer` is playing. "Fast animations" scales durations in one place.
-- Undo: keep a `duplicate_state()` taken before the first uncommitted move.
+- Steps are final (no undo), and nothing between turns needs a click: use a short message that fades.
 - Three views, changed with `V`: `BoardWorld` (3D, default), `BoardView` isometric and from above (graybox, for debugging). Screens talk only to `BoardDisplay`. A new highlight or event must show in all of them.
 - Tactical mode (`T`): a new kind of tile or obstacle needs its look in `TempleMap` and in `TacticalMap`.
 - Models come from `tools/blender/build.sh`: change the script, rebuild, look at the preview, then at the game.

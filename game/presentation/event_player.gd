@@ -13,6 +13,7 @@ const DEATH: float = 0.8
 const HIT: float = 0.35
 const FLOAT: float = 0.9
 const BANNER: float = 1.4
+const FALL: float = 0.3
 
 var board: BoardDisplay
 var banner: Label
@@ -46,6 +47,9 @@ func _show(event: GameEvent) -> void:
 			board.shown.phase = MatchState.Phase.TURN
 			board.shown.active_player = unit.player
 			board.shown.round_turn = data["round_turn"]
+		&"TurnReady":
+			board.shown.ap = data["ap"]
+			board.shown.move_left = data["move"]
 		&"UnitMoved":
 			for tile: Vector2i in data["path"]:
 				board.begin_move(unit.player, tile, HeroModel.Move.DASH if data["dash"] else HeroModel.Move.WALK)
@@ -54,6 +58,7 @@ func _show(event: GameEvent) -> void:
 			board.begin_move(unit.player, data["to"], HeroModel.Move.PUSH)
 			await _slide(unit, data["to"], DASH)
 		&"AbilityCast":
+			board.shown.ap = data["ap"]
 			board.begin_cast(unit.player, data["ability"], data["target"], CAST * time_scale)
 			await _wait(CAST)
 			board.end_cast()
@@ -72,11 +77,27 @@ func _show(event: GameEvent) -> void:
 			await _wait(HIT * 0.5)
 		&"ShieldBroken", &"ShieldExpired":
 			unit.clear_shield()
-		&"UltCharged":
-			unit.ult_charge = data["charge"]
 		&"SigilStackGained":
 			unit.sigil_stacks = data["stacks"]
+		&"FireLit":
+			for tile: Vector2i in data["tiles"]:
+				board.shown.board.fire[tile] = {"owner": unit.player, "timer": 1}
+			board.refresh()
+			await _wait(HIT * 0.5)
+		&"TileEffectExpired":
+			for layer: Dictionary in [board.shown.board.walls, board.shown.board.smoke, board.shown.board.fire]:
+				layer.erase(data["tile"])
+		&"StrikeMarked":
+			board.shown.board.strikes.append({
+				"pos": data["tile"], "owner": unit.player, "amount": data["amount"], "radius": data["radius"]})
+			board.refresh()
+			await _wait(HIT)
+		&"StrikeLanded":
+			board.begin_strike(data["tile"], FALL * time_scale)
+			await _wait(FALL)
+			_remove_strike(data["tile"], unit.player)
 		&"StatusApplied":
+			unit.set(data["status"], data["amount"])
 			var text: String = EventText.status(data["status"], data["amount"])
 			board.float_text(unit.player, text, Palette.RANGE, FLOAT * time_scale)
 			await _wait(HIT * 0.5)
@@ -98,6 +119,14 @@ func _show(event: GameEvent) -> void:
 			board.shown.score.assign(data["score"])
 			shown_changed.emit()
 			await _show_banner(tr("UI_ROUND_WON") % EventText.player_name(data["winner"]))
+
+
+func _remove_strike(tile: Vector2i, owner_player: int) -> void:
+	var strikes: Array[Dictionary] = board.shown.board.strikes
+	for i: int in strikes.size():
+		if strikes[i]["pos"] == tile and strikes[i]["owner"] == owner_player:
+			strikes.remove_at(i)
+			return
 
 
 func _slide(unit: UnitState, tile: Vector2i, duration: float) -> void:

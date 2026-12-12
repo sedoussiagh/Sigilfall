@@ -16,7 +16,6 @@ func _open(options: MatchOptions) -> void:
 func _options() -> MatchOptions:
 	var options: MatchOptions = MatchOptions.new()
 	options.use_timer = false
-	options.pass_screen = false
 	options.save_replay = false
 	return options
 
@@ -63,18 +62,6 @@ func test_full_match_with_clicks_then_replay() -> void:
 	assert_eq(screen.controller.state.state_hash(), final_hash)
 
 
-func test_undo_restores_the_position() -> void:
-	_open(_options())
-	_pick_spawns()
-	var before: int = screen.controller.state.state_hash()
-	var start: Vector2i = screen.controller.state.active_unit().pos
-	_click(screen.controller.engine.legal_moves(screen.controller.state, screen.controller.state.active_player).keys()[0])
-	assert_ne(screen.controller.state.active_unit().pos, start)
-	screen.undo()
-	assert_eq(screen.controller.state.state_hash(), before)
-	assert_false(screen.controller.can_undo())
-
-
 func test_timeout_ends_the_turn() -> void:
 	var options: MatchOptions = _options()
 	options.use_timer = true
@@ -82,22 +69,21 @@ func test_timeout_ends_the_turn() -> void:
 	screen.set_process(false)
 	_pick_spawns()
 	var active: int = screen.controller.state.active_player
-	screen._process(29.0)
+	screen._process(44.0)
 	screen._process(60.0)
 	assert_eq(screen.controller.state.active_player, active, "1 s of turn and 59 s of reserve used")
 	screen._process(1.5)
 	assert_eq(screen.controller.state.active_player, 1 - active)
-	assert_eq(screen.clock.turn_left, 30.0)
+	assert_eq(screen.clock.turn_left, 45.0)
 
 
-func test_pass_screen_blocks_until_clicked() -> void:
-	var options: MatchOptions = _options()
-	options.pass_screen = true
-	_open(options)
+func test_the_turn_announcement_goes_away_alone() -> void:
+	_open(_options())
 	_pick_spawns()
-	assert_false(screen.is_playable())
-	screen.overlay.pressed.emit()
-	assert_true(screen.is_playable())
+	assert_true(screen.announcement.visible)
+	assert_true(screen.is_playable(), "no click needed")
+	await wait_seconds(1.5)
+	assert_false(screen.announcement.visible)
 
 
 func test_every_text_has_both_languages() -> void:
@@ -106,7 +92,8 @@ func test_every_text_has_both_languages() -> void:
 		assert_true(table[key].has("en") and table[key].has("fr"), key)
 	for id: StringName in [&"pyra", &"kael"]:
 		for ability: AbilityDef in Fixture.data().classes[id].abilities:
-			assert_true(table.has("ABILITY_%s_%s" % [id, ability.id]), ability.id)
+			for kind: String in ["ABILITY", "DETAIL"]:
+				assert_true(table.has("%s_%s_%s" % [kind, id, ability.id]), ability.id)
 
 
 func test_debug_panel_loads_a_situation() -> void:
@@ -114,7 +101,7 @@ func test_debug_panel_loads_a_situation() -> void:
 	_pick_spawns()
 	screen.toggle_debug()
 	screen._load_scenario("res://tests/scenarios/shield_bash_into_chasm.json")
-	assert_eq(screen.controller.state.units[0].hp, 11)
+	assert_eq(screen.controller.state.units[0].hp, 14)
 	assert_eq(screen.board.shown.state_hash(), screen.controller.state.state_hash())
 	screen.end_turn()
 	assert_eq(screen.controller.state.active_player, 0)

@@ -144,6 +144,10 @@ func _draw_highlights() -> void:
 		draw_circle(center_of(tile), 2.5, Palette.REACH)
 	for tile: Vector2i in highlights.in_range:
 		draw_colored_polygon(projection.tile_outline(tile, GAP), Color(Palette.RANGE, 0.25))
+	for strike: Dictionary in shown.board.strikes:
+		for tile: Vector2i in shown.board.strike_tiles(strike["pos"], strike["radius"]):
+			_outline(projection.tile_outline(tile, 0.1), Palette.DANGER, LINE_WIDTH)
+		_text(center_of(strike["pos"]), "-%d" % strike["amount"], 16, Palette.DANGER.lightened(0.3))
 	for tile: Vector2i in highlights.area:
 		draw_colored_polygon(projection.tile_outline(tile, GAP), Color(Palette.DANGER, 0.45))
 	for tile: Vector2i in highlights.targets:
@@ -179,12 +183,23 @@ func _draw_tile_objects(tile: Vector2i) -> void:
 			_volume(projection.tile_outline(tile, 0.06), OBSTACLE_HEIGHT, Palette.OBSTACLE)
 		MapDef.GRASS:
 			_draw_grass(tile)
+	if shown.board.fire.has(tile):
+		_draw_fire(tile)
 	var beam: Dictionary = shown.board.beam
 	if not beam.is_empty() and beam["pos"] == tile:
 		_draw_beam(tile, beam["type"])
 	if shown.board.shards.has(tile):
 		var shard: Dictionary = shown.board.shards[tile]
 		_draw_shard(tile, shard["type"], 0.48 if shard["greater"] else 0.36)
+
+
+func _draw_fire(tile: Vector2i) -> void:
+	var width: Vector2 = Vector2(projection.unit * 0.12, 0)
+	var flame: Vector2 = projection.up(0.5) if projection.isometric else Vector2(0, -projection.unit * 0.3)
+	for spot: Vector2 in [Vector2(0.3, 0.3), Vector2(0.72, 0.35), Vector2(0.5, 0.7)]:
+		var root: Vector2 = projection.point(Vector2(tile) + spot)
+		draw_colored_polygon([root - width, root + flame, root + width], Palette.FIRE)
+		draw_colored_polygon([root - width * 0.5, root + flame * 0.5, root + width * 0.5], Color("ffe08a"))
 
 
 func _draw_grass(tile: Vector2i) -> void:
