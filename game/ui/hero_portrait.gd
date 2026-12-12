@@ -13,6 +13,8 @@ var hero: StringName
 var figure: HeroFigure
 var _viewport: SubViewport = SubViewport.new()
 var _camera: Camera3D = Camera3D.new()
+static var _count: int = 0
+var _turn: int = 0
 var _holder: Node3D = Node3D.new()
 
 
@@ -24,6 +26,8 @@ static func create(id: StringName, accent: Color, playable: bool = true) -> Hero
 
 
 func _build(accent: Color, playable: bool) -> void:
+	_count += 1
+	_turn = _count % 2
 	_viewport.own_world_3d = true
 	_viewport.msaa_3d = Viewport.MSAA_2X
 	add_child(_viewport)
@@ -49,6 +53,9 @@ func _fit() -> void:
 
 
 func _process(_delta: float) -> void:
+	# Small pictures: one frame out of two is enough, half of them each time.
+	if Engine.get_process_frames() % 2 == _turn and is_visible_in_tree():
+		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_holder.rotation.y = FACING.get(hero, 0.35) + sin(Time.get_ticks_msec() * 0.0009 + hash(hero) % 7) * 0.16
 
 

@@ -29,6 +29,13 @@ Order: first what survives a rule change, last what doesn't ([ADR-0014](decision
 - [x] **M2-17 Spell effects and ultimates.** One shader for all the effects, four staged ultimates with their own clips.
   - Result: 52 fps on average during Inferno, 59 to 63 during the three others.
 - [x] **M2-18 Entrance and victory.** Two new clips, names of the heroes over the picture, last screen with five figures per player.
+- [x] **M2-20 Smooth on a small graphics chip.**
+  - Where the time went (Intel UHD 620, 1920×1080, medium, 11.3 ms for the 3D picture): floor 3.0, shadows 2.9, smoothing 2.7, water 2.2, far rocks 1.0.
+  - Water and far rocks no longer ask the engine for light: the sun doesn't move, so it is computed once. Shadow map no further than the board, so 1536 is as fine as 2048 was.
+  - `SteadyFrames`: if frames come late because of the graphics chip (heat), the 3D picture gets smaller by steps, down to 70 %, and grows back later.
+  - Heroes seen later (landing place, shadow of Shade) are built before the fight. Small portraits are drawn one frame out of two.
+  - Result, same machine, same minute, before / after: 74 / 81, 71 / 77, 71 / 77 fps on the three maps, 66 / 72 on the launch screen. 3D picture: 9.2 ms. With two heroes fighting for 45 s: 60 fps, 1 or 2 late frames.
+  - Measure before and after **in the same minute**: this machine drops to 40 fps when it is hot, whatever the version.
 
 The remaining tasks (M2-06 to M2-08) are in [18](18-backlog.md).
 

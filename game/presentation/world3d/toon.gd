@@ -8,6 +8,7 @@ const SHELL: Shader = preload("res://assets/shaders/shell.gdshader")
 ## The same ones, for what is partly see-through.
 const FADING: Dictionary[Shader, Shader] = {
 	SHADER: preload("res://assets/shaders/toon_fade.gdshader"), SHELL: preload("res://assets/shaders/shell_fade.gdshader")}
+const FAR: Shader = preload("res://assets/shaders/far.gdshader")
 const ARC_STEPS: int = 48
 
 static var _outline: ShaderMaterial
@@ -36,6 +37,26 @@ static func shell() -> ShaderMaterial:
 		_shell = ShaderMaterial.new()
 		_shell.shader = SHELL
 	return _shell
+
+
+## For what is far and never moves: colors of the mesh, light given by `light_far`.
+static func far() -> ShaderMaterial:
+	var result: ShaderMaterial = ShaderMaterial.new()
+	result.shader = FAR
+	return result
+
+
+## Light of the materials that don't ask the engine for it: `far` and the water.
+static func light_far(materials: Array[ShaderMaterial], sun: DirectionalLight3D, air: Environment) -> void:
+	var ambient: Color = air.ambient_light_color.srgb_to_linear() * air.ambient_light_energy
+	var direct: Color = sun.light_color.srgb_to_linear() * sun.light_energy
+	var to_sun: Vector3 = sun.basis.z.normalized()
+	for each: ShaderMaterial in materials:
+		each.set_shader_parameter("ambient", Vector3(ambient.r, ambient.g, ambient.b))
+		each.set_shader_parameter("sun", Vector3(direct.r, direct.g, direct.b))
+		each.set_shader_parameter("to_sun", to_sun)
+		var flat_light: Color = ambient + direct * maxf(0.0, to_sun.y)
+		each.set_shader_parameter("light", Vector3(flat_light.r, flat_light.g, flat_light.b))
 
 
 ## Flat color, not affected by light.

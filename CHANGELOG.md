@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Smoother game** (M2-20): the same picture for less work, and a 3D picture that shrinks a little by itself when the graphics chip is too hot to follow.
 - **Hero choice redesigned** (M2-19): a row of eight places (four heroes to come), styles and spells with their icons, and a scene that takes the color of the hero.
 - **Two styles per hero** (M1-21): the second one changes two spells. Explosive Pyra, Frost Warden, Illusionist Shade with traps the enemy can't see, Breaker Kael. Chosen under the hero on the launch screen. Rules 0.12.0.
 - **Start tiles chosen at the same time** (M1-23): nobody waits for the other one, and the two tiles are shown together. Nine tiles per player instead of three, different on each map. Rules 0.11.0.

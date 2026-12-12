@@ -93,7 +93,7 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 | Environment prop | ≤ 2k | 512² or trim sheet |
 | Full map | ≤ 300k | — |
 
-Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at 30 fps.
+Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at 30 fps. On a hot or small graphics chip, `SteadyFrames` draws the 3D picture smaller (70 % at least) to stay at 60; the interface stays sharp.
 
 ## 7. VFX
 

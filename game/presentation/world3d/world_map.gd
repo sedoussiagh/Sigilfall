@@ -18,6 +18,8 @@ var _sun: DirectionalLight3D
 var _air: Environment
 var _sun_energy: float
 var _air_energy: float
+## Lit by hand: see Toon.light_far.
+var _far: Array[ShaderMaterial] = []
 var _obstacles: Dictionary[Vector2i, MeshInstance3D] = {}
 
 
@@ -33,6 +35,8 @@ static func place(tile: Vector2, size: Vector2i) -> Vector3:
 
 ## Obstacles between the camera and one of these points become see-through.
 func reveal(points: Array[Vector3], camera: Vector3) -> void:
+	# No further than the board: the same shadow map gives finer shadows.
+	_sun.directional_shadow_max_distance = camera.length() + Vector2(map.size).length() * 0.5 + 1.0
 	for tile: Vector2i in _obstacles:
 		Toon.fade(_obstacles[tile], SEE_THROUGH if hides(tile, map.size, OBSTACLE_HEIGHT, points, camera) else 1.0)
 
@@ -47,6 +51,7 @@ static func hides(tile: Vector2i, size: Vector2i, height: float, points: Array[V
 func dim(weight: float) -> void:
 	_sun.light_energy = _sun_energy * lerpf(1.0, GLOOM, weight)
 	_air.ambient_light_energy = _air_energy * lerpf(1.0, GLOOM, weight)
+	Toon.light_far(_far, _sun, _air)
 
 
 func _build() -> void:
@@ -89,6 +94,7 @@ func _add_light(background: Color, sun_energy: float, ambient: Color, ambient_en
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = settings
 	add_child(world)
+	Toon.light_far(_far, _sun, _air)
 
 
 ## What every 3D scene shares: what shines has a halo, the colors are a bit stronger.

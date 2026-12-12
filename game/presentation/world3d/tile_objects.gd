@@ -197,15 +197,21 @@ func _break(tile: Vector2i) -> void:
 	tween.tween_callback(wall.queue_free)
 
 
+## Building a hero takes several frames: better before the fight than in it.
+func prepare_shadow(unit: UnitState) -> void:
+	if _shadows[unit.player] == null:
+		_shadows[unit.player] = HeroModel.create(unit.class_id, unit.player, true)
+		_shadows[unit.player].make_shadow(DARK)
+		_shadows[unit.player].hide()
+		add_child(_shadows[unit.player])
+
+
 func _show_shadow(unit: UnitState) -> void:
 	if not unit.has_shadow():
 		if _shadows[unit.player] != null:
 			_shadows[unit.player].hide()
 		return
-	if _shadows[unit.player] == null:
-		_shadows[unit.player] = HeroModel.create(unit.class_id, unit.player, true)
-		_shadows[unit.player].make_shadow(DARK)
-		add_child(_shadows[unit.player])
+	prepare_shadow(unit)
 	_shadows[unit.player].show()
 	_shadows[unit.player].position = WorldMap.place(unit.shadow, _size)
 

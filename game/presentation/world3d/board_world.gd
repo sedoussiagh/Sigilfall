@@ -37,7 +37,7 @@ var fx: SpellFx
 var _viewport: SubViewport = SubViewport.new()
 var _map: WorldMap
 var _heroes: Array[HeroModel] = []
-## Landing place of a push or a dash. Built at the first use.
+## Landing place of a push or a dash. Built before the fight, where a late frame isn't seen.
 var _ghosts: Array[HeroModel] = [null, null]
 var _shards: Dictionary[Vector2i, MeshInstance3D] = {}
 ## One per shard type, shared by its shards.
@@ -73,6 +73,7 @@ func _ready() -> void:
 	_viewport.own_world_3d = true
 	GameSettings.apply(_viewport)
 	_viewport.add_child(camera)
+	SteadyFrames.watch(_viewport)
 	add_child(_viewport)
 	var picture: TextureRect = TextureRect.new()
 	picture.texture = _viewport.get_texture()
@@ -129,7 +130,11 @@ func _build(state: MatchState) -> void:
 	_bolt.hide()
 	for unit: UnitState in state.units:
 		_heroes.append(HeroModel.create(unit.class_id, unit.player))
-	for node: Node in [marks, effects, objects, props, fx, _beam, _bolt, _chain] + _heroes:
+		_ghosts[unit.player] = HeroModel.create(unit.class_id, unit.player, true)
+		_ghosts[unit.player].hide()
+		if unit.class_id == &"shade":
+			objects.prepare_shadow(unit)
+	for node: Node in [marks, effects, objects, props, fx, _beam, _bolt, _chain] + _heroes + _ghosts:
 		_viewport.add_child(node)
 	camera.setup(map.size, size, free_area)
 	camera.zoom = 0 if GameSettings.reduce_motion else WorldCamera.DUEL
@@ -495,13 +500,9 @@ func _place_hero(player: int) -> void:
 func _place_ghost() -> void:
 	for player: int in 2:
 		var wanted: bool = highlights.ghost != NO_TILE and highlights.ghost_player == player
-		if wanted and _ghosts[player] == null:
-			_ghosts[player] = HeroModel.create(shown.units[player].class_id, player, true)
-			_viewport.add_child(_ghosts[player])
-		if _ghosts[player] != null:
-			_ghosts[player].visible = wanted
-			if wanted:
-				_ghosts[player].position = _spot(Vector2(highlights.ghost))
+		_ghosts[player].visible = wanted
+		if wanted:
+			_ghosts[player].position = _spot(Vector2(highlights.ghost))
 
 
 func _place_shards() -> void:

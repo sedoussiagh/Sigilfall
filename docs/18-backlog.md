@@ -705,6 +705,22 @@ Asked on 2026-12-12: finer, easier to use, with places for eight heroes, four of
 **Accept**
 - A new player chooses a hero and a style and starts without help
 
+### M2-20 Smooth on a small graphics chip
+P0 · M · After: M2-16
+
+Asked on 2026-12-12: 40 fps measured once on the owner's laptop.
+
+**Steps**
+- [x] Measure what each part of the picture costs
+- [x] Same picture for less work: water, far rocks, shadows, portraits
+- [x] Resolution of the 3D picture that follows the machine
+- [x] Nothing heavy built during a fight
+
+**Read:** doc 05 §6, doc 17 M2-20
+
+**Accept**
+- 60 fps at 1080p in medium quality during a whole match on Intel UHD 620
+
 ---
 
 ## M3 — Full roster & maps

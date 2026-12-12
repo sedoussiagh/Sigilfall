@@ -180,8 +180,8 @@ func _add_scenery(piece: StringName, side: int, along: float, distance: float, s
 ## Far rocks on the four sides. Those between the board and the camera are hidden.
 func _build_horizon() -> void:
 	var half: Vector2 = Vector2(map.size) * 0.5
-	var look: ShaderMaterial = Toon.material(Color.WHITE, 0.0, false)
-	look.set_shader_parameter("rim_strength", 0.0)
+	var look: ShaderMaterial = Toon.far()
+	_far.append(look)
 	var peaks: Array = _colors["peaks"]
 	for spot: Array in Horizon.PLACES:
 		var turn: Basis = Basis(Vector3.UP, spot[0] * PI / 2.0)
@@ -217,6 +217,7 @@ func _water(tones: Array) -> ShaderMaterial:
 	water.shader = WATER_SHADER
 	water.set_shader_parameter("deep", tones[0])
 	water.set_shader_parameter("light_band", tones[1])
+	_far.append(water)
 	return water
 
 

@@ -30,6 +30,8 @@ var turning: float = 0.0
 var yaw: float = START_YAW
 
 var _viewport: SubViewport = SubViewport.new()
+var _guard: SteadyFrames
+var _moon: DirectionalLight3D
 var _figure: HeroFigure
 var _spin: float = 0.0
 var _dragging: bool = false
@@ -45,6 +47,7 @@ var _tint: Tween
 func _ready() -> void:
 	_viewport.own_world_3d = true
 	GameSettings.apply(_viewport)
+	_guard = SteadyFrames.watch(_viewport)
 	add_child(_viewport)
 	_build_world()
 	var picture: TextureRect = TextureRect.new()
@@ -59,6 +62,7 @@ func _ready() -> void:
 
 func apply_quality() -> void:
 	GameSettings.apply(_viewport)
+	_guard.restart()
 
 
 func show_hero(id: StringName, accent: Color) -> void:
@@ -149,6 +153,7 @@ func _build_world() -> void:
 		_viewport.add_child(node)
 	var water: ShaderMaterial = ShaderMaterial.new()
 	water.shader = ScenicMap.WATER_SHADER
+	Toon.light_far([water], _moon, _air)
 	var sheet: PlaneMesh = PlaneMesh.new()
 	sheet.size = Vector2(60, 40)
 	_viewport.add_child(Toon.instance(sheet, water, Vector3(0, WATER_LEVEL, -12)))
@@ -178,6 +183,7 @@ func _build_light() -> void:
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	moon.directional_shadow_max_distance = 14.0
 	_viewport.add_child(moon)
+	_moon = moon
 	_rim = OmniLight3D.new()
 	_rim.position = Vector3(1.6, 1.9, -1.9)
 	_rim.omni_range = 5.5
