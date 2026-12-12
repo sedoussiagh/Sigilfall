@@ -20,9 +20,9 @@ Hades (VFX punch), Into the Breach (tactical readability), Tunic (toon 3D).
 ## 3. Camera
 
 - Perspective camera, **pitch ~45°**, FOV ~30° (near-isometric look, keeps 3D depth).
-- 4 yaw angles (`A`/`D` rotate by 90°, see [10](10-ui-ux.md)) for occlusion; walls between camera and units fade to 30% opacity.
+- 4 yaw angles, starting at 45° so the map is a diamond (`A`/`D` rotate by 90°, see [10](10-ui-ux.md)) for occlusion; walls between camera and units fade to 30% opacity.
 - Zoom: 3 levels. Default frames the full 17×13 map at 1080p.
-- One tile ≈ **80 px** wide on screen at 1080p default zoom (a 17×13 map is ~1200 px wide, leaving room for the HUD).
+- At 1080p and default zoom, a 17×13 map is ~1050 px wide between the HUD panels: one tile is a diamond ≈ **70 px** wide.
 
 ## 4. Color
 
@@ -58,14 +58,14 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 
 ## 5. Shading & lighting
 
-- Toon shader: **2 light bands + rim light**, soft outline (inverted hull or screen-space, decide in M2).
+- Toon shader: **2 light bands + rim light**, dark outline (inverted hull, as a second pass of the toon material).
 - One directional light (sun) with real shadows, + ambient from map palette.
-- Post-processing: mild bloom (VFX only), tonemapping filmic, vignette only at low HP.
+- Post-processing: mild bloom (VFX only, off until M2-06 because of its cost, see M2-02), tonemapping filmic, vignette only at low HP.
 
 ## 6. Proportions & budgets
 
 - Characters: **slightly heroic-chibi**, ~5 heads tall, big hands and weapons (readable from far).
-- Character height ≈ 1.6 tiles.
+- Character height ≈ 1.6 to 1.9 tiles (the M2-01 placeholders are 1.9: smaller is hard to read at default zoom).
 
 | Asset | Triangle budget | Textures |
 |-------|-----------------|----------|

@@ -41,6 +41,7 @@ var _log_lines: Array[String] = []
 
 func setup(game_engine: GameEngine) -> void:
 	engine = game_engine
+	# Clicks beside the panels go to the board behind.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for player: int in 2:
 		var panel: PlayerPanel = PlayerPanel.new()
@@ -50,6 +51,7 @@ func setup(game_engine: GameEngine) -> void:
 		panel.position = Vector2(MARGIN if player == 0 else size.x - SIDE_WIDTH - MARGIN, TOP)
 		add_child(panel)
 		panels.append(panel)
+	_build_shade(Rect2(0, 0, size.x, TOP - 4.0))
 	title = _label(Vector2(0, 4), Vector2(size.x, 28), 20)
 	clock_label = _label(Vector2(0, 31), Vector2(size.x, 24), 17)
 	_build_log()
@@ -222,18 +224,30 @@ func _build_log() -> void:
 	holder.add_child(_log)
 
 
+## Dark strip that keeps texts readable over the board, and stops clicks from reaching it.
+func _build_shade(area: Rect2) -> void:
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color(Palette.BACKGROUND, 0.85)
+	shade.position = area.position
+	shade.size = area.size
+	add_child(shade)
+
+
 func _build_side_info() -> void:
 	var at: Vector2 = Vector2(size.x - SIDE_WIDTH - MARGIN, TOP + PANEL_HEIGHT + MARGIN)
+	_build_shade(Rect2(at - Vector2(6, 0), Vector2(SIDE_WIDTH + 12.0, size.y - BOTTOM - at.y)))
 	notice = _label(at, Vector2(SIDE_WIDTH, 70), 15)
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var help: Label = _label(at + Vector2(0, 90), Vector2(SIDE_WIDTH, 130), 13)
+	var help: Label = _label(at + Vector2(0, 104), Vector2(SIDE_WIDTH, 130), 13)
+	help.add_theme_constant_override("line_spacing", 0)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	help.add_theme_color_override("font_color", Palette.TEXT_DIM)
-	help.text = tr("UI_HELP")
+	help.text = tr("UI_HELP") % [key_label(KEY_A), key_label(KEY_D)]
 
 
 func _build_bar() -> void:
+	_build_shade(Rect2(0, size.y - BOTTOM + 4.0, size.x, BOTTOM))
 	var bar: HBoxContainer = _row()
 	bar.position = Vector2(MARGIN, size.y - BOTTOM + 12.0)
 	bar.size = Vector2(size.x - MARGIN * 2.0, BUTTON_HEIGHT)

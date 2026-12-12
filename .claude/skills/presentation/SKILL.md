@@ -9,7 +9,8 @@ description: Conventions for Sigilfall views, HUD and input. Use when working in
 - Views read state and events. They never change state or compute a rule: for damage numbers call `preview()`.
 - Block input while `EventPlayer` is playing. "Fast animations" scales durations in one place.
 - Undo: keep a `duplicate_state()` taken before the first uncommitted move.
-- M0 is drawn in 2D: isometric board (`V` = from above), simple volumes, labels. Convert tiles and pixels only through `BoardProjection`, and test changes in both views. No art, shader or 3D before the M0 gate passes.
+- Three views, changed with `V`: `BoardWorld` (3D, default), `BoardView` isometric and from above (graybox, for debugging). Screens talk only to `BoardDisplay`. A new highlight or event must show in all of them.
+- 3D: materials and simple meshes come from `Toon`, repeated things go in a `MultiMesh`. Class-specific models and effects wait for the M0 playtest (ADR-0014).
 - Every state has a shape or icon as well as a color (colorblind safe).
 - UI text goes through `tr("UI_...")` from the start; languages are English and French.
 - Build scenes in small `.tscn` files with scripts; create repeated things (tiles, buttons) in code.

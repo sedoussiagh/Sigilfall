@@ -1,9 +1,9 @@
 # Sigilfall
 
-1v1 turn-based tactical duel on a grid. Godot 4.7, statically typed GDScript. Phase: M0 graybox (2D, no art).
+1v1 turn-based tactical duel on a grid. Godot 4.7, statically typed GDScript. Phase: M2 started early (ADR-0014), 3D with placeholder shapes; the M0 playtest is still to do.
 
 ## Where things are
-- `docs/16-m0-tasks.md`: backlog; each task lists what to read (M0-05 = GitHub issue #5)
+- `docs/16-m0-tasks.md`: backlog; each task lists what to read (M0-05 = GitHub issue #5). M2: `docs/17-m2-tasks.md`
 - `docs/15-rules-reference.md`: exact rulings and test values (wins over other docs on behavior)
 - `docs/07-technical-architecture.md`: engine API, folders, conventions
 - `game/data/`: all gameplay numbers

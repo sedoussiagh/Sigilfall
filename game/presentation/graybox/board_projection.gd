@@ -10,13 +10,15 @@ const ISO_RATIO: float = 0.66
 const HEADROOM: float = 0.9
 
 var isometric: bool
+var map_size: Vector2i
 ## Pixel length of a tile edge, seen flat. Sizes of volumes and texts derive from it.
 var unit: float
 var _to_pixels: Transform2D
 
 
-func _init(map_size: Vector2i, area: Vector2, is_isometric: bool) -> void:
+func _init(size_in_tiles: Vector2i, area: Vector2, is_isometric: bool) -> void:
 	isometric = is_isometric
+	map_size = size_in_tiles
 	if isometric:
 		var diagonal: float = map_size.x + map_size.y
 		var half: float = floorf(minf(area.x / diagonal, area.y / (diagonal * ISO_RATIO + HEADROOM * 2.0)))

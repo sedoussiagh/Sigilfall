@@ -176,9 +176,10 @@ Global numbers live in `game/data/rules.json` (already written).
 ## 8. Presentation layer
 
 - `MatchController` (Node): owns `GameEngine` + `MatchState`, receives input from UI, calls `validate`/`apply`, forwards events to `EventPlayer`.
-- `EventPlayer`: queue; for each event calls the view (`BoardView`, `UnitView`, `VfxDirector`, `CameraDirector`, `Hud`) and `await`s completion. "Fast animations" setting scales durations.
-- **Graybox view (M0):** drawn by `BoardView` with simple volumes, isometric by default and from above with `V`. `BoardProjection` converts tiles to pixels for both. Must exist forever as a debug view.
-- **3D view (M2+):** `GridMap` or instanced meshes for the board, `CharacterAssembler` for units, `VfxDirector` scenes per ability id (`vfx/<ability_id>.tscn`).
+- `EventPlayer`: queue; for each event updates the board's copy of the state, calls `BoardDisplay`, and `await`s the animation. "Fast animations" setting scales durations.
+- `BoardDisplay`: what every view must do (show a state, highlights, tile ↔ pixel, cast, hit, move). `MatchScreen` and `EventPlayer` know only this class; `V` changes the view during a match.
+- **Graybox view (M0):** `BoardView`, simple volumes drawn in 2D, isometric or from above. `BoardProjection` converts tiles to pixels for both. Must exist forever as a debug view.
+- **3D view (M2+, default):** `BoardWorld` renders in a `SubViewport` behind the HUD, with bars and texts drawn in 2D on top. `WorldMap` (board and light), `WorldCamera`, `TileMarks` (highlights), `HeroModel` (placeholder heroes), `Toon` (materials and simple meshes). Repeated meshes use `MultiMesh`. Still to come: `CharacterAssembler` (M2-04), `VfxDirector` scenes per ability id (`vfx/<ability_id>.tscn`, M2-06).
 - Input: hover tile → `preview()` → show damage numbers and affected tiles before confirming.
 
 ## 9. Autoloads (keep them few)

@@ -120,3 +120,15 @@ func test_debug_panel_loads_a_situation() -> void:
 	assert_eq(screen.controller.state.active_player, 0)
 	screen.toggle_debug()
 	assert_false(screen.debug.visible)
+
+
+func test_changing_view_keeps_the_match() -> void:
+	_open(_options())
+	_pick_spawns()
+	var before: int = screen.board.shown.state_hash()
+	for view: MatchOptions.View in [MatchOptions.View.ISOMETRIC, MatchOptions.View.TOP, MatchOptions.View.WORLD]:
+		screen.set_view(view)
+		assert_eq(screen.board.shown.state_hash(), before)
+		var moves: Dictionary = screen.controller.engine.legal_moves(screen.controller.state, screen.controller.state.active_player)
+		assert_eq(screen.board.tile_at(screen.board.center_of(moves.keys()[0])), moves.keys()[0])
+	assert_true(screen.board is BoardWorld)

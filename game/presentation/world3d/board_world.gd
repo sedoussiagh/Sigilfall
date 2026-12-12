@@ -1,0 +1,268 @@
+class_name BoardWorld
+extends BoardDisplay
+## The board in 3D. Bars and texts are drawn in 2D on top.
+
+const HEAD: float = 2.1
+const CHEST: float = 1.0
+## Part of a hero that catches the mouse. Low enough to leave the tile behind it clickable.
+const PICK: Vector3 = Vector3(0.56, 0.75, 0.56)
+const SHARD_LETTER: float = 1.65
+const BAR: Vector2 = Vector2(46.0, 6.0)
+
+## Part of the view not covered by the HUD. Set before adding to the tree; empty = everything.
+var free_area: Rect2
+var camera: WorldCamera = WorldCamera.new()
+var marks: TileMarks
+
+var _viewport: SubViewport = SubViewport.new()
+var _map: WorldMap
+var _heroes: Array[HeroModel] = []
+## Landing place of a push or a dash. Built at the first use.
+var _ghosts: Array[HeroModel] = [null, null]
+var _shards: Dictionary[Vector2i, MeshInstance3D] = {}
+var _beam: MeshInstance3D
+var _bolt: MeshInstance3D
+var _time: float
+var _animated: bool = false
+
+
+func _ready() -> void:
+	super._ready()
+	if not free_area.has_area():
+		free_area = Rect2(Vector2.ZERO, size)
+	_viewport.own_world_3d = true
+	_viewport.msaa_3d = Viewport.MSAA_2X
+	_viewport.add_child(camera)
+	add_child(_viewport)
+	var picture: TextureRect = TextureRect.new()
+	picture.texture = _viewport.get_texture()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.size = size
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.show_behind_parent = true
+	add_child(picture)
+	get_window().size_changed.connect(_fit_resolution)
+	_fit_resolution()
+
+
+## Renders at the real size of the window, not at the size the interface was designed for.
+func _fit_resolution() -> void:
+	_viewport.size = Vector2i((size * get_window().get_screen_transform().get_scale().abs()).max(Vector2.ONE * 2.0))
+
+
+func show_state(state: MatchState) -> void:
+	if _map == null or _map.map != state.board.map:
+		_build(state)
+	super.show_state(state)
+	_animated = true
+
+
+func _build(state: MatchState) -> void:
+	if _map != null:
+		for node: Node in [_map, marks, _beam, _bolt] + _heroes + _ghosts + _shards.values():
+			if node != null:
+				node.queue_free()
+		_heroes.clear()
+		_shards.clear()
+		_ghosts = [null, null]
+	var map: MapDef = state.board.map
+	_map = WorldMap.create(map)
+	marks = TileMarks.create(map.size)
+	_beam = Toon.instance(Toon.cylinder(0.32, 0.18, 5.0), null)
+	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam.hide()
+	_bolt = Toon.instance(Toon.sphere(0.16, 12), null)
+	_bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_bolt.hide()
+	for unit: UnitState in state.units:
+		_heroes.append(HeroModel.create(unit.class_id, unit.player))
+	for node: Node in [_map, marks, _beam, _bolt] + _heroes:
+		_viewport.add_child(node)
+	camera.setup(map.size, size, free_area)
+
+
+func turn_camera(steps: int, animated: bool = true) -> void:
+	camera.turn(steps, animated)
+	refresh()
+
+
+func zoom_camera(steps: int, animated: bool = true) -> void:
+	camera.set_zoom(camera.zoom + steps, animated)
+	refresh()
+
+
+func refresh() -> void:
+	if shown == null or _map == null:
+		return
+	for player: int in 2:
+		_place_hero(player)
+	marks.update(highlights, hovered)
+	_place_ghost()
+	_place_shards()
+	if shown.active_unit().is_placed():
+		camera.look(_spot(Vector2(shown.active_unit().pos)), _animated)
+	_reveal()
+	queue_redraw()
+
+
+func center_of(tile: Vector2) -> Vector2:
+	return _pixel(_spot(tile))
+
+
+## A hero's body counts as its tile, even where it hides the tile behind.
+func tile_at(pixel: Vector2) -> Vector2i:
+	if shown == null:
+		return NO_TILE
+	var at: Vector2 = pixel * _resolution()
+	var from: Vector3 = camera.project_ray_origin(at)
+	var way: Vector3 = camera.project_ray_normal(at)
+	for unit: UnitState in shown.units:
+		if unit.is_placed():
+			var corner: Vector3 = _spot(Vector2(unit.pos)) - Vector3(PICK.x * 0.5, 0.0, PICK.z * 0.5)
+			if AABB(corner, PICK).intersects_ray(from, way) != null:
+				return unit.pos
+	var ground: Variant = Plane(Vector3.UP, 0.0).intersects_ray(from, way)
+	if ground == null:
+		return NO_TILE
+	var half: Vector2 = Vector2(shown.board.map.size) * 0.5
+	var tile: Vector2i = Vector2i((Vector2(ground.x, ground.z) + half).floor())
+	return tile if shown.board.map.contains(tile) else NO_TILE
+
+
+func begin_cast(player: int, target: Vector2i, duration: float) -> void:
+	if duration <= 0.0:
+		return
+	var hero: HeroModel = _heroes[player]
+	var from: Vector3 = hero.position + Vector3.UP * CHEST
+	var to: Vector3 = _spot(Vector2(target)) + Vector3.UP * CHEST
+	hero.face(to)
+	hero.cast(duration)
+	if MapDef.distance(shown.units[player].pos, target) > 1:
+		_bolt.material_override = Toon.flat(hero.accent)
+		_bolt.position = from
+		var tween: Tween = _bolt.create_tween()
+		tween.tween_interval(duration * 0.6)
+		tween.tween_callback(_bolt.show)
+		tween.tween_property(_bolt, "position", to, duration * 0.35)
+		tween.tween_callback(_bolt.hide)
+
+
+func end_cast() -> void:
+	_bolt.hide()
+
+
+func show_hit(player: int, duration: float) -> void:
+	if duration > 0.0:
+		_heroes[player].hit(duration)
+
+
+func begin_move(player: int, to: Vector2i, pushed: bool) -> void:
+	_heroes[player].set_pushed(pushed)
+	if not pushed:
+		_heroes[player].face(_spot(Vector2(to)))
+
+
+func _place_hero(player: int) -> void:
+	var unit: UnitState = shown.units[player]
+	var hero: HeroModel = _heroes[player]
+	hero.visible = unit.is_placed() and unit_alpha[player] > 0.0
+	if hero.visible:
+		hero.position = _spot(unit_tiles[player])
+		hero.set_fade(unit_alpha[player])
+		hero.set_falling(1.0 - unit_alpha[player])
+		hero.set_shield(unit.shield > 0)
+
+
+func _place_ghost() -> void:
+	for player: int in 2:
+		var wanted: bool = highlights.ghost != NO_TILE and highlights.ghost_player == player
+		if wanted and _ghosts[player] == null:
+			_ghosts[player] = HeroModel.create(shown.units[player].class_id, player, true)
+			_viewport.add_child(_ghosts[player])
+		if _ghosts[player] != null:
+			_ghosts[player].visible = wanted
+			if wanted:
+				_ghosts[player].position = _spot(Vector2(highlights.ghost))
+
+
+func _place_shards() -> void:
+	var board: BoardState = shown.board
+	for tile: Vector2i in _shards.keys():
+		if not board.shards.has(tile):
+			_shards[tile].queue_free()
+			_shards.erase(tile)
+	for tile: Vector2i in board.shards:
+		if not _shards.has(tile):
+			var radius: float = 0.46 if board.shards[tile]["greater"] else 0.36
+			var color: Color = Palette.SHARDS[StringName(board.shards[tile]["type"])]
+			_shards[tile] = Toon.instance(Toon.crystal(radius, radius * 3.0), Toon.material(color, 0.45), _spot(Vector2(tile)))
+			_viewport.add_child(_shards[tile])
+	_beam.visible = not board.beam.is_empty()
+	if _beam.visible:
+		_beam.position = _spot(Vector2(board.beam["pos"])) + Vector3.UP * 2.5
+		_beam.material_override = Toon.flat(Color(Palette.SHARDS[StringName(board.beam["type"])], 0.4), true)
+
+
+func _reveal() -> void:
+	var points: Array[Vector3] = []
+	for player: int in 2:
+		if shown.units[player].is_placed():
+			points.append(_heroes[player].position + Vector3.UP * 0.3)
+	_map.reveal(points, camera.position)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	for tile: Vector2i in _shards:
+		_shards[tile].rotation.y = _time * 1.5
+		_shards[tile].position.y = 0.75 + sin(_time * 2.0 + tile.x) * 0.07
+	if camera.is_moving() and shown != null:
+		_reveal()
+		queue_redraw()
+
+
+func _gui_input(event: InputEvent) -> void:
+	super._gui_input(event)
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			zoom_camera(1)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			zoom_camera(-1)
+
+
+func _draw() -> void:
+	if shown == null:
+		return
+	for tile: Vector2i in shown.board.shards:
+		_text(_pixel(_spot(Vector2(tile)) + Vector3.UP * SHARD_LETTER), _shard_letter(shown.board.shards[tile]["type"]), 15, Palette.TEXT)
+	var beam: Dictionary = shown.board.beam
+	if not beam.is_empty():
+		_text(_pixel(_spot(Vector2(beam["pos"])) + Vector3.UP * 0.6), _shard_letter(beam["type"]), 15, Palette.TEXT)
+	for player: int in 2:
+		if shown.units[player].is_placed() and unit_alpha[player] > 0.0:
+			_draw_health(player, Rect2(_above(unit_tiles[player]) - BAR * 0.5, BAR))
+	for tile: Vector2i in highlights.labels:
+		var empty: bool = shown.unit_at(tile) == null
+		var anchor: Vector2 = _pixel(_spot(Vector2(tile)) + Vector3.UP * 0.35) if empty else _above(Vector2(tile)) - Vector2(0, 18)
+		_text(anchor, highlights.labels[tile], 17, Palette.TEXT)
+
+
+func _shard_letter(type: String) -> String:
+	return tr("SHARD_%s" % type).left(1)
+
+
+func _above(tile: Vector2) -> Vector2:
+	return _pixel(_spot(tile) + Vector3.UP * HEAD)
+
+
+func _spot(tile: Vector2) -> Vector3:
+	return WorldMap.place(tile, shown.board.map.size)
+
+
+func _pixel(at: Vector3) -> Vector2:
+	return camera.unproject_position(at) / _resolution()
+
+
+## Pixels of the 3D picture per pixel of this control.
+func _resolution() -> Vector2:
+	return Vector2(_viewport.size) / size

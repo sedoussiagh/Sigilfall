@@ -1,12 +1,7 @@
 class_name BoardView
-extends Control
+extends BoardDisplay
 ## Graybox board, isometric or seen from above.
-## Draws `shown`, a copy of the state that EventPlayer keeps up to date.
 
-signal tile_clicked(tile: Vector2i)
-signal tile_hovered(tile: Vector2i)
-
-const NO_TILE: Vector2i = UnitState.NO_POS
 const LINE_WIDTH: float = 3.0
 const GAP: float = 0.02
 # Sizes in tiles.
@@ -20,42 +15,23 @@ const BEAM_HEIGHT: float = 2.2
 const LIGHT_LEFT: float = 0.62
 const LIGHT_RIGHT: float = 0.82
 
-var shown: MatchState
 var projection: BoardProjection
 var isometric: bool = true
-var highlights: BoardHighlights = BoardHighlights.new()
-var hovered: Vector2i = NO_TILE
-## Position (in tiles) and opacity per unit, animated by EventPlayer.
-var unit_tiles: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
-var unit_alpha: Array[float] = [1.0, 1.0]
 ## Attack being shown, from tile to tile, or empty.
 var attack_line: Array[Vector2] = []
 
 
-func _ready() -> void:
-	mouse_exited.connect(func() -> void: _set_hovered(NO_TILE))
-
-
 func show_state(state: MatchState) -> void:
-	shown = state.duplicate_state()
-	if projection == null:
-		_project()
-	for player: int in 2:
-		unit_tiles[player] = Vector2(shown.units[player].pos)
-		unit_alpha[player] = 1.0 if shown.units[player].hp > 0 else 0.0
-	queue_redraw()
+	if projection == null or projection.map_size != state.board.map.size:
+		projection = BoardProjection.new(state.board.map.size, size, isometric)
+	super.show_state(state)
 
 
 func set_isometric(value: bool) -> void:
 	isometric = value
 	if shown != null:
-		_project()
+		projection = BoardProjection.new(shown.board.map.size, size, isometric)
 		queue_redraw()
-
-
-func set_highlights(value: BoardHighlights) -> void:
-	highlights = value
-	queue_redraw()
 
 
 func center_of(tile: Vector2) -> Vector2:
@@ -73,49 +49,21 @@ func tile_at(pixel: Vector2) -> Vector2i:
 	return tile if shown.board.map.contains(tile) else NO_TILE
 
 
-## Text that rises and fades above a unit. Doesn't block anything.
-func float_text(player: int, text: String, color: Color, duration: float) -> void:
-	if duration <= 0.0:
-		return
-	var label: Label = Label.new()
-	label.text = text
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 6)
-	label.add_theme_font_size_override("font_size", 20)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(label)
-	label.position = _above(unit_tiles[player]) - Vector2(label.get_minimum_size().x * 0.5, projection.unit)
-	var tween: Tween = label.create_tween().set_parallel()
-	tween.tween_property(label, "position:y", label.position.y - projection.unit * 0.8, duration)
-	tween.tween_property(label, "modulate:a", 0.0, duration).set_ease(Tween.EASE_IN)
-	tween.chain().tween_callback(label.queue_free)
+func begin_cast(player: int, target: Vector2i, _duration: float) -> void:
+	if target != shown.units[player].pos:
+		attack_line = [unit_tiles[player], Vector2(target)]
+		queue_redraw()
 
 
-func _project() -> void:
-	projection = BoardProjection.new(shown.board.map.size, size, isometric)
+func end_cast() -> void:
+	attack_line = []
+	queue_redraw()
 
 
 func _body_rect(tile: Vector2i) -> Rect2:
 	var half: float = projection.unit * UNIT_RADIUS
 	return Rect2(center_of(tile) + Vector2(-half, 0), Vector2(half * 2.0, 0)).expand(
 		center_of(tile) + Vector2(-half, 0) + projection.up(UNIT_HEIGHT))
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
-		_set_hovered(tile_at(event.position))
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var tile: Vector2i = tile_at(event.position)
-		_set_hovered(tile)
-		if tile != NO_TILE:
-			tile_clicked.emit(tile)
-
-
-func _set_hovered(tile: Vector2i) -> void:
-	if tile != hovered:
-		hovered = tile
-		tile_hovered.emit(tile)
 
 
 func _draw() -> void:
@@ -305,8 +253,7 @@ func _draw_unit(player: int) -> void:
 	var bar: Rect2 = Rect2(_above(tile) + Vector2(-width * 0.45, -8.0), Vector2(width * 0.9, 5.0))
 	if not projection.isometric:
 		bar.position.y = center_of(tile).y + width * 0.38
-	draw_rect(bar.grow(1.0), Color(Color.BLACK, alpha))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, bar.size.y)), Color(Palette.HEAL, alpha))
+	_draw_health(player, bar)
 
 
 ## Just over the head of a unit standing on this tile.
@@ -338,12 +285,3 @@ func _outline(points: PackedVector2Array, color: Color, width: float) -> void:
 	var closed: PackedVector2Array = points.duplicate()
 	closed.append(points[0])
 	draw_polyline(closed, color, width, true)
-
-
-func _text(at: Vector2, text: String, font_size: int, color: Color) -> void:
-	var font: Font = get_theme_default_font()
-	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	var baseline: Vector2 = at + Vector2(-text_size.x * 0.5, font.get_ascent(font_size) - text_size.y * 0.5)
-	if color.v > 0.5:
-		draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, Color(Color.BLACK, color.a))
-	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

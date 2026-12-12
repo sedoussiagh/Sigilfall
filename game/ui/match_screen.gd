@@ -13,7 +13,7 @@ const FAST_SCALE: float = 0.35
 
 var options: MatchOptions
 var controller: MatchController
-var board: BoardView
+var board: BoardDisplay
 var hud: Hud
 var player: EventPlayer
 ## Null when the timer is off.
@@ -117,14 +117,9 @@ func _build() -> void:
 	hud.setup(controller.engine)
 	if clock == null:
 		hud.clock_label.text = tr("UI_NO_TIMER" if options.replay == null else "UI_REPLAY")
-	board = BoardView.new()
-	board.position = hud.board_rect().position
-	board.size = hud.board_rect().size
-	board.isometric = not options.top_view
-	add_child(board)
-	board.show_state(controller.state)
 	player = EventPlayer.new()
-	player.board = board
+	_open_board()
+	board.show_state(controller.state)
 	player.banner = _big_label(44)
 	player.banner.position = Vector2(0, size.y * 0.5 - 60.0)
 	player.banner.size = Vector2(size.x, 120)
@@ -141,14 +136,44 @@ func _build() -> void:
 	overlay.pressed.connect(_close_overlay)
 	add_child(overlay)
 	_build_result()
-	board.tile_clicked.connect(click_tile)
-	board.tile_hovered.connect(func(_tile: Vector2i) -> void: _refresh_highlights())
 	player.shown_changed.connect(_refresh)
 	player.logged.connect(hud.add_log)
 	hud.ability_pressed.connect(select)
 	hud.end_turn_pressed.connect(end_turn)
 	hud.undo_pressed.connect(undo)
 	hud.menu_pressed.connect(func() -> void: menu_requested.emit())
+
+
+## Makes the board for the chosen view, behind the HUD.
+func _open_board() -> void:
+	if options.view == MatchOptions.View.WORLD:
+		var world: BoardWorld = BoardWorld.new()
+		world.size = size
+		world.free_area = hud.board_rect()
+		board = world
+	else:
+		var flat: BoardView = BoardView.new()
+		flat.position = hud.board_rect().position
+		flat.size = hud.board_rect().size
+		flat.isometric = options.view == MatchOptions.View.ISOMETRIC
+		board = flat
+	add_child(board)
+	move_child(board, 0)
+	player.board = board
+	board.tile_clicked.connect(click_tile)
+	board.tile_hovered.connect(func(_tile: Vector2i) -> void: _refresh_highlights())
+
+
+## Goes on from what the old view was showing, even in the middle of an animation.
+func set_view(view: MatchOptions.View) -> void:
+	var old: BoardDisplay = board
+	options.view = view
+	_open_board()
+	board.show_state(old.shown)
+	board.unit_tiles = old.unit_tiles
+	board.unit_alpha = old.unit_alpha
+	old.queue_free()
+	_refresh_highlights()
 
 
 func _build_result() -> void:
@@ -250,7 +275,7 @@ func _refresh_highlights() -> void:
 	var state: MatchState = controller.state
 	if _is_debugging():
 		debug.show_tile(state, board.hovered)
-	if _is_debugging() and debug.show_sight and board.hovered != BoardView.NO_TILE:
+	if _is_debugging() and debug.show_sight and board.hovered != BoardDisplay.NO_TILE:
 		_mark_sight(marks, state)
 	elif is_playable():
 		if state.phase == MatchState.Phase.SPAWN_PICK:
@@ -318,7 +343,7 @@ func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> v
 func _target_for(tile: Vector2i) -> Vector2i:
 	var unit: UnitState = controller.state.active_unit()
 	var ability: AbilityDef = controller.engine.class_of(unit).ability(selected)
-	if ability != null and ability.targeting_type() == "direction" and tile != BoardView.NO_TILE:
+	if ability != null and ability.targeting_type() == "direction" and tile != BoardDisplay.NO_TILE:
 		var gap: Vector2i = tile - unit.pos
 		if gap != Vector2i.ZERO and (gap.x == 0 or gap.y == 0):
 			return unit.pos + gap.sign()
@@ -371,8 +396,15 @@ func _press_key(key: Key) -> void:
 		KEY_F3:
 			toggle_debug()
 		KEY_V:
-			options.top_view = not options.top_view
-			board.set_isometric(not options.top_view)
+			set_view(wrapi(options.view + 1, 0, MatchOptions.View.size()) as MatchOptions.View)
+		KEY_A:
+			_turn_camera(-1)
+		KEY_D:
+			_turn_camera(1)
+		KEY_EQUAL, KEY_KP_ADD:
+			_zoom_camera(1)
+		KEY_MINUS, KEY_KP_SUBTRACT:
+			_zoom_camera(-1)
 		KEY_L:
 			hud.toggle_log()
 		KEY_F:
@@ -383,6 +415,18 @@ func _press_key(key: Key) -> void:
 			var ability: StringName = hud.ability_for_key(key)
 			if ability != &"":
 				select(ability)
+
+
+func _turn_camera(steps: int) -> void:
+	var world: BoardWorld = board as BoardWorld
+	if world != null:
+		world.turn_camera(steps)
+
+
+func _zoom_camera(steps: int) -> void:
+	var world: BoardWorld = board as BoardWorld
+	if world != null:
+		world.zoom_camera(steps)
 
 
 func _confirm_only_target() -> void:
@@ -433,7 +477,6 @@ func _load_scenario(path: String) -> void:
 	if clock != null:
 		clock.start_round()
 	board.show_state(controller.state)
-	board.set_isometric(board.isometric)
 	if controller.state.phase == MatchState.Phase.MATCH_END:
 		_show_result()
 	_refresh()

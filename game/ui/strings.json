@@ -42,8 +42,8 @@
   "UI_LETHAL": {"en": "KO!", "fr": "KO !"},
   "UI_CONFIRM_SELF": {"en": "Click to confirm", "fr": "Clique pour valider"},
   "UI_HELP": {
-    "en": "Click: move or target\nRight-click / Esc: cancel\nEnter: confirm the only target\nHold Tab: end turn\nHold Alt: tiles the enemy can hit\nV: top or isometric view\nL: hide the log, F3: debug",
-    "fr": "Clic : bouger ou viser\nClic droit / Échap : annuler\nEntrée : valider la seule cible\nMaintenir Tab : fin du tour\nMaintenir Alt : cases menacées\nV : vue de dessus ou isométrique\nL : cacher le journal, F3 : débogage"
+    "en": "Click: move or target\nRight-click / Esc: cancel\nEnter: confirm the only target\nHold Tab: end turn\nHold Alt: tiles the enemy can hit\n%s / %s, wheel: camera\nV: 3D, isometric or top view\nL: hide the log, F3: debug",
+    "fr": "Clic : bouger ou viser\nClic droit / Échap : annuler\nEntrée : valider la seule cible\nMaintenir Tab : fin du tour\nMaintenir Alt : cases menacées\n%s / %s, molette : caméra\nV : vue 3D, isométrique ou de dessus\nL : cacher le journal, F3 : débogage"
   },
   "DEBUG_INFO": {"en": "DEBUG (F3)\nSeed %d\n%d commands, hash %s", "fr": "DÉBOGAGE (F3)\nSeed %d\n%d commandes, empreinte %s"},
   "DEBUG_TILE": {"en": "Tile (%d, %d): %s", "fr": "Case (%d, %d) : %s"},

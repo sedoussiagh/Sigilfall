@@ -1,6 +1,6 @@
 class_name Palette
 extends RefCounted
-## Graybox colors. Each meaning also has a shape, so color is never the only cue.
+## Interface and graybox colors. Each meaning also has a shape, so color is never the only cue.
 
 const BACKGROUND: Color = Color("14161c")
 const PANEL: Color = Color("1f232d")
@@ -18,7 +18,7 @@ const RANGE: Color = Color("e8a24c")
 const DANGER: Color = Color("ee5a5a")
 const HEAL: Color = Color("6fd08c")
 const SHIELD: Color = Color("8fd3ff")
-const PLAYERS: Array[Color] = [Color("35b8a6"), Color("f08c4a")]
+const PLAYERS: Array[Color] = [Color("3fd0ff"), Color("ff6b5a")]
 const SHARDS: Dictionary[StringName, Color] = {
 	&"power": Color("ff6b5e"), &"haste": Color("ffd75e"), &"charge": Color("b98cff"),
 	&"ward": Color("8fd3ff"), &"mend": Color("6fd08c"),

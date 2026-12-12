@@ -1,0 +1,57 @@
+extends GutTest
+## The 3D view: every tile clickable from every angle, and the marks match the highlights.
+
+const FREE: Rect2 = Rect2(256, 60, 768, 564)
+
+var board: BoardWorld
+
+
+func before_each() -> void:
+	board = BoardWorld.new()
+	board.size = Vector2(1280, 720)
+	board.free_area = FREE
+	add_child_autofree(board)
+	var map: MapDef = Fixture.data().maps[&"graybox_01"]
+	board.show_state(Fixture.duel([&"pyra", &"kael"], Vector2i(7, 6), Vector2i(9, 6), map))
+
+
+func test_every_tile_can_be_clicked_from_the_four_angles() -> void:
+	for angle: int in 4:
+		var wrong: Array[Vector2i] = []
+		for tile: Vector2i in board.shown.board.map.all_tiles():
+			var pixel: Vector2 = board.center_of(tile)
+			if board.tile_at(pixel) != tile or not FREE.has_point(pixel):
+				wrong.append(tile)
+		assert_eq(wrong, [] as Array[Vector2i], "angle %d" % angle)
+		board.turn_camera(1, false)
+
+
+func test_zoom_stays_in_its_levels_and_follows_the_active_unit() -> void:
+	for i: int in 5:
+		board.zoom_camera(1, false)
+	assert_eq(board.camera.zoom, WorldCamera.ZOOMS.size() - 1)
+	assert_almost_eq(board.center_of(Vector2(7, 6)), FREE.get_center(), Vector2(2, 2))
+	for i: int in 5:
+		board.zoom_camera(-1, false)
+	assert_eq(board.camera.zoom, 0)
+
+
+func test_clicking_the_body_of_a_hero_picks_its_tile() -> void:
+	assert_eq(board.tile_at(board.center_of(Vector2(7, 6)) - Vector2(0, 14)), Vector2i(7, 6))
+
+
+func test_outside_the_board_is_no_tile() -> void:
+	assert_eq(board.tile_at(Vector2(2, 2)), BoardDisplay.NO_TILE)
+
+
+func test_marks_follow_the_highlights() -> void:
+	var marks: BoardHighlights = BoardHighlights.new()
+	marks.targets = [Vector2i(1, 1), Vector2i(2, 2)]
+	marks.ghost = Vector2i(10, 6)
+	marks.ghost_player = 1
+	board.set_highlights(marks)
+	assert_eq(board.marks.count(&"targets"), 2)
+	assert_true(board._ghosts[1].visible)
+	board.set_highlights(BoardHighlights.new())
+	assert_eq(board.marks.count(&"targets"), 0)
+	assert_false(board._ghosts[1].visible)

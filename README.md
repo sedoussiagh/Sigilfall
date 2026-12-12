@@ -4,7 +4,7 @@
 Dofus-inspired maps, with 3D movement, spells and effects. Learn it in one minute,
 **15–25 minute** matches, desktop-first and mobile-later.
 
-> **Status:** M0 graybox. A two-player match on one PC is playable, with Pyra and Kael (simple isometric shapes, no art, unbalanced numbers).
+> **Status:** A two-player match on one PC is playable in 3D, with Pyra and Kael (placeholder shapes, unbalanced numbers).
 > Next: playtest (see [`docs/16-m0-tasks.md`](docs/16-m0-tasks.md)).
 
 ## Play it
@@ -47,6 +47,7 @@ one and your hits get stronger for the rest of the round. **First to 2 eliminati
 | 14 | [Assessment](docs/14-assessment.md) | Risks, KPIs, honest outlook |
 | 15 | [Rules reference](docs/15-rules-reference.md) | Exact rulings, edge cases and test values |
 | 16 | [M0 tasks](docs/16-m0-tasks.md) | **What to build next**, task by task |
+| 17 | [M2 tasks](docs/17-m2-tasks.md) | 3D vertical slice, task by task |
 
 Decisions are recorded in [`docs/decisions/`](docs/decisions/). How the docs are versioned:
 [`docs/README.md`](docs/README.md). History: [`CHANGELOG.md`](CHANGELOG.md).

@@ -5,12 +5,13 @@ extends Node
 signal shown_changed
 signal logged(text: String)
 
-const STEP: float = 0.09
+const STEP: float = 0.16
+const CAST: float = 0.4
 const HIT: float = 0.35
 const FLOAT: float = 0.9
 const BANNER: float = 1.4
 
-var board: BoardView
+var board: BoardDisplay
 var banner: Label
 ## 1 = normal, smaller = faster, 0 = no animation.
 var time_scale: float = 1.0
@@ -25,7 +26,7 @@ func play(events: Array[GameEvent], final_state: MatchState) -> void:
 			logged.emit(line)
 		await _show(event)
 		shown_changed.emit()
-		board.queue_redraw()
+		board.refresh()
 	board.show_state(final_state)
 	is_playing = false
 
@@ -44,18 +45,19 @@ func _show(event: GameEvent) -> void:
 			board.shown.round_turn = data["round_turn"]
 		&"UnitMoved":
 			for tile: Vector2i in data["path"]:
+				board.begin_move(unit.player, tile, false)
 				await _slide(unit, tile, STEP * (2.0 if data["dash"] else 1.0))
 		&"UnitPushed":
+			board.begin_move(unit.player, data["to"], true)
 			await _slide(unit, data["to"], STEP * 2.0)
 		&"AbilityCast":
-			if data["target"] != data["from"]:
-				board.attack_line = [Vector2(data["from"]), Vector2(data["target"])]
-				board.queue_redraw()
-				await _wait(HIT)
-				board.attack_line = []
+			board.begin_cast(unit.player, data["target"], CAST * time_scale)
+			await _wait(CAST)
+			board.end_cast()
 		&"DamageDealt", &"SigilBurned":
 			unit.hp = data["hp"]
 			unit.shield = data.get("shield", unit.shield)
+			board.show_hit(unit.player, HIT * time_scale)
 			board.float_text(unit.player, "-%d" % data["amount"], Palette.DANGER, FLOAT * time_scale)
 			await _wait(HIT)
 		&"Healed":
@@ -106,7 +108,7 @@ func _slide(unit: UnitState, tile: Vector2i, duration: float) -> void:
 
 func _set_tile(tile: Vector2, player: int) -> void:
 	board.unit_tiles[player] = tile
-	board.queue_redraw()
+	board.refresh()
 
 
 func _fade(player: int) -> void:
@@ -119,7 +121,7 @@ func _fade(player: int) -> void:
 
 func _set_alpha(alpha: float, player: int) -> void:
 	board.unit_alpha[player] = alpha
-	board.queue_redraw()
+	board.refresh()
 
 
 func _show_banner(text: String) -> void:
