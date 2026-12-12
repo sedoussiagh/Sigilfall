@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# One picture of the game in game/build/shots/<name>.png, 900 pixels wide. Opens a window for 3 seconds.
+# Usage: tools/shot.sh <name> launch [hero=shade:illusionist] [lang=fr|en]
+#        tools/shot.sh <name> match  [hero=] [foe=] [map=graybox_01] [seed=5]            choice of the start tiles
+#        tools/shot.sh <name> match  hero= spell=trap [from=5,6] [to=8,6] [at=x,y] [cast=0.6] [shadow=x,y] [zoom=2]
+#              spell being aimed; with cast, the picture this many seconds after the click
+#        Both: [crop=x,y,width,height] (in 1280x720) [width=900] [wait=seconds]
+set -uo pipefail
+cd "$(dirname "$0")/.."
+name="${1:?name}"; shift
+mkdir -p game/build/shots; touch game/build/.gdignore
+out="$(cd game/build/shots && (pwd -W 2>/dev/null || pwd))/$name.png"
+rm -f "$out"
+timeout 60 "${GODOT:-godot}" --path game --resolution 1280x720 -s "$(pwd -W 2>/dev/null || pwd)/tools/view/shot.gd" -- "out=$out" "$@" 2>&1 | grep -E "SCRIPT ERROR|ERROR:|   at:" | head -n 10
+[ -s "$out" ] && echo "$out" || { echo "NO PICTURE"; exit 1; }

@@ -8,6 +8,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Added
+- **Developer tools**: `tools/shot.sh` (a picture of any screen or spell), `tools/fps.sh` (speed, compared with another commit), `tools/online.sh` (a whole match through the relay), `tools/balance/styles.sh` (the 8 heroes against each other, with a bot that foresees the enemy's answer).
+
 ## [game 0.1.0-alpha.2] — 2026-12-12
 
 ### Added

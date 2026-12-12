@@ -13,3 +13,10 @@ Docs use `docs-vX.Y.Z` (`docs/VERSION`), game builds use `vX.Y.Z`. Version rules
 4. If rules or data changed: update `rules_version` in `game/data/rules.json`.
 5. Commit `chore(release): docs X.Y.Z` (or `vX.Y.Z`), then an annotated tag.
 6. Show the user what will be pushed. Push the branch and tag only with their agreement.
+
+## Game build for testers
+1. New version in `game/project.godot` (`config/version`) and `game/export_presets.cfg` (two lines), `docs/playtests/M2.md` and card M2-08.
+2. `tools/export.sh` makes `game/build/Sigilfall-<version>-windows.zip`. Test it: `tools/online.sh shade:illusionist pyra "<exe>"`.
+3. Full tests, commit, annotated tag. With the user's agreement: push `main` and the tag, then
+   `gh release create vX.Y.Z <zip> --prerelease --title … --notes-file …`: notes in French, two lines in English at the end, saying that both players need the same version.
+4. Compare the size and sha256 of the file online with the local one.
