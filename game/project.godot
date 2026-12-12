@@ -29,7 +29,7 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 [network]
 
-relay_url=""
+relay_url="wss://sigilfall-relay.sigilfall-game.workers.dev"
 
 [rendering]
 

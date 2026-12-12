@@ -520,7 +520,7 @@ The game is silent today. Free sounds are enough to judge the rhythm.
 ### M2-08 Test by 5 people outside the project
 P1 · M · After: M2-05, M2-06, M2-07, M1-10 · human
 
-Waits for the gameplay work asked on 2026-12-12 (impact, bonus between rounds), so that the opinions are worth more.
+Message to send and table of answers: `docs/playtests/M2.md`.
 Chosen: people next to the owner and far away, build on GitHub, questions in a message to copy.
 
 **Steps**
@@ -633,7 +633,7 @@ Asked on 2026-12-12: testers are in different homes.
 **Steps**
 - [x] Relay on Cloudflare, codes of 5 letters
 - [x] Code shown, copied, typed; clear message for each failure
-- [ ] Relay online, full match through it
+- [x] Relay online, full match through it (two exported games on the same PC; two homes: first testers)
 
 **Read:** doc 09 §9–10
 

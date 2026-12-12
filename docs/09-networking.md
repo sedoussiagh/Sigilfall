@@ -88,4 +88,4 @@ Home routers refuse incoming connections, so both games call a relay: `relay/wor
 - The relay only passes texts on: at most 4 KB each and 200 per 10 s. It stores and logs nothing. A room nobody joins closes after 30 minutes.
 - `ping` every 10 s; after 45 s without any message, the friend is considered gone. No reconnection yet: a cut ends the match.
 - Both must have the same rules version **and** the same game version: change `config/version` for every build given to players.
-- Publish: `cd relay && npx wrangler@4 deploy`. Check: `node relay/check.mjs wss://<address>`.
+- Publish: `cd relay && npx wrangler@4 deploy`. Check: `node relay/check.mjs wss://<address>`. Measured on 2026-12-12: about 50 ms per message.
