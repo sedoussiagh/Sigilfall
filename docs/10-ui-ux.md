@@ -1,6 +1,6 @@
 # 10 — UI / UX
 
-> **Doc version:** 0.6.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.6.1 · **Status:** Draft · **Last updated:** 2026-12-12
 
 ## 1. Principles
 
@@ -51,6 +51,8 @@ Boot → Launch screen
 - Event log (toggle, `L`): text history of the last 20 events.
 - Hover a unit: tooltip with statuses (slow, root, power), cooldowns of the enemy (public info).
 
+- Before the first turn, the heroes are already on the board. A click on a highlighted tile moves yours, as often as you like; "Ready" (the End turn button) confirms.
+
 ## 4. Board feedback
 
 | State | Visual |
@@ -76,7 +78,7 @@ Boot → Launch screen
 | Mobility spell, ultimate | Click button | `Space`, `R` (`5`, `6` alt.) |
 | Confirm target | Click | `Enter` |
 | Cancel | Right-click | `Esc` |
-| End turn | Button | `Tab` (hold 0.3 s to avoid accidents) |
+| End turn, Ready | Button | `Tab` (hold 0.3 s to avoid accidents) |
 | Rotate camera | — | `A` / `D` (90°) |
 | Zoom | Wheel | `+` / `-` |
 | Threat view | — | hold `Alt` |

@@ -32,6 +32,7 @@ func _pick_spawns() -> void:
 	for i: int in 2:
 		var state: MatchState = screen.controller.state
 		_click(screen.controller.engine.legal_spawns(state, state.active_player)[0])
+		screen.hud.end_button.pressed.emit()
 
 
 func test_full_match_with_clicks_then_replay() -> void:
@@ -42,7 +43,9 @@ func test_full_match_with_clicks_then_replay() -> void:
 		var before: int = recorded.commands.size()
 		var cmd: Command = bot.choose(screen.controller.state)
 		match cmd.type:
-			Command.PICK_SPAWN: _click(cmd.target)
+			Command.PICK_SPAWN:
+				_click(cmd.target)
+				screen.hud.end_button.pressed.emit()
 			Command.MOVE: _click(cmd.path.back())
 			Command.END_TURN: screen.hud.end_button.pressed.emit()
 			Command.ABILITY:
@@ -130,6 +133,7 @@ func test_the_computer_plays_its_own_turns_only() -> void:
 	await wait_until(func() -> bool: return state.active_player == 0, 5.0)
 	assert_eq(screen.hud._buttons_for, &"pyra", "my spells, even during the other turn")
 	_click(screen.controller.engine.legal_spawns(state, 0)[0])
+	screen.end_turn()
 	await wait_until(func() -> bool: return state.phase == MatchState.Phase.TURN and state.active_player == 0, 20.0)
 	assert_true(screen.is_playable())
 	assert_eq(EventText.player_name(1), "Robot")
@@ -139,3 +143,23 @@ func test_the_computer_plays_its_own_turns_only() -> void:
 	await wait_until(func() -> bool: return state.active_player == 0, 20.0)
 	assert_gt(screen.controller.replay.commands.size(), played)
 	EventText.names = ["", ""]
+
+
+func test_the_start_tile_can_change_until_ready() -> void:
+	_open(_options())
+	var state: MatchState = screen.controller.state
+	var active: int = state.active_player
+	var tiles: Array[Vector2i] = screen.controller.engine.legal_spawns(state, active)
+	assert_true(screen.board.shown.units[active].pos in tiles, "already on the board")
+	_click(tiles[0])
+	_click(tiles.back())
+	_click(Vector2i(8, 6))
+	assert_eq(screen.board.shown.units[active].pos, tiles.back())
+	assert_eq(state.active_player, active, "nothing is final yet")
+	screen.hud.end_button.pressed.emit()
+	assert_eq(state.units[active].pos, tiles.back())
+	assert_eq(state.active_player, 1 - active)
+	var middle: Vector2i = state.units[1 - active].pos
+	screen.end_turn()
+	assert_eq(state.units[1 - active].pos, middle, "ready at once keeps the default tile")
+	assert_eq(state.phase, MatchState.Phase.TURN)

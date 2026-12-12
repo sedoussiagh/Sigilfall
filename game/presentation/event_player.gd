@@ -42,7 +42,7 @@ func _show(event: GameEvent) -> void:
 		&"UnitSpawned":
 			unit.pos = data["tile"]
 			board.unit_tiles[unit.player] = Vector2(unit.pos)
-			board.shown.active_player = 1 - unit.player
+			board.shown.active_player = board.shown.first_player
 		&"TurnStarted":
 			board.shown.phase = MatchState.Phase.TURN
 			board.shown.active_player = unit.player

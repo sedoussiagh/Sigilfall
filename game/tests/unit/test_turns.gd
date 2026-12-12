@@ -17,6 +17,8 @@ func test_new_match_picks_spawns_second_player_first() -> void:
 	var match_state: MatchState = engine.new_match(Fixture.data().maps[&"graybox_01"], [&"pyra", &"kael"], 1)
 	var second: int = match_state.active_player
 	assert_eq(second, 1 - match_state.first_player)
+	for unit: UnitState in match_state.units:
+		assert_true(unit.pos in match_state.board.map.spawns[unit.player], "placed by default")
 	engine.apply(match_state, Command.pick_spawn(second, engine.legal_spawns(match_state, second)[0]))
 	assert_eq(match_state.active_player, match_state.first_player)
 	assert_eq(match_state.phase, MatchState.Phase.SPAWN_PICK)

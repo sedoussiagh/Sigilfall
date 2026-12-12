@@ -117,7 +117,7 @@
 		"winner": -1
 	},
 	"format": 1,
-	"rules_version": "0.6.0",
+	"rules_version": "0.6.1",
 	"start": {
 		"active_player": 1,
 		"ap": 6,

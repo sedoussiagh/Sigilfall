@@ -91,7 +91,8 @@ func click_tile(tile: Vector2i) -> void:
 		return
 	var state: MatchState = controller.state
 	if state.phase == MatchState.Phase.SPAWN_PICK:
-		_submit(Command.pick_spawn(state.active_player, tile))
+		if tile in controller.engine.legal_spawns(state, state.active_player):
+			_try_spawn(tile)
 	elif selected != &"":
 		_submit(Command.ability(state.active_player, selected, _target_for(tile)))
 	else:
@@ -100,9 +101,23 @@ func click_tile(tile: Vector2i) -> void:
 			_submit(Command.move(state.active_player, _typed_path(moves[tile])))
 
 
+## Ends the turn or, before the first one, keeps the start tile where the hero stands.
 func end_turn() -> void:
-	if is_playable():
-		_submit(Command.end_turn(controller.state.active_player))
+	if not is_playable():
+		return
+	var active: int = controller.state.active_player
+	if controller.state.phase == MatchState.Phase.SPAWN_PICK:
+		_submit(Command.pick_spawn(active, board.shown.units[active].pos))
+	else:
+		_submit(Command.end_turn(active))
+
+
+## Moves the hero on the board only: the start tile is final once the player is ready.
+func _try_spawn(tile: Vector2i) -> void:
+	var active: int = controller.state.active_player
+	board.shown.units[active].pos = tile
+	board.unit_tiles[active] = Vector2(tile)
+	_refresh()
 
 
 ## A command of this window's player. The friend gets it too.
@@ -529,6 +544,9 @@ func _zoom_camera(steps: int) -> void:
 
 
 func _confirm_only_target() -> void:
+	if controller.state.phase == MatchState.Phase.SPAWN_PICK:
+		end_turn()
+		return
 	if selected == &"":
 		return
 	var state: MatchState = controller.state

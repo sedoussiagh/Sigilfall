@@ -28,6 +28,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - [17 — M2 tasks](docs/17-m2-tasks.md) and [ADR-0014](docs/decisions/ADR-0014-start-m2-early.md): M2 starts before the M0 playtest.
 
 ### Changed
+- Heroes start each round on a default tile; the player can pick another one, then confirms with "Ready".
 - **Bigger numbers**: everything about health is multiplied by 10 (HP, damage, shields, heals, Sigil stacks, Sigil Burn).
 - **Shards** land on any tile away from both heroes, and are taken by walking over them ([ADR-0017](docs/decisions/ADR-0017-shards-anywhere.md)).
 - **Action points** replace "one action and one Swift": 6 per turn for any combo of spells, up to 2 kept for the next turn. The ultimate is a spell like the others at 6 AP, without its own gauge ([ADR-0016](docs/decisions/ADR-0016-action-points.md)).

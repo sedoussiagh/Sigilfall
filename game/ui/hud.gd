@@ -37,6 +37,8 @@ var _buttons_for: StringName
 var _points: ActionPoints
 var _detail_shade: ColorRect
 var _selected: StringName
+## This window's player is choosing a start tile.
+var _choosing: bool = false
 var _ability_bar: HBoxContainer
 var _log_panel: PanelContainer
 var _log: Label
@@ -93,7 +95,7 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 	var picking: bool = shown.phase == MatchState.Phase.SPAWN_PICK
 	title.text = "%s   |   %s   |   %s   |   %s" % [
 		tr("UI_ROUND") % shown.round_index, tr("UI_SCORE") % shown.score, tr("UI_TURN") % shown.round_turn,
-		tr("UI_PICK_SPAWN" if picking else "UI_TO_PLAY") % who]
+		tr("UI_TO_PLAY" if not picking else "UI_PICK_SPAWN" if playable else "UI_THEY_PICK_SPAWN") % who]
 	title.add_theme_color_override("font_color", Palette.PLAYERS[shown.active_player].lightened(0.3))
 	_update_notice(shown)
 	var mine: UnitState = shown.active_unit() if local_player == -1 else shown.units[local_player]
@@ -103,10 +105,12 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 	else:
 		_points.show_points(engine.ap_next_turn(mine), 0, 0 if mine.root > 0 else maxi(0, mine.move + mine.haste - mine.slow))
 	_update_abilities(shown, mine, playable, selected)
-	if selected != _selected:
+	if selected != _selected or _choosing != (picking and playable):
+		_choosing = picking and playable
 		_selected = selected
 		_show_detail(selected)
-	end_button.disabled = not playable or picking
+	end_button.text = tr("UI_READY" if picking else "UI_END_TURN")
+	end_button.disabled = not playable
 
 
 func show_clock(clock: TurnClock, player: int) -> void:
@@ -196,9 +200,11 @@ func _add_ability_button(unit: UnitState, ability: AbilityDef, keys: Array[Key])
 
 
 func _show_detail(ability_id: StringName) -> void:
-	detail.visible = ability_id != &""
+	detail.visible = ability_id != &"" or _choosing
 	_detail_shade.visible = detail.visible
-	if detail.visible:
+	if ability_id == &"":
+		detail.text = tr("UI_SPAWN_HELP")
+	else:
 		detail.text = tr("DETAIL_%s_%s" % [_buttons_for, ability_id])
 
 

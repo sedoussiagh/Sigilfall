@@ -24,6 +24,7 @@ func new_match(map: MapDef, class_ids: Array[StringName], match_seed: int) -> Ma
 		state.units.append(UnitState.create(player, data.classes[class_ids[player]]))
 	state.first_player = state.rng.roll(2)
 	state.active_player = 1 - state.first_player
+	_place_units(state)
 	return state
 
 
@@ -130,13 +131,21 @@ func _validate_path(state: MatchState, cmd: Command) -> String:
 	return OK
 
 
+## Docs/15 section 13: both heroes stand on their middle spawn tile until their player picks one.
+func _place_units(state: MatchState) -> void:
+	for unit: UnitState in state.units:
+		var tiles: Array = state.board.map.spawns[unit.player]
+		# Small test maps have no spawn.
+		if not tiles.is_empty():
+			unit.pos = tiles[tiles.size() / 2]
+
+
 func _pick_spawn(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
 	var unit: UnitState = state.units[cmd.player]
 	unit.pos = cmd.target
 	events.append(GameEvent.new(&"UnitSpawned", {"player": cmd.player, "tile": cmd.target}))
-	state.active_player = 1 - cmd.player
-	if state.active_unit().is_placed():
-		state.active_player = state.first_player
+	state.active_player = state.first_player
+	if cmd.player == state.first_player:
 		state.phase = MatchState.Phase.TURN
 		_start_turn(state, events)
 
@@ -269,6 +278,7 @@ func _end_round(state: MatchState, events: Array[GameEvent]) -> void:
 	for player: int in 2:
 		state.units[player] = UnitState.create(player, class_of(state.units[player]))
 	state.board = BoardState.create(state.board.map)
+	_place_units(state)
 	state.units[loser].saved_ap = rules.loser_bonus_ap
 	state.first_player = round_winner
 	state.active_player = loser

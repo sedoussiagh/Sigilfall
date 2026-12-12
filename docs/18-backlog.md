@@ -1,6 +1,6 @@
 # 18 — Backlog
 
-> **Doc version:** 0.6.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.6.1 · **Status:** Draft · **Last updated:** 2026-12-12
 
 Every open task. Each `##` is a milestone card and each `###` a task card on the
 [project board](https://github.com/users/sedoussiagh/projects/5). Finished tasks are in [16](16-m0-tasks.md) and [17](17-m2-tasks.md).
@@ -491,6 +491,22 @@ P1 · XS · After: M2-09
 
 **Accept**
 - The name stays readable at every zoom and never hides the damage preview
+
+### M2-12 Heroes placed at the start
+P1 · XS · After: M2-09
+
+The board was empty until each player had picked a tile. Heroes now stand on a default tile, and the player may change it.
+
+**Steps**
+- [x] Both heroes on their middle start tile at the beginning of each round
+- [x] A click on another start tile moves the hero, as often as wanted
+- [x] "Ready" button to confirm, also with `Tab` or `Enter`
+- [x] Ruling in doc 15 §13
+
+**Read:** doc 15 §13, doc 10 §3
+
+**Accept**
+- A player happy with the default tile starts in one click
 
 ---
 
