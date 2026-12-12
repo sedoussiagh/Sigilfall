@@ -93,17 +93,16 @@ var shield_expires_in: int       # enemy turns left
 var ult_charge: int
 var sigil_stacks: int
 var cooldowns: Dictionary        # ability_id -> int
-var statuses: Array[Status]      # slow, root, power_bonus, haste…
-var flags: Dictionary            # per-turn flags, e.g. used_shadow_step
+var slow: int                    # also root, power, haste, next_basic_bonus: 0 = none
 ```
 State must be **cloneable** (`duplicate_state()`) cheaply: the AI clones it thousands of times.
 
 ### Commands (player intentions)
 ```gdscript
-MoveCommand(player, path: Array[Vector2i])
-AbilityCommand(player, ability_id: StringName, target: Vector2i)   # basic attack = ability "basic"
-EndTurnCommand(player)
-PickSpawnCommand(player, tile: Vector2i)
+Command.move(player, path: Array[Vector2i])
+Command.ability(player, ability_id: StringName, target: Vector2i)   # basic attack = ability "basic"
+Command.end_turn(player)
+Command.pick_spawn(player, tile: Vector2i)
 ```
 Commands are serializable to JSON (`to_dict()` / `from_dict()`) for replays and network.
 
@@ -114,7 +113,8 @@ class_name GameEngine extends RefCounted
 func new_match(map: MapDef, class_ids: Array[StringName], match_seed: int) -> MatchState
 func legal_moves(state: MatchState, player: int) -> Dictionary        # tile -> path
 func legal_targets(state: MatchState, player: int, ability_id: StringName) -> Array[Vector2i]
-func validate(state: MatchState, cmd: Command) -> ValidationResult   # ok / reason
+func why_unusable(state: MatchState, player: int, ability_id: StringName) -> String   # "" = usable
+func validate(state: MatchState, cmd: Command) -> String             # "" = legal, else the reason
 func apply(state: MatchState, cmd: Command) -> Array[GameEvent]      # mutates state
 func preview(state: MatchState, cmd: Command) -> Array[GameEvent]    # on a clone, for UI hover
 ```
@@ -124,7 +124,7 @@ func preview(state: MatchState, cmd: Command) -> Array[GameEvent]    # on a clon
 `SigilStackGained`, `AbilityCast`, `DamageDealt(amount, absorbed, source)`, `ShieldGained`,
 `ShieldBroken`, `ShieldExpired`, `UnitPushed(from, to, collided)`, `StatusApplied`,
 `WallRaised`, `WallDamaged`, `WallMelted`, `SmokeCreated`, `ShardBeam`, `ShardSpawned`,
-`UnitEliminated`, `RoundEnded(winner)`, `MatchEnded(winner)`, `TurnEnded`.
+`UnitSpawned`, `Healed`, `TileEffectExpired`, `UnitEliminated`, `RoundStarted`, `RoundEnded(winner)`, `MatchEnded(winner)`, `TurnEnded`.
 
 The presentation layer has an **EventPlayer** that plays events one by one, awaiting each animation.
 The engine never waits.

@@ -6,6 +6,10 @@ config_version=5
 config/name="Sigilfall"
 config/features=PackedStringArray("4.7")
 
+[autoload]
+
+Data="*res://autoload/data.gd"
+
 [debug]
 
 gdscript/warnings/untyped_declaration=1

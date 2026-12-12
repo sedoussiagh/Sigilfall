@@ -15,4 +15,4 @@ Task requested: $ARGUMENTS (if empty, the first unchecked one).
 5. Load the matching skill, then build it: tests first, one test per **Accept** item.
 6. Full `tools/test.sh`. If Godot is missing, stop and say so; don't commit untested code.
 7. Check the box, commit as `feat(<scope>): <what> (M0-xx)` with a line `Closes #N` in the body, where N is the task number
-   (M0-05 → `Closes #5`). GitHub closes the issue and moves its card to Done when the commit is pushed. Don't push. Don't start another task.
+   (M0-05 → `Closes #5`). Move the card with `tools/board.sh "In progress" N` when you start and `"In review"` after the commit. GitHub closes the issue and moves its card to Done when the commit is pushed. Don't push. Don't start another task.

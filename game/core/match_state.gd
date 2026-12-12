@@ -1,0 +1,90 @@
+class_name MatchState
+extends RefCounted
+
+enum Phase { SPAWN_PICK, TURN, MATCH_END }
+
+const FNV_OFFSET: int = 0x811C9DC5
+const FNV_PRIME: int = 0x01000193
+
+var match_seed: int
+var rng: SigilRng
+var board: BoardState
+var units: Array[UnitState] = []
+var phase: Phase = Phase.SPAWN_PICK
+var active_player: int
+## Who plays first in this round.
+var first_player: int
+var round_index: int = 1
+var round_turn: int = 1
+var score: Array[int] = [0, 0]
+## -1 until the match ends.
+var winner: int = -1
+
+# Current turn
+var move_left: int
+var action_used: bool
+var swift_used: bool
+var damage_charge_gained: bool
+
+
+func active_unit() -> UnitState:
+	return units[active_player]
+
+
+func enemy_of(player: int) -> UnitState:
+	return units[1 - player]
+
+
+## The unit on this tile, or null.
+func unit_at(tile: Vector2i) -> UnitState:
+	for unit: UnitState in units:
+		if unit.pos == tile:
+			return unit
+	return null
+
+
+func is_free(tile: Vector2i) -> bool:
+	return board.is_walkable(tile) and unit_at(tile) == null
+
+
+func has_dead_unit() -> bool:
+	return units[0].hp <= 0 or units[1].hp <= 0
+
+
+func duplicate_state() -> MatchState:
+	var copy: MatchState = MatchState.new()
+	copy.match_seed = match_seed
+	copy.rng = SigilRng.new(rng.state)
+	copy.board = board.duplicate_state()
+	for unit: UnitState in units:
+		copy.units.append(unit.duplicate_state())
+	copy.phase = phase
+	copy.active_player = active_player
+	copy.first_player = first_player
+	copy.round_index = round_index
+	copy.round_turn = round_turn
+	copy.score = score.duplicate()
+	copy.winner = winner
+	copy.move_left = move_left
+	copy.action_used = action_used
+	copy.swift_used = swift_used
+	copy.damage_charge_gained = damage_charge_gained
+	return copy
+
+
+func to_dict() -> Dictionary:
+	return {
+		"match_seed": match_seed, "rng": rng.state, "board": board.to_dict(),
+		"units": [units[0].to_dict(), units[1].to_dict()], "phase": int(phase),
+		"active_player": active_player, "first_player": first_player, "round_index": round_index,
+		"round_turn": round_turn, "score": score, "winner": winner, "move_left": move_left,
+		"action_used": action_used, "swift_used": swift_used, "damage_charge_gained": damage_charge_gained,
+	}
+
+
+## FNV-1a 32-bit of the sorted JSON.
+func state_hash() -> int:
+	var result: int = FNV_OFFSET
+	for byte: int in JSON.stringify(to_dict(), "", true).to_utf8_buffer():
+		result = ((result ^ byte) * FNV_PRIME) & SigilRng.MASK
+	return result

@@ -1,0 +1,75 @@
+extends GutTest
+
+const FUZZ_MATCHES: int = 200
+const MAX_COMMANDS: int = 3000
+
+var engine: GameEngine
+
+
+func before_each() -> void:
+	engine = Fixture.engine()
+
+
+func test_round_end_resets_and_helps_the_loser() -> void:
+	var map: MapDef = Fixture.data().maps[&"graybox_01"]
+	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(2, 6), Vector2i(5, 6), map)
+	state.units[1].hp = 1
+	state.units[0].sigil_stacks = 2
+	engine.apply(state, Command.ability(0, &"basic", Vector2i(5, 6)))
+	assert_eq(state.score, [1, 0] as Array[int])
+	assert_eq(state.phase, MatchState.Phase.SPAWN_PICK)
+	assert_eq(state.active_player, 1, "the loser plays second, so picks first")
+	assert_eq(state.first_player, 0)
+	assert_eq(state.units[1].ult_charge, 2)
+	assert_eq(state.units[1].hp, 22)
+	assert_eq(state.units[0].sigil_stacks + state.units[0].ult_charge, 0)
+	assert_eq(state.round_index, 2)
+
+
+func test_match_ends_at_two_eliminations() -> void:
+	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(2, 4), Vector2i(5, 4))
+	state.score = [1, 1]
+	state.units[1].hp = 1
+	var types: Array[StringName] = Fixture.types(engine.apply(state, Command.ability(0, &"basic", Vector2i(5, 4))))
+	assert_eq(types.back(), &"MatchEnded")
+	assert_eq(state.winner, 0)
+	assert_eq(engine.validate(state, Command.end_turn(0)), "wrong_phase")
+
+
+func test_passing_players_always_finish() -> void:
+	var state: MatchState = engine.new_match(Fixture.data().maps[&"graybox_01"], [&"pyra", &"kael"], 7)
+	var commands: int = 0
+	while state.phase != MatchState.Phase.MATCH_END and commands < MAX_COMMANDS:
+		var player: int = state.active_player
+		if state.phase == MatchState.Phase.SPAWN_PICK:
+			engine.apply(state, Command.pick_spawn(player, engine.legal_spawns(state, player)[0]))
+		else:
+			engine.apply(state, Command.end_turn(player))
+		commands += 1
+	assert_eq(state.phase, MatchState.Phase.MATCH_END)
+
+
+func test_random_matches_finish_and_replay_the_same() -> void:
+	var pairs: Array[Array] = [[&"pyra", &"kael"], [&"kael", &"pyra"], [&"pyra", &"pyra"], [&"kael", &"kael"]]
+	var refused: int = 0
+	var unfinished: int = 0
+	var different: int = 0
+	for i: int in FUZZ_MATCHES:
+		var classes: Array[StringName] = []
+		classes.assign(pairs[i % pairs.size()])
+		var replay: Replay = Replay.create(&"graybox_01", engine.rules.rules_version, i, classes)
+		var state: MatchState = replay.start(engine)
+		var bot: RandomBot = RandomBot.new(engine, i + 1000)
+		while state.phase != MatchState.Phase.MATCH_END and replay.commands.size() < MAX_COMMANDS:
+			var cmd: Command = bot.choose(state)
+			if engine.validate(state, cmd) != GameEngine.OK:
+				refused += 1
+				break
+			replay.commands.append(cmd)
+			engine.apply(state, cmd)
+		if state.phase != MatchState.Phase.MATCH_END:
+			unfinished += 1
+		var copy: Replay = Replay.from_dict(JSON.parse_string(JSON.stringify(replay.to_dict())))
+		if copy.run(engine).state_hash() != state.state_hash():
+			different += 1
+	assert_eq([refused, unfinished, different], [0, 0, 0])

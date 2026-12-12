@@ -1,0 +1,249 @@
+class_name GameEngine
+extends RefCounted
+## The rules. Command in, state changed, events out. See docs/07 section 4 and docs/15.
+
+const OK: String = ""
+
+var data: GameData
+var rules: RulesDef
+var shards: ShardSystem
+
+
+func _init(game_data: GameData) -> void:
+	data = game_data
+	rules = game_data.rules
+	shards = ShardSystem.new(game_data)
+
+
+func new_match(map: MapDef, class_ids: Array[StringName], match_seed: int) -> MatchState:
+	var state: MatchState = MatchState.new()
+	state.match_seed = match_seed
+	state.rng = SigilRng.new(match_seed)
+	state.board = BoardState.create(map)
+	for player: int in 2:
+		state.units.append(UnitState.create(player, data.classes[class_ids[player]]))
+	state.first_player = state.rng.roll(2)
+	state.active_player = 1 - state.first_player
+	return state
+
+
+func class_of(unit: UnitState) -> ClassDef:
+	return data.classes[unit.class_id]
+
+
+## tile -> path, without the current tile.
+func legal_moves(state: MatchState, player: int) -> Dictionary[Vector2i, Array]:
+	if state.phase != MatchState.Phase.TURN or state.active_player != player:
+		return {}
+	var start: Vector2i = state.units[player].pos
+	var moves: Dictionary[Vector2i, Array] = Pathfinding.reachable(state, start, state.move_left)
+	moves.erase(start)
+	return moves
+
+
+func legal_spawns(state: MatchState, player: int) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	if state.phase == MatchState.Phase.SPAWN_PICK and state.active_player == player:
+		tiles.assign(state.board.map.spawns[player])
+	return tiles
+
+
+## Empty if the ability can't be used now.
+func legal_targets(state: MatchState, player: int, ability_id: StringName) -> Array[Vector2i]:
+	if why_unusable(state, player, ability_id) != OK:
+		return []
+	var unit: UnitState = state.units[player]
+	return Targeting.legal_targets(state, unit, class_of(unit).ability(ability_id))
+
+
+## OK, or the reason the ability can't be used now, whatever the target.
+func why_unusable(state: MatchState, player: int, ability_id: StringName) -> String:
+	if state.phase != MatchState.Phase.TURN:
+		return "wrong_phase"
+	if state.active_player != player:
+		return "not_your_turn"
+	var unit: UnitState = state.units[player]
+	var ability: AbilityDef = class_of(unit).ability(ability_id)
+	if ability == null:
+		return "unknown_ability"
+	if ability.kind == &"swift" and state.swift_used:
+		return "swift_used"
+	if ability.kind != &"swift" and state.action_used:
+		return "action_used"
+	if unit.cooldowns[ability_id] > 0:
+		return "on_cooldown"
+	if ability.kind == &"ultimate" and unit.ult_charge < rules.ult_threshold:
+		return "not_charged"
+	if unit.root > 0 and ability.has_op("dash_to_target"):
+		return "rooted"
+	return OK
+
+
+## OK, or the reason the command is refused. Never changes the state.
+func validate(state: MatchState, cmd: Command) -> String:
+	if cmd.player != state.active_player:
+		return "not_your_turn"
+	var expected: MatchState.Phase = \
+		MatchState.Phase.SPAWN_PICK if cmd.type == Command.PICK_SPAWN else MatchState.Phase.TURN
+	if state.phase != expected:
+		return "wrong_phase"
+	match cmd.type:
+		Command.PICK_SPAWN:
+			return OK if cmd.target in legal_spawns(state, cmd.player) else "bad_target"
+		Command.MOVE:
+			return _validate_path(state, cmd)
+		Command.ABILITY:
+			var reason: String = why_unusable(state, cmd.player, cmd.ability_id)
+			if reason != OK:
+				return reason
+			return OK if cmd.target in legal_targets(state, cmd.player, cmd.ability_id) else "bad_target"
+		Command.END_TURN:
+			return OK
+	return "unknown_command"
+
+
+## Changes the state and returns what happened. An illegal command changes nothing and returns no event.
+func apply(state: MatchState, cmd: Command) -> Array[GameEvent]:
+	var events: Array[GameEvent] = []
+	if validate(state, cmd) != OK:
+		return events
+	match cmd.type:
+		Command.PICK_SPAWN: _pick_spawn(state, cmd, events)
+		Command.MOVE: _move(state, cmd, events)
+		Command.ABILITY: _use_ability(state, cmd, events)
+		Command.END_TURN: _end_turn(state, events)
+	return events
+
+
+## What `cmd` would do, without doing it.
+func preview(state: MatchState, cmd: Command) -> Array[GameEvent]:
+	return apply(state.duplicate_state(), cmd)
+
+
+func _validate_path(state: MatchState, cmd: Command) -> String:
+	if cmd.path.is_empty() or cmd.path.size() > state.move_left:
+		return "bad_path_length"
+	var previous: Vector2i = state.active_unit().pos
+	for tile: Vector2i in cmd.path:
+		if MapDef.distance(previous, tile) != 1 or not state.board.is_walkable(tile) \
+				or tile == state.enemy_of(cmd.player).pos:
+			return "bad_path"
+		previous = tile
+	return OK
+
+
+func _pick_spawn(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
+	var unit: UnitState = state.units[cmd.player]
+	unit.pos = cmd.target
+	events.append(GameEvent.new(&"UnitSpawned", {"player": cmd.player, "tile": cmd.target}))
+	state.active_player = 1 - cmd.player
+	if state.active_unit().is_placed():
+		state.active_player = state.first_player
+		state.phase = MatchState.Phase.TURN
+		_start_turn(state, events)
+
+
+func _move(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
+	var unit: UnitState = state.active_unit()
+	var from: Vector2i = unit.pos
+	unit.pos = cmd.path.back()
+	state.move_left -= cmd.path.size()
+	events.append(GameEvent.new(&"UnitMoved", {"player": cmd.player, "from": from, "path": cmd.path, "dash": false}))
+
+
+func _use_ability(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
+	var unit: UnitState = state.active_unit()
+	var ability: AbilityDef = class_of(unit).ability(cmd.ability_id)
+	if ability.kind == &"swift":
+		state.swift_used = true
+	else:
+		state.action_used = true
+	if ability.kind == &"ultimate":
+		unit.ult_charge = 0
+	unit.cooldowns[ability.id] = ability.cooldown
+	events.append(GameEvent.new(&"AbilityCast", {
+		"player": cmd.player, "ability": ability.id, "target": cmd.target, "from": unit.pos}))
+	AbilityResolver.new(state, rules, unit, ability, cmd.target, events).run()
+	if state.has_dead_unit():
+		_end_round(state, events)
+
+
+## Docs/15 section 1, "Start of turn".
+func _start_turn(state: MatchState, events: Array[GameEvent]) -> void:
+	var unit: UnitState = state.active_unit()
+	events.append(GameEvent.new(&"TurnStarted", {"player": unit.player, "round_turn": state.round_turn}))
+	if unit.player != state.first_player:
+		shards.step(state, events)
+	if state.round_turn >= rules.sigil_burn_from_round_turn:
+		_burn(state, unit, events)
+		if unit.hp <= 0:
+			_end_round(state, events)
+			return
+	for id: StringName in unit.cooldowns:
+		unit.cooldowns[id] = maxi(0, unit.cooldowns[id] - 1)
+	Combat.gain_charge(rules, unit, 1, events)
+	if unit.shield_expires_in > 0:
+		unit.shield_expires_in -= 1
+		if unit.shield_expires_in == 0:
+			unit.clear_shield()
+			events.append(GameEvent.new(&"ShieldExpired", {"player": unit.player}))
+	for tile: Vector2i in state.board.tick(unit.player):
+		events.append(GameEvent.new(&"TileEffectExpired", {"tile": tile}))
+	state.move_left = 0 if unit.root > 0 else maxi(0, unit.move + unit.haste - unit.slow)
+	unit.haste = 0
+	state.action_used = false
+	state.swift_used = false
+	state.damage_charge_gained = false
+
+
+func _burn(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
+	var amount: int = burn_amount(state.round_turn)
+	unit.hp = maxi(0, unit.hp - amount)
+	events.append(GameEvent.new(&"SigilBurned", {"player": unit.player, "amount": amount, "hp": unit.hp}))
+	if unit.hp <= 0:
+		events.append(GameEvent.new(&"UnitEliminated", {"player": unit.player}))
+
+
+## HP lost at the start of a turn in this round-turn.
+func burn_amount(round_turn: int) -> int:
+	return maxi(0, round_turn - rules.sigil_burn_from_round_turn + 1)
+
+
+## Docs/15 section 1, "End of turn".
+func _end_turn(state: MatchState, events: Array[GameEvent]) -> void:
+	var unit: UnitState = state.active_unit()
+	shards.collect(state, unit, events)
+	unit.slow = 0
+	unit.root = 0
+	events.append(GameEvent.new(&"TurnEnded", {"player": unit.player}))
+	if unit.player != state.first_player:
+		state.round_turn += 1
+	state.active_player = 1 - unit.player
+	_start_turn(state, events)
+
+
+## Docs/15 section 13.
+func _end_round(state: MatchState, events: Array[GameEvent]) -> void:
+	var loser: int = 0 if state.units[0].hp <= 0 else 1
+	var round_winner: int = 1 - loser
+	state.score[round_winner] += 1
+	events.append(GameEvent.new(&"RoundEnded", {"winner": round_winner, "score": state.score.duplicate()}))
+	if state.score[round_winner] >= rules.eliminations_to_win:
+		state.phase = MatchState.Phase.MATCH_END
+		state.winner = round_winner
+		events.append(GameEvent.new(&"MatchEnded", {"winner": round_winner}))
+		return
+	for player: int in 2:
+		state.units[player] = UnitState.create(player, class_of(state.units[player]))
+	state.board = BoardState.create(state.board.map)
+	state.units[loser].ult_charge = rules.loser_bonus_ult_charge
+	state.first_player = round_winner
+	state.active_player = loser
+	state.round_index += 1
+	state.round_turn = 1
+	state.move_left = 0
+	state.action_used = false
+	state.swift_used = false
+	state.damage_charge_gained = false
+	state.phase = MatchState.Phase.SPAWN_PICK
+	events.append(GameEvent.new(&"RoundStarted", {"round": state.round_index}))

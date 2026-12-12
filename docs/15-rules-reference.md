@@ -67,6 +67,8 @@ It is symmetric: `los(a, b) == los(b, a)` for every pair. Test values are in §1
 - *Free tile* = floor, grass, smoke, spawn or shard spot, with no unit and no wall.
 - **Tall grass:** a unit standing in it can be targeted by `unit` abilities only from distance 1. `direction` and `enemy_within` ignore grass.
 - Min range counts: Pyra can't use basic or Fireball at distance 1.
+- In a command, the target tile is: the enemy (`unit`, `enemy_within`), the caster (`self`), the landing tile (`line_tile`),
+  or the tile next to the caster (`direction`; a direction that leaves the map at once is illegal).
 
 ## 5. Damage
 
@@ -102,13 +104,17 @@ For each `damage` / `damage_line` op of an **action or ultimate**:
 
 - **Shield:** one at a time. A new one replaces the old one (amount, timer and break effect) only if its amount is ≥ the current amount. Timer = 2, so it covers exactly 2 enemy turns.
 - **Ember Shield:** when an attack brings it to 0 and Pyra survives, the attacker takes 2 damage if at distance 1 at that moment. Expiring doesn't trigger it.
+  "Attack" = any damage from an enemy ability, its push damage included. A reflect never triggers another reflect.
+  If it eliminates the attacker, the rest of the ability is cancelled.
 - **Frozen Wall:** timer 3, 3 HP per tile. Removed at the start of Warden's 3rd next turn.
 - **Smoke:** 3×3 around Shade (clipped to the map), timer 2. A new cast replaces the old one.
 
 ## 9. Ability rulings
 
 - **Flame Dash** crosses the enemy (1 damage) and chasms, not obstacles or walls, and must land on a free tile.
+  The crossing damage applies after landing, so a broken Ember Shield compares the distance from the landing tile.
 - **Bull Rush** crosses nothing. If it ends at distance 1 of the enemy, the enemy gets slow 1.
+- **Iron Skin:** the bonus waits until the next basic attack. It doesn't add up.
 - **Glide:** `move_left` +2, plus the Move lost to slow this turn.
 - **Backstab** gets +2 if Shadow Step was used this turn, before it.
 - **Inferno** hits the enemy if in the 5 tiles and destroys every Frozen Wall in them.
@@ -124,6 +130,7 @@ Shard step, at the start of the **second player's** turn:
 - *Empty* = no shard and no Frozen Wall (a unit is fine). C follows the same test. If no spot is empty, skip the beam.
 - 2 shards on the board after step 1 → no beam this time (the alternation still advances).
 - The first type is always Power, without an RNG roll. Others: weighted draw from `shards.json`.
+- The alternation and "the first type is Power" restart every round.
 - List the spots by y, then x, before drawing, so the result is deterministic.
 - Collecting: effect first, then +1 stack (max 3).
 

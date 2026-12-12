@@ -1,0 +1,67 @@
+class_name Command
+extends RefCounted
+## What a player wants to do. Use the static builders.
+
+const MOVE: StringName = &"move"
+const ABILITY: StringName = &"ability"
+const END_TURN: StringName = &"end_turn"
+const PICK_SPAWN: StringName = &"pick_spawn"
+
+var type: StringName
+var player: int
+## Move: start tile excluded.
+var path: Array[Vector2i] = []
+var ability_id: StringName
+## Ability and spawn pick. See Targeting.legal_targets for what it means per targeting type.
+var target: Vector2i
+
+
+static func move(by: int, along: Array[Vector2i]) -> Command:
+	var cmd: Command = _create(MOVE, by)
+	cmd.path = along
+	return cmd
+
+
+static func ability(by: int, id: StringName, at: Vector2i) -> Command:
+	var cmd: Command = _create(ABILITY, by)
+	cmd.ability_id = id
+	cmd.target = at
+	return cmd
+
+
+static func end_turn(by: int) -> Command:
+	return _create(END_TURN, by)
+
+
+static func pick_spawn(by: int, at: Vector2i) -> Command:
+	var cmd: Command = _create(PICK_SPAWN, by)
+	cmd.target = at
+	return cmd
+
+
+static func _create(command_type: StringName, by: int) -> Command:
+	var cmd: Command = Command.new()
+	cmd.type = command_type
+	cmd.player = by
+	return cmd
+
+
+func to_dict() -> Dictionary:
+	var result: Dictionary = {"type": String(type), "player": player}
+	if type == MOVE:
+		result["path"] = path.map(func(tile: Vector2i) -> Array: return [tile.x, tile.y])
+	if type == ABILITY:
+		result["ability"] = String(ability_id)
+	if type == ABILITY or type == PICK_SPAWN:
+		result["target"] = [target.x, target.y]
+	return result
+
+
+static func from_dict(source: Dictionary) -> Command:
+	var cmd: Command = _create(StringName(source["type"]), int(source["player"]))
+	cmd.ability_id = StringName(source.get("ability", ""))
+	for step: Array in source.get("path", []):
+		cmd.path.append(Vector2i(int(step[0]), int(step[1])))
+	if source.has("target"):
+		cmd.target = Vector2i(int(source["target"][0]), int(source["target"][1]))
+	return cmd
