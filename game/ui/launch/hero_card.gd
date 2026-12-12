@@ -6,7 +6,7 @@ const SIZE: Vector2 = Vector2(136, 178)
 const NAME_HEIGHT: float = 34.0
 
 ## Side of the face that the weapon leaves free.
-const FACING: Dictionary[StringName, float] = {&"kael": -0.5}
+const FACING: Dictionary[StringName, float] = {&"kael": -0.5, &"warden": -0.55}
 
 var hero: StringName
 var accent: Color

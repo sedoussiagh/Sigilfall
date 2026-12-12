@@ -1,11 +1,22 @@
 class_name TempleMap
 extends WorldMap
-## The Sunken Temple, built from the pieces of props_temple.glb.
+## The decorated board, built from the pieces of props_temple.glb. Until every map has its own pieces (M3),
+## its theme only changes the colors.
 
 const KIT: String = "res://assets/props/temple/props_temple.glb"
 const WATER_LEVEL: float = -0.95
 const WATER_SHADER: Shader = preload("res://assets/shaders/water.gdshader")
-const BACKGROUND: Color = Color("173d43")
+## Per theme: surroundings, light of the shadows, stones, grass, water around the board, and what fills the holes
+## (transparent = nothing).
+const THEMES: Dictionary[StringName, Dictionary] = {
+	&"temple": {"sky": Color("173d43"), "ambient": Color("a9c4d6"), "stone": Color.WHITE, "grass": Color.WHITE,
+		"water": [Color("1a474f"), Color("337375")], "hole": Color.TRANSPARENT},
+	&"frost": {"sky": Color("34506a"), "ambient": Color("bcd8f2"), "stone": Color(0.95, 1.12, 1.42), "grass": Color(1.1, 1.35, 1.6),
+		"water": [Color("1d3f5c"), Color("4f86a8")], "hole": Color("2c7fa3")},
+	&"ash": {"sky": Color("2b1a16"), "ambient": Color("c79b86"), "stone": Color(0.66, 0.56, 0.55), "grass": Color(1.15, 0.85, 0.45),
+		"water": [Color("2c1613"), Color("6b2a18")], "hole": Color("a8391a")},
+}
+const HOLE_LEVEL: float = -0.3
 const PLAIN: Array[StringName] = [&"tile_plain_01", &"tile_plain_02", &"tile_cracked", &"tile_mossy"]
 ## Chance of each plain tile, in 100.
 const PLAIN_CHANCE: Array[int] = [48, 24, 12, 16]
@@ -23,6 +34,8 @@ const SCENERY: Array[Array] = [
 ]
 
 var _kit: Dictionary
+var _colors: Dictionary
+var _stone: ShaderMaterial
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Tall things around the board, hidden while they are between it and the camera.
 var _columns: Array[MeshInstance3D] = []
@@ -37,35 +50,42 @@ func reveal(points: Array[Vector3], camera: Vector3) -> void:
 func _build() -> void:
 	_kit = PropKit.load_kit(KIT)
 	_random.seed = hash(map.id)
+	_colors = THEMES.get(map.theme, THEMES[&"temple"])
+	_stone = Toon.material(_colors["stone"], 0.0, false)
 	_build_floor()
 	_build_border()
 	for piece: Array in SCENERY:
 		_add_scenery(piece[0], piece[1], piece[2], piece[3], piece[4])
 	_build_water()
-	_add_light(BACKGROUND, 0.95, Color("a9c4d6"), 0.7)
+	_add_light(_colors["sky"], 0.95, _colors["ambient"], 0.7)
 
 
 func _build_floor() -> void:
 	var spots: Dictionary[StringName, Array] = {}
 	var colors: Dictionary[StringName, Array] = {}
+	var holes: Array[Transform3D] = []
 	for tile: Vector2i in map.all_tiles():
 		var at: Vector3 = place(tile, map.size)
 		var floor_piece: StringName = _pick_plain()
 		match map.at(tile):
 			MapDef.CHASM:
 				floor_piece = &"chasm"
+				holes.append(Transform3D(Basis.IDENTITY, at + Vector3.UP * HOLE_LEVEL))
 			MapDef.CENTER:
 				floor_piece = &"tile_center"
 			MapDef.WALL:
 				var obstacle: MeshInstance3D = Toon.instance(_kit[OBSTACLES[_random.randi() % OBSTACLES.size()]], null, at)
 				obstacle.rotation.y = _quarter()
+				obstacle.set_surface_override_material(0, _stone)
 				_add_obstacle(tile, obstacle)
 			MapDef.GRASS:
 				floor_piece = &"tile_soil"
-				_put(spots, colors, &"grass_01" if _random.randf() < 0.5 else &"grass_02", at, Color.WHITE)
+				_put(spots, colors, &"grass_01" if _random.randf() < 0.5 else &"grass_02", at, _colors["grass"])
 		# Light and dark tiles in turn, to count distances at a glance.
 		var tone: float = 0.0 if (tile.x + tile.y) % 2 == 0 else 0.12
-		_put(spots, colors, floor_piece, at, Color.WHITE.darkened(0.0 if floor_piece == &"chasm" else tone))
+		_put(spots, colors, floor_piece, at, Color(_colors["stone"] * (1.0 if floor_piece == &"chasm" else 1.0 - tone), 1.0))
+	if _colors["hole"].a > 0.0:
+		_add_many(Toon.square(0.5), Toon.flat(_colors["hole"]), holes)
 	var grass: ShaderMaterial = Toon.material(Color.WHITE, 0.0, false)
 	grass.set_shader_parameter("sway", 0.08)
 	for piece: StringName in spots:
@@ -84,9 +104,16 @@ func _build_border() -> void:
 		for i: int in length:
 			steps[0 if _random.randf() < 0.75 else 1].append(Transform3D(turn, turn * Vector3(i - (length - 1) * 0.5, 0, out)))
 		corners.append(Transform3D(turn, Vector3(half.x + 0.45, 0, half.y + 0.45) * Vector3([1, 1, -1, -1][side], 1, [1, -1, 1, -1][side])))
-	_add_many(_kit[&"border_01"], null, _typed(steps[0]))
-	_add_many(_kit[&"border_02"], null, _typed(steps[1]))
-	_add_many(_kit[&"border_corner"], null, corners, [], true)
+	_add_many(_kit[&"border_01"], null, _typed(steps[0]), _same_color(steps[0].size()))
+	_add_many(_kit[&"border_02"], null, _typed(steps[1]), _same_color(steps[1].size()))
+	_add_many(_kit[&"border_corner"], null, corners, _same_color(corners.size()), true)
+
+
+func _same_color(count: int) -> Array[Color]:
+	var colors: Array[Color] = []
+	colors.resize(count)
+	colors.fill(_colors["stone"])
+	return colors
 
 
 func _add_scenery(piece: StringName, side: int, along: float, distance: float, size: float) -> void:
@@ -96,6 +123,7 @@ func _add_scenery(piece: StringName, side: int, along: float, distance: float, s
 	var node: MeshInstance3D = Toon.instance(_kit[piece], null, turn * at)
 	node.rotation.y = _random.randf() * TAU
 	node.scale = Vector3.ONE * size
+	node.set_surface_override_material(0, _stone)
 	add_child(node)
 	if piece.begins_with("column"):
 		_columns.append(node)
@@ -109,6 +137,8 @@ func _build_water() -> void:
 	var far: float = 60.0
 	var water: ShaderMaterial = ShaderMaterial.new()
 	water.shader = WATER_SHADER
+	water.set_shader_parameter("deep", _colors["water"][0])
+	water.set_shader_parameter("light_band", _colors["water"][1])
 	for side: float in [-1.0, 1.0]:
 		for sheet: Array in [
 			[Vector2(far * 2.0, far), Vector3(0, WATER_LEVEL, side * (half.y + far * 0.5))],

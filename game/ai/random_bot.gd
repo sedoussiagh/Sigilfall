@@ -20,7 +20,10 @@ func choose(state: MatchState) -> Command:
 	var options: Array[Command] = []
 	for ability: AbilityDef in engine.class_of(state.active_unit()).abilities:
 		for target: Vector2i in engine.legal_targets(state, player, ability.id):
-			options.append(Command.ability(player, ability.id, target))
+			var second: Vector2i = UnitState.NO_POS
+			if ability.targeting_type() == "tile_pair":
+				second = _pick(Targeting.second_tiles(state, state.active_unit(), ability, target))
+			options.append(Command.ability(player, ability.id, target, second))
 	var moves: Dictionary[Vector2i, Array] = engine.legal_moves(state, player)
 	if not moves.is_empty():
 		var path: Array[Vector2i] = []

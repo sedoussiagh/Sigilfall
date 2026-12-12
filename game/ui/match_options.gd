@@ -7,7 +7,12 @@ enum View { WORLD, ISOMETRIC, TOP }
 ## Who plays the other side. NOBODY: this window plays both, for tests and replays only.
 enum Opponent { NOBODY, COMPUTER, FRIEND }
 
+## Draws a map at the start of each match.
+const RANDOM_MAP: StringName = &"random"
+
 var class_ids: Array[StringName] = [&"pyra", &"kael"]
+## A map, or RANDOM_MAP.
+var map_id: StringName = &"graybox_01"
 var names: Array[String] = ["", ""]
 var opponent: Opponent = Opponent.NOBODY
 ## The only player this window obeys. -1 = both.
@@ -19,6 +24,14 @@ var view: View = View.WORLD
 var save_replay: bool = true
 ## Set to watch a match instead of playing.
 var replay: Replay
+
+
+## The map to play on. The seed decides a random one, so two windows agree without asking.
+func pick_map(data: GameData, match_seed: int) -> StringName:
+	if map_id != RANDOM_MAP:
+		return map_id
+	var ids: Array[StringName] = data.maps.keys()
+	return ids[match_seed % ids.size()]
 
 
 ## True if this window decides for this player.

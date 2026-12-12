@@ -3,7 +3,7 @@ extends Control
 ## Everything public about one player: HP, shield, stacks, action points, statuses, cooldowns.
 
 const PADDING: float = 14.0
-const STATUSES: Array[String] = ["slow", "root", "power", "haste", "energy", "next_basic_bonus"]
+const STATUSES: Array[String] = ["chill", "slow", "root", "power", "haste", "energy", "next_basic_bonus"]
 
 var player: int
 var state: MatchState
@@ -41,6 +41,8 @@ func _draw() -> void:
 	for status: String in STATUSES:
 		if unit.get(status) > 0:
 			_line(EventText.status(status, unit.get(status)), 15, Palette.RANGE)
+	if unit.has_shadow():
+		_line(tr("UI_SHADOW") % unit.shadow_timer, 15, Palette.SIGIL)
 	for ability: AbilityDef in engine.class_of(unit).abilities:
 		if unit.cooldowns[ability.id] > 0:
 			var ability_name: String = EventText.ability_name(unit.class_id, ability.id)

@@ -57,6 +57,24 @@ func test_marks_follow_the_highlights() -> void:
 	assert_false(board._ghosts[1].visible)
 
 
+func test_walls_smoke_and_shadow_are_shown() -> void:
+	board.show_state(Fixture.duel([&"shade", &"warden"], Vector2i(7, 6), Vector2i(9, 6), Fixture.data().maps[&"frozen_pass"]))
+	var shown: MatchState = board.shown
+	shown.board.walls[Vector2i(3, 3)] = {"hp": 30, "owner": 1, "timer": 3}
+	shown.board.smoke[Vector2i(7, 6)] = {"owner": 0, "timer": 2, "reduction": 20}
+	shown.units[0].shadow = Vector2i(5, 3)
+	shown.units[0].shadow_timer = 2
+	board.refresh()
+	assert_eq([board.objects.walls(), board.objects.smoke_tiles()], [1, 1])
+	assert_true(board.objects.shadow_of(0).visible)
+	shown.board.walls.clear()
+	shown.board.smoke.clear()
+	shown.units[0].clear_shadow()
+	board.refresh()
+	assert_eq([board.objects.walls(), board.objects.smoke_tiles()], [0, 0])
+	assert_false(board.objects.shadow_of(0).visible)
+
+
 func test_fire_and_comets_are_shown() -> void:
 	var world: BoardWorld = BoardWorld.new()
 	world.size = Vector2(1280, 720)

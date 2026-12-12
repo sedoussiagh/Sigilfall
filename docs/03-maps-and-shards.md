@@ -1,6 +1,6 @@
 # 03 — Maps & Sigil Shards
 
-> **Doc version:** 0.7.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.8.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## 1. Grid basics
 
@@ -106,13 +106,15 @@ damage_to_hp = max(0, damage - shield)   # shield absorbs first
 ## 6. Launch maps
 
 ### Sunken Temple (beginner)
-Open, pillars, central chasm ring around the center. Teaches LoS and pushes.
+`graybox_01`. Open, pillars, central chasm ring around the center. Teaches LoS and pushes.
 
 ### Frozen Pass
-Two corridors split by a frozen lake (water), tall-grass flanks. Rewards Warden walls and Shade ambushes.
+`frozen_pass`. Two corridors split by a frozen lake (water = chasm tiles), tall-grass flanks. The center is an island reached by a narrow causeway from each corridor. Rewards Warden walls and Shade ambushes.
 
 ### Ashen Ruins
-Tight corners, many obstacles, short sightlines. Kael and Shade shine, Pyra must play the edges.
+`ashen_ruins`. Tight corners, many obstacles, short sightlines. Kael and Shade shine, Pyra must play the edges.
+
+The player chooses the map before the match, or "random": the match seed then draws it. `game/tests/unit/test_maps.gd` checks the rules of §5 (except 7) on every map.
 
 ## 7. Map file format (v1)
 
@@ -147,7 +149,7 @@ Maps are plain text in `game/data/maps/<id>.map.json` so they can be edited by h
 
 - One string per row, one character per tile (IDs from §2).
 - The loader validates: size (both dimensions odd), exactly one `C` on the middle tile, 3–5 spawns per side, spawn distance (11–14), symmetry, connectivity (every walkable tile reachable).
-- 3D decoration (which rock mesh, which tree) is chosen from `theme` + `decor_seed` — gameplay never depends on it.
+- `theme`: `temple`, `frost` or `ash`. For now it only changes the colors of the temple pieces in 3D (own pieces: M3) — gameplay never depends on it.
 - The example above is illustrative; real layouts are designed in the graybox.
 
 ## 8. Elevation (post-launch)

@@ -1,5 +1,5 @@
 {
-  "rules_version": "0.7.0",
+  "rules_version": "0.8.0",
   "eliminations_to_win": 2,
   "ap_per_turn": 6,
   "ap_saved_max": 2,
@@ -8,6 +8,7 @@
   "sigil_stack_damage": 10,
   "shield_duration_enemy_turns": 2,
   "critical_damage_pct": 150,
+  "chill_to_root": 3,
   "chasm_push_damage": 30,
   "fire_damage": 20,
   "fire_duration_enemy_turns": 2,

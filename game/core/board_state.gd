@@ -5,7 +5,7 @@ extends RefCounted
 var map: MapDef
 ## tile -> {"hp", "owner", "timer"}
 var walls: Dictionary[Vector2i, Dictionary] = {}
-## tile -> {"owner", "timer"}
+## tile -> {"owner", "timer", "reduction"}: how much less the owner is hurt inside.
 var smoke: Dictionary[Vector2i, Dictionary] = {}
 ## tile -> {"owner", "timer"}
 var fire: Dictionary[Vector2i, Dictionary] = {}
@@ -53,7 +53,7 @@ func strike_tiles(center: Vector2i, radius: int) -> Array[Vector2i]:
 func tick(player: int) -> Array[Vector2i]:
 	var removed: Array[Vector2i] = []
 	for layer: Dictionary in [walls, smoke, fire]:
-		for tile: Vector2i in _sorted(layer):
+		for tile: Vector2i in sorted(layer):
 			if layer[tile]["owner"] == player:
 				layer[tile]["timer"] -= 1
 				if layer[tile]["timer"] <= 0:
@@ -89,13 +89,13 @@ static func _strike_to_list(strike: Dictionary) -> Array:
 
 static func _layer_to_list(layer: Dictionary) -> Array:
 	var list: Array = []
-	for tile: Vector2i in _sorted(layer):
+	for tile: Vector2i in sorted(layer):
 		list.append([tile.x, tile.y, layer[tile]])
 	return list
 
 
 ## Tiles by y, then x, so dictionary order never matters.
-static func _sorted(layer: Dictionary) -> Array[Vector2i]:
+static func sorted(layer: Dictionary) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
 	tiles.assign(layer.keys())
 	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x if a.y == b.y else a.y < b.y)

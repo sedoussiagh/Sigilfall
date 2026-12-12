@@ -8,7 +8,6 @@ signal rematch_requested
 ## Every event of the last command has been shown.
 signal settled
 
-const MAP_ID: StringName = &"graybox_01"
 const END_TURN_HOLD: float = 0.3
 ## "Your turn" message: seconds to appear, to stay, to go.
 const ANNOUNCE: Array[float] = [0.12, 0.75, 0.3]
@@ -24,6 +23,8 @@ var player: EventPlayer
 ## Null when the timer is off.
 var clock: TurnClock
 var selected: StringName = &""
+## First tile of the wall being aimed, or NO_TILE.
+var first_tile: Vector2i = BoardDisplay.NO_TILE
 ## "Your turn" message. Never blocks anything: the player can already act.
 var announcement: Label
 var result: VBoxContainer
@@ -55,7 +56,7 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 	if options.replay != null:
 		controller.watch(data, options.replay)
 	else:
-		controller.start(data, MAP_ID, options.class_ids.duplicate(), match_seed)
+		controller.start(data, options.pick_map(data, match_seed), options.class_ids.duplicate(), match_seed)
 		if options.use_timer:
 			clock = TurnClock.new(data.rules)
 	_build()
@@ -83,6 +84,7 @@ func select(ability_id: StringName) -> void:
 		var state: MatchState = controller.state
 		var usable: bool = controller.engine.why_unusable(state, state.active_player, ability_id) == GameEngine.OK
 		selected = ability_id if usable and ability_id != selected else &""
+		first_tile = BoardDisplay.NO_TILE
 	_refresh()
 
 
@@ -93,12 +95,35 @@ func click_tile(tile: Vector2i) -> void:
 	if state.phase == MatchState.Phase.SPAWN_PICK:
 		if tile in controller.engine.legal_spawns(state, state.active_player):
 			_try_spawn(tile)
+	elif _aims_wall():
+		_click_wall(tile)
 	elif selected != &"":
 		_submit(Command.ability(state.active_player, selected, _target_for(tile)))
 	else:
 		var moves: Dictionary[Vector2i, Array] = controller.engine.legal_moves(state, state.active_player)
 		if moves.has(tile):
 			_submit(Command.move(state.active_player, _typed_path(moves[tile])))
+
+
+func _aims_wall() -> bool:
+	var ability: AbilityDef = controller.engine.class_of(controller.state.active_unit()).ability(selected)
+	return ability != null and ability.targeting_type() == "tile_pair"
+
+
+## The first click chooses a tile, the second one its neighbor. Another tile starts again from there.
+func _click_wall(tile: Vector2i) -> void:
+	var active: int = controller.state.active_player
+	if tile in _second_tiles():
+		_submit(Command.ability(active, selected, first_tile, tile))
+		return
+	first_tile = tile if tile in controller.engine.legal_targets(controller.state, active, selected) else BoardDisplay.NO_TILE
+	_refresh()
+
+
+func _second_tiles() -> Array[Vector2i]:
+	var unit: UnitState = controller.state.active_unit()
+	var ability: AbilityDef = controller.engine.class_of(unit).ability(selected)
+	return Targeting.second_tiles(controller.state, unit, ability, first_tile)
 
 
 ## Ends the turn or, before the first one, keeps the start tile where the hero stands.
@@ -126,8 +151,11 @@ func _submit(cmd: Command) -> void:
 		options.link.send_command(cmd, controller.state.state_hash())
 
 
+## Goes back one step: the first tile of a wall, then the spell.
 func cancel() -> void:
-	selected = &""
+	if first_tile == BoardDisplay.NO_TILE:
+		selected = &""
+	first_tile = BoardDisplay.NO_TILE
 	_refresh()
 
 
@@ -150,6 +178,7 @@ func _build() -> void:
 	hud.size = size
 	add_child(hud)
 	hud.setup(controller.engine, options.local_player)
+	hud.add_log(tr("LOG_MAP") % tr("MAP_%s" % controller.state.board.map.id))
 	if clock == null:
 		hud.clock_label.text = tr("UI_NO_TIMER" if options.replay == null else "UI_REPLAY")
 	player = EventPlayer.new()
@@ -266,6 +295,7 @@ func _big_label(font_size: int) -> Label:
 
 func _on_events(events: Array[GameEvent]) -> void:
 	selected = &""
+	first_tile = BoardDisplay.NO_TILE
 	board.set_highlights(BoardHighlights.new())
 	await player.play(events, controller.state)
 	if controller.state.phase == MatchState.Phase.MATCH_END:
@@ -367,6 +397,9 @@ func _mark_ability(marks: BoardHighlights, state: MatchState) -> void:
 	var unit: UnitState = state.active_unit()
 	var ability: AbilityDef = controller.engine.class_of(unit).ability(selected)
 	marks.in_range = Targeting.tiles_in_range(state, unit, ability)
+	if ability.targeting_type() == "tile_pair":
+		_mark_wall(marks)
+		return
 	var legal: Array[Vector2i] = controller.engine.legal_targets(state, unit.player, selected)
 	if ability.targeting_type() != "tile":
 		marks.targets = legal
@@ -377,11 +410,27 @@ func _mark_ability(marks: BoardHighlights, state: MatchState) -> void:
 		target = legal[0]
 	if ability.targeting_type() == "tile":
 		marks.area = _hit_tiles(state, ability, target)
-	elif ability.targeting_type() == "direction":
+	elif ability.targeting_type() == "own_wall":
+		marks.area = Targeting.cross_tiles(state, target)
+	elif ability.targeting_type() == "direction" and not ability.has_op("slide"):
 		marks.area = Targeting.line_tiles(state, unit.pos, target - unit.pos, ability.targeting["length"])
 	elif ability.targeting_type() == "self":
 		marks.labels[unit.pos] = tr("UI_CONFIRM_SELF")
 	_mark_preview(marks, state, Command.ability(unit.player, selected, target))
+
+
+func _mark_wall(marks: BoardHighlights) -> void:
+	if first_tile == BoardDisplay.NO_TILE:
+		marks.targets = marks.in_range
+		if board.hovered in marks.targets:
+			marks.area = [board.hovered]
+		marks.labels[controller.state.active_unit().pos] = tr("UI_WALL_FIRST")
+		return
+	marks.targets = _second_tiles()
+	marks.area = [first_tile]
+	if board.hovered in marks.targets:
+		marks.area.append(board.hovered)
+	marks.labels[first_tile] = tr("UI_WALL_SECOND")
 
 
 func _hit_tiles(state: MatchState, ability: AbilityDef, target: Vector2i) -> Array[Vector2i]:
@@ -401,6 +450,11 @@ func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> v
 			&"UnitPushed":
 				marks.ghost = event.data["to"]
 				marks.ghost_player = event.data["player"]
+			&"UnitTeleported":
+				marks.ghost = event.data["to"]
+				marks.ghost_player = event.data["player"]
+			&"WallDamaged":
+				marks.labels[event.data["tile"]] = "-%s" % _wall_damage(low, high)
 			&"UnitMoved":
 				if event.data["dash"]:
 					marks.ghost = event.data["path"].back()
@@ -415,6 +469,15 @@ func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> v
 			elif _kills(high, index) or _kills(critical, index):
 				suffix = " " + tr("UI_MAYBE_LETHAL")
 			marks.labels[state.units[index].pos] = "-%s%s" % [EventText.numbers(least, most), suffix]
+
+
+func _wall_damage(low: Array[GameEvent], high: Array[GameEvent]) -> String:
+	var limits: Array[int] = []
+	for events: Array[GameEvent] in [low, high]:
+		for event: GameEvent in events:
+			if event.type == &"WallDamaged":
+				limits.append(event.data["amount"])
+	return EventText.numbers(limits[0], limits[1])
 
 
 func _damage_in(events: Array[GameEvent], index: int) -> int:

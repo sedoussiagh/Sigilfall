@@ -36,7 +36,26 @@ func _pick_spawns() -> void:
 
 
 func test_full_match_with_clicks_then_replay() -> void:
-	_open(_options())
+	await _play_with_clicks(_options())
+
+
+func test_full_match_with_warden_and_shade() -> void:
+	var options: MatchOptions = _options()
+	options.class_ids = [&"warden", &"shade"]
+	options.map_id = &"frozen_pass"
+	await _play_with_clicks(options)
+
+
+func test_full_match_in_the_ruins() -> void:
+	var options: MatchOptions = _options()
+	options.class_ids = [&"shade", &"warden"]
+	options.map_id = &"ashen_ruins"
+	options.view = MatchOptions.View.ISOMETRIC
+	await _play_with_clicks(options)
+
+
+func _play_with_clicks(played: MatchOptions) -> void:
+	_open(played)
 	var bot: RandomBot = RandomBot.new(screen.controller.engine, 3)
 	var recorded: Replay = screen.controller.replay
 	while screen.controller.state.phase != MatchState.Phase.MATCH_END:
@@ -51,6 +70,8 @@ func test_full_match_with_clicks_then_replay() -> void:
 			Command.ABILITY:
 				screen.hud.ability_buttons[cmd.ability_id].pressed.emit()
 				_click(cmd.target)
+				if cmd.second != BoardDisplay.NO_TILE:
+					_click(cmd.second)
 		if recorded.commands.size() != before + 1:
 			fail_test("Not played: %s" % cmd.to_dict())
 			return
@@ -62,6 +83,65 @@ func test_full_match_with_clicks_then_replay() -> void:
 	_open(options)
 	await wait_until(func() -> bool: return screen.result.visible, 20.0)
 	assert_eq(screen.controller.state.state_hash(), final_hash)
+	assert_eq(screen.controller.state.board.map.id, played.map_id)
+
+
+## What the events show must be what the rules did, before the board takes the final state.
+func test_events_show_what_happened() -> void:
+	for classes: Array in [[&"warden", &"pyra"], [&"shade", &"kael"], [&"shade", &"warden"]]:
+		var options: MatchOptions = _options()
+		options.class_ids.assign(classes)
+		_open(options)
+		var engine: GameEngine = screen.controller.engine
+		var state: MatchState = screen.controller.state
+		var bot: RandomBot = RandomBot.new(engine, 8)
+		for i: int in 250:
+			var before: int = state.round_index
+			var events: Array[GameEvent] = engine.apply(state, bot.choose(state))
+			for event: GameEvent in events:
+				await screen.player._show(event)
+			if state.phase == MatchState.Phase.MATCH_END:
+				break
+			if state.round_index == before and _seen(screen.board.shown) != _seen(state):
+				fail_test("%s\n%s\n%s" % [Fixture.types(events), _seen(screen.board.shown), _seen(state)])
+				return
+			screen.board.show_state(state)
+		pass_test("%s" % [classes])
+
+
+func _seen(state: MatchState) -> Array:
+	var walls: Dictionary = {}
+	for tile: Vector2i in BoardState.sorted(state.board.walls):
+		walls[tile] = state.board.walls[tile]["hp"]
+	var seen: Array = [walls, BoardState.sorted(state.board.smoke), BoardState.sorted(state.board.fire)]
+	for unit: UnitState in state.units:
+		seen.append([unit.pos, unit.hp, unit.shield, unit.chill, unit.shadow, unit.sigil_stacks])
+	return seen
+
+
+func _press(ability: StringName) -> void:
+	screen.hud.ability_buttons[ability].pressed.emit()
+
+
+func test_a_wall_takes_two_clicks() -> void:
+	var options: MatchOptions = _options()
+	options.class_ids = [&"warden", &"warden"]
+	_open(options)
+	_pick_spawns()
+	var state: MatchState = screen.controller.state
+	var engine: GameEngine = screen.controller.engine
+	var first: Vector2i = engine.legal_targets(state, state.active_player, &"frozen_wall")[0]
+	_press(&"frozen_wall")
+	_click(first)
+	assert_eq(screen.first_tile, first)
+	assert_eq(state.board.walls.size(), 0)
+	screen.cancel()
+	assert_eq([screen.first_tile, screen.selected], [BoardDisplay.NO_TILE, &"frozen_wall"], "one step back")
+	_click(first)
+	var second: Vector2i = screen.board.highlights.targets[0]
+	_click(second)
+	assert_eq(state.board.walls.keys().size(), 2)
+	assert_true(state.board.walls.has(first) and state.board.walls.has(second))
 
 
 func test_timeout_ends_the_turn() -> void:

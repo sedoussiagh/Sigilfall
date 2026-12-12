@@ -125,6 +125,7 @@
 		],
 		"units": [
 			{
+				"chill": 0,
 				"class_id": "pyra",
 				"cooldowns": {
 					"basic": 0,
@@ -148,8 +149,14 @@
 				"power": 0,
 				"root": 0,
 				"saved_ap": 0,
+				"shadow": [
+					-1,
+					-1
+				],
+				"shadow_timer": 0,
 				"shield": 0,
 				"shield_break_bonus": 0,
+				"shield_break_chill": 0,
 				"shield_break_damage": 0,
 				"shield_expires_in": 0,
 				"sigil_stacks": 0,
@@ -164,6 +171,7 @@
 				}
 			},
 			{
+				"chill": 0,
 				"class_id": "kael",
 				"cooldowns": {
 					"basic": 0,
@@ -187,8 +195,14 @@
 				"power": 0,
 				"root": 0,
 				"saved_ap": 1,
+				"shadow": [
+					-1,
+					-1
+				],
+				"shadow_timer": 0,
 				"shield": 0,
 				"shield_break_bonus": 0,
+				"shield_break_chill": 0,
 				"shield_break_damage": 0,
 				"shield_expires_in": 0,
 				"sigil_stacks": 0,
@@ -206,7 +220,7 @@
 		"winner": -1
 	},
 	"format": 1,
-	"rules_version": "0.7.0",
+	"rules_version": "0.8.0",
 	"start": {
 		"active_player": 0,
 		"ap": 8,
@@ -233,6 +247,7 @@
 		],
 		"units": [
 			{
+				"chill": 0,
 				"class_id": "pyra",
 				"cooldowns": {
 					"basic": 0,
@@ -256,8 +271,14 @@
 				"power": 0,
 				"root": 0,
 				"saved_ap": 0,
+				"shadow": [
+					-1,
+					-1
+				],
+				"shadow_timer": 0,
 				"shield": 0,
 				"shield_break_bonus": 0,
+				"shield_break_chill": 0,
 				"shield_break_damage": 0,
 				"shield_expires_in": 0,
 				"sigil_stacks": 0,
@@ -272,6 +293,7 @@
 				}
 			},
 			{
+				"chill": 0,
 				"class_id": "kael",
 				"cooldowns": {
 					"basic": 0,
@@ -295,8 +317,14 @@
 				"power": 0,
 				"root": 0,
 				"saved_ap": 0,
+				"shadow": [
+					-1,
+					-1
+				],
+				"shadow_timer": 0,
 				"shield": 0,
 				"shield_break_bonus": 0,
+				"shield_break_chill": 0,
 				"shield_break_damage": 0,
 				"shield_expires_in": 0,
 				"sigil_stacks": 0,

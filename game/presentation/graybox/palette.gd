@@ -22,6 +22,9 @@ const SHIELD: Color = Color("8fd3ff")
 ## Action points.
 const AP: Color = Color("5fc8ff")
 const FIRE: Color = Color("ff7a2a")
+const ICE: Color = Color("8fd6f7")
+const SMOKE: Color = Color("8a7fb5")
+const SHADOW: Color = Color("7b4fd6")
 const PLAYERS: Array[Color] = [Color("3fd0ff"), Color("ff6b5a")]
 const SHARDS: Dictionary[StringName, Color] = {
 	&"power": Color("ff6b5e"), &"haste": Color("ffd75e"), &"energy": Color("b98cff"),

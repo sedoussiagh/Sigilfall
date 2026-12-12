@@ -1,6 +1,6 @@
 # Sigilfall documentation
 
-> **Docs version:** see [`VERSION`](VERSION) (currently **0.7.0**). History: [`../CHANGELOG.md`](../CHANGELOG.md).
+> **Docs version:** see [`VERSION`](VERSION) (currently **0.8.0**). History: [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ## Source of truth
 
@@ -26,7 +26,7 @@ Before 1.0 (pre-release), core changes also bump MINOR.
 ### 2. Per-document header
 Each doc starts with:
 ```
-> **Doc version:** 0.7.0 · **Status:** <Draft | Review | Approved for prototype | Final> · **Last updated:** YYYY-MM-DD
+> **Doc version:** 0.8.0 · **Status:** <Draft | Review | Approved for prototype | Final> · **Last updated:** YYYY-MM-DD
 ```
 Update the header of every doc you touch, using the new set version.
 

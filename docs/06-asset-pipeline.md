@@ -71,8 +71,8 @@ Made by `tools/blender/build_heroes.py` (poses in the `CLIPS` table), shared by 
 | `idle_ready` | ✅ | Default |
 | `walk` | ✅ | 2 tiles per loop; the game sets the speed (1 tile = 0.24 s) |
 | `dash` | ✅ | 3 tiles per loop |
-| `cast_ranged`, `cast_self` | ❌ | Pyra's attacks; every ability used on oneself |
-| `melee_light`, `melee_heavy`, `shield_bash` | ❌ | Kael |
+| `cast_ranged`, `cast_self` | ❌ | Pyra's and Warden's attacks; every ability used on oneself, the teleports of Shade, Frozen Wall |
+| `melee_light`, `melee_heavy`, `shield_bash` | ❌ | Kael; Shade's daggers, Assassinate and Blizzard use the first two |
 | `hit_light`, `death` | ❌ | Then the hero dissolves |
 
 Still to make: `idle_calm`, `idle_proud`, `run`, `hit_heavy`, `victory`, `defeat`, `blink_out`, `blink_in`, `ult_<class>`.

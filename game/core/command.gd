@@ -14,6 +14,8 @@ var path: Array[Vector2i] = []
 var ability_id: StringName
 ## Ability and spawn pick. See Targeting.legal_targets for what it means per targeting type.
 var target: Vector2i
+## Second tile of a Frozen Wall, NO_POS for everything else.
+var second: Vector2i = UnitState.NO_POS
 
 
 static func move(by: int, along: Array[Vector2i]) -> Command:
@@ -22,10 +24,11 @@ static func move(by: int, along: Array[Vector2i]) -> Command:
 	return cmd
 
 
-static func ability(by: int, id: StringName, at: Vector2i) -> Command:
+static func ability(by: int, id: StringName, at: Vector2i, and_at: Vector2i = UnitState.NO_POS) -> Command:
 	var cmd: Command = _create(ABILITY, by)
 	cmd.ability_id = id
 	cmd.target = at
+	cmd.second = and_at
 	return cmd
 
 
@@ -54,6 +57,8 @@ func to_dict() -> Dictionary:
 		result["ability"] = String(ability_id)
 	if type == ABILITY or type == PICK_SPAWN:
 		result["target"] = [target.x, target.y]
+	if second != UnitState.NO_POS:
+		result["second"] = [second.x, second.y]
 	return result
 
 
@@ -64,4 +69,6 @@ static func from_dict(source: Dictionary) -> Command:
 		cmd.path.append(Vector2i(int(step[0]), int(step[1])))
 	if source.has("target"):
 		cmd.target = Vector2i(int(source["target"][0]), int(source["target"][1]))
+	if source.has("second"):
+		cmd.second = Vector2i(int(source["second"][0]), int(source["second"][1]))
 	return cmd

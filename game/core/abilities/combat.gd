@@ -6,17 +6,21 @@ extends RefCounted
 ## Step 5 of the damage order, plus what a hit triggers: broken shield, elimination.
 ## `is_attack`: false for fire and comets, which never trigger what a broken shield does.
 ## `critical` is only for display: the amount already counts it.
-static func deal(attacker: UnitState, target: UnitState, amount: int, source: StringName,
+static func deal(state: MatchState, attacker: UnitState, target: UnitState, amount: int, source: StringName,
 		events: Array[GameEvent], is_attack: bool = true, critical: bool = false) -> void:
 	if amount <= 0 or target.hp <= 0:
 		return
+	var hidden: int = _smoke_reduction(state, target)
+	amount = maxi(0, amount - hidden)
 	var absorbed: int = mini(amount, target.shield)
 	var break_damage: int = target.shield_break_damage
 	var break_bonus: int = target.shield_break_bonus
+	var break_chill: int = target.shield_break_chill
 	target.shield -= absorbed
 	target.hp = maxi(0, target.hp - (amount - absorbed))
 	events.append(GameEvent.new(&"DamageDealt", {
 		"player": target.player, "amount": amount, "absorbed": absorbed, "source": source, "critical": critical,
+		"smoke": hidden,
 		"hp": target.hp, "shield": target.shield}))
 	var broken: bool = absorbed > 0 and target.shield == 0
 	if broken:
@@ -29,8 +33,16 @@ static func deal(attacker: UnitState, target: UnitState, amount: int, source: St
 		return
 	if break_bonus > 0:
 		apply_status(target, "next_basic_bonus", break_bonus, events)
+	if break_chill > 0:
+		apply_status(attacker, "chill", break_chill, events)
 	if break_damage > 0 and MapDef.distance(attacker.pos, target.pos) == 1:
-		deal(target, attacker, break_damage, &"shield_break", events, false)
+		deal(state, target, attacker, break_damage, &"shield_break", events, false)
+
+
+## Shade is harder to hit inside their own smoke.
+static func _smoke_reduction(state: MatchState, unit: UnitState) -> int:
+	var smoke: Dictionary = state.board.smoke.get(unit.pos, {})
+	return smoke["reduction"] if smoke.get("owner", -1) == unit.player else 0
 
 
 ## `effect` may hold what happens when an attack breaks the shield.
@@ -41,6 +53,7 @@ static func give_shield(rules: RulesDef, unit: UnitState, amount: int, effect: D
 	unit.shield_expires_in = rules.shield_duration_enemy_turns
 	unit.shield_break_damage = effect.get("on_break_damage_adjacent", 0)
 	unit.shield_break_bonus = effect.get("on_break_basic_bonus", 0)
+	unit.shield_break_chill = effect.get("on_break_chill", 0)
 	events.append(GameEvent.new(&"ShieldGained", {"player": unit.player, "shield": amount}))
 
 
@@ -57,9 +70,10 @@ static func apply_status(unit: UnitState, status: String, amount: int, events: A
 		"power": unit.power = maxi(unit.power, amount)
 		"haste": unit.haste = maxi(unit.haste, amount)
 		"energy": unit.energy = maxi(unit.energy, amount)
+		"chill": unit.chill += amount
 		"next_basic_bonus": unit.next_basic_bonus = maxi(unit.next_basic_bonus, amount)
 		_: push_error("Unknown status \"%s\"" % status)
-	events.append(GameEvent.new(&"StatusApplied", {"player": unit.player, "status": status, "amount": amount}))
+	events.append(GameEvent.new(&"StatusApplied", {"player": unit.player, "status": status, "amount": unit.get(status)}))
 
 
 ## Sets fire to the free floor among these tiles. Nobody is hurt yet.
@@ -76,7 +90,7 @@ static func ignite(state: MatchState, rules: RulesDef, owner: int, tiles: Array[
 ## The fire under this unit hurts it, whoever lit it.
 static func burn(state: MatchState, rules: RulesDef, unit: UnitState, events: Array[GameEvent]) -> void:
 	if state.board.fire.has(unit.pos):
-		deal(state.enemy_of(unit.player), unit, rules.fire_damage, &"fire", events, false)
+		deal(state, state.enemy_of(unit.player), unit, rules.fire_damage, &"fire", events, false)
 
 
 static func push(state: MatchState, shards: ShardSystem, attacker: UnitState, target: UnitState, tiles: int,
@@ -120,6 +134,6 @@ static func _shove(state: MatchState, shards: ShardSystem, attacker: UnitState, 
 	events.append(GameEvent.new(&"UnitPushed", {
 		"player": target.player, "from": from, "to": target.pos, "collided": hit == "collision"}))
 	if hit == "chasm":
-		deal(attacker, target, shards.data.rules.chasm_push_damage, &"chasm", events)
+		deal(state, attacker, target, shards.data.rules.chasm_push_damage, &"chasm", events)
 	elif hit == "collision":
-		deal(attacker, target, collision_damage, &"collision", events)
+		deal(state, attacker, target, collision_damage, &"collision", events)

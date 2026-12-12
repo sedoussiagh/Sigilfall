@@ -1,6 +1,6 @@
 extends GutTest
 
-const FUZZ_MATCHES: int = 200
+const FUZZ_MATCHES: int = 240
 const MAX_COMMANDS: int = 3000
 
 var engine: GameEngine
@@ -50,14 +50,14 @@ func test_passing_players_always_finish() -> void:
 
 
 func test_random_matches_finish_and_replay_the_same() -> void:
-	var pairs: Array[Array] = [[&"pyra", &"kael"], [&"kael", &"pyra"], [&"pyra", &"pyra"], [&"kael", &"kael"]]
+	var ids: Array = engine.data.classes.keys()
 	var refused: int = 0
 	var unfinished: int = 0
 	var different: int = 0
 	for i: int in FUZZ_MATCHES:
-		var classes: Array[StringName] = []
-		classes.assign(pairs[i % pairs.size()])
-		var replay: Replay = Replay.create(&"graybox_01", engine.rules.rules_version, i, classes)
+		# Every pair of classes, in both orders.
+		var classes: Array[StringName] = [ids[i % ids.size()], ids[i / ids.size() % ids.size()]]
+		var replay: Replay = Replay.create(engine.data.maps.keys()[i % engine.data.maps.size()], engine.rules.rules_version, i, classes)
 		var state: MatchState = replay.start(engine)
 		var bot: RandomBot = RandomBot.new(engine, i + 1000)
 		while state.phase != MatchState.Phase.MATCH_END and replay.commands.size() < MAX_COMMANDS:

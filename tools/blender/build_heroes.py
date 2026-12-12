@@ -60,6 +60,10 @@ EMBER, DEEP, HOT = linear("e8572a"), linear("7a1f12"), linear("ffd27a")
 FLAME = linear("ff7a35", alpha=0.45)
 GOLD, STEEL, STEEL_DARK = linear("d9a441"), linear("6b7a88"), linear("3d4752")
 WOOD = linear("5a3a22")
+ICE, ICE_DEEP, FROST = linear("4fb3e8"), linear("1d4e7a"), linear("dff6ff")
+CRYSTAL = linear("a9e4ff", alpha=0.35)
+VIOLET, NIGHT, GLINT = linear("7b4fd6"), linear("1e1530"), linear("ff3d6e", alpha=0.2)
+VEIL = linear("35265a")
 QUARTER = math.pi / 2
 
 
@@ -137,6 +141,59 @@ def outfit_kael():
     return m.build()
 
 
+def outfit_warden():
+    """Heavy coat and a wide fur mantle: the broadest shoulders of the four."""
+    m = Model("outfit_warden", 9, outline=0.018)
+    skirt(m, ((0.86, 0.23), (0.62, 0.3), (0.38, 0.33)), ICE_DEEP)
+    skirt(m, ((0.38, 0.35), (0.3, 0.36)), FROST)
+    m.box((0, -0.285, 0.6), (0.17, 0.05, 0.42), ICE, bevel=0.015, turn=(0.2, 0, 0), weights={"Hips": 1})
+    m.tube((0, 0, 0.87), 0.235, 0.225, 0.1, FROST, sides=10, weights={"Spine": 1})
+    m.box((0, -0.235, 0.87), (0.1, 0.05, 0.1), CRYSTAL, bevel=0.02, weights={"Spine": 1})
+    m.tube((0, 0, 1.07), 0.215, 0.26, 0.32, ICE, sides=10, bevel=0.03, weights={"Chest": 1})
+    for i in range(9):
+        a = math.tau * i / 9
+        m.ball((math.cos(a) * 0.23, math.sin(a) * 0.19, 1.25), (0.12, 0.11, 0.09), FROST, rows=5, sides=6, weights={"Chest": 1})
+    for side, way in (("Left", 1), ("Right", -1)):
+        arm = (0, QUARTER * way, 0)
+        m.ball((0.27 * way, 0, 1.26), (0.17, 0.17, 0.13), FROST, weights={side + "UpperArm": 1}, rows=6, sides=9)
+        for x, size in ((0.25, 1.0), (0.34, 0.75)):
+            m.tube((x * way, 0.02, 1.4), 0.05 * size, 0.0, 0.2 * size, CRYSTAL, sides=5, turn=(0, 0.35 * way, 0), weights={side + "UpperArm": 1})
+        m.tube((0.37 * way, 0, 1.2), 0.105, 0.1, 0.18, ICE, sides=9, turn=arm, weights={side + "UpperArm": 1})
+        m.tube((0.57 * way, 0, 1.2), 0.1, 0.125, 0.22, ICE_DEEP, sides=9, turn=arm, weights={side + "LowerArm": 1})
+        m.tube((0.685 * way, 0, 1.2), 0.14, 0.14, 0.05, FROST, sides=9, turn=arm, weights={side + "LowerArm": 1})
+        m.box((0.75 * way, 0, 1.2), (0.16, 0.16, 0.14), ICE_DEEP, bevel=0.04, weights={side + "Hand": 1})
+        m.tube((0.12 * way, 0, 0.2), 0.11, 0.115, 0.24, ICE_DEEP, sides=8, weights={side + "LowerLeg": 1})
+        m.tube((0.12 * way, 0, 0.33), 0.125, 0.125, 0.06, FROST, sides=8, weights={side + "LowerLeg": 1})
+        m.box((0.12 * way, -0.05, 0.065), (0.19, 0.31, 0.13), ICE_DEEP, bevel=0.03, weights={side + "Foot": 1})
+    return m.build()
+
+
+def outfit_shade():
+    """Thin and dark: tight suit, red scarf, short torn cape."""
+    m = Model("outfit_shade", 10, outline=0.014)
+    m.tube((0, 0, 1.06), 0.155, 0.205, 0.32, NIGHT, sides=10, bevel=0.03, weights={"Chest": 1})
+    m.tube((0, 0, 0.9), 0.16, 0.155, 0.16, NIGHT, sides=10, weights={"Spine": 1})
+    for turn in (0.75, -0.75):
+        m.box((0, -0.16, 1.07), (0.05, 0.07, 0.36), VIOLET, bevel=0.01, turn=(0, turn, 0), weights={"Chest": 1})
+    m.tube((0, 0, 0.83), 0.18, 0.175, 0.06, VIOLET, sides=10, weights={"Hips": 1})
+    m.tube((0, 0, 1.28), 0.19, 0.14, 0.1, GLINT, sides=9, weights={"Chest": 1})
+    for x, low, size in ((-0.13, 0.52, 0.9), (0.0, 0.42, 1.0), (0.13, 0.55, 0.9)):
+        m.box((x, 0.2, (1.24 + low) / 2), (0.14, 0.03, 1.24 - low), VEIL, bevel=0.01, top=0.8, turn=(-0.08, 0, 0),
+              weights=lambda at: {"Chest": max(0.0, min(1.0, (at.z - 0.6) / 0.5)), "Hips": 1.0 - max(0.0, min(1.0, (at.z - 0.6) / 0.5))})
+        m.tube((x, 0.225, low - 0.02), 0.0, 0.055 * size, 0.14, VEIL, sides=4, weights={"Hips": 1})
+    for side, way in (("Left", 1), ("Right", -1)):
+        arm = (0, QUARTER * way, 0)
+        m.tube((0.22 * way, 0, 1.24), 0.11, 0.05, 0.1, VIOLET, sides=7, weights={side + "UpperArm": 1})
+        m.tube((0.34 * way, 0, 1.2), 0.08, 0.072, 0.22, NIGHT, sides=8, turn=arm, weights={side + "UpperArm": 1})
+        m.tube((0.56 * way, 0, 1.2), 0.07, 0.08, 0.24, VEIL, sides=8, turn=arm, weights={side + "LowerArm": 1})
+        m.tube((0.5 * way, 0, 1.2), 0.085, 0.085, 0.03, VIOLET, sides=8, turn=arm, weights={side + "LowerArm": 1})
+        m.box((0.75 * way, 0, 1.2), (0.15, 0.14, 0.12), NIGHT, bevel=0.03, weights={side + "Hand": 1})
+        m.tube((0.12 * way, 0, 0.56), 0.082, 0.102, 0.32, NIGHT, sides=8, weights={side + "UpperLeg": 1})
+        m.tube((0.12 * way, 0, 0.23), 0.078, 0.09, 0.3, VEIL, sides=8, weights={side + "LowerLeg": 1})
+        m.tube((0.12 * way, 0, 0.37), 0.094, 0.094, 0.03, VIOLET, sides=8, weights={side + "LowerLeg": 1})
+    return m.build()
+
+
 def accessories():
     """Rigid parts. Origin = the socket. Held things point to -Y in the T-pose, which is up once the elbow bends."""
     m = Model("hair_flame", 4, outline=0.014)
@@ -169,6 +226,38 @@ def accessories():
         m.box((0.2 * way, -0.56, 0), (0.07, 0.28, 0.28), GOLD, bevel=0.02)
     m.tube((0, 0.28, 0), 0.05, 0.05, 0.06, GOLD, sides=6, turn=along)
     m.build()
+    m = Model("acc_ice_hood", 11, outline=0.016)
+    m.ball((0, 0.035, 0.2), (0.235, 0.215, 0.235), ICE_DEEP, rows=7, sides=10)
+    m.tube((0, -0.1, 0.2), 0.2, 0.2, 0.1, FROST, sides=10, turn=along)
+    m.ball((0, -0.06, 0.19), (0.205, 0.15, 0.2), DARK, rows=6, sides=10)
+    for x in (-0.07, 0.07):
+        m.box((x, -0.215, 0.2), (0.06, 0.03, 0.04), linear("dff6ff", alpha=0.0), bevel=0.005)
+    for x, height, lean in ((0.0, 0.3, 0.0), (0.11, 0.22, 0.35), (-0.11, 0.22, -0.35), (0.19, 0.16, 0.7), (-0.19, 0.16, -0.7)):
+        m.tube((x, -0.03, 0.42 - abs(x) * 0.5 + height * 0.3), 0.05, 0.0, height, CRYSTAL, sides=5, turn=(0, lean, 0))
+    m.build()
+    m = Model("acc_ice_staff", 12, outline=0.016)
+    m.tube((0, -0.1, 0), 0.034, 0.034, 1.3, ICE_DEEP, sides=6, turn=along)
+    m.tube((0, -0.7, 0), 0.07, 0.1, 0.12, FROST, sides=6, turn=along)
+    m.tube((0, -1.0, 0), 0.12, 0.0, 0.5, CRYSTAL, sides=6, turn=along)
+    for way in (-1, 1):
+        m.tube((0.15 * way, -0.84, 0), 0.07, 0.0, 0.3, CRYSTAL, sides=5, turn=(QUARTER, 0, -0.6 * way))
+    m.tube((0, 0.56, 0), 0.0, 0.05, 0.14, FROST, sides=5, turn=along)
+    m.build()
+    m = Model("acc_hood", 13, outline=0.014)
+    m.ball((0, 0.04, 0.19), (0.225, 0.215, 0.225), NIGHT, rows=7, sides=10)
+    m.tube((0, 0.1, 0.4), 0.15, 0.0, 0.26, NIGHT, sides=7, turn=(-0.9, 0, 0))
+    m.ball((0, -0.05, 0.17), (0.212, 0.155, 0.205), linear("0b0714"), rows=6, sides=10)
+    for x in (-0.07, 0.07):
+        m.box((x, -0.205, 0.2), (0.08, 0.03, 0.035), linear("ff3d6e", alpha=0.0), bevel=0.004, turn=(0, 0.3 if x > 0 else -0.3, 0))
+    m.box((0, -0.18, 0.08), (0.22, 0.08, 0.11), VIOLET, bevel=0.02)
+    m.build()
+    for name, seed in (("acc_dagger_r", 14), ("acc_dagger_l", 15)):
+        m = Model(name, seed, outline=0.012)
+        m.tube((0, 0, 0), 0.026, 0.026, 0.2, VEIL, sides=6, turn=along)
+        m.box((0, -0.11, 0), (0.16, 0.035, 0.05), VIOLET, bevel=0.01)
+        m.box((0, -0.3, 0), (0.07, 0.34, 0.025), linear("d8d2ea", alpha=0.7), bevel=0.008)
+        m.tube((0, -0.52, 0), 0.04, 0.0, 0.12, GLINT, sides=4, turn=along)
+        m.build()
     # The face of the shield looks away from the forearm (+X in the T-pose, left hand).
     m = Model("acc_shield", 8, outline=0.016)
     m.box((0.12, -0.02, 0), (0.07, 0.74, 0.54), GOLD, bevel=0.06)
@@ -330,7 +419,7 @@ def animate(armature):
 
 kit.start()
 rig = skeleton()
-for thing in (body(), outfit_pyra(), outfit_kael()):
+for thing in (body(), outfit_pyra(), outfit_kael(), outfit_warden(), outfit_shade()):
     thing.parent = rig
     thing.modifiers.new("Skeleton", "ARMATURE").object = rig
 accessories()

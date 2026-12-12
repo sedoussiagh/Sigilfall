@@ -15,8 +15,14 @@ const SHIELD: int = 6
 const STACK: int = 25
 const SAVED_AP: int = 3
 const SLOW: int = 5
+const CHILL: int = 5
+const ROOT: int = 12
+const SHADOW: int = 5
+const SMOKE: int = 12
+## Landing tiles tried for a teleport.
+const MAX_TELEPORTS: int = 6
 ## Distance to the enemy each class likes.
-const DISTANCE: Dictionary[StringName, int] = {&"pyra": 5, &"kael": 1}
+const DISTANCE: Dictionary[StringName, int] = {&"pyra": 5, &"kael": 1, &"warden": 3, &"shade": 1}
 
 var engine: GameEngine
 var rng: SigilRng
@@ -74,18 +80,34 @@ func _options(state: MatchState, me: int, plan: Array[Command]) -> Array[Command
 		return options
 	var enemy: Vector2i = state.enemy_of(me).pos
 	for ability: AbilityDef in engine.class_of(state.units[me]).abilities:
-		for target: Vector2i in engine.legal_targets(state, me, ability.id):
-			if ability.targeting_type() != "tile" or MapDef.distance(target, enemy) <= AIM:
-				options.append(Command.ability(me, ability.id, target))
+		var targets: Array[Vector2i] = engine.legal_targets(state, me, ability.id)
+		match ability.targeting_type():
+			"tile":
+				targets = targets.filter(func(tile: Vector2i) -> bool: return MapDef.distance(tile, enemy) <= AIM)
+			"free_tile":
+				_best_places_first(state, me, targets)
+				targets = targets.slice(0, MAX_TELEPORTS)
+			"tile_pair":
+				for target: Vector2i in targets:
+					if MapDef.distance(target, enemy) == 1:
+						for second: Vector2i in Targeting.second_tiles(state, state.units[me], ability, target):
+							options.append(Command.ability(me, ability.id, target, second))
+				continue
+		for target: Vector2i in targets:
+			options.append(Command.ability(me, ability.id, target))
 	if plan.is_empty() or plan.back().type != Command.MOVE:
 		var moves: Dictionary[Vector2i, Array] = engine.legal_moves(state, me)
 		var tiles: Array = moves.keys()
-		tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _place(state, me, a) > _place(state, me, b))
+		_best_places_first(state, me, tiles)
 		for tile: Vector2i in tiles.slice(0, MAX_MOVES):
 			var path: Array[Vector2i] = []
 			path.assign(moves[tile])
 			options.append(Command.move(me, path))
 	return options
+
+
+func _best_places_first(state: MatchState, me: int, tiles: Array) -> void:
+	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _place(state, me, a) > _place(state, me, b))
 
 
 func _score(state: MatchState, me: int) -> int:
@@ -98,6 +120,13 @@ func _score(state: MatchState, me: int) -> int:
 	var score: int = (HP * (unit.hp - enemy.hp) + SHIELD * (unit.shield - enemy.shield)) / 10
 	score += STACK * (unit.sigil_stacks - enemy.sigil_stacks) + SAVED_AP * mini(state.ap, engine.rules.ap_saved_max)
 	score += SLOW * enemy.slow + unit.next_basic_bonus / 5
+	score += CHILL * (enemy.chill - unit.chill)
+	if engine.move_next_turn(enemy) == 0:
+		score += ROOT
+	if unit.has_shadow():
+		score += SHADOW
+	if state.board.smoke.get(unit.pos, {}).get("owner", -1) == me:
+		score += SMOKE
 	if state.board.fire.has(enemy.pos):
 		score += HP
 	for strike: Dictionary in state.board.strikes:

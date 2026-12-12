@@ -73,7 +73,7 @@ func why_unusable(state: MatchState, player: int, ability_id: StringName) -> Str
 		return "used_up"
 	if ability.cost > state.ap:
 		return "not_enough_ap"
-	if unit.root > 0 and ability.has_op("dash_to_target"):
+	if unit.root > 0 and (ability.has_op("dash_to_target") or ability.has_op("slide")):
 		return "rooted"
 	return OK
 
@@ -95,7 +95,9 @@ func validate(state: MatchState, cmd: Command) -> String:
 			var reason: String = why_unusable(state, cmd.player, cmd.ability_id)
 			if reason != OK:
 				return reason
-			return OK if cmd.target in legal_targets(state, cmd.player, cmd.ability_id) else "bad_target"
+			if not cmd.target in legal_targets(state, cmd.player, cmd.ability_id):
+				return "bad_target"
+			return _validate_second(state, cmd)
 		Command.END_TURN:
 			return OK
 	return "unknown_command"
@@ -119,6 +121,15 @@ func preview(state: MatchState, cmd: Command, luck: SigilRng.Luck = SigilRng.Luc
 	var copy: MatchState = state.duplicate_state()
 	copy.rng.luck = luck
 	return apply(copy, cmd)
+
+
+## Only a Frozen Wall has a second tile.
+func _validate_second(state: MatchState, cmd: Command) -> String:
+	var unit: UnitState = state.units[cmd.player]
+	var ability: AbilityDef = class_of(unit).ability(cmd.ability_id)
+	if ability.targeting_type() != "tile_pair":
+		return OK if cmd.second == UnitState.NO_POS else "bad_target"
+	return OK if cmd.second in Targeting.second_tiles(state, unit, ability, cmd.target) else "bad_target"
 
 
 func _validate_path(state: MatchState, cmd: Command) -> String:
@@ -179,7 +190,7 @@ func _use_ability(state: MatchState, cmd: Command, events: Array[GameEvent]) -> 
 	unit.cooldowns[ability.id] = ability.cooldown
 	events.append(GameEvent.new(&"AbilityCast", {
 		"player": cmd.player, "ability": ability.id, "target": cmd.target, "from": unit.pos, "ap": state.ap}))
-	AbilityResolver.new(state, shards, unit, ability, cmd.target, events).run()
+	AbilityResolver.new(state, shards, unit, ability, cmd, events).run()
 	if state.has_dead_unit():
 		_end_round(state, events)
 
@@ -207,9 +218,18 @@ func _start_turn(state: MatchState, events: Array[GameEvent]) -> void:
 		if unit.shield_expires_in == 0:
 			unit.clear_shield()
 			events.append(GameEvent.new(&"ShieldExpired", {"player": unit.player}))
+	if unit.shadow_timer > 0:
+		unit.shadow_timer -= 1
+		if unit.shadow_timer == 0:
+			unit.clear_shadow()
+			events.append(GameEvent.new(&"ShadowFaded", {"player": unit.player}))
 	for tile: Vector2i in state.board.tick(unit.player):
 		events.append(GameEvent.new(&"TileEffectExpired", {"tile": tile}))
-	state.move_left = 0 if unit.root > 0 else maxi(0, unit.move + unit.haste - unit.slow)
+	if unit.chill >= rules.chill_to_root:
+		unit.chill = 0
+		unit.root = maxi(unit.root, 1)
+		events.append(GameEvent.new(&"UnitFrozen", {"player": unit.player}))
+	state.move_left = move_next_turn(unit)
 	unit.haste = 0
 	state.ap = ap_next_turn(unit)
 	unit.saved_ap = 0
@@ -222,6 +242,13 @@ func ap_next_turn(unit: UnitState) -> int:
 	return rules.ap_per_turn + unit.saved_ap + unit.energy
 
 
+## Steps this unit will start its next turn with, if nothing changes.
+func move_next_turn(unit: UnitState) -> int:
+	if unit.root > 0 or unit.chill >= rules.chill_to_root:
+		return 0
+	return maxi(0, unit.move + unit.haste - unit.slow)
+
+
 ## The comets of this unit land. The enemy is hit first.
 func _land_strikes(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
 	for strike: Dictionary in state.board.strikes.duplicate():
@@ -232,7 +259,7 @@ func _land_strikes(state: MatchState, unit: UnitState, events: Array[GameEvent])
 		var tiles: Array[Vector2i] = state.board.strike_tiles(strike["pos"], strike["radius"])
 		for target: UnitState in [state.enemy_of(unit.player), unit]:
 			if target.pos in tiles and not state.has_dead_unit():
-				Combat.deal(unit, target, strike["amount"], &"strike", events, false)
+				Combat.deal(state, unit, target, strike["amount"], &"strike", events, false)
 
 
 func _burn(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
@@ -296,11 +323,10 @@ func _end_round(state: MatchState, events: Array[GameEvent]) -> void:
 func threat_tiles(state: MatchState, player: int) -> Array[Vector2i]:
 	var clone: MatchState = state.duplicate_state()
 	var unit: UnitState = clone.units[player]
-	var steps: int = 0 if unit.root > 0 else maxi(0, unit.move + unit.haste - unit.slow)
 	var attacks: Array[AbilityDef] = class_of(unit).abilities.filter(
 		func(ability: AbilityDef) -> bool: return _is_attack_ready_next_turn(unit, ability))
 	var found: Dictionary[Vector2i, bool] = {}
-	for start: Vector2i in Pathfinding.reachable(state, unit.pos, steps):
+	for start: Vector2i in Pathfinding.reachable(state, unit.pos, move_next_turn(unit)):
 		unit.pos = start
 		for ability: AbilityDef in attacks:
 			for tile: Vector2i in Targeting.tiles_in_range(clone, unit, ability):
@@ -309,4 +335,5 @@ func threat_tiles(state: MatchState, player: int) -> Array[Vector2i]:
 
 
 func _is_attack_ready_next_turn(unit: UnitState, ability: AbilityDef) -> bool:
-	return unit.cooldowns[ability.id] <= 1 and ability.cost <= ap_next_turn(unit) and (ability.has_op("damage") or ability.has_op("damage_line"))
+	return unit.cooldowns[ability.id] <= 1 and ability.cost <= ap_next_turn(unit) \
+		and ["damage", "damage_line", "shatter_wall"].any(ability.has_op)

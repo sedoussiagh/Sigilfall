@@ -1,6 +1,6 @@
 # 10 — UI / UX
 
-> **Doc version:** 0.7.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.8.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 ## 1. Principles
 
@@ -26,7 +26,8 @@ Boot → Launch screen
 ### Launch screen
 
 - **Center:** the chosen hero in 3D on a pedestal. Turns with the mouse, `◀` `▶` or the arrow keys; a click makes it show off a spell.
-- **Left:** one animated portrait per hero. Heroes that can't be played yet are dark and locked.
+- **Left:** one animated portrait per hero, then the maps: a small drawing of each, and `?` for a random one. The choice is kept for the rematch and for the next time.
+  With a friend, the one who creates the match chooses the map.
 - **Right:** name, specialty, two sentences, strengths out of 5, the 6 spells with their AP and text.
 - **Bottom:** player name (3 to 16 characters, [04](04-character-creator.md) §4), required to start, kept for the next time.
 - **Settings:** language, animation speed, 3D quality, window or full screen, decorated or tactical board, turn timer. Saved at once.
@@ -63,6 +64,9 @@ Boot → Launch screen
 | Ability range | Orange fill; tiles without LoS hatched grey |
 | AoE / line | Red fill on affected tiles |
 | Fire | Flames and orange tile |
+| Ice wall | Crystals, HP left, one dot per turn left in the color of its owner; cracked once hit |
+| Aiming a wall | The first click chooses a tile, the second its neighbor; cancel goes back one step |
+| Smoke, shadow | Violet smoke on its tiles; dark see-through copy of Shade. One dot per turn left |
 | Comet waiting | Red frame on its 9 tiles, its damage, the comet in the sky |
 | Enemy threat (hold `Alt`) | Red outline of all tiles the enemy can hit next turn |
 | Shard beam | Light pillar + icon + "lands next turn" label |

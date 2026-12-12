@@ -28,6 +28,8 @@ static var use_timer: bool = true
 static var locale: String = ""
 static var player_name: String = ""
 static var hero: StringName = &"pyra"
+## A map, or MatchOptions.RANDOM_MAP.
+static var map: StringName = &"random"
 ## Last address typed to join a friend.
 static var friend_address: String = "127.0.0.1"
 
@@ -45,6 +47,7 @@ static func read() -> void:
 	locale = _value(file, PLAYER, "locale", locale)
 	player_name = _value(file, PLAYER, "player_name", player_name)
 	hero = StringName(_value(file, PLAYER, "hero", String(hero)))
+	map = StringName(_value(file, PLAYER, "map", String(map)))
 	friend_address = _value(file, PLAYER, "friend_address", friend_address)
 
 
@@ -64,6 +67,7 @@ static func write() -> void:
 	file.set_value(PLAYER, "locale", locale)
 	file.set_value(PLAYER, "player_name", player_name)
 	file.set_value(PLAYER, "hero", String(hero))
+	file.set_value(PLAYER, "map", String(map))
 	file.set_value(PLAYER, "friend_address", friend_address)
 	var error: Error = file.save(path)
 	if error != OK:

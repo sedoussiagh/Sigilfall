@@ -4,7 +4,7 @@ extends RefCounted
 
 const KEYS: Array[String] = [
 	"eliminations_to_win", "ap_per_turn", "ap_saved_max", "loser_bonus_ap", "max_sigil_stacks", "sigil_stack_damage",
-	"shield_duration_enemy_turns", "critical_damage_pct", "chasm_push_damage", "fire_damage", "fire_duration_enemy_turns",
+	"shield_duration_enemy_turns", "critical_damage_pct", "chill_to_root", "chasm_push_damage", "fire_damage", "fire_duration_enemy_turns",
 	"first_shard_round_turn",
 	"shard_interval_round_turns", "greater_shard_from_round_turn", "max_shards_on_board",
 	"shard_distance_to_units",
@@ -23,6 +23,8 @@ var sigil_stack_damage: int
 var shield_duration_enemy_turns: int
 ## Damage of a critical hit, in percent of the damage drawn.
 var critical_damage_pct: int
+## Marks of Chill that keep a unit from walking on its next turn.
+var chill_to_root: int
 var chasm_push_damage: int
 var fire_damage: int
 var fire_duration_enemy_turns: int

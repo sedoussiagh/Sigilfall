@@ -60,6 +60,7 @@ func _create_link() -> void:
 	_link = MatchLink.new()
 	_link.setup(_data, GameSettings.hero, GameSettings.player_name)
 	_link.use_timer = GameSettings.use_timer
+	_link.map_id = GameSettings.map
 	_link.closed.connect(_fail)
 	link_created.emit(_link)
 

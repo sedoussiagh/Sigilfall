@@ -7,10 +7,13 @@ const PARTS: String = "res://assets/characters/heroes.glb"
 const BODY: StringName = &"body_a"
 const LOOPS: Array[StringName] = [&"idle_ready", &"walk", &"dash"]
 ## Per class: the clothes that bend with the body, and the rigid parts with their socket bone.
-const OUTFITS: Dictionary[StringName, StringName] = {&"pyra": &"outfit_pyra", &"kael": &"outfit_kael"}
+const OUTFITS: Dictionary[StringName, StringName] = {
+	&"pyra": &"outfit_pyra", &"kael": &"outfit_kael", &"warden": &"outfit_warden", &"shade": &"outfit_shade"}
 const ACCESSORIES: Dictionary[StringName, Dictionary] = {
 	&"pyra": {&"hair_flame": &"socket_head", &"acc_staff": &"socket_hand_r"},
 	&"kael": {&"acc_helmet": &"socket_head", &"acc_hammer": &"socket_hand_r", &"acc_shield": &"socket_hand_l"},
+	&"warden": {&"acc_ice_hood": &"socket_head", &"acc_ice_staff": &"socket_hand_r"},
+	&"shade": {&"acc_hood": &"socket_head", &"acc_dagger_r": &"socket_hand_r", &"acc_dagger_l": &"socket_hand_l"},
 }
 
 

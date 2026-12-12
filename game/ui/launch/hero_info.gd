@@ -5,7 +5,8 @@ extends PanelContainer
 const WIDTH: float = 330.0
 const PIPS: int = 5
 ## Strengths out of 5: power, defense, mobility, difficulty. For the player, not used by the rules.
-const PROFILE: Dictionary[StringName, Array] = {&"pyra": [5, 2, 4, 4], &"kael": [4, 5, 2, 2]}
+const PROFILE: Dictionary[StringName, Array] = {&"pyra": [5, 2, 4, 4], &"kael": [4, 5, 2, 2],
+	&"warden": [3, 4, 3, 3], &"shade": [4, 2, 5, 5]}
 
 var rules: RulesDef
 var _box: VBoxContainer

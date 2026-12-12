@@ -15,9 +15,12 @@ var name_field: LineEdit
 var play_button: Button
 var friend_button: Button
 var cards: Dictionary[StringName, HeroCard] = {}
+## Random first, then every map.
+var map_cards: Dictionary[StringName, MapCard] = {}
 var dialog: LaunchDialog
 
 var _name_hint: Label
+var _map_text: Label
 
 
 func setup(game_data: GameData) -> void:
@@ -31,6 +34,7 @@ func setup(game_data: GameData) -> void:
 	_build_shades()
 	_build_title()
 	_build_cards()
+	_build_maps()
 	info = HeroInfo.new()
 	info.rules = data.rules
 	info.position = Vector2(size.x - HeroInfo.WIDTH - MARGIN, 88)
@@ -131,6 +135,36 @@ func _build_cards() -> void:
 		cards[id] = card
 
 
+func _build_maps() -> void:
+	var heading: Label = LaunchTheme.label(tr("LAUNCH_MAP"), 21, LaunchTheme.GOLD, true)
+	heading.position = Vector2(MARGIN, 524)
+	add_child(heading)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.position = Vector2(MARGIN, 562)
+	row.add_theme_constant_override("separation", 12)
+	add_child(row)
+	var group: ButtonGroup = ButtonGroup.new()
+	for id: StringName in [MatchOptions.RANDOM_MAP] + data.maps.keys():
+		var card: MapCard = MapCard.create(data.maps.get(id))
+		card.button_group = group
+		card.tooltip_text = tr("MAP_%s" % id)
+		card.pressed.connect(choose_map.bind(id))
+		row.add_child(card)
+		map_cards[id] = card
+	_map_text = LaunchTheme.label("", 13, LaunchTheme.IVORY)
+	_map_text.position = Vector2(MARGIN, 622)
+	_map_text.size = Vector2(290, 60)
+	_map_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_map_text)
+	choose_map(GameSettings.map if map_cards.has(GameSettings.map) else MatchOptions.RANDOM_MAP)
+
+
+func choose_map(id: StringName) -> void:
+	GameSettings.map = id
+	map_cards[id].button_pressed = true
+	_map_text.text = "%s\n%s" % [tr("MAP_%s" % id), tr("MAP_%s_text" % id)]
+
+
 func _build_turn_buttons() -> void:
 	for side: int in [-1, 1]:
 		var button: Button = Button.new()
@@ -213,6 +247,7 @@ func play_against_computer() -> void:
 	options.local_player = 0
 	options.class_ids = [GameSettings.hero, rivals.pick_random()]
 	options.names = [GameSettings.player_name, tr("UI_COMPUTER")]
+	options.map_id = GameSettings.map
 	options.use_timer = GameSettings.use_timer
 	match_requested.emit(options)
 

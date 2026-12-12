@@ -11,6 +11,7 @@ func before_each() -> void:
 	GameSettings.path = PATH
 	GameSettings.player_name = ""
 	GameSettings.hero = &"pyra"
+	GameSettings.map = MatchOptions.RANDOM_MAP
 	launch = LaunchScreen.new()
 	launch.size = Vector2(1280, 720)
 	add_child_autofree(launch)
@@ -43,10 +44,37 @@ func test_a_name_is_needed_to_start() -> void:
 
 
 func test_choosing_a_hero_shows_it() -> void:
-	assert_true(launch.cards[&"warden"].disabled and launch.cards[&"shade"].disabled)
+	for id: StringName in launch.cards:
+		assert_false(launch.cards[id].disabled, id)
 	launch.cards[&"kael"].pressed.emit()
 	assert_eq(launch.stage._figure.hero, &"kael")
 	assert_eq(GameSettings.hero, &"kael")
+
+
+func test_choosing_a_map() -> void:
+	assert_eq(launch.map_cards.size(), Fixture.data().maps.size() + 1)
+	assert_true(launch.map_cards[MatchOptions.RANDOM_MAP].button_pressed)
+	launch.map_cards[&"frozen_pass"].pressed.emit()
+	launch.name_field.text = "Alice"
+	launch.name_field.text_changed.emit("Alice")
+	watch_signals(launch)
+	launch.play_against_computer()
+	var options: MatchOptions = get_signal_parameters(launch, "match_requested")[0]
+	assert_eq(options.pick_map(Fixture.data(), 1), &"frozen_pass")
+	GameSettings.map = MatchOptions.RANDOM_MAP
+	GameSettings.read()
+	assert_eq(GameSettings.map, &"frozen_pass", "kept for the next time")
+	GameSettings.map = MatchOptions.RANDOM_MAP
+
+
+func test_a_random_map_comes_from_the_seed() -> void:
+	var options: MatchOptions = MatchOptions.new()
+	options.map_id = MatchOptions.RANDOM_MAP
+	var drawn: Dictionary[StringName, bool] = {}
+	for match_seed: int in 12:
+		drawn[options.pick_map(Fixture.data(), match_seed)] = true
+		assert_eq(options.pick_map(Fixture.data(), match_seed), options.pick_map(Fixture.data(), match_seed))
+	assert_eq(drawn.size(), Fixture.data().maps.size())
 
 
 func test_the_hero_turns_with_the_mouse() -> void:
@@ -65,7 +93,15 @@ func test_every_hero_has_its_texts() -> void:
 	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Strings.PATH))
 	for id: StringName in launch.cards_playable():
 		assert_true(table.has("HERO_%s_role" % id) and table.has("HERO_%s_story" % id))
+		for ability: AbilityDef in Fixture.data().classes[id].abilities:
+			assert_true(table.has("ABILITY_%s_%s" % [id, ability.id]) and table.has("DETAIL_%s_%s" % [id, ability.id]), ability.id)
 		assert_true(HeroInfo.PROFILE.has(id) and LaunchTheme.ACCENTS.has(id))
+
+
+func test_every_map_has_its_texts() -> void:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Strings.PATH))
+	for id: StringName in launch.map_cards:
+		assert_true(table.has("MAP_%s" % id) and table.has("MAP_%s_text" % id), id)
 
 
 func test_settings_are_saved() -> void:

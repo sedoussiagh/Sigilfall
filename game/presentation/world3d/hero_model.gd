@@ -14,19 +14,24 @@ const IMPACT: float = 0.4
 const STRIDE: Dictionary[StringName, float] = {&"walk": 2.0, &"dash": 3.0}
 ## A short stop between two tiles isn't the end of the walk.
 const PAUSE: float = 0.08
-const ACCENT: Dictionary[StringName, Color] = {&"pyra": Color("ffd27a"), &"kael": Color("fff1c9")}
+const ACCENT: Dictionary[StringName, Color] = {&"pyra": Color("ffd27a"), &"kael": Color("fff1c9"),
+	&"warden": Color("dff6ff"), &"shade": Color("ff3d6e")}
 const SELF_CLIP: StringName = &"cast_self"
 ## Clip per class, then per ability when it isn't the usual one.
-const ATTACKS: Dictionary[StringName, StringName] = {&"pyra": &"cast_ranged", &"kael": &"melee_light"}
+const ATTACKS: Dictionary[StringName, StringName] = {
+	&"pyra": &"cast_ranged", &"kael": &"melee_light", &"warden": &"cast_ranged", &"shade": &"melee_light"}
 const ABILITIES: Dictionary[StringName, StringName] = {
 	&"shield_bash": &"shield_bash", &"earthbreaker": &"melee_heavy", &"inferno": &"melee_heavy",
 	&"chain_hook": &"cast_ranged", &"comet": &"cast_self",
+	&"frozen_wall": &"cast_self", &"blizzard": &"melee_heavy", &"assassinate": &"melee_heavy",
+	&"shadow_step": &"cast_self", &"shadow_swap": &"cast_self",
 }
 
 var class_id: StringName
 var clips: AnimationPlayer
 var _parts: Array[MeshInstance3D] = []
 var _bubble: MeshInstance3D
+var _ring: MeshInstance3D
 var _facing: float
 var _last: Vector3
 var _still: float = PAUSE
@@ -43,9 +48,9 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 	hero.add_child(body)
 	hero.clips = CharacterAssembler.animations_of(body)
 	hero._parts = CharacterAssembler.meshes_of(body)
-	var ring: MeshInstance3D = Toon.instance(Toon.ring(0.38, 0.47, 1 if player == 0 else 7), Toon.flat(TEAM[player]), Vector3.UP * 0.03)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	hero.add_child(ring)
+	hero._ring = Toon.instance(Toon.ring(0.38, 0.47, 1 if player == 0 else 7), Toon.flat(TEAM[player]), Vector3.UP * 0.03)
+	hero._ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hero.add_child(hero._ring)
 	var glass: ShaderMaterial = ShaderMaterial.new()
 	glass.shader = BUBBLE
 	hero._bubble = Toon.instance(Toon.sphere(1.0, 32), glass, Vector3.UP * 0.9)
@@ -61,6 +66,15 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 		hero.set_fade(0.45)
 		hero.clips.pause()
 	return hero
+
+
+## Dark see-through copy without the ring: what Shade leaves behind.
+func make_shadow(color: Color) -> void:
+	_ring.hide()
+	var dark: ShaderMaterial = Toon.material(color, 0.5, false)
+	for part: MeshInstance3D in _parts:
+		# Surface 0 is the body, surface 1 its outline.
+		part.set_surface_override_material(0, dark)
 
 
 func accent() -> Color:

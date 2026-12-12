@@ -103,7 +103,7 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 	if mine == shown.active_unit():
 		_points.show_points(shown.ap, aimed.cost if aimed != null else 0, shown.move_left)
 	else:
-		_points.show_points(engine.ap_next_turn(mine), 0, 0 if mine.root > 0 else maxi(0, mine.move + mine.haste - mine.slow))
+		_points.show_points(engine.ap_next_turn(mine), 0, engine.move_next_turn(mine))
 	_update_abilities(shown, mine, playable, selected)
 	if selected != _selected or _choosing != (picking and playable):
 		_choosing = picking and playable
@@ -213,18 +213,25 @@ func _summary(ability: AbilityDef) -> String:
 	var parts: Array[String] = []
 	for effect: Dictionary in ability.effects:
 		match effect["op"]:
-			"damage", "damage_line": parts.append(tr("EFFECT_damage") % EventText.numbers(effect["amount"][0], effect["amount"][1]))
+			"damage", "damage_line", "shatter_wall": parts.append(tr("EFFECT_damage") % EventText.numbers(effect["amount"][0], effect["amount"][1]))
 			"shield": parts.append(tr("EFFECT_shield") % effect["amount"])
 			"push": parts.append(tr("EFFECT_push") % effect["tiles"])
 			"pull": parts.append(tr("EFFECT_pull"))
 			"ignite": parts.append(tr("EFFECT_fire"))
 			"mark_strike": parts.append(tr("EFFECT_strike") % EventText.numbers(effect["amount"][0], effect["amount"][1]))
+			"slide": parts.append(tr("EFFECT_slide"))
+			"teleport": parts.append(tr("EFFECT_teleport") % ability.max_range())
+			"swap_shadow": parts.append(tr("EFFECT_swap"))
+			"raise_wall": parts.append(tr("EFFECT_wall") % effect["duration"])
+			"create_smoke": parts.append(tr("EFFECT_smoke") % effect["duration"])
 			"dash_to_target": parts.append(tr("EFFECT_dash") % ability.max_range())
 	match ability.targeting_type():
-		"unit", "tile", "enemy_within":
+		"unit", "tile", "enemy_within", "tile_pair", "own_wall":
 			if ability.max_range() > 1:
 				parts.append(tr("EFFECT_range") % [ability.min_range(), ability.max_range()])
-		"direction": parts.append(tr("EFFECT_line") % ability.targeting["length"])
+		"direction":
+			if not ability.has_op("slide"):
+				parts.append(tr("EFFECT_line") % ability.targeting["length"])
 	return ", ".join(parts)
 
 

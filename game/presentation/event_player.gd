@@ -7,6 +7,10 @@ signal logged(text: String)
 
 const STEP: float = 0.24
 const DASH: float = 0.32
+## Tiles covered in that time; a longer slide takes longer.
+const DASH_TILES: float = 4.0
+## Half of a teleport: the hero goes, then comes back elsewhere.
+const VANISH: float = 0.2
 ## Time before the effect: attack clips hit then.
 const CAST: float = HeroModel.IMPACT
 const DEATH: float = 0.8
@@ -56,7 +60,47 @@ func _show(event: GameEvent) -> void:
 		&"UnitMoved":
 			for tile: Vector2i in data["path"]:
 				board.begin_move(unit.player, tile, HeroModel.Move.DASH if data["dash"] else HeroModel.Move.WALK)
-				await _slide(unit, tile, DASH if data["dash"] else STEP)
+				var far: float = maxf(1.0, MapDef.distance(unit.pos, tile) / DASH_TILES)
+				await _slide(unit, tile, DASH * far if data["dash"] else STEP)
+		&"UnitTeleported":
+			await _fade(unit.player, 1.0, 0.0, VANISH)
+			unit.pos = data["to"]
+			board.unit_tiles[unit.player] = Vector2(unit.pos)
+			await _fade(unit.player, 0.0, 1.0, VANISH)
+		&"ShadowPlaced":
+			unit.shadow = data["tile"]
+			unit.shadow_timer = data["timer"]
+		&"ShadowFaded":
+			unit.clear_shadow()
+		&"SmokeCreated":
+			var smoke: Dictionary[Vector2i, Dictionary] = board.shown.board.smoke
+			for tile: Vector2i in smoke.keys():
+				if smoke[tile]["owner"] == unit.player:
+					smoke.erase(tile)
+			for tile: Vector2i in data["tiles"]:
+				smoke[tile] = {"owner": unit.player, "timer": data["timer"], "reduction": 0}
+			board.refresh()
+			await _wait(HIT)
+		&"WallRaised":
+			for tile: Vector2i in data["tiles"]:
+				board.shown.board.fire.erase(tile)
+				board.shown.board.walls[tile] = {"hp": data["hp"], "owner": unit.player, "timer": data["timer"]}
+			board.refresh()
+			await _wait(HIT)
+		&"WallDamaged":
+			board.shown.board.walls[data["tile"]]["hp"] = data["hp"]
+			board.refresh()
+			board.float_text_at(data["tile"], "-%d" % data["amount"], Palette.SHIELD.lightened(0.4), FLOAT * time_scale)
+			await _wait(HIT)
+		&"WallMelted", &"WallShattered":
+			board.shown.board.walls.erase(data["tile"])
+			board.refresh()
+			await _wait(HIT * 0.5)
+		&"UnitFrozen":
+			unit.chill = 0
+			unit.root = 1
+			board.float_text(unit.player, tr("STATUS_frozen"), Palette.SHIELD.lightened(0.4), FLOAT * time_scale)
+			await _wait(HIT)
 		&"UnitPushed":
 			board.begin_move(unit.player, data["to"], HeroModel.Move.PUSH)
 			await _slide(unit, data["to"], DASH)
@@ -122,7 +166,7 @@ func _show(event: GameEvent) -> void:
 		&"UnitEliminated":
 			board.begin_death(unit.player, DEATH * time_scale)
 			await _wait(DEATH)
-			await _fade(unit.player)
+			await _fade(unit.player, 1.0, 0.0, HIT * 2.0)
 		&"RoundEnded":
 			board.shown.score.assign(data["score"])
 			shown_changed.emit()
@@ -153,12 +197,12 @@ func _set_tile(tile: Vector2, player: int) -> void:
 	board.refresh()
 
 
-func _fade(player: int) -> void:
+func _fade(player: int, from: float, to: float, duration: float) -> void:
 	if time_scale > 0.0:
 		var tween: Tween = create_tween()
-		tween.tween_method(_set_alpha.bind(player), 1.0, 0.0, HIT * 2.0 * time_scale)
+		tween.tween_method(_set_alpha.bind(player), from, to, duration * time_scale)
 		await tween.finished
-	_set_alpha(0.0, player)
+	_set_alpha(to, player)
 
 
 func _set_alpha(alpha: float, player: int) -> void:

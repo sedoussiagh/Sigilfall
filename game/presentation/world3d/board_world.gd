@@ -8,7 +8,14 @@ const CHEST: float = 1.0
 const PICK: Vector3 = Vector3(0.56, 0.75, 0.56)
 const SHARD_LETTER: float = 1.65
 ## Abilities without anything flying to the target.
-const NO_BOLT: Array[StringName] = [&"comet"]
+const NO_BOLT: Array[StringName] = [
+	&"comet", &"frozen_wall", &"shatter", &"glide", &"blizzard", &"shadow_step", &"shadow_swap"]
+const BLIZZARD: StringName = &"blizzard"
+## Size of its ring, in tiles.
+const BLIZZARD_RING: float = 3.5
+const GLIDE: StringName = &"glide"
+const CUTS: Array[StringName] = [&"backstab", &"assassinate"]
+const SMOKE_BOMB: StringName = &"smoke_bomb"
 const CHAIN: StringName = &"chain_hook"
 const BAR: Vector2 = Vector2(46.0, 6.0)
 
@@ -17,6 +24,7 @@ var free_area: Rect2
 var camera: WorldCamera = WorldCamera.new()
 var marks: TileMarks
 var effects: TileEffects
+var objects: TileObjects
 
 var _viewport: SubViewport = SubViewport.new()
 var _map: WorldMap
@@ -72,7 +80,7 @@ func show_state(state: MatchState) -> void:
 
 func _build(state: MatchState) -> void:
 	if _map != null:
-		for node: Node in [_map, marks, effects, _beam, _bolt, _chain] + _heroes + _ghosts + _shards.values():
+		for node: Node in [_map, marks, effects, objects, _beam, _bolt, _chain] + _heroes + _ghosts + _shards.values():
 			if node != null:
 				node.queue_free()
 		_heroes.clear()
@@ -82,6 +90,7 @@ func _build(state: MatchState) -> void:
 	_build_map(map)
 	marks = TileMarks.create(map.size)
 	effects = TileEffects.create(map.size)
+	objects = TileObjects.create(map.size)
 	_chain = Toon.instance(Toon.cylinder(0.045, 0.045, 1.0, 6), Toon.material(Color("c9ced8")))
 	_chain.hide()
 	_beam = Toon.instance(Toon.cylinder(0.32, 0.18, 5.0), null)
@@ -92,7 +101,7 @@ func _build(state: MatchState) -> void:
 	_bolt.hide()
 	for unit: UnitState in state.units:
 		_heroes.append(HeroModel.create(unit.class_id, unit.player))
-	for node: Node in [marks, effects, _beam, _bolt, _chain] + _heroes:
+	for node: Node in [marks, effects, objects, _beam, _bolt, _chain] + _heroes:
 		_viewport.add_child(node)
 	camera.setup(map.size, size, free_area)
 
@@ -127,6 +136,8 @@ func refresh() -> void:
 		_place_hero(player)
 	marks.update(highlights, hovered)
 	effects.update(shown.board)
+	objects.instant = not _animated
+	objects.update(shown)
 	_place_ghost()
 	_place_shards()
 	if shown.active_unit().is_placed():
@@ -167,6 +178,7 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 	var to: Vector3 = _spot(Vector2(target)) + Vector3.UP * CHEST
 	hero.face(to)
 	hero.cast(ability_id, target == shown.units[player].pos, duration)
+	_show_spell(player, ability_id, target, duration)
 	if ability_id == CHAIN:
 		var thrown: Tween = _chain.create_tween()
 		thrown.tween_interval(duration * 0.6)
@@ -179,6 +191,27 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 		tween.tween_callback(_bolt.show)
 		tween.tween_property(_bolt, "position", to, duration * 0.35)
 		tween.tween_callback(_bolt.hide)
+
+
+## What some spells draw on the ground or on their target, when they hit.
+func _show_spell(player: int, ability_id: StringName, target: Vector2i, duration: float) -> void:
+	var here: Vector2i = shown.units[player].pos
+	if ability_id == BLIZZARD:
+		_after(duration * 0.85, objects.wave.bind(Vector2(here), BLIZZARD_RING, TileObjects.FROST, duration * 1.6))
+	elif ability_id == SMOKE_BOMB:
+		_after(duration * 0.85, objects.wave.bind(Vector2(here), 1.9, TileObjects.SMOKE, duration))
+	elif ability_id == GLIDE:
+		var path: Array[Vector2i] = Targeting.slide_tiles(shown, here, target - here)
+		if not path.is_empty():
+			_after(duration, objects.trail.bind(Vector2(here), Vector2(path.back()), duration))
+	elif ability_id in CUTS:
+		objects.slash(Vector2(target), _heroes[player].accent(), duration * 0.85, duration)
+
+
+func _after(delay: float, action: Callable) -> void:
+	var tween: Tween = objects.create_tween()
+	tween.tween_interval(delay)
+	tween.tween_callback(action)
 
 
 func end_cast() -> void:
@@ -306,6 +339,9 @@ func _draw() -> void:
 		_text(_pixel(_spot(Vector2(beam["pos"])) + Vector3.UP * 0.6), _shard_letter(beam["type"]), 15, Palette.TEXT)
 	for strike: Dictionary in shown.board.strikes:
 		_text(_pixel(_spot(Vector2(strike["pos"])) + Vector3.UP * 0.3), "-%d" % strike["amount"], 17, Palette.DANGER.lightened(0.3))
+	for tile: Vector2i in shown.board.walls:
+		_draw_wall_state(tile, _pixel(_spot(Vector2(tile)) + Vector3.UP * (TileObjects.WALL_HEIGHT + 0.25)))
+	_draw_turns_left()
 	for player: int in 2:
 		if shown.units[player].is_placed() and unit_alpha[player] > 0.0:
 			_draw_health(player, Rect2(_above(unit_tiles[player]) - BAR * 0.5, BAR))

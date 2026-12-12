@@ -1,6 +1,6 @@
 # 07 — Technical Architecture
 
-> **Doc version:** 0.7.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.8.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 This is the doc to read before writing code. Rules referenced here are defined in
 [02](02-classes-and-combat.md) and [03](03-maps-and-shards.md); exact rulings are in
@@ -156,13 +156,13 @@ rarely new code.
 The four real class files already exist in `game/data/classes/`. They define the schema.
 
 **Effect primitives for launch** (each one unit-tested):
-`damage`, `damage_line`, `shield`, `heal`, `push`, `pull`, `dash_to_target`, `apply_status` (slow, root, power, haste, energy),
-`ignite`, `mark_strike`. For M1: `teleport`, `swap_shadow`, `slide`, `raise_wall`, `shatter_wall`, `create_smoke`, status `chill`.
+`damage`, `damage_line`, `shield`, `heal`, `push`, `pull`, `dash_to_target`, `apply_status` (slow, root, power, haste, energy, chill),
+`ignite`, `mark_strike`, `teleport`, `swap_shadow`, `slide`, `raise_wall`, `shatter_wall`, `create_smoke`.
 `AbilityResolver.SUPPORTED_OPS` says what is coded: a class with another op can't be picked in the menu.
 Conditional bonuses are parameters of the op (`collision_damage`, `bonus_on_fire`, `execute_amount`…), not separate ops.
 
-**Targeting types:** `unit` (with `line`: same row or column only), `self`, `tile`, `line_tile`, `direction`, `enemy_within`.
-For M1: `free_tile`, `tile_pair`, `own_wall`, `own_shadow`.
+**Targeting types:** `unit` (with `line`: same row or column only), `self`, `tile`, `line_tile`, `direction`, `enemy_within`,
+`free_tile`, `tile_pair` (the second tile travels in `Command.second`), `own_wall`, `own_shadow`.
 
 `cost` is in action points, `crit` in percent. The `amount` of an op that deals damage is `[lowest, highest]`. Optional: `cooldown`, `start_cooldown` (at the start of a round), `per_turn` (max uses per turn).
 `kind`: `spell` or `ultimate`, for display only: both follow the same rules.

@@ -1,6 +1,6 @@
 # 02 — Classes & Combat
 
-> **Doc version:** 0.7.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.8.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## Universal combat model
 
@@ -39,8 +39,8 @@ Every class has:
 |-------|-----------|----|------|-----|--------|
 | 🔥 Pyra | Zone mage | 300 | 4 | Fire on the ground | Playable |
 | 🛡️ Kael | Bruiser (beginner) | 300 | 3 | Pushes, pulls, terrain | Playable |
-| ❄️ Warden | Control | 300 | 4 | Walls to raise and shatter | On paper, coded in M1 |
-| 🗡️ Shade | Assassin | 260 | 5 | A shadow to swap with | On paper, coded in M1 |
+| ❄️ Warden | Control | 300 | 4 | Walls to raise and shatter | Playable |
+| 🗡️ Shade | Assassin | 260 | 5 | A shadow to swap with | Playable |
 
 ---
 
@@ -78,7 +78,7 @@ Every class has:
 
 ---
 
-### ❄️ Warden — Control (on paper)
+### ❄️ Warden — Control
 *Builds walls, then breaks them on the enemy.*
 
 | Ability | AP | Effect | Cooldown |
@@ -92,14 +92,14 @@ Every class has:
 
 ---
 
-### 🗡️ Shade — Assassin (on paper)
+### 🗡️ Shade — Assassin
 *Lowest HP, best burst. Leaves a shadow behind and strikes from two sides.*
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
 | Dagger (basic) | 2 | 26–34 dmg, range 1 | once per turn |
 | Backstab | 3 | 35–45 dmg, range 1; **+30 if the enemy is also next to Shade's shadow** | 1 |
-| Swap | 1 | Changes place with the shadow | 1 |
+| Shadow Swap | 1 | Changes place with the shadow | 1 |
 | Smoke Bomb | 2 | 3×3 smoke for 2 turns; blocks LoS; Shade takes −20 dmg inside | 4 |
 | Shadow Step | 2 | Teleport to any free tile within 3 (no LoS needed); **leaves a shadow** for 2 turns | 2 |
 | **Assassinate (Ult)** | 6 | Range 1: 62–78 dmg, or **106–134 dmg** if the target is at 40% HP or less | 4, ready on turn 3 |
@@ -123,7 +123,18 @@ Every class has:
 |------|------------|--------------------------|--------------|
 | Pyra vs Kael | 63 – 37 | 5 | 185 dmg |
 
-Every ability of both classes is used. **To watch:** Pyra is ahead since shards land anywhere. Whoever plays first wins 56% of these rounds (65% with shards at the center). Shade and Warden can't be simulated before M1.
+Every ability of both classes is used. **To watch:** Pyra is ahead since shards land anywhere. Whoever plays first wins 56% of these rounds (65% with shards at the center). 
+
+First measure of the four classes: 24 matches per pair, 8 on each map (`run.sh 8 3000 all all <map>`). Rounds won, row against column:
+
+| | Pyra | Warden | Shade | Kael |
+|---|---|---|---|---|
+| **Pyra** | | 46 – 11 | 48 – 5 | 44 – 21 |
+| **Warden** | 11 – 46 | | 41 – 17 | 21 – 37 |
+| **Shade** | 5 – 48 | 17 – 41 | | 3 – 48 |
+
+Whoever plays first wins 45% of the rounds on the Sunken Temple, 48% on the Frozen Pass, 43% in the Ashen Ruins (about 200 rounds each).
+All 12 new abilities are used. These bots don't plan around walls, smoke or the next turn of the shadow, which hurts Warden and Shade most: the full report is M1-11.
 
 ## Balance principles
 - **4–7 turns of fighting per round**, 1 or 2 ultimates per hero per round, no kill from full HP in one turn.

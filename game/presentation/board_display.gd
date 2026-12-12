@@ -85,6 +85,10 @@ func _above(tile: Vector2) -> Vector2:
 
 ## Text that rises and fades above a unit. Doesn't block anything.
 func float_text(player: int, text: String, color: Color, duration: float, font_size: int = 20) -> void:
+	float_text_at(unit_tiles[player], text, color, duration, font_size)
+
+
+func float_text_at(tile: Vector2, text: String, color: Color, duration: float, font_size: int = 20) -> void:
 	if duration <= 0.0:
 		return
 	var label: Label = Label.new()
@@ -95,7 +99,7 @@ func float_text(player: int, text: String, color: Color, duration: float, font_s
 	label.add_theme_font_size_override("font_size", font_size)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
-	label.position = _above(unit_tiles[player]) - Vector2(label.get_minimum_size().x * 0.5, FLOAT_RISE)
+	label.position = _above(tile) - Vector2(label.get_minimum_size().x * 0.5, FLOAT_RISE)
 	var tween: Tween = label.create_tween().set_parallel()
 	tween.tween_property(label, "position:y", label.position.y - FLOAT_RISE, duration)
 	tween.tween_property(label, "modulate:a", 0.0, duration).set_ease(Tween.EASE_IN)
@@ -127,6 +131,33 @@ func _draw_health(player: int, bar: Rect2) -> void:
 
 func _draw_name(player: int, at: Vector2) -> void:
 	_text(at, EventText.player_name(player), NAME_SIZE, Color(Palette.PLAYERS[player].lightened(0.35), unit_alpha[player]))
+
+
+## HP of an ice wall, over its turns left.
+func _draw_wall_state(tile: Vector2i, at: Vector2) -> void:
+	_text(at, str(shown.board.walls[tile]["hp"]), 15, Palette.SHIELD.lightened(0.5))
+	_dots(at + Vector2(0, 12), shown.board.walls[tile]["timer"], Palette.PLAYERS[shown.board.walls[tile]["owner"]])
+
+
+## Turns left of the shadows and of the smoke.
+func _draw_turns_left() -> void:
+	for unit: UnitState in shown.units:
+		if unit.has_shadow():
+			_dots(center_of(Vector2(unit.shadow)) + Vector2(0, 8), unit.shadow_timer, Palette.PLAYERS[unit.player])
+		var smoke: Array[Vector2i] = []
+		for tile: Vector2i in BoardState.sorted(shown.board.smoke):
+			if shown.board.smoke[tile]["owner"] == unit.player:
+				smoke.append(tile)
+		if not smoke.is_empty():
+			_dots(center_of(Vector2(smoke.back())), shown.board.smoke[smoke[0]]["timer"], Palette.PLAYERS[unit.player])
+
+
+## One dot per turn left, in the color of the owner.
+func _dots(at: Vector2, count: int, color: Color) -> void:
+	for i: int in count:
+		var point: Vector2 = at + Vector2((i - (count - 1) * 0.5) * 9.0, 0)
+		draw_circle(point, 4.5, Color.BLACK)
+		draw_circle(point, 3.0, color.lightened(0.2))
 
 
 func _text(at: Vector2, text: String, font_size: int, color: Color) -> void:

@@ -13,6 +13,8 @@ const OFF_MAP: String = ""
 
 var id: StringName
 var display_name: String
+## Look of the board, for the views: "temple", "frost" or "ash".
+var theme: StringName = &"temple"
 var size: Vector2i
 var rows: Array[String] = []
 var center: Vector2i
@@ -25,6 +27,7 @@ static func from_dict(source: Dictionary, rules: RulesDef, errors: Array[String]
 		return def
 	def.id = StringName(source["id"])
 	def.display_name = source.get("name", source["id"])
+	def.theme = StringName(source.get("theme", "temple"))
 	def.size = Vector2i(source["size"][0], source["size"][1])
 	for row: String in source["tiles"]:
 		def.rows.append(row)

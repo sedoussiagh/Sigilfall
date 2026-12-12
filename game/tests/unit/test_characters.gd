@@ -1,7 +1,7 @@
 extends GutTest
 ## Every class stands on the same skeleton and has the same clips.
 
-const CLASSES: Array[StringName] = [&"pyra", &"kael"]
+const CLASSES: Array[StringName] = [&"pyra", &"kael", &"warden", &"shade"]
 const MAX_TRIANGLES: int = 15000
 
 
@@ -14,8 +14,9 @@ func test_classes_share_the_rig_and_the_animations() -> void:
 		var names: Array = range(skeleton.get_bone_count()).map(func(i: int) -> String: return skeleton.get_bone_name(i))
 		bones.append(names)
 		clips.append(CharacterAssembler.animations_of(character).get_animation_list())
-	assert_eq(bones[0], bones[1])
-	assert_eq(clips[0], clips[1])
+	for i: int in CLASSES.size():
+		assert_eq(bones[i], bones[0], CLASSES[i])
+		assert_eq(clips[i], clips[0], CLASSES[i])
 	var profile: SkeletonProfileHumanoid = SkeletonProfileHumanoid.new()
 	for i: int in profile.bone_size:
 		if profile.is_required(i):

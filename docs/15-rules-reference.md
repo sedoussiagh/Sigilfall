@@ -1,6 +1,6 @@
 # 15 — Rules Reference
 
-> **Doc version:** 0.7.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.8.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 Exact rulings for `core/`. Read only the section your task names. Numbers live in `game/data/`;
 this doc defines **behavior**. If a case is missing here, add a ruling before coding it.
@@ -12,9 +12,9 @@ this doc defines **behavior**. If a case is missing here, add a ruling before co
 2. Sigil Burn: if round-turn ≥ 13, U loses `(round_turn − 12) × 10` HP, ignoring shields. If U dies, the round ends.
 3. The comets **of U** land (§9). If someone dies, the round ends.
 4. U's cooldowns −1 (min 0), uses per turn back to 0.
-5. U's shield timer −1; at 0 the shield is removed.
+5. U's shield timer −1; at 0 the shield is removed. Same for U's shadow.
 6. Tick the walls, smoke and fire **created by U** (−1); at 0 they are removed.
-7. `move_left` = 0 if rooted, else `max(0, move + haste − slow)`. Haste is consumed.
+7. If U has 3 Chill or more, U is rooted for this turn and its Chill goes back to 0 (§7). `move_left` = 0 if rooted, else `max(0, move + haste − slow)`. Haste is consumed.
 8. `ap` = 6 + points kept + energy. Both are consumed.
 
 **During the turn**, in any order: moves (split freely while `move_left` > 0) and abilities. An ability needs its cost in AP,
@@ -60,19 +60,22 @@ It is symmetric: `los(a, b) == los(b, a)` for every pair. Test values are in §1
 | Type | Legal target |
 |------|--------------|
 | `unit` | The enemy, or a Frozen Wall tile, at Manhattan distance in `range`, with LoS if `los`, in the same row or column if `line` |
-| `tile` | Any walkable tile in `range`, with LoS if `los`, with or without a unit. Damage only hits the enemy standing on it |
+| `tile` | Any walkable or Frozen Wall tile in `range`, with LoS if `los`, with or without a unit. Damage only hits the enemy or the wall on it |
 | `self` | No target |
 | `line_tile` | Free tile in a cardinal line within `range`. Every tile before it must be free floor, or be listed in `crosses` |
-| `direction` | One of 4 directions; affects the next `length` tiles, through everything |
+| `direction` | One of 4 directions; affects the next `length` tiles, through everything. For a slide: a direction whose first tile is free |
 | `free_tile` | Any free tile within `range`, no LoS needed |
 | `tile_pair` | Two adjacent free tiles, both within `range`, no LoS needed, without shard or beam |
 | `enemy_within` | The enemy within `range`, no LoS needed |
+| `own_wall` | One of the caster's Frozen Wall tiles within `range`, no LoS needed |
+| `own_shadow` | The caster's shadow, at any distance, if its tile is free |
 
 - *Free tile* = floor, grass, smoke, or spawn, with no unit and no wall.
 - **Tall grass:** a unit standing in it can be targeted by `unit` abilities only from distance 1. `tile`, `direction` and `enemy_within` ignore grass.
 - Min range counts: Pyra can't use Fire Bolt or Fireball at distance 1.
 - In a command, the target tile is: the enemy (`unit`, `enemy_within`), the caster (`self`), the landing tile (`line_tile`),
-  or the tile next to the caster (`direction`; a direction that leaves the map at once is illegal).
+  the tile next to the caster (`direction`; a direction that leaves the map at once is illegal), the tile of the wall (`own_wall`) or of the
+  shadow (`own_shadow`). `tile_pair` sends two tiles, in any order; every other ability refuses a second one.
 
 ## 5. Damage
 
@@ -92,7 +95,9 @@ For each `damage` / `damage_line` op of an ability:
 - **No stacks and no Power** on: fire, comets, collision, chasm, Ember Shield reflect. Steps 4–5 still apply.
 - With several damaging abilities in a turn, stacks count on each; Power only on the first.
 - Conditional bonuses are checked when the op runs: Fire Bolt looks at the fire under the enemy at that moment.
-- **Frozen Wall target:** it loses `amount` + stacks × 10 + Power HP; the other effects don't apply.
+- **Frozen Wall target** (`unit` and `tile`, whoever raised the wall): it loses `amount` (critical included) + stacks × 10 + Power HP. Nothing else applies to it: no conditional or next basic bonus (kept),
+  no Chill, push, pull or slow. Fire is still lit, after the damage: a wall destroyed by Fireball leaves a burning tile.
+- **Smoke:** step 4 counts for every hit, fire, comet and collision included. A hit brought down to 0 does nothing, and doesn't break a shield.
 - Effects run in the order of the data. If the target dies, the remaining effects on it are skipped; self effects still run.
 
 ## 6. Push and pull
@@ -108,7 +113,8 @@ For each `damage` / `damage_line` op of an ability:
 | Status | Effect | Ends |
 |--------|--------|------|
 | Slow | −X Move on the next turn. Doesn't add up: highest wins | End of that turn |
-| Root | `move_left` = 0; no dash. Teleports and other abilities allowed | End of that turn |
+| Root | `move_left` = 0; no dash, no slide. Teleports and other abilities allowed | End of that turn |
+| Chill | Adds up. At the start of a turn with 3 or more: root for that turn, and back to 0, whatever was above 3 is lost | When it turns into a root, or end of the round |
 | Power | +X on the next `damage` op of an ability. Highest wins | When used |
 | Haste | +X Move next turn. Highest wins | Start of next turn |
 | Energy | +X AP next turn. Highest wins | Start of next turn |
@@ -125,8 +131,13 @@ For each `damage` / `damage_line` op of an ability:
   a burning tile by walking, being pushed or pulled, or landing from a dash, and when it ends its turn on one. Lighting a fire under
   a unit doesn't hurt it at once. Timer 2, so it covers exactly 2 enemy turns. A new fire replaces the old one, whoever lit it.
   Fire doesn't block LoS, and it goes out only with time.
-- **Frozen Wall:** timer 3, 30 HP per tile. Removed at the start of Warden's 3rd next turn.
-- **Smoke:** 3×3 around Shade (clipped to the map), timer 2. A new cast replaces the old one.
+- **Frost Ward:** when an attack brings it to 0 and Warden survives, the attacker gets 2 Chill, at any distance. Same definition of "attack".
+  Broken during the attacker's own turn, the Chill counts from their next turn.
+- **Frozen Wall:** timer 3, 30 HP per tile, each tile on its own. Removed at the start of Warden's 3rd next turn. Raising one puts out the fire of its tiles.
+  A comet still lands there, without hurting the wall.
+- **Smoke:** 3×3 around Shade (clipped to the map, obstacles and chasms included), timer 2. A new cast replaces the old one. A tile holds one smoke: the last one.
+- **Shadow:** appears on the tile Shade leaves with Shadow Step. One at a time, a new one replaces it. Timer 2, so it covers exactly 2 enemy turns.
+  It blocks nothing, can't be targeted, and both players see it.
 
 ## 9. Ability rulings
 
@@ -139,7 +150,13 @@ For each `damage` / `damage_line` op of an ability:
   in them, the same number for both, drawn when it is cast and shown on the board: the enemy first, then the owner if the enemy is still alive. It ignores LoS and grass, lights nothing, and
   doesn't affect Frozen Walls. Several comets land in the order they were cast.
 - **Inferno** hits the enemy if in the 5 tiles, destroys every Frozen Wall in them, then lights them.
-- **Warden and Shade:** rulings to write with their code (M1).
+- **Shatter** removes the chosen tile only, then hits the enemy if at distance 1 of it: damage, then 1 Chill. Legal without an enemy nearby, to reopen a path.
+- **Glide** goes straight until the tile before an obstacle, a wall, a unit, a chasm or the edge. Same rules as a dash for fire, shards and root.
+- **Blizzard** needs no LoS and ignores walls, grass and smoke.
+- **Shadow Step** and **Shadow Swap** are teleports, not dashes: allowed while rooted, and nothing on the way counts. Landing takes the shard, then burns (§10).
+- **Shadow Swap** exchanges the two places; the shadow keeps its turns left. Illegal if a unit (Shade included) or a wall stands on the shadow's tile.
+- **Backstab:** the bonus counts if the enemy is at distance 1 or less of the shadow (4 directions) when the spell hits.
+- **Assassinate:** the shield doesn't count for the 40%.
 - **Earthbreaker:** damage, push 3, then the shield, even if the enemy dies.
 
 ## 10. Shards

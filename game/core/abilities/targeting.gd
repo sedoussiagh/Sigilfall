@@ -3,7 +3,9 @@ extends RefCounted
 ## Which tiles an ability can target. Docs/15 section 4.
 ##
 ## What Command.target means: `unit` and `enemy_within`: the enemy's tile. `self`: the caster's tile.
-## `tile`: any tile to hit. `line_tile`: the landing tile. `direction`: the tile next to the caster in that direction.
+## `unit` and `tile` can also be a Frozen Wall. `tile`: any tile to hit. `line_tile`: the landing tile. `direction`: the tile next to the caster in that direction.
+## `free_tile`: the landing tile. `own_shadow`: its tile. `own_wall`: the wall. `tile_pair`: one of the two tiles, the other is
+## Command.second.
 
 
 ## Ignores cooldowns and action points: GameEngine checks them.
@@ -16,10 +18,28 @@ static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDe
 		"unit":
 			if _reaches(state, unit, enemy.pos, ability) and not _hidden_in_grass(state, unit, enemy):
 				targets.append(enemy.pos)
+			for tile: Vector2i in BoardState.sorted(state.board.walls):
+				if _reaches(state, unit, tile, ability):
+					targets.append(tile)
 		"tile":
 			for tile: Vector2i in state.board.map.all_tiles():
-				if state.board.is_walkable(tile) and _reaches(state, unit, tile, ability):
+				if _can_be_hit(state, tile) and _reaches(state, unit, tile, ability):
 					targets.append(tile)
+		"free_tile":
+			for tile: Vector2i in state.board.map.all_tiles():
+				if state.is_free(tile) and _in_range(unit.pos, tile, ability):
+					targets.append(tile)
+		"tile_pair":
+			for tile: Vector2i in state.board.map.all_tiles():
+				if not second_tiles(state, unit, ability, tile).is_empty():
+					targets.append(tile)
+		"own_wall":
+			for tile: Vector2i in BoardState.sorted(state.board.walls):
+				if state.board.walls[tile]["owner"] == unit.player and _in_range(unit.pos, tile, ability):
+					targets.append(tile)
+		"own_shadow":
+			if unit.has_shadow() and state.is_free(unit.shadow):
+				targets.append(unit.shadow)
 		"enemy_within":
 			if _in_range(unit.pos, enemy.pos, ability):
 				targets.append(enemy.pos)
@@ -28,10 +48,11 @@ static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDe
 				targets.append_array(_line_landings(state, unit, ability, direction))
 		"direction":
 			for direction: Vector2i in MapDef.DIRECTIONS:
-				if state.board.map.contains(unit.pos + direction):
+				var first: Vector2i = unit.pos + direction
+				if state.is_free(first) if ability.has_op("slide") else state.board.map.contains(first):
 					targets.append(unit.pos + direction)
 		_:
-			push_error("Targeting \"%s\" is planned for M1" % ability.targeting_type())
+			push_error("Unknown targeting \"%s\"" % ability.targeting_type())
 	return targets
 
 
@@ -41,14 +62,44 @@ static func tiles_in_range(state: MatchState, unit: UnitState, ability: AbilityD
 	if type == "direction":
 		var lines: Array[Vector2i] = []
 		for direction: Vector2i in MapDef.DIRECTIONS:
-			lines.append_array(line_tiles(state, unit.pos, direction, ability.targeting["length"]))
+			if ability.has_op("slide"):
+				lines.append_array(slide_tiles(state, unit.pos, direction))
+			else:
+				lines.append_array(line_tiles(state, unit.pos, direction, ability.targeting["length"]))
 		return lines
+	if type == "own_wall":
+		var around: Array[Vector2i] = []
+		for wall: Vector2i in legal_targets(state, unit, ability):
+			for tile: Vector2i in cross_tiles(state, wall).slice(1):
+				if not tile in around:
+					around.append(tile)
+		return around
 	if type != "unit" and type != "enemy_within":
 		return legal_targets(state, unit, ability)
 	var tiles: Array[Vector2i] = []
 	for tile: Vector2i in state.board.map.all_tiles():
-		if state.board.is_walkable(tile) and _reaches(state, unit, tile, ability):
+		if _can_be_hit(state, tile) and _reaches(state, unit, tile, ability):
 			tiles.append(tile)
+	return tiles
+
+
+## The tiles that can complete a wall started on `first`. Empty if none can start there.
+static func second_tiles(state: MatchState, unit: UnitState, ability: AbilityDef, first: Vector2i) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	if _can_hold_wall(state, unit, ability, first):
+		for direction: Vector2i in MapDef.DIRECTIONS:
+			if _can_hold_wall(state, unit, ability, first + direction):
+				tiles.append(first + direction)
+	return tiles
+
+
+## The free tiles in front of `start`, until something stops the slide.
+static func slide_tiles(state: MatchState, start: Vector2i, direction: Vector2i) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	var tile: Vector2i = start + direction
+	while state.is_free(tile):
+		tiles.append(tile)
+		tile += direction
 	return tiles
 
 
@@ -87,6 +138,15 @@ static func _can_cross(state: MatchState, tile: Vector2i, crosses: Array) -> boo
 	if state.board.map.at(tile) == MapDef.CHASM:
 		return "chasm" in crosses
 	return state.board.is_walkable(tile) and "unit" in crosses
+
+
+static func _can_hold_wall(state: MatchState, unit: UnitState, ability: AbilityDef, tile: Vector2i) -> bool:
+	return state.is_free(tile) and _in_range(unit.pos, tile, ability) and not state.board.shards.has(tile) \
+		and state.board.beam.get("pos", UnitState.NO_POS) != tile
+
+
+static func _can_be_hit(state: MatchState, tile: Vector2i) -> bool:
+	return state.board.is_walkable(tile) or state.board.walls.has(tile)
 
 
 static func _reaches(state: MatchState, unit: UnitState, tile: Vector2i, ability: AbilityDef) -> bool:

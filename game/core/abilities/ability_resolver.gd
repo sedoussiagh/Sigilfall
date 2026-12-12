@@ -4,7 +4,7 @@ extends RefCounted
 
 const SUPPORTED_OPS: Array[String] = [
 	"damage", "damage_line", "shield", "heal", "push", "pull", "dash_to_target", "apply_status",
-	"ignite", "mark_strike",
+	"ignite", "mark_strike", "raise_wall", "shatter_wall", "slide", "teleport", "swap_shadow", "create_smoke",
 ]
 ## Ops that act on the enemy: skipped once it is eliminated.
 const ENEMY_OPS: Array[String] = ["damage", "damage_line", "push", "pull", "apply_status"]
@@ -16,12 +16,14 @@ var caster: UnitState
 var enemy: UnitState
 var ability: AbilityDef
 var target: Vector2i
+## Second tile of a Frozen Wall.
+var second: Vector2i
 var events: Array[GameEvent]
 ## Drawn once per cast, for all its damage.
 var critical: bool = false
 
 
-func _init(match_state: MatchState, shard_system: ShardSystem, unit: UnitState, def: AbilityDef, at: Vector2i,
+func _init(match_state: MatchState, shard_system: ShardSystem, unit: UnitState, def: AbilityDef, cmd: Command,
 		out_events: Array[GameEvent]) -> void:
 	state = match_state
 	shards = shard_system
@@ -29,7 +31,8 @@ func _init(match_state: MatchState, shard_system: ShardSystem, unit: UnitState, 
 	caster = unit
 	enemy = match_state.enemy_of(unit.player)
 	ability = def
-	target = at
+	target = cmd.target
+	second = cmd.second
 	events = out_events
 
 
@@ -45,9 +48,14 @@ static func supports(def: ClassDef) -> bool:
 func run() -> void:
 	if ability.crit > 0:
 		critical = state.rng.chance(ability.crit)
+	var hits_wall: bool = ability.targeting_type() in ["unit", "tile"] and state.board.walls.has(target)
 	for effect: Dictionary in ability.effects:
 		if caster.hp <= 0:
 			return
+		if hits_wall and effect["op"] in ENEMY_OPS:
+			if effect["op"] == "damage":
+				_damage_wall(_with_bonuses(_draw(effect["amount"])))
+			continue
 		if enemy.hp <= 0 and effect["op"] in ENEMY_OPS:
 			continue
 		call("_op_%s" % effect["op"], effect)
@@ -62,6 +70,8 @@ func _op_damage(effect: Dictionary) -> void:
 	var amount: int = _draw(drawn)
 	if state.board.fire.has(enemy.pos):
 		amount += effect.get("bonus_on_fire", 0)
+	if caster.has_shadow() and MapDef.distance(enemy.pos, caster.shadow) <= 1:
+		amount += effect.get("bonus_near_shadow", 0)
 	if ability.id == &"basic":
 		amount += caster.next_basic_bonus
 		caster.next_basic_bonus = 0
@@ -72,8 +82,8 @@ func _op_damage_line(effect: Dictionary) -> void:
 	var tiles: Array[Vector2i] = _line()
 	if effect.get("destroy_walls", false):
 		for tile: Vector2i in tiles:
-			if state.board.walls.erase(tile):
-				events.append(GameEvent.new(&"WallMelted", {"tile": tile}))
+			if state.board.walls.has(tile):
+				_remove_wall(tile)
 	if enemy.pos in tiles:
 		_hit(_draw(effect["amount"]))
 
@@ -113,9 +123,7 @@ func _op_mark_strike(effect: Dictionary) -> void:
 
 
 func _op_dash_to_target(effect: Dictionary) -> void:
-	var from: Vector2i = caster.pos
-	caster.pos = target
-	events.append(GameEvent.new(&"UnitMoved", {"player": caster.player, "from": from, "path": [target], "dash": true}))
+	var from: Vector2i = _dash_to(target)
 	if effect.get("fire_trail", false):
 		var trail: Array[Vector2i] = [from]
 		trail.append_array(Targeting.line_tiles(
@@ -125,6 +133,88 @@ func _op_dash_to_target(effect: Dictionary) -> void:
 	shards.enter(state, caster, events)
 	if caster.hp > 0 and effect.has("slow_if_adjacent") and MapDef.distance(caster.pos, enemy.pos) == 1:
 		Combat.apply_status(enemy, "slow", effect["slow_if_adjacent"], events)
+
+
+## Straight on, until something stops the unit.
+func _op_slide(_effect: Dictionary) -> void:
+	_dash_to(Targeting.slide_tiles(state, caster.pos, target - caster.pos).back())
+	shards.enter(state, caster, events)
+
+
+func _op_teleport(effect: Dictionary) -> void:
+	var from: Vector2i = caster.pos
+	caster.pos = target
+	events.append(GameEvent.new(&"UnitTeleported", {"player": caster.player, "from": from, "to": target}))
+	_place_shadow(from, effect["leave_shadow"])
+	shards.enter(state, caster, events)
+
+
+## The shadow keeps its turns left.
+func _op_swap_shadow(_effect: Dictionary) -> void:
+	var from: Vector2i = caster.pos
+	caster.pos = caster.shadow
+	events.append(GameEvent.new(&"UnitTeleported", {"player": caster.player, "from": from, "to": caster.pos}))
+	_place_shadow(from, caster.shadow_timer)
+	shards.enter(state, caster, events)
+
+
+func _op_create_smoke(effect: Dictionary) -> void:
+	for tile: Vector2i in BoardState.sorted(state.board.smoke):
+		if state.board.smoke[tile]["owner"] == caster.player:
+			state.board.smoke.erase(tile)
+	var tiles: Array[Vector2i] = state.board.strike_tiles(caster.pos, effect["radius"])
+	for tile: Vector2i in tiles:
+		state.board.smoke[tile] = {
+			"owner": caster.player, "timer": effect["duration"], "reduction": effect["owner_damage_reduction"]}
+	events.append(GameEvent.new(&"SmokeCreated", {"player": caster.player, "tiles": tiles, "timer": effect["duration"]}))
+
+
+## Puts out the fire under it.
+func _op_raise_wall(effect: Dictionary) -> void:
+	var tiles: Array[Vector2i] = [target, second]
+	for tile: Vector2i in tiles:
+		state.board.fire.erase(tile)
+		state.board.walls[tile] = {"hp": effect["hp"], "owner": caster.player, "timer": effect["duration"]}
+	events.append(GameEvent.new(&"WallRaised", {
+		"player": caster.player, "tiles": tiles, "hp": effect["hp"], "timer": effect["duration"]}))
+
+
+func _op_shatter_wall(effect: Dictionary) -> void:
+	state.board.walls.erase(target)
+	events.append(GameEvent.new(&"WallShattered", {"player": caster.player, "tile": target}))
+	if MapDef.distance(target, enemy.pos) != 1:
+		return
+	_hit(_draw(effect["amount"]))
+	if enemy.hp > 0:
+		Combat.apply_status(enemy, "chill", effect["chill"], events)
+
+
+## Returns where the unit was.
+func _dash_to(tile: Vector2i) -> Vector2i:
+	var from: Vector2i = caster.pos
+	caster.pos = tile
+	events.append(GameEvent.new(&"UnitMoved", {"player": caster.player, "from": from, "path": [tile], "dash": true}))
+	return from
+
+
+## One at a time: a new one replaces it.
+func _place_shadow(tile: Vector2i, timer: int) -> void:
+	caster.shadow = tile
+	caster.shadow_timer = timer
+	events.append(GameEvent.new(&"ShadowPlaced", {"player": caster.player, "tile": tile, "timer": timer}))
+
+
+func _damage_wall(amount: int) -> void:
+	var wall: Dictionary = state.board.walls[target]
+	wall["hp"] = maxi(0, wall["hp"] - amount)
+	events.append(GameEvent.new(&"WallDamaged", {"tile": target, "amount": amount, "hp": wall["hp"]}))
+	if wall["hp"] == 0:
+		_remove_wall(target)
+
+
+func _remove_wall(tile: Vector2i) -> void:
+	state.board.walls.erase(tile)
+	events.append(GameEvent.new(&"WallMelted", {"tile": tile}))
 
 
 func _line() -> Array[Vector2i]:
@@ -139,6 +229,10 @@ func _draw(limits: Array) -> int:
 
 ## Steps 3 and 4 of the damage order, then the hit.
 func _hit(base: int) -> void:
+	Combat.deal(state, caster, enemy, _with_bonuses(base), ability.id, events, true, critical)
+
+
+func _with_bonuses(base: int) -> int:
 	var amount: int = base + caster.sigil_stacks * rules.sigil_stack_damage + caster.power
 	caster.power = 0
-	Combat.deal(caster, enemy, amount, ability.id, events, true, critical)
+	return amount

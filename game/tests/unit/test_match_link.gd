@@ -12,6 +12,7 @@ func before_each() -> void:
 	Strings.install()
 	screens.clear()
 	host = _link(&"pyra", "Alice")
+	host.map_id = &"ashen_ruins"
 	guest = _link(&"kael", "Bob")
 
 
@@ -54,6 +55,7 @@ func test_full_match_between_two_windows() -> void:
 	await _connect()
 	assert_eq(screens[0].options.names, ["Alice", "Bob"] as Array[String])
 	assert_eq(screens[1].options.class_ids, [&"pyra", &"kael"] as Array[StringName])
+	assert_eq(screens[1].controller.state.board.map.id, &"ashen_ruins", "the host chooses the map")
 	var bot: GreedyBot = GreedyBot.new(screens[0].controller.engine, 1)
 	for i: int in 400:
 		var state: MatchState = screens[0].controller.state
@@ -104,7 +106,8 @@ func test_unreadable_commands_are_refused() -> void:
 	for source: Variant in [null, 3.0, {}, {"type": "move"}, {"type": "move", "player": "0"},
 			{"type": "move", "player": 0.0, "path": 4.0}, {"type": "move", "player": 0.0, "path": [[1.0]]},
 			{"type": "ability", "player": 0.0, "ability": [], "target": [1.0, 2.0]},
-			{"type": "ability", "player": 0.0, "ability": "basic", "target": ["a", 2.0]}]:
+			{"type": "ability", "player": 0.0, "ability": "basic", "target": ["a", 2.0]},
+			{"type": "ability", "player": 0.0, "ability": "frozen_wall", "target": [1.0, 2.0], "second": 3.0}]:
 		assert_null(MatchLink.read_command(source), str(source))
 	var cmd: Command = Command.move(1, [Vector2i(2, 3), Vector2i(2, 4)])
 	var read: Command = MatchLink.read_command(JSON.parse_string(JSON.stringify(cmd.to_dict())))

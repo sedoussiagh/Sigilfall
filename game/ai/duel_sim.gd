@@ -1,8 +1,11 @@
 extends SceneTree
 ## Bot against bot, without a window. Run with tools/balance/run.sh.
-## Arguments: matches per pair of classes, first seed, then two classes to play only that pair.
+## Arguments: matches per pair of classes, first seed, then two classes to play only that pair, then a map (graybox_01 if none).
+## With "all" instead of the classes, every pair is played.
 
 const MAX_COMMANDS: int = 2000
+
+var _map: StringName = &"graybox_01"
 
 
 func _initialize() -> void:
@@ -10,7 +13,9 @@ func _initialize() -> void:
 	var matches: int = int(args[0]) if args.size() > 0 else 10
 	var first_seed: int = int(args[1]) if args.size() > 1 else 1
 	var engine: GameEngine = GameEngine.new(GameData.load_all())
-	if args.size() > 3:
+	if args.size() > 4:
+		_map = StringName(args[4])
+	if args.size() > 3 and args[2] != "all":
 		_play_pair(engine, StringName(args[2]), StringName(args[3]), matches, first_seed)
 		quit()
 		return
@@ -38,7 +43,7 @@ func _play_pair(engine: GameEngine, a: StringName, b: StringName, matches: int, 
 		var classes: Array[StringName] = [a, b]
 		if side == 1:
 			classes.reverse()
-		var state: MatchState = engine.new_match(engine.data.maps[&"graybox_01"], classes, first_seed + i)
+		var state: MatchState = engine.new_match(engine.data.maps[_map], classes, first_seed + i)
 		var bot: GreedyBot = GreedyBot.new(engine, first_seed + i + 5000)
 		var commands: int = 0
 		var turn_damage: int = 0

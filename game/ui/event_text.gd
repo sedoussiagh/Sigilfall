@@ -52,6 +52,8 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 				text += translate("LOG_CRITICAL")
 			if data["source"] in [&"fire", &"strike"]:
 				text += translate("LOG_FIRE" if data["source"] == &"fire" else "LOG_COMET")
+			if data["smoke"] > 0:
+				text += translate("LOG_SMOKE") % data["smoke"]
 			return text + (translate("LOG_ABSORBED") % data["absorbed"] if data["absorbed"] > 0 else "")
 		&"SigilBurned":
 			return translate("LOG_BURN") % [who, data["amount"]]
@@ -61,6 +63,22 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			return translate("LOG_SHIELD") % [who, data["shield"]]
 		&"StatusApplied":
 			return "%s : %s" % [who, status(data["status"], data["amount"])]
+		&"UnitFrozen":
+			return translate("LOG_FROZEN") % who
+		&"WallRaised":
+			return translate("LOG_WALL") % who
+		&"WallDamaged":
+			return translate("LOG_WALL_DAMAGE") % [data["amount"], data["hp"]]
+		&"WallMelted":
+			return translate("LOG_WALL_BROKEN")
+		&"WallShattered":
+			return translate("LOG_WALL_SHATTERED") % who
+		&"ShadowPlaced":
+			return translate("LOG_SHADOW") % who
+		&"ShadowFaded":
+			return translate("LOG_SHADOW_FADED") % who
+		&"SmokeCreated":
+			return translate("LOG_SMOKE_CREATED") % who
 		&"StrikeMarked":
 			return translate("LOG_STRIKE") % who + (translate("LOG_CRITICAL") if data["critical"] else "")
 		&"ShardBeam":

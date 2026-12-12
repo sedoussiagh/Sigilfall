@@ -23,6 +23,8 @@ var is_host: bool = false
 var hero: StringName
 var player_name: String
 var use_timer: bool = true
+## Chosen by the host: a map, or MatchOptions.RANDOM_MAP.
+var map_id: StringName = MatchOptions.RANDOM_MAP
 
 var _data: GameData
 var _server: TCPServer
@@ -189,6 +191,9 @@ func _on_hello(message: Dictionary) -> bool:
 func _on_start(message: Dictionary) -> bool:
 	if state != State.READY:
 		return false
+	map_id = StringName(str(message.get("map")))
+	if map_id != MatchOptions.RANDOM_MAP and not _data.maps.has(map_id):
+		return false
 	use_timer = message.get("timer") == true
 	_emit_start(int(_number(message.get("seed"))))
 	return true
@@ -200,7 +205,7 @@ func _start_if_both_agree() -> void:
 
 
 func _start(match_seed: int) -> void:
-	_send({"type": "start", "seed": match_seed, "timer": use_timer})
+	_send({"type": "start", "seed": match_seed, "timer": use_timer, "map": String(map_id)})
 	_emit_start(match_seed)
 
 
@@ -211,6 +216,7 @@ func _emit_start(match_seed: int) -> void:
 	options.opponent = MatchOptions.Opponent.FRIEND
 	options.link = self
 	options.use_timer = use_timer
+	options.map_id = map_id
 	options.local_player = 1 - friend_player()
 	options.class_ids = [hero, _friend_hero]
 	options.names = [player_name, _friend_name]
@@ -243,6 +249,8 @@ static func read_command(source: Variant) -> Command:
 	var tiles: Array = []
 	if source.has("target"):
 		tiles.append(source["target"])
+	if source.has("second"):
+		tiles.append(source["second"])
 	if source.has("path"):
 		if not source["path"] is Array:
 			return null

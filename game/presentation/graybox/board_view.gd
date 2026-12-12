@@ -9,6 +9,7 @@ const SLAB_HEIGHT: float = 0.4
 const OBSTACLE_HEIGHT: float = 0.45
 const CHASM_DEPTH: float = 0.4
 const GRASS_HEIGHT: float = 0.45
+const WALL_HEIGHT: float = 0.7
 const UNIT_HEIGHT: float = 0.6
 const UNIT_RADIUS: float = 0.34
 const BEAM_HEIGHT: float = 2.2
@@ -75,6 +76,9 @@ func _draw() -> void:
 	_draw_highlights()
 	_draw_path()
 	_draw_objects()
+	for tile: Vector2i in shown.board.walls:
+		_draw_wall_state(tile, center_of(tile) + projection.up(WALL_HEIGHT) - Vector2(0, 12 if isometric else 4))
+	_draw_turns_left()
 	if attack_line.size() == 2:
 		var chest: Vector2 = projection.up(UNIT_HEIGHT * 0.6)
 		draw_line(center_of(attack_line[0]) + chest, center_of(attack_line[1]) + chest, Palette.RANGE, LINE_WIDTH * 2.0, true)
@@ -90,11 +94,18 @@ func _draw_objects() -> void:
 	for depth: int in map.size.x + map.size.y - 1:
 		for x: int in range(maxi(0, depth - map.size.y + 1), mini(depth, map.size.x - 1) + 1):
 			_draw_tile_objects(Vector2i(x, depth - x))
+		for unit: UnitState in shown.units:
+			if unit.has_shadow() and _depth(unit.shadow) == depth:
+				_draw_body(unit.player, unit.shadow, 0.35, Palette.SHADOW)
 		for player: int in 2:
 			if shown.units[player].is_placed() and _depth(unit_tiles[player]) == depth:
 				_draw_unit(player)
 		if highlights.ghost != NO_TILE and _depth(highlights.ghost) == depth:
-			_draw_body(highlights.ghost_player, highlights.ghost, 0.45)
+			_draw_body(highlights.ghost_player, highlights.ghost, 0.45, Palette.PLAYERS[highlights.ghost_player])
+	for tile: Vector2i in shown.board.smoke:
+		draw_colored_polygon(projection.tile_outline(tile, 0.0), Color(Palette.SMOKE, 0.4))
+		for spot: Vector2 in [Vector2(0.3, 0.35), Vector2(0.7, 0.45), Vector2(0.45, 0.75)]:
+			draw_circle(projection.point(Vector2(tile) + spot) + projection.up(0.25), projection.unit * 0.24, Color(Palette.SMOKE, 0.3))
 
 
 static func _depth(tile: Vector2) -> int:
@@ -182,6 +193,8 @@ func _draw_tile_objects(tile: Vector2i) -> void:
 			_volume(projection.tile_outline(tile, 0.06), OBSTACLE_HEIGHT, Palette.OBSTACLE)
 		MapDef.GRASS:
 			_draw_grass(tile)
+	if shown.board.walls.has(tile):
+		_volume(projection.tile_outline(tile, 0.08), WALL_HEIGHT, Palette.ICE)
 	if shown.board.fire.has(tile):
 		_draw_fire(tile)
 	var beam: Dictionary = shown.board.beam
@@ -241,8 +254,8 @@ func _draw_shard(tile: Vector2i, type: String, radius: float) -> void:
 
 
 ## Player 1 is round, player 2 square.
-func _draw_body(player: int, tile: Vector2, alpha: float) -> void:
-	var color: Color = Color(Palette.PLAYERS[player], alpha)
+func _draw_body(player: int, tile: Vector2, alpha: float, tint: Color) -> void:
+	var color: Color = Color(tint, alpha)
 	var edge: Color = Color(Palette.TEXT if player == shown.active_player else Color.BLACK, alpha)
 	var center: Vector2 = tile + BoardProjection.CENTER
 	draw_colored_polygon(projection.circle(center, UNIT_RADIUS + 0.1), Color(0, 0, 0, 0.35 * alpha))
@@ -259,7 +272,7 @@ func _draw_unit(player: int) -> void:
 	var alpha: float = unit_alpha[player]
 	if alpha <= 0.0:
 		return
-	_draw_body(player, tile, alpha)
+	_draw_body(player, tile, alpha, Palette.PLAYERS[player])
 	if unit.shield > 0:
 		var ring: PackedVector2Array = projection.circle(tile + BoardProjection.CENTER, 0.48)
 		_outline(Transform2D(0.0, projection.up(UNIT_HEIGHT * 0.15)) * ring, Color(Palette.SHIELD, alpha), LINE_WIDTH)

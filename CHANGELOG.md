@@ -9,6 +9,11 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Warden**, the control hero: Chill that adds up until the enemy can't walk, ice walls to raise in two clicks then blow up, a slide, a blizzard.
+- **Shade**, the assassin: a shadow to swap with, a teleport, smoke that hides and protects, a finishing blow.
+- Placeholder 3D outfits and effects for both, and their walls, smoke and shadow in every view.
+- **Two maps**, Frozen Pass and Ashen Ruins, with a test of the map design rules on every map.
+- **Map choice** on the launch screen, with a small preview, or random. With a friend, the host's choice counts.
 - Godot MCP server in `.mcp.json` (needs Node.js and the `GODOT` variable): the agent can run the game and read its errors.
 - Blender MCP server in `.mcp.json` (needs uv and the MCP for Blender add-on 2.3.1), for art from milestone M2.
 - [18 — Backlog](docs/18-backlog.md): every open task with steps, priority, size and acceptance, same text as the board cards. `tools/backlog.mjs` creates and updates the cards; `/next-task` builds the top card of the Ready column.

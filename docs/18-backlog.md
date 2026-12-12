@@ -1,6 +1,6 @@
 # 18 — Backlog
 
-> **Doc version:** 0.7.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.8.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 Every open task. Each `##` is a milestone card and each `###` a task card on the
 [project board](https://github.com/users/sedoussiagh/projects/5). Finished tasks are in [16](16-m0-tasks.md) and [17](17-m2-tasks.md).
@@ -57,15 +57,15 @@ P0 · S · After: —
 First part of Warden, the control class. Chill is their signature: three marks and the enemy can't walk.
 
 **Steps**
-- [ ] Status `chill` on units: saved, copied, part of the state hash
-- [ ] Ice Dart (basic): 17–23 damage and 1 Chill
-- [ ] Frost Ward: shield 4; if an attack breaks it, 2 Chill to the attacker
-- [ ] Event and log line when Chill is gained and when it turns into a root
-- [ ] Chill marks in the player panel and next to the unit
-- [ ] Rulings in doc 15 §7–8
+- [x] Status `chill` on units: saved, copied, part of the state hash
+- [x] Ice Dart (basic): 17–23 damage and 1 Chill
+- [x] Frost Ward: shield 40; if an attack breaks it, 2 Chill to the attacker
+- [x] Event and log line when Chill is gained and when it turns into a root
+- [x] Chill marks in the player panel and next to the unit
+- [x] Rulings in doc 15 §7–8
 
-**Proposed rulings**
-- Chill stays until it reaches 3 or the round ends. At 3: root on the next turn, Chill back to 0, any excess is lost.
+**Rulings** (doc 15)
+- Chill stays until it reaches 3 or the round ends. At 3 or more, at the start of their turn: root for that turn, Chill back to 0, any excess is lost.
 - Chill does nothing to a Frozen Wall.
 - Frost Ward gives Chill at any distance. "Attack" has the same meaning as for Ember Shield.
 
@@ -81,14 +81,14 @@ P0 · M · After: M1-01
 Warden changes the map: a wall protects, blocks a path or a shot, then explodes on whoever stands next to it.
 
 **Steps**
-- [ ] Targeting `tile_pair`: choose a first tile, then its neighbor, with mouse and keyboard
-- [ ] Op `raise_wall`: 2 tiles, 30 HP each, 3 turns
-- [ ] Targeting `own_wall` and op `shatter_wall`: 44–56 damage and 1 Chill
-- [ ] Walls can be targeted and destroyed by the enemy, with their HP shown
-- [ ] Walls drawn in the three views, with the turns left
-- [ ] Rulings in doc 15 §8–9
+- [x] Targeting `tile_pair`: choose a first tile, then its neighbor, with the mouse (no spell aims at tiles with the keyboard yet)
+- [x] Op `raise_wall`: 2 tiles, 30 HP each, 3 turns
+- [x] Targeting `own_wall` and op `shatter_wall`: 44–56 damage and 1 Chill
+- [x] Walls can be targeted and destroyed by the enemy, with their HP shown
+- [x] Walls drawn in the three views, with the turns left
+- [x] Rulings in doc 15 §8–9
 
-**Proposed rulings**
+**Rulings** (doc 15)
 - Raising a wall on a burning tile puts the fire out. A comet still lands there, but doesn't hurt the wall.
 - Shatter needs no line of sight and destroys only the chosen tile. It hits the enemy if next to that tile (4 directions).
 - Shatter is legal without an enemy nearby, to reopen a path. Sigil stacks and Power apply to its damage.
@@ -106,14 +106,14 @@ P0 · M · After: M1-02
 Last two spells, then Warden can be chosen in the menu.
 
 **Steps**
-- [ ] Op `slide` for Glide
-- [ ] Blizzard (ultimate): 44–56 damage within 3 tiles and root
-- [ ] Warden in the menu, with names and descriptions of the 6 abilities in English and French
-- [ ] Simple placeholder look in the 3D view and the two graybox views
-- [ ] Full match by random bots and by `GreedyBot`, without errors
-- [ ] Warden in the replay and fuzz tests
+- [x] Op `slide` for Glide
+- [x] Blizzard (ultimate): 44–56 damage within 3 tiles and root
+- [x] Warden in the menu, with names and descriptions of the 6 abilities in English and French
+- [x] Simple placeholder look in the 3D view and the two graybox views
+- [x] Full match by random bots and by `GreedyBot`, without errors
+- [x] Warden in the replay and fuzz tests
 
-**Proposed rulings**
+**Rulings** (doc 15)
 - Glide goes straight until the tile before an obstacle, a wall, a unit, a chasm or the edge. Illegal if it can't move by one tile.
 - Like other dashes: flies over fire, burns on the landing tile, not allowed while rooted.
 - Blizzard needs no line of sight and ignores grass and smoke.
@@ -130,10 +130,10 @@ P1 · M · After: M1-03
 Same level of finish as Pyra and Kael today: recognizable, not final.
 
 **Steps**
-- [ ] Outfit and staff or shield made by the Blender script, on the shared skeleton
-- [ ] Cast animations chosen for the 6 abilities
-- [ ] Ice wall that rises, cracks when hit and shatters
-- [ ] Simple effects: ice dart, ward, slide trail, blizzard circle
+- [x] Outfit and staff or shield made by the Blender script, on the shared skeleton
+- [x] Cast animations chosen for the 6 abilities
+- [x] Ice wall that rises, cracks when hit and shatters
+- [x] Simple effects: ice dart, ward, slide trail, blizzard circle
 
 **Read:** doc 05 §4, §6–7, doc 06 §3–9
 
@@ -147,13 +147,13 @@ P0 · M · After: —
 Shade leaves a shadow behind and attacks from two places. The shadow is the base of all their combos.
 
 **Steps**
-- [ ] Shadow in the state: tile and turns left, saved, copied, part of the state hash
-- [ ] Targeting `free_tile` and op `teleport` with `leave_shadow`
-- [ ] Targeting `own_shadow` and op `swap_shadow`
-- [ ] Shadow drawn in the three views, with the turns left
-- [ ] Rulings in doc 15 §8–9
+- [x] Shadow in the state: tile and turns left, saved, copied, part of the state hash
+- [x] Targeting `free_tile` and op `teleport` with `leave_shadow`
+- [x] Targeting `own_shadow` and op `swap_shadow`
+- [x] Shadow drawn in the three views, with the turns left
+- [x] Rulings in doc 15 §8–9
 
-**Proposed rulings**
+**Rulings** (doc 15)
 - The shadow appears on the tile Shade leaves. One at a time: a new one replaces it. It lasts 2 enemy turns.
 - It blocks nothing, can't be targeted, and both players see it.
 - Swap exchanges the two places at any distance; the shadow keeps its turns left. Illegal if its tile holds a unit or a wall.
@@ -171,10 +171,10 @@ P0 · S · After: M1-05
 Smoke cuts lines of sight and protects Shade: the answer to ranged classes.
 
 **Steps**
-- [ ] Op `create_smoke`: 3×3 around Shade for 2 turns
-- [ ] −20 damage for Shade inside their own smoke
-- [ ] Damage preview takes the smoke into account
-- [ ] Smoke drawn in the three views, units inside stay readable
+- [x] Op `create_smoke`: 3×3 around Shade for 2 turns
+- [x] −20 damage for Shade inside their own smoke
+- [x] Damage preview takes the smoke into account
+- [x] Smoke drawn in the three views, units inside stay readable
 
 **Read:** doc 02 (Shade), doc 15 §3, §5, §8
 
@@ -188,20 +188,20 @@ P0 · M · After: M1-06
 The damage spells, then Shade can be chosen in the menu.
 
 **Steps**
-- [ ] Dagger (basic), and Backstab with +3 near the shadow
-- [ ] Assassinate (ultimate): 62–78 damage, 106–134 if the enemy is at 40% HP or less
-- [ ] The preview shows the bonus before the click
-- [ ] Shade in the menu, texts in English and French, simple placeholder look in all views
-- [ ] Full matches by bots, replay and fuzz tests
+- [x] Dagger (basic), and Backstab with +30 near the shadow
+- [x] Assassinate (ultimate): 62–78 damage, 106–134 if the enemy is at 40% HP or less
+- [x] The preview shows the bonus before the click
+- [x] Shade in the menu, texts in English and French, simple placeholder look in all views
+- [x] Full matches by bots, replay and fuzz tests
 
-**Proposed rulings**
+**Rulings** (doc 15)
 - Backstab's bonus counts if the enemy is on the shadow's tile or next to it (4 directions), checked when the spell hits.
 
 **Read:** doc 02 (Shade), doc 15 §5, §9, doc 10 §3–5
 
 **Accept**
 - A full match with Shade against each other class can be played with the mouse
-- At exactly 40% HP Assassinate deals 12; just above, 7
+- At exactly 40% HP Assassinate deals 120 on average; just above, 70
 
 ### M1-08 Shade: placeholder 3D outfit and effects
 P1 · M · After: M1-07
@@ -209,10 +209,10 @@ P1 · M · After: M1-07
 Same level of finish as the other classes today.
 
 **Steps**
-- [ ] Hood, daggers and outfit made by the Blender script, on the shared skeleton
-- [ ] Cast animations chosen for the 6 abilities
-- [ ] Shadow: dark transparent copy of the hero
-- [ ] Simple effects: disappear and appear, smoke, strike from behind
+- [x] Hood, daggers and outfit made by the Blender script, on the shared skeleton
+- [x] Cast animations chosen for the 6 abilities
+- [x] Shadow: dark transparent copy of the hero
+- [x] Simple effects: disappear and appear, smoke, strike from behind
 
 **Read:** doc 05 §4, §6–7, doc 06 §3–9
 
@@ -279,9 +279,9 @@ P1 · S · After: —
 Two corridors split by a frozen lake, with tall grass on the sides. Good for Warden walls and Shade ambushes.
 
 **Steps**
-- [ ] `frozen_pass.map.json`, 17×13
-- [ ] Every rule of doc 03 §5 checked by a test that runs on all maps
-- [ ] Bot matches on the map, first player's win rate noted
+- [x] `frozen_pass.map.json`, 17×13
+- [x] Every rule of doc 03 §5 checked by a test that runs on all maps
+- [x] Bot matches on the map, first player's win rate noted
 
 **Read:** doc 03 §2 and §5–7
 
@@ -294,9 +294,9 @@ P1 · S · After: —
 Tight corners, many obstacles, short sightlines. Good for Kael and Shade.
 
 **Steps**
-- [ ] `ashen_ruins.map.json`, 17×13
-- [ ] Every rule of doc 03 §5 checked by the map test
-- [ ] Bot matches on the map, first player's win rate noted
+- [x] `ashen_ruins.map.json`, 17×13
+- [x] Every rule of doc 03 §5 checked by the map test
+- [x] Bot matches on the map, first player's win rate noted
 
 **Read:** doc 03 §2 and §5–7
 
@@ -307,9 +307,9 @@ Tight corners, many obstacles, short sightlines. Good for Kael and Shade.
 P1 · S · After: M1-12
 
 **Steps**
-- [ ] Map choice in the menu, with a small preview and "random"
-- [ ] The 3D view shows any map, with the temple pieces until each map has its own
-- [ ] The choice is kept for the rematch and saved in the replay
+- [x] Map choice in the menu, with a small preview and "random" (drawn by the match seed; the host chooses when playing with a friend)
+- [x] The 3D view shows any map, with the temple pieces until each map has its own
+- [x] The choice is kept for the rematch and saved in the replay
 
 **Read:** doc 10 §2, doc 03 §7, doc 07 §8
 

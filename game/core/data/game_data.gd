@@ -3,7 +3,7 @@ extends RefCounted
 ## Every definition the engine needs. Check `errors` after loading.
 
 const CLASS_IDS: Array[String] = ["pyra", "warden", "shade", "kael"]
-const MAP_IDS: Array[String] = ["graybox_01"]
+const MAP_IDS: Array[String] = ["graybox_01", "frozen_pass", "ashen_ruins"]
 
 var rules: RulesDef
 var classes: Dictionary[StringName, ClassDef] = {}
