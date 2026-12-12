@@ -78,7 +78,7 @@ func _search(state: MatchState) -> Array[Command]:
 		for node: Dictionary in edge:
 			for cmd: Command in _options(node["state"], me, node["plan"]):
 				var next: MatchState = node["state"].duplicate_state()
-				engine.apply(next, cmd)
+				engine.perform(next, cmd)
 				var plan: Array[Command] = node["plan"].duplicate()
 				plan.append(cmd)
 				found.append({"state": next, "plan": plan, "score": _score(next, me) + rng.roll(3)})
@@ -127,7 +127,10 @@ func _options(state: MatchState, me: int, plan: Array[Command]) -> Array[Command
 
 
 func _best_places_first(state: MatchState, me: int, tiles: Array) -> void:
-	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _place(state, me, a) > _place(state, me, b))
+	var worth: Dictionary[Vector2i, int] = {}
+	for tile: Vector2i in tiles:
+		worth[tile] = _place(state, me, tile)
+	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return worth[a] > worth[b])
 
 
 func _score(state: MatchState, me: int) -> int:

@@ -119,15 +119,19 @@ func validate(state: MatchState, cmd: Command) -> String:
 ## Changes the state and returns what happened. An illegal command changes nothing and returns no event.
 func apply(state: MatchState, cmd: Command) -> Array[GameEvent]:
 	var events: Array[GameEvent] = []
-	if validate(state, cmd) != OK:
-		return events
+	if validate(state, cmd) == OK:
+		perform(state, cmd, events)
+	return events
+
+
+## Without checking the command. For bots, which try thousands of commands that this engine has just listed as legal.
+func perform(state: MatchState, cmd: Command, events: Array[GameEvent] = []) -> void:
 	match cmd.type:
 		Command.PICK_SPAWN: _pick_spawn(state, cmd, events)
 		Command.PICK_BOON: _pick_boon(state, cmd, events)
 		Command.MOVE: _move(state, cmd, events)
 		Command.ABILITY: _use_ability(state, cmd, events)
 		Command.END_TURN: _end_turn(state, events)
-	return events
 
 
 ## What `cmd` would do with this luck, without doing it. Never shows the real draws,

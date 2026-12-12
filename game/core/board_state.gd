@@ -108,7 +108,8 @@ func tick(player: int) -> Array[Vector2i]:
 
 
 func duplicate_state() -> BoardState:
-	var copy: BoardState = BoardState.create(map)
+	var copy: BoardState = BoardState.new()
+	copy.map = map
 	copy.walls = walls.duplicate(true)
 	copy.props = props.duplicate(true)
 	copy.holes = holes.duplicate()
