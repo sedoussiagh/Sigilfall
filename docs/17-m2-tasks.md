@@ -8,8 +8,8 @@ Order: first what survives a rule change, last what doesn't ([ADR-0014](decision
 - [x] **M2-01 Playable 3D view.** Board, light, toon shader, camera with 4 angles and 3 zoom levels, highlights, shards, placeholder heroes made of primitives. The graybox views stay on a key.
   - Read: 05 §2–6, 07 §8, 10 §4–5
   - Accept: a full match can be played in 3D; every tile can be clicked from the 4 angles.
-- [ ] **M2-02 Performance.** Measure on integrated graphics, choose the renderer, add quality settings.
-  - Measured in M2-01 on Intel UHD 620 (Forward+, placeholder scene, 352 draw calls): 1280×720 = 45 fps; 1920×1080 = 26 fps, 32 without bloom, 39 without bloom at 67% 3D resolution, 41 without bloom and MSAA. Not tried yet: the Mobile and Compatibility renderers, merging the meshes of a hero, drawing only when something moves.
+- [x] **M2-02 Performance.** Measure on integrated graphics, choose the renderer, add quality settings.
+  - Result on Intel UHD 620, Mobile renderer ([ADR-0015](decisions/ADR-0015-mobile-renderer.md)): 1920×1080 = 135 / **67** / 36 fps in low / medium / high quality, 1280×720 = 305 / 147 / 60. It was 26 fps at 1080p. Shadows cost the most, then smoothing. Measure again after each art task.
   - Read: 05 §6, 07 §13
   - Accept: the targets of 05 §6 are met, or the missing part is written down.
 - [ ] **M2-03 Sunken Temple.** Props made in Blender: pillars, blocks, floor tiles, grass, borders.

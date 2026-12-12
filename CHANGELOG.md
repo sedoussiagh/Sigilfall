@@ -18,6 +18,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - Isometric graybox board with simple volumes; `V` switches to the view from above.
 - Debug panel (`F3`): seed, state, line of sight, and saving or loading a situation. Files in `game/tests/scenarios/` are replayed by the tests.
 - Playable 3D view (default): toon shading, shadows, camera with 4 angles (`A`/`D`) and 3 zoom levels (wheel), animated placeholder heroes. `V` switches to the graybox views.
+- 3D quality setting, and the Mobile renderer ([ADR-0015](docs/decisions/ADR-0015-mobile-renderer.md)): 67 fps at 1080p on an Intel UHD 620 instead of 26.
 - [17 — M2 tasks](docs/17-m2-tasks.md) and [ADR-0014](docs/decisions/ADR-0014-start-m2-early.md): M2 starts before the M0 playtest.
 
 ## [docs-0.4.0] — 2026-12-12

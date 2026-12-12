@@ -69,6 +69,7 @@ Boot → Title → Main menu
 | Zoom | Wheel | `+` / `-` |
 | Threat view | — | hold `Alt` |
 | Fast animations | Settings | `F` toggle |
+| 3D quality (low, medium, high) | Main menu | — |
 | Change view: 3D, isometric graybox, graybox from above | — | `V` |
 | Debug panel (graybox) | — | `F3` |
 

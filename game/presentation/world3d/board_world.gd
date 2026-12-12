@@ -31,7 +31,7 @@ func _ready() -> void:
 	if not free_area.has_area():
 		free_area = Rect2(Vector2.ZERO, size)
 	_viewport.own_world_3d = true
-	_viewport.msaa_3d = Viewport.MSAA_2X
+	ViewSettings.apply(_viewport)
 	_viewport.add_child(camera)
 	add_child(_viewport)
 	var picture: TextureRect = TextureRect.new()

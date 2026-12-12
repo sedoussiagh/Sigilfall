@@ -7,6 +7,7 @@ var _screen: Control
 
 func _ready() -> void:
 	Strings.install()
+	ViewSettings.read()
 	theme = GrayboxTheme.create()
 	_show_menu()
 

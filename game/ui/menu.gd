@@ -26,6 +26,7 @@ func setup(game_data: GameData, last_options: MatchOptions) -> void:
 		func(on: bool) -> void: options.use_timer = on)
 	_check(tr("UI_PASS_SCREEN"), options.pass_screen, func(on: bool) -> void: options.pass_screen = on)
 	_check(tr("UI_FAST"), options.fast, func(on: bool) -> void: options.fast = on)
+	_quality_picker()
 	_button("UI_PLAY", func() -> void: play_requested.emit())
 	var last: Replay = ReplayFile.load_last(data.rules.rules_version)
 	if last != null:
@@ -41,24 +42,43 @@ func setup(game_data: GameData, last_options: MatchOptions) -> void:
 
 ## Only the classes whose abilities are all implemented.
 func _class_picker(player: int) -> void:
+	var names: Array[String] = []
+	var ids: Array[StringName] = []
+	for id: StringName in data.classes:
+		if AbilityResolver.supports(data.classes[id]):
+			ids.append(id)
+			names.append(data.classes[id].display_name)
+	_picker(EventText.player_name(player), Palette.PLAYERS[player], names, ids.find(options.class_ids[player]),
+		func(index: int) -> void: options.class_ids[player] = ids[index])
+
+
+func _quality_picker() -> void:
+	var names: Array[String] = []
+	for level: int in ViewSettings.Quality.size():
+		names.append(tr("UI_QUALITY_%d" % level))
+	_picker(tr("UI_QUALITY"), Palette.TEXT, names, ViewSettings.quality, func(index: int) -> void:
+		ViewSettings.quality = index as ViewSettings.Quality
+		ViewSettings.write())
+
+
+## One button per choice, only one pressed.
+func _picker(title: String, color: Color, names: Array[String], current: int, picked: Callable) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
 	var label: Label = Label.new()
-	label.text = EventText.player_name(player)
-	label.add_theme_color_override("font_color", Palette.PLAYERS[player])
+	label.text = title
+	label.add_theme_color_override("font_color", color)
 	row.add_child(label)
 	var group: ButtonGroup = ButtonGroup.new()
-	for id: StringName in data.classes:
-		if not AbilityResolver.supports(data.classes[id]):
-			continue
+	for index: int in names.size():
 		var button: Button = Button.new()
-		button.text = data.classes[id].display_name
+		button.text = names[index]
 		button.toggle_mode = true
 		button.button_group = group
-		button.button_pressed = options.class_ids[player] == id
-		button.custom_minimum_size = Vector2(140, 42)
-		button.pressed.connect(func() -> void: options.class_ids[player] = id)
+		button.button_pressed = index == current
+		button.custom_minimum_size = Vector2(120, 38)
+		button.pressed.connect(picked.bind(index))
 		row.add_child(button)
 	_box.add_child(row)
 

@@ -7,6 +7,10 @@
   "UI_LANGUAGE": {"en": "Français", "fr": "English"},
   "UI_TIMER": {"en": "Turn timer (%d s + %d s reserve)", "fr": "Chrono (%d s par tour + %d s de réserve)"},
   "UI_PASS_SCREEN": {"en": "\"Your turn\" screen between turns", "fr": "Écran « à toi » entre les tours"},
+  "UI_QUALITY": {"en": "3D quality", "fr": "Qualité 3D"},
+  "UI_QUALITY_0": {"en": "Low", "fr": "Basse"},
+  "UI_QUALITY_1": {"en": "Medium", "fr": "Moyenne"},
+  "UI_QUALITY_2": {"en": "High", "fr": "Haute"},
   "UI_FAST": {"en": "Fast animations (F)", "fr": "Animations rapides (F)"},
   "UI_HOW_TO": {
     "en": "Each turn: move (in several steps if you like), one action and one Swift ability, in any order.\nEnd your turn on a shard to take it: an effect, and +1 damage for the rest of the round.\nLate in the round, the Sigil Burn hurts everyone more and more.",

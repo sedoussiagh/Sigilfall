@@ -60,7 +60,7 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 
 - Toon shader: **2 light bands + rim light**, dark outline (inverted hull, as a second pass of the toon material).
 - One directional light (sun) with real shadows, + ambient from map palette.
-- Post-processing: mild bloom (VFX only, off until M2-06 because of its cost, see M2-02), tonemapping filmic, vignette only at low HP.
+- Post-processing: mild bloom (VFX only, off until M2-06 because of its cost), tonemapping filmic, vignette only at low HP.
 
 ## 6. Proportions & budgets
 
