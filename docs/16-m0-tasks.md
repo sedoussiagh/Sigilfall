@@ -74,6 +74,4 @@ and its commit says `Closes #5`. This file stays the reference for what a task m
 
 ## Gate
 
-- [ ] **M0-17 Playtest.** Two parts:
-  - [x] Before the matches: action points ([ADR-0016](decisions/ADR-0016-action-points.md)), richer kits for Pyra and Kael ([02](02-classes-and-combat.md)), no undo, no click between turns, bot check.
-  - [ ] 10 matches between humans, results in [playtests/M0.md](playtests/M0.md). See [13](13-roadmap.md).
+M0-17, the human playtest, is in [18](18-backlog.md).

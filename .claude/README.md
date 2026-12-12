@@ -4,8 +4,8 @@ A Claude Code setup that builds Sigilfall task by task. Open Claude Code in the 
 
 | You want | Type |
 |----------|------|
-| Build the next task | `/next-task` |
-| Build a given task | `/next-task M0-05` |
+| Build the top card of the Ready column | `/next-task` |
+| Build a given task | `/next-task M1-01` |
 | Anything else on the game | "Use sigilfall-dev to …" |
 | Check or tune class strength | `/balance` |
 | Publish a version | `/release` |
@@ -33,7 +33,7 @@ The `blender` server in `../.mcp.json` lets Claude build and export models in an
 ## Project board
 [SIGILFALL board](https://github.com/users/sedoussiagh/projects/5): one issue per M0 task, one per later milestone.
 - Each task commit closes its issue once pushed; the card then moves to Done by itself.
-- When a milestone starts, write its tasks in the docs. `tools/github_tasks.sh` reads only docs 13 and 16 for now.
+- New task: add a section to `docs/18-backlog.md`, then `node tools/backlog.mjs --apply`.
 - The script previews by default; `--apply` creates what is missing. It needs the GitHub CLI signed in with the `project` scope.
 - If `gh` says you are not signed in inside the Claude app, set `GH_CONFIG_DIR` to a folder outside `AppData`.
 

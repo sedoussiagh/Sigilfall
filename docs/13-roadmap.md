@@ -34,7 +34,8 @@ The tasks, in order, with files and acceptance tests, are in [16 — M0 tasks](1
 **Gate M0:** at least 7/10 matches rated fun ≥ 4/5, median length 15–25 min, no rule players found confusing after one match.
 
 ## M1 — highlights
-Warden + Shade effects (walls, smoke, teleport, flags), AI ([08](08-ai-design.md)), headless balance runner writing `tools/balance/results/*.csv`, tutorial prototype in graybox, 2 more graybox maps.
+Warden + Shade effects (walls, smoke, teleport, flags), AI ([08](08-ai-design.md)), headless balance runner writing `tools/balance/results/*.csv`, 2 more graybox maps. The tutorial moves to M3: it needs stable rules.
+The tasks of M1 to M4 are in [18 — Backlog](18-backlog.md).
 
 **Open the Steam page right after the M2 gate**: wishlists need months to grow, and the slice gives the first trailer.
 

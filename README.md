@@ -74,7 +74,7 @@ Decisions are recorded in [`docs/decisions/`](docs/decisions/). How the docs are
 4. Do the tasks of [`docs/16-m0-tasks.md`](docs/16-m0-tasks.md) in order. `M0-01` creates the Godot project in `game/`.
 
 ### With the AI developer agent
-Open Claude Code in this folder and type `/next-task`: it builds the next M0 task, tests it and commits it.
+Open Claude Code in this folder and type `/next-task`: it builds the top card of the **Ready** column of the [project board](https://github.com/users/sedoussiagh/projects/5), tests it and commits it. The tasks are described in [docs/18](docs/18-backlog.md).
 How it works and how to keep it cheap: [`.claude/README.md`](.claude/README.md).
 
 ## Repository layout

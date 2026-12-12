@@ -1,0 +1,683 @@
+# 18 — Backlog
+
+> **Doc version:** 0.5.0 · **Status:** Draft · **Last updated:** 2026-12-12
+
+Every open task. Each `##` is a milestone card and each `###` a task card on the
+[project board](https://github.com/users/sedoussiagh/projects/5). Finished tasks are in [16](16-m0-tasks.md) and [17](17-m2-tasks.md).
+
+## How it works
+
+1. The owner moves the cards they want to **Ready**.
+2. `/next-task` takes the Ready card with the highest priority whose `After` tasks are done, builds it, tests it, commits it and
+   moves it to **In review**. One card per call. On push, GitHub closes it and moves it to **Done**.
+
+- **Priority:** P0 = first, other tasks wait for it. P1 = needed to finish the milestone. P2 = useful, can wait.
+- **Size:** XS to XL, compared with each other. L and XL may need several sessions.
+- **Proposed rulings:** answers to rule questions the docs leave open. Moving the card to Ready accepts them; to change one, edit the card first.
+- **human:** needs people, not code. `/next-task` skips these cards.
+- This file and the cards hold the same text. `node tools/backlog.mjs --update M1-01` copies a section to its card.
+
+---
+
+## M0 — Graybox
+
+The rules engine and a first playable duel. The code is finished (doc 16); only the playtest is left.
+
+**Gate:** at least 7 of 10 matches rated fun 4/5 or more, median length 15–25 min.
+
+### M0-17 Playtest
+P0 · M · After: — · human
+
+Find out if the duel is fun before spending months on art. Everything else assumes the answer is yes.
+
+**Steps**
+- [x] Action points, richer kits for Pyra and Kael, no undo, no click between turns
+- [x] Form to fill in: `docs/playtests/M0.md`
+- [ ] 10 matches with at least 3 different people
+- [ ] Write the conclusions: spells nobody uses, confusing rules, boring moments
+- [ ] Turn each problem found into a card
+
+**Read:** doc 13 (M0)
+
+**Accept**
+- At least 7 matches of 10 rated 4/5 or more, median length 15–25 min, no rule still confusing after one match
+
+---
+
+## M1 — Full rules & balance
+
+Four playable classes, an opponent played by the computer, and two more maps, with placeholder graphics.
+
+**Gate:** all matchups 40–60% between bots; humans enjoy all 4 classes.
+**Estimate:** 6–8 weeks.
+
+### M1-01 Warden: Chill, Ice Dart and Frost Ward
+P0 · S · After: —
+
+First part of Warden, the control class. Chill is their signature: three marks and the enemy can't walk.
+
+**Steps**
+- [ ] Status `chill` on units: saved, copied, part of the state hash
+- [ ] Ice Dart (basic): 2 damage and 1 Chill
+- [ ] Frost Ward: shield 4; if an attack breaks it, 2 Chill to the attacker
+- [ ] Event and log line when Chill is gained and when it turns into a root
+- [ ] Chill marks in the player panel and next to the unit
+- [ ] Rulings in doc 15 §7–8
+
+**Proposed rulings**
+- Chill stays until it reaches 3 or the round ends. At 3: root on the next turn, Chill back to 0, any excess is lost.
+- Chill does nothing to a Frozen Wall.
+- Frost Ward gives Chill at any distance. "Attack" has the same meaning as for Ember Shield.
+
+**Read:** doc 02 (Warden), doc 15 §5, §7, §8
+
+**Accept**
+- 3 Ice Darts root the enemy for exactly one turn, then Chill is 0
+- Fire or a comet breaking Frost Ward gives no Chill
+
+### M1-02 Warden: Frozen Wall and Shatter
+P0 · M · After: M1-01
+
+Warden changes the map: a wall protects, blocks a path or a shot, then explodes on whoever stands next to it.
+
+**Steps**
+- [ ] Targeting `tile_pair`: choose a first tile, then its neighbor, with mouse and keyboard
+- [ ] Op `raise_wall`: 2 tiles, 3 HP each, 3 turns
+- [ ] Targeting `own_wall` and op `shatter_wall`: 5 damage and 1 Chill
+- [ ] Walls can be targeted and destroyed by the enemy, with their HP shown
+- [ ] Walls drawn in the three views, with the turns left
+- [ ] Rulings in doc 15 §8–9
+
+**Proposed rulings**
+- Raising a wall on a burning tile puts the fire out. A comet still lands there, but doesn't hurt the wall.
+- Shatter needs no line of sight and destroys only the chosen tile. It hits the enemy if next to that tile (4 directions).
+- Shatter is legal without an enemy nearby, to reopen a path. Sigil stacks and Power apply to its damage.
+
+**Read:** doc 02 (Warden), doc 15 §3–6, §8, doc 07 §4 and §6
+
+**Accept**
+- A wall blocks walking, dashes and line of sight, and a push into it counts as a collision
+- It disappears at the start of Warden's 3rd next turn
+- Inferno destroys it; Fireball damages it
+
+### M1-03 Warden: Glide, Blizzard, playable
+P0 · M · After: M1-02
+
+Last two spells, then Warden can be chosen in the menu.
+
+**Steps**
+- [ ] Op `slide` for Glide
+- [ ] Blizzard (ultimate): 5 damage within 3 tiles and root
+- [ ] Warden in the menu, with names and descriptions of the 6 abilities in English and French
+- [ ] Simple placeholder look in the 3D view and the two graybox views
+- [ ] Full match by random bots and by `GreedyBot`, without errors
+- [ ] Warden in the replay and fuzz tests
+
+**Proposed rulings**
+- Glide goes straight until the tile before an obstacle, a wall, a unit, a chasm or the edge. Illegal if it can't move by one tile.
+- Like other dashes: flies over fire, burns on the landing tile, not allowed while rooted.
+- Blizzard needs no line of sight and ignores grass and smoke.
+
+**Read:** doc 02 (Warden), doc 15 §6, §7, §9, doc 10 §3–5
+
+**Accept**
+- A full match Warden vs Pyra and Warden vs Kael can be played with the mouse
+- 100 random matches with Warden end without an illegal state
+
+### M1-04 Warden: placeholder 3D outfit and effects
+P1 · M · After: M1-03
+
+Same level of finish as Pyra and Kael today: recognizable, not final.
+
+**Steps**
+- [ ] Outfit and staff or shield made by the Blender script, on the shared skeleton
+- [ ] Cast animations chosen for the 6 abilities
+- [ ] Ice wall that rises, cracks when hit and shatters
+- [ ] Simple effects: ice dart, ward, slide trail, blizzard circle
+
+**Read:** doc 05 §4, §6–7, doc 06 §3–9
+
+**Accept**
+- Warden can't be confused with Pyra or Kael at the default zoom
+- Triangle budget of doc 05 §6 respected, frame rate not lower than before by more than 10%
+
+### M1-05 Shade: shadow, Shadow Step and Swap
+P0 · M · After: —
+
+Shade leaves a shadow behind and attacks from two places. The shadow is the base of all their combos.
+
+**Steps**
+- [ ] Shadow in the state: tile and turns left, saved, copied, part of the state hash
+- [ ] Targeting `free_tile` and op `teleport` with `leave_shadow`
+- [ ] Targeting `own_shadow` and op `swap_shadow`
+- [ ] Shadow drawn in the three views, with the turns left
+- [ ] Rulings in doc 15 §8–9
+
+**Proposed rulings**
+- The shadow appears on the tile Shade leaves. One at a time: a new one replaces it. It lasts 2 enemy turns.
+- It blocks nothing, can't be targeted, and both players see it.
+- Swap exchanges the two places at any distance; the shadow keeps its turns left. Illegal if its tile holds a unit or a wall.
+- Teleports are allowed while rooted. Arriving on a burning tile hurts, as for a dash.
+
+**Read:** doc 02 (Shade), doc 15 §2, §4, §7, §9
+
+**Accept**
+- Shadow Step then Swap brings Shade back to the start tile, with the shadow on the other one
+- Shadow Step crosses obstacles and chasms but never lands on them
+
+### M1-06 Shade: Smoke Bomb
+P0 · S · After: M1-05
+
+Smoke cuts lines of sight and protects Shade: the answer to ranged classes.
+
+**Steps**
+- [ ] Op `create_smoke`: 3×3 around Shade for 2 turns
+- [ ] −2 damage for Shade inside their own smoke
+- [ ] Damage preview takes the smoke into account
+- [ ] Smoke drawn in the three views, units inside stay readable
+
+**Read:** doc 02 (Shade), doc 15 §3, §5, §8
+
+**Accept**
+- Pyra can't aim Fire Bolt at Shade through the smoke, but a comet still works
+- The reduction never brings damage below 0 and helps nobody else
+
+### M1-07 Shade: Dagger, Backstab, Assassinate, playable
+P0 · M · After: M1-06
+
+The damage spells, then Shade can be chosen in the menu.
+
+**Steps**
+- [ ] Dagger (basic), and Backstab with +3 near the shadow
+- [ ] Assassinate (ultimate): 7 damage, 12 if the enemy is at 40% HP or less
+- [ ] The preview shows the bonus before the click
+- [ ] Shade in the menu, texts in English and French, simple placeholder look in all views
+- [ ] Full matches by bots, replay and fuzz tests
+
+**Proposed rulings**
+- Backstab's bonus counts if the enemy is on the shadow's tile or next to it (4 directions), checked when the spell hits.
+
+**Read:** doc 02 (Shade), doc 15 §5, §9, doc 10 §3–5
+
+**Accept**
+- A full match with Shade against each other class can be played with the mouse
+- At exactly 40% HP Assassinate deals 12; just above, 7
+
+### M1-08 Shade: placeholder 3D outfit and effects
+P1 · M · After: M1-07
+
+Same level of finish as the other classes today.
+
+**Steps**
+- [ ] Hood, daggers and outfit made by the Blender script, on the shared skeleton
+- [ ] Cast animations chosen for the 6 abilities
+- [ ] Shadow: dark transparent copy of the hero
+- [ ] Simple effects: disappear and appear, smoke, strike from behind
+
+**Read:** doc 05 §4, §6–7, doc 06 §3–9
+
+**Accept**
+- Shade and the shadow can't be confused with each other
+- Triangle budget respected, frame rate not lower than before by more than 10%
+
+### M1-09 Computer opponent: the brain
+P1 · L · After: —
+
+Today's test bot plans its own turn but ignores the answer. This one looks at what the enemy can do next, so it fears comets and traps.
+
+**Steps**
+- [ ] Score of doc 08 §3, with the weights of `game/data/ai/personalities.json`
+- [ ] Enemy's best damage next turn taken into account
+- [ ] Value of shards, of kept AP, of fire and comets
+- [ ] Three personalities: aggressive, shard-hunter, cautious
+- [ ] Computation spread over frames or in a thread: the game never freezes
+- [ ] Balance runner can use this bot
+
+**Read:** doc 08, doc 07 §4 and §7
+
+**Accept**
+- The 4 tests of doc 08 §9 pass, turn computed in less than 300 ms
+- It wins at least 65% of 100 matches against `GreedyBot`
+
+### M1-10 Play against the computer
+P1 · M · After: M1-09
+
+A solo mode: also the easiest way to test the game alone.
+
+**Steps**
+- [ ] Menu: "2 players" or "against the computer", with the level (Apprentice, Duelist, Master)
+- [ ] Mistakes and noise by level (doc 08 §5)
+- [ ] Waiting time of 0.6–1.2 s and a "thinking" sign
+- [ ] Player input blocked during the computer's turn
+- [ ] Texts in English and French
+
+**Read:** doc 08 §5 and §7, doc 10 §2–3
+
+**Accept**
+- A full match against each level can be played, then a rematch
+- Master beats Apprentice in at least 80% of 50 matches
+
+### M1-11 Balance report for the 4 classes
+P2 · S · After: M1-03, M1-07
+
+Measures only: no number changes without the owner's decision.
+
+**Steps**
+- [ ] All pairs of classes on every map, results in `tools/balance/results/*.csv`
+- [ ] Win rates, first player's wins, turns per round, use of each ability
+- [ ] Short summary in doc 14 with the two or three largest problems
+
+**Read:** doc 08 §8, `tools/balance/README.md`
+
+**Accept**
+- One command gives the full table, and the same seed gives the same result
+
+### M1-12 Map: Frozen Pass (graybox)
+P1 · S · After: —
+
+Two corridors split by a frozen lake, with tall grass on the sides. Good for Warden walls and Shade ambushes.
+
+**Steps**
+- [ ] `frozen_pass.map.json`, 17×13
+- [ ] Every rule of doc 03 §5 checked by a test that runs on all maps
+- [ ] Bot matches on the map, first player's win rate noted
+
+**Read:** doc 03 §2 and §5–7
+
+**Accept**
+- The map test passes and 40 bot matches finish
+
+### M1-13 Map: Ashen Ruins (graybox)
+P1 · S · After: —
+
+Tight corners, many obstacles, short sightlines. Good for Kael and Shade.
+
+**Steps**
+- [ ] `ashen_ruins.map.json`, 17×13
+- [ ] Every rule of doc 03 §5 checked by the map test
+- [ ] Bot matches on the map, first player's win rate noted
+
+**Read:** doc 03 §2 and §5–7
+
+**Accept**
+- The map test passes and 40 bot matches finish
+
+### M1-14 Choose the map in the menu
+P1 · S · After: M1-12
+
+**Steps**
+- [ ] Map choice in the menu, with a small preview and "random"
+- [ ] The 3D view shows any map, with the temple pieces until each map has its own
+- [ ] The choice is kept for the rematch and saved in the replay
+
+**Read:** doc 10 §2, doc 03 §7, doc 07 §8
+
+**Accept**
+- Each map can be played in the three views, and its replay gives the same result
+
+### M1-15 Playtest with 4 classes
+P1 · M · After: M1-03, M1-07 · human
+
+**Steps**
+- [ ] 12 matches, every pair of different classes at least twice
+- [ ] Same questions as in `docs/playtests/M0.md`, in a new `docs/playtests/M1.md`
+- [ ] For each class: the favorite spell, and the one never used
+
+**Read:** doc 02 (checklist for a fun kit)
+
+**Accept**
+- Every class is somebody's favorite, and none is called boring by most players
+
+---
+
+## M2 — 3D vertical slice
+
+One map and two classes at their final quality. Finished: 3D view, performance, Sunken Temple, skeleton and animations (doc 17).
+
+**Gate:** 5 external testers would play again.
+**Estimate:** 10–12 weeks.
+
+### M2-05 Pyra and Kael: final models
+P1 · XL · After: M0-17
+
+Replaces the placeholder bodies. Waits for the playtest: the look must show the final spells.
+
+**Steps**
+- [ ] Reference sheet per class: silhouette, colors, weapon. The owner approves it before modeling
+- [ ] Pyra: body, hair, outfit
+- [ ] Kael: body, armor, hammer, chain
+- [ ] Clips adapted to the new proportions
+- [ ] Performance measured again
+
+**Read:** doc 05 §4 and §6, doc 06
+
+**Accept**
+- Each class is recognized in under 1 second from the default camera
+- At most 15k triangles per hero
+
+### M2-06 Pyra and Kael: ability effects
+P1 · L · After: M0-17
+
+Every spell must feel like a moment. Fire, comet and chain already have simple versions.
+
+**Steps**
+- [ ] Pyra: 6 effects (bolt, fireball, comet, shield, dash, inferno)
+- [ ] Kael: 6 effects (hammer, bash, chain, iron skin, rush, earthbreaker)
+- [ ] Short freeze and camera shake on strong hits
+- [ ] "Reduce motion" setting: no shake, softer freeze
+- [ ] All effects work with fast animations
+
+**Read:** doc 05 §7, doc 10 §8
+
+**Accept**
+- Durations of doc 05 §7 respected
+- 60 fps in medium quality at 1080p on an Intel UHD 620
+
+### M2-07 Placeholder sounds
+P1 · M · After: —
+
+The game is silent today. Free sounds are enough to judge the rhythm.
+
+**Steps**
+- [ ] `Audio` autoload with the buses of doc 11 §2
+- [ ] One free (CC0) sound per event: step, hit, shield, push, fire, shard, turn, round, victory
+- [ ] One sound per ability of Pyra and Kael
+- [ ] Volume sliders in the menu, choice saved
+- [ ] Source and license of each file in `game/assets/audio/LICENSES.md`
+
+**Read:** doc 11
+
+**Accept**
+- No silent action in a match, at most 12 sounds at once
+
+### M2-08 Test by 5 people outside the project
+P1 · M · After: M2-05, M2-06, M2-07, M1-10 · human
+
+**Steps**
+- [ ] Windows build to share
+- [ ] 5 people play at least 2 matches each, without help
+- [ ] One question at the end: "do you want to play again?"
+
+**Read:** doc 13
+
+**Accept**
+- All 5 would play again, or the reasons are written down as cards
+
+---
+
+## M3 — Full roster & maps
+
+Warden and Shade at final quality, three finished maps, a tutorial and the sound.
+
+**Gate:** human win rates between 45% and 55%.
+**Estimate:** 10–12 weeks.
+
+### M3-01 Warden: final model
+P1 · L · After: M1-04, M2-05, M1-15
+
+**Steps**
+- [ ] Reference sheet, approved by the owner before modeling
+- [ ] Body, outfit, weapon
+- [ ] Clips checked, idle stance with character
+- [ ] Performance measured again
+
+**Read:** doc 05 §4 and §6, doc 06
+
+**Accept**
+- Recognized in under 1 second among the 4 classes, at most 15k triangles
+
+### M3-02 Shade: final model
+P1 · L · After: M1-08, M2-05, M1-15
+
+**Steps**
+- [ ] Reference sheet, approved by the owner before modeling
+- [ ] Body, hooded outfit, daggers
+- [ ] The shadow uses the same model
+- [ ] Performance measured again
+
+**Read:** doc 05 §4 and §6, doc 06
+
+**Accept**
+- Recognized in under 1 second among the 4 classes, at most 15k triangles
+
+### M3-03 Warden and Shade: ability effects
+P1 · L · After: M2-06, M1-04, M1-08, M1-15
+
+**Steps**
+- [ ] Warden: 6 effects (dart, wall, shatter, ward, glide, blizzard)
+- [ ] Shade: 6 effects (dagger, backstab, swap, smoke, step, assassinate)
+- [ ] Freeze, shake, reduce motion and fast animations, as for Pyra and Kael
+
+**Read:** doc 05 §7, doc 10 §8
+
+**Accept**
+- Durations of doc 05 §7 respected, 60 fps in medium quality at 1080p on an Intel UHD 620
+
+### M3-04 Frozen Pass in 3D
+P1 · L · After: M1-12, M1-14
+
+**Steps**
+- [ ] Snow and ice pieces made by a Blender script, as for the temple
+- [ ] Frozen lake, tall grass under snow, rocks, borders
+- [ ] Light and colors of the map (doc 05 §4)
+- [ ] Tactical mode works
+
+**Read:** doc 05 §2–6, doc 06, doc 03 §6
+
+**Accept**
+- Every tile type is recognized without help, 60 fps in medium quality at 1080p on an Intel UHD 620
+
+### M3-05 Ashen Ruins in 3D
+P1 · L · After: M1-13, M1-14
+
+**Steps**
+- [ ] Ruined walls, burnt wood, embers, made by a Blender script
+- [ ] Light and colors of the map (doc 05 §4)
+- [ ] Pyra's fire stays easy to tell from the decoration
+- [ ] Tactical mode works
+
+**Read:** doc 05 §2–6, doc 06, doc 03 §6
+
+**Accept**
+- Every tile type is recognized without help, 60 fps in medium quality at 1080p on an Intel UHD 620
+
+### M3-06 Tutorial: engine and lessons 1–2
+P1 · L · After: M0-17
+
+Learning by playing: short duels with one goal at a time.
+
+**Steps**
+- [ ] Lessons as data files: map, units, allowed actions, goal, texts
+- [ ] A frame shows where to click, and wrong clicks do no harm
+- [ ] Lesson 1: move and attack. Lesson 2: abilities and cooldowns, push into a rock
+- [ ] Skip and restart buttons, texts in English and French
+- [ ] "Tutorial" entry in the menu
+
+**Read:** doc 10 §6, doc 07 §8
+
+**Accept**
+- Someone who never saw the game finishes both lessons without help in under 5 minutes
+
+### M3-07 Tutorial: lessons 3–5
+P1 · M · After: M3-06, M1-03, M1-07, M1-10
+
+**Steps**
+- [ ] Lesson 3: action points and combos, with Shade
+- [ ] Lesson 4: line of sight and range, Pyra against Warden
+- [ ] Lesson 5: shards and ultimate, against the Apprentice bot
+
+**Read:** doc 10 §6
+
+**Accept**
+- Each lesson takes about 2 minutes and can be lost, then restarted
+
+### M3-08 Sound pass
+P2 · L · After: M2-07, M3-03
+
+**Steps**
+- [ ] Better sounds for the 24 abilities and the shared list of doc 11 §3
+- [ ] Ambience for each of the 3 maps
+- [ ] Music: menu, matches, victory and defeat
+- [ ] Balance between music, effects and interface
+
+**Read:** doc 11
+
+**Accept**
+- The four classes can be told apart by ear, and no sound is tiring after a full match
+
+### M3-09 Human balance test
+P1 · L · After: M3-01, M3-02, M3-03, M3-04, M3-05 · human
+
+**Steps**
+- [ ] At least 60 matches by several players, results noted per class and map
+- [ ] Discuss the numbers with the owner before changing any
+
+**Read:** doc 02 (Balance principles)
+
+**Accept**
+- Every class wins between 45% and 55% of its matches
+
+---
+
+## M4 — Character creator
+
+Each player makes their own hero. Appearance only: it never changes the rules.
+
+**Gate:** testers spend 2 minutes or more in the creator without being asked.
+**Estimate:** 4–5 weeks.
+
+### M4-01 Character data and saves
+P1 · M · After: —
+
+**Steps**
+- [ ] `CharacterData` and 3 slots in `user://profiles/characters.json`
+- [ ] Option lists and color palettes in `game/data/cosmetics/`
+- [ ] Name rules of doc 04 §4
+- [ ] Save versions: old or damaged files never crash the game
+
+**Read:** doc 04 §3–6
+
+**Accept**
+- Save then load gives the same character; unknown options fall back to the default
+
+### M4-02 The 14 meshes
+P1 · XL · After: M2-05
+
+**Steps**
+- [ ] 2 bodies, 1 head with 4 faces
+- [ ] 4 hair styles
+- [ ] 2 outfits for each body
+- [ ] 3 accessories
+- [ ] 3 idle stances
+
+**Read:** doc 04 §3 and §8, doc 05 §6, doc 06
+
+**Accept**
+- Every combination works without visible holes or overlaps, in all animations
+
+### M4-03 Assemble a character
+P1 · M · After: M4-01, M4-02
+
+**Steps**
+- [ ] `CharacterAssembler` builds a hero from `CharacterData`
+- [ ] Colors through the shared toon shader
+- [ ] Class color always visible on the trim
+
+**Read:** doc 04 §8, doc 05 §4
+
+**Accept**
+- A character is built in less than 50 ms, and the class stays readable with any colors
+
+### M4-04 Creator screen
+P1 · L · After: M4-03
+
+**Steps**
+- [ ] The steps of doc 04 §2 with a hero that can be turned and zoomed
+- [ ] Randomize and Undo buttons
+- [ ] Slots: create, edit, delete with confirmation
+- [ ] Mouse and keyboard, English and French
+
+**Read:** doc 04 §2, doc 10 §1–2
+
+**Accept**
+- A character can be made in under 1 minute
+
+### M4-05 Own characters in matches
+P1 · M · After: M4-04
+
+**Steps**
+- [ ] Choose a character and a class before the match
+- [ ] The avatar in the match, the panels and the results screen
+- [ ] The replay keeps the appearance
+
+**Read:** doc 04 §1 and §8, doc 10 §2 and §7
+
+**Accept**
+- Two players with the same class and look can still be told apart by the team color
+
+---
+
+## M5 — Async online
+
+Play against a friend without being online at the same time.
+
+**Gate:** 50 matches between friends without any difference between the two computers.
+**Estimate:** 8–10 weeks.
+
+Split into cards when M3 is close. Planned parts:
+- [ ] Server (Nakama) and accounts
+- [ ] Matches with a friend code, then an open queue
+- [ ] Server check of each turn with the same rules engine
+- [ ] Shard draws kept secret by the server
+- [ ] Notifications, 24 h per turn, forfeit
+- [ ] Export and delete the account
+- [ ] Friends beta
+
+Read: doc 09.
+
+## M6 — Early access
+
+The version sold on Steam, with a free demo.
+
+**Gate:** good reviews of the demo during Steam Next Fest.
+**Estimate:** 8 weeks.
+
+Split into cards when M5 is close. Planned parts:
+- [ ] Settings screen: sound, display, keys, language
+- [ ] Accessibility: colorblind modes, text size, reduce motion
+- [ ] Class mastery and feats, appearance rewards only
+- [ ] Results screen with statistics, replay list
+- [ ] Steam page, right after the M2 gate: wishlists need months
+- [ ] Demo, trailer, screenshots
+- [ ] Bug reports sent by players
+
+Read: docs 10 §8, 12, 13.
+
+## M7 — Live online (post-launch)
+
+Play live against someone at your level.
+
+**Gate:** enough players for a wait under 60 s.
+**Estimate:** 8–10 weeks.
+
+Planned parts:
+- [ ] Dedicated server that runs the rules
+- [ ] Timer on the server
+- [ ] Queue by level, bot match offered after 60 s
+- [ ] Reconnection during a match
+- [ ] Ranks with cosmetic badges
+
+Read: doc 09 §4–5.
+
+## M8 — Mobile (post-launch)
+
+**Gate:** to decide.
+**Estimate:** to decide.
+
+Planned parts:
+- [ ] Touch controls: tap, confirm, long press for information
+- [ ] Layout for small screens
+- [ ] Compact maps
+- [ ] 30 fps on a mid-range phone
+
+Read: docs 10 §5, 03.

@@ -72,6 +72,7 @@ which docs version it implements in `CHANGELOG.md`.
 | 15 | [Rules reference](15-rules-reference.md) | Approved for prototype |
 | 16 | [M0 tasks](16-m0-tasks.md) | Approved for prototype |
 | 17 | [M2 tasks](17-m2-tasks.md) | Draft |
+| 18 | [Backlog](18-backlog.md): open tasks | Draft |
 
 ## Decisions (ADRs)
 

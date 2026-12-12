@@ -3,7 +3,7 @@
 1v1 turn-based tactical duel on a grid. Godot 4.7, statically typed GDScript. Phase: M2 started early (ADR-0014), 3D with placeholder shapes; the M0 playtest is still to do.
 
 ## Where things are
-- `docs/16-m0-tasks.md`: backlog; each task lists what to read (M0-05 = GitHub issue #5). M2: `docs/17-m2-tasks.md`
+- `docs/18-backlog.md`: open tasks, same text as the board cards; the "Ready" column is what to build next. Finished ones: docs 16 and 17
 - `docs/15-rules-reference.md`: exact rulings and test values (wins over other docs on behavior)
 - `docs/07-technical-architecture.md`: engine API, folders, conventions
 - `game/data/`: all gameplay numbers
@@ -12,6 +12,7 @@
 ## Commands
 - Tests: `tools/test.sh [filter]` (needs `GODOT` = path to the Godot console executable)
 - Balance: `tools/balance/run.sh [matches]` (bots, real engine; 40 matches = about 4 minutes)
+- Board: `node tools/backlog.mjs --next`, `tools/board.sh "In progress" 35`
 - Play: `play.cmd` (or `"$GODOT" --path game`)
 
 ## Rules

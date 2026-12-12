@@ -11,7 +11,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ### Added
 - Godot MCP server in `.mcp.json` (needs Node.js and the `GODOT` variable): the agent can run the game and read its errors.
 - Blender MCP server in `.mcp.json` (needs uv and the MCP for Blender add-on 2.3.1), for art from milestone M2.
-- `tools/github_tasks.sh`: creates GitHub issues from the docs and adds them to the project board.
+- [18 — Backlog](docs/18-backlog.md): every open task with steps, priority, size and acceptance, same text as the board cards. `tools/backlog.mjs` creates and updates the cards; `/next-task` builds the top card of the Ready column.
 - `tools/board.sh`: moves cards on the project board.
 - Rules engine in `game/core/` for Pyra and Kael: data loading, movement, line of sight, abilities, shards, rounds, replays.
 - Playable two-player match on one PC: menu, spawn pick, movement with undo, exact damage preview, timer, log, replay of the last match, English and French. Start it with `play.cmd`.
