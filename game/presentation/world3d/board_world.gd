@@ -109,7 +109,7 @@ func _build(state: MatchState) -> void:
 
 
 func _build_map(layout: MapDef) -> void:
-	_map = TacticalMap.new() if GameSettings.tactical else TempleMap.new()
+	_map = TacticalMap.new() if GameSettings.tactical else ScenicMap.new()
 	_map.setup(layout)
 	_viewport.add_child(_map)
 
@@ -337,7 +337,7 @@ func _place_shards() -> void:
 	for tile: Vector2i in board.shards:
 		if not _shards.has(tile):
 			var piece: StringName = &"shard_greater" if board.shards[tile]["greater"] else &"shard"
-			_shards[tile] = Toon.instance(PropKit.load_kit(TempleMap.KIT)[piece], null, _spot(Vector2(tile)))
+			_shards[tile] = Toon.instance(PropKit.load_kit(ScenicMap.KIT)[piece], null, _spot(Vector2(tile)))
 			# Surface 0 is the crystal, surface 1 its outline.
 			_shards[tile].set_surface_override_material(0, _shard_material(StringName(board.shards[tile]["type"])))
 			_viewport.add_child(_shards[tile])

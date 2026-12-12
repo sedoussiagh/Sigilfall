@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Frozen Pass and Ashen Ruins in 3D** (M3-04, M3-05): each map has its own floor, obstacles, tall grass, holes, border, scenery and light. The holes of the Pass are now one lake.
 - **Top bar and column in relief**: carved stone, metal rims, glass gems for points and rounds won, a glass tube for HP, a medallion for the time.
 - **Bonus between rounds**: after each round except the last, keep one of three bonuses until the end of the match, the loser first. 8 for all heroes, 2 more for each.
 - **Blows you can feel**: an effect for each of the 24 spells, a short stop and a recoil when a blow lands, camera shake on strong and critical hits, a close-up in slow motion on the final blow. "Reduce motion" setting.

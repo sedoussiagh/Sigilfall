@@ -134,7 +134,7 @@ func _build_world() -> void:
 	camera.look_at_from_position(CAMERA, LOOK_AT)
 	_build_light()
 	_build_pedestal()
-	var kit: Dictionary = PropKit.load_kit(TempleMap.KIT)
+	var kit: Dictionary = PropKit.load_kit(ScenicMap.KIT)
 	for piece: Array in SCENERY:
 		var node: MeshInstance3D = Toon.instance(kit[piece[0]], null, piece[1] + Vector3.UP * WATER_LEVEL)
 		node.scale = Vector3.ONE * piece[2]
@@ -142,7 +142,7 @@ func _build_world() -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_viewport.add_child(node)
 	var water: ShaderMaterial = ShaderMaterial.new()
-	water.shader = TempleMap.WATER_SHADER
+	water.shader = ScenicMap.WATER_SHADER
 	var sheet: PlaneMesh = PlaneMesh.new()
 	sheet.size = Vector2(60, 40)
 	_viewport.add_child(Toon.instance(sheet, water, Vector3(0, WATER_LEVEL, -12)))

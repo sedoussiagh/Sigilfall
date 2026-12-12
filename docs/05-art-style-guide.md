@@ -51,6 +51,10 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 | Frozen Pass | Cold greys, snow `#EEF3F7`, dark pine |
 | Ashen Ruins | Charcoal, rust `#8A4B2F`, ember glows |
 
+- Frozen Pass: the chasm tiles form one lake, dark water under an edge of ice. No ice crystals in the decoration: those are Warden's walls.
+- Ashen Ruins: the only fire that moves or shines is Pyra's. Embers are small, dull red and still.
+- Snow or ash falls slowly over these two maps, except with "Less motion".
+
 ### Gameplay colors (UI overlays)
 | Meaning | Color |
 |---------|-------|

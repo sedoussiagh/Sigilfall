@@ -25,9 +25,9 @@ game/assets/                 # exported, imported by Godot (Git LFS for .glb/.pn
 └── shaders/
 ```
 
-Models are built by scripts in `tools/blender/` (`build.sh <temple|heroes> [preview.png]`), so a change is a change of code and the result can be
-rebuilt. `kit.py` has the shared shapes. A `.blend` edited by hand replaces its script: delete the script then.
-Small props of one map share one file (`props_temple.glb`), loaded by `PropKit`.
+Models are built by scripts in `tools/blender/` (`build.sh <temple|frost|ash|heroes> [preview.png]`), so a change is a change of code and the result can be
+rebuilt. `kit.py` has the simple solids, `terrain.py` the shapes every map needs. A `.blend` edited by hand replaces its script: delete the script then.
+Small props of one map share one file (`props_temple.glb`, `props_frost.glb`, `props_ash.glb`), loaded by `PropKit`. `ScenicMap.THEMES` says which pieces, colors and scenery each theme uses.
 
 Rule: **only `game/` is loaded by Godot**. Blender files never live inside `game/`.
 

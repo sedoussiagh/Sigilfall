@@ -2,7 +2,7 @@ class_name WorldMap
 extends Node3D
 ## The parts of the board that never change: floor, obstacles, chasms, grass, surroundings, light.
 ## The top of the floor is at height 0, one tile is 1 unit wide.
-## TempleMap is the decorated one, TacticalMap shows only what matters for the rules.
+## ScenicMap is the decorated one, TacticalMap shows only what matters for the rules.
 
 const DEPTH: float = 1.2
 const OBSTACLE_HEIGHT: float = 0.95
@@ -40,10 +40,11 @@ func _add_obstacle(tile: Vector2i, node: MeshInstance3D) -> void:
 	add_child(node)
 
 
-func _add_light(background: Color, sun_energy: float, ambient: Color, ambient_energy: float) -> void:
+func _add_light(background: Color, sun_energy: float, ambient: Color, ambient_energy: float,
+		sun_color: Color = Color("fff1d6")) -> void:
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-55.0), deg_to_rad(-20.0), 0.0)
-	sun.light_color = Color("fff1d6")
+	sun.light_color = sun_color
 	sun.light_energy = sun_energy
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
