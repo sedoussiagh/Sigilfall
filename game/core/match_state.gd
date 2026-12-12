@@ -53,7 +53,7 @@ func has_dead_unit() -> bool:
 func duplicate_state() -> MatchState:
 	var copy: MatchState = MatchState.new()
 	copy.match_seed = match_seed
-	copy.rng = SigilRng.new(rng.state)
+	copy.rng = rng.duplicate_rng()
 	copy.board = board.duplicate_state()
 	for unit: UnitState in units:
 		copy.units.append(unit.duplicate_state())

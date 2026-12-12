@@ -34,8 +34,11 @@ func choose(state: MatchState) -> Command:
 		_plan.clear()
 		var spawns: Array[Vector2i] = engine.legal_spawns(state, player)
 		return Command.pick_spawn(player, spawns[rng.roll(spawns.size())])
-	if _plan.is_empty():
-		_plan = _search(state)
+	# The damage drawn may have changed what is possible.
+	if _plan.is_empty() or engine.validate(state, _plan[0]) != GameEngine.OK:
+		var copy: MatchState = state.duplicate_state()
+		copy.rng.luck = SigilRng.Luck.AVERAGE
+		_plan = _search(copy)
 	return _plan.pop_front()
 
 

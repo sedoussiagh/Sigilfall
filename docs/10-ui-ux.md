@@ -1,10 +1,10 @@
 # 10 — UI / UX
 
-> **Doc version:** 0.6.1 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.7.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 ## 1. Principles
 
-- **Show, don't hide math:** hovering any target shows the exact damage, shield absorption and kill/no-kill before confirming.
+- **Show, don't hide math:** hovering any target shows the lowest and highest damage, shield absorption and kill/no-kill before confirming.
 - **Two clicks max** for any action (select ability → click target).
 - **A step can't be taken back.** The path, the steps left and the fire damage on the way are shown before the click.
 - **Nothing to dismiss:** the turn change is a short message ("Player 2, your turn!", about 1 s). The player can act at once.
@@ -67,6 +67,7 @@ Boot → Launch screen
 | Enemy threat (hold `Alt`) | Red outline of all tiles the enemy can hit next turn |
 | Shard beam | Light pillar + icon + "lands next turn" label |
 | Sigil Burn (RT ≥ 12) | HUD warning with the HP lost next turn |
+| Critical hit | Big gold "CRITICAL -51", longer on screen; also in the log |
 | Push preview | Ghost of the target at the landing tile + collision icon |
 
 ## 5. Controls (desktop)

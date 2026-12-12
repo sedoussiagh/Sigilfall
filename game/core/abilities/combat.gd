@@ -5,8 +5,9 @@ extends RefCounted
 
 ## Step 5 of the damage order, plus what a hit triggers: broken shield, elimination.
 ## `is_attack`: false for fire and comets, which never trigger what a broken shield does.
+## `critical` is only for display: the amount already counts it.
 static func deal(attacker: UnitState, target: UnitState, amount: int, source: StringName,
-		events: Array[GameEvent], is_attack: bool = true) -> void:
+		events: Array[GameEvent], is_attack: bool = true, critical: bool = false) -> void:
 	if amount <= 0 or target.hp <= 0:
 		return
 	var absorbed: int = mini(amount, target.shield)
@@ -15,7 +16,7 @@ static func deal(attacker: UnitState, target: UnitState, amount: int, source: St
 	target.shield -= absorbed
 	target.hp = maxi(0, target.hp - (amount - absorbed))
 	events.append(GameEvent.new(&"DamageDealt", {
-		"player": target.player, "amount": amount, "absorbed": absorbed, "source": source,
+		"player": target.player, "amount": amount, "absorbed": absorbed, "source": source, "critical": critical,
 		"hp": target.hp, "shield": target.shield}))
 	var broken: bool = absorbed > 0 and target.shield == 0
 	if broken:

@@ -16,6 +16,7 @@ const SIGIL: Color = Color("c9a6ff")
 const REACH: Color = Color("4c9be8")
 const RANGE: Color = Color("e8a24c")
 const DANGER: Color = Color("ee5a5a")
+const CRITICAL: Color = Color("ffd24a")
 const HEAL: Color = Color("6fd08c")
 const SHIELD: Color = Color("8fd3ff")
 ## Action points.

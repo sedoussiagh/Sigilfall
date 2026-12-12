@@ -1,6 +1,6 @@
 # Sigilfall documentation
 
-> **Docs version:** see [`VERSION`](VERSION) (currently **0.6.1**). History: [`../CHANGELOG.md`](../CHANGELOG.md).
+> **Docs version:** see [`VERSION`](VERSION) (currently **0.7.0**). History: [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ## Source of truth
 
@@ -26,7 +26,7 @@ Before 1.0 (pre-release), core changes also bump MINOR.
 ### 2. Per-document header
 Each doc starts with:
 ```
-> **Doc version:** 0.6.1 · **Status:** <Draft | Review | Approved for prototype | Final> · **Last updated:** YYYY-MM-DD
+> **Doc version:** 0.7.0 · **Status:** <Draft | Review | Approved for prototype | Final> · **Last updated:** YYYY-MM-DD
 ```
 Update the header of every doc you touch, using the new set version.
 
@@ -95,3 +95,4 @@ which docs version it implements in `CHANGELOG.md`.
 | [0015](decisions/ADR-0015-mobile-renderer.md) | Godot's Mobile renderer | Accepted |
 | [0016](decisions/ADR-0016-action-points.md) | Action points instead of one action and one Swift | Accepted |
 | [0017](decisions/ADR-0017-shards-anywhere.md) | Shards land anywhere and are taken on the way | Accepted |
+| [0018](decisions/ADR-0018-damage-ranges-and-critical-hits.md) | Damage ranges and critical hits | Accepted |

@@ -1,6 +1,6 @@
 # 07 — Technical Architecture
 
-> **Doc version:** 0.6.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.7.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 This is the doc to read before writing code. Rules referenced here are defined in
 [02](02-classes-and-combat.md) and [03](03-maps-and-shards.md); exact rulings are in
@@ -148,9 +148,9 @@ Each ability is a list of **effect primitives** executed in order. New abilities
 rarely new code.
 
 ```json
-{ "id": "shield_bash", "kind": "spell", "cost": 3, "cooldown": 1,
+{ "id": "shield_bash", "kind": "spell", "cost": 3, "cooldown": 1, "crit": 10,
   "targeting": { "type": "unit", "range": [1, 1], "los": true },
-  "effects": [ { "op": "damage", "amount": 30 }, { "op": "push", "tiles": 2, "collision_damage": 30 } ] }
+  "effects": [ { "op": "damage", "amount": [26, 34] }, { "op": "push", "tiles": 2, "collision_damage": 30 } ] }
 ```
 
 The four real class files already exist in `game/data/classes/`. They define the schema.
@@ -164,7 +164,7 @@ Conditional bonuses are parameters of the op (`collision_damage`, `bonus_on_fire
 **Targeting types:** `unit` (with `line`: same row or column only), `self`, `tile`, `line_tile`, `direction`, `enemy_within`.
 For M1: `free_tile`, `tile_pair`, `own_wall`, `own_shadow`.
 
-`cost` is in action points. Optional: `cooldown`, `start_cooldown` (at the start of a round), `per_turn` (max uses per turn).
+`cost` is in action points, `crit` in percent. The `amount` of an op that deals damage is `[lowest, highest]`. Optional: `cooldown`, `start_cooldown` (at the start of a round), `per_turn` (max uses per turn).
 `kind`: `spell` or `ultimate`, for display only: both follow the same rules.
 
 Global numbers live in `game/data/rules.json` (already written).
@@ -174,6 +174,7 @@ Global numbers live in `game/data/rules.json` (already written).
 ## 7. Determinism rules
 
 - **One RNG**, `SigilRng` (xorshift32, exact code and test values in [15](15-rules-reference.md) §11), seeded per match. Never use `randi()`/`randf()` in `core/`.
+- **Previews and searches never use the real draws:** `preview(state, cmd, luck)`, or `rng.luck` on a copy of the state (`LOW`, `AVERAGE`, `HIGH`, `CRITICAL`).
 - No floats in rules logic (ints only). No dictionary iteration order dependence for gameplay (sort keys).
 - No time, no frame count, no `OS` calls in `core/`.
 - **Replay file** = map id + data version + seed + class ids + command list. Test: replaying any recorded match produces identical events (hash compare).

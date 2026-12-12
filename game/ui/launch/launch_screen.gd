@@ -32,6 +32,7 @@ func setup(game_data: GameData) -> void:
 	_build_title()
 	_build_cards()
 	info = HeroInfo.new()
+	info.rules = data.rules
 	info.position = Vector2(size.x - HeroInfo.WIDTH - MARGIN, 88)
 	add_child(info)
 	_build_turn_buttons()

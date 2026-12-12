@@ -103,7 +103,7 @@ func test_debug_panel_loads_a_situation() -> void:
 	_pick_spawns()
 	screen.toggle_debug()
 	screen._load_scenario("res://tests/scenarios/shield_bash_into_chasm.json")
-	assert_eq(screen.controller.state.units[0].hp, 140)
+	assert_eq(screen.controller.state.units[0].hp, 138)
 	assert_eq(screen.board.shown.state_hash(), screen.controller.state.state_hash())
 	screen.end_turn()
 	assert_eq(screen.controller.state.active_player, 0)

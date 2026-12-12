@@ -391,16 +391,13 @@ func _hit_tiles(state: MatchState, ability: AbilityDef, target: Vector2i) -> Arr
 	return Targeting.cross_tiles(state, target)
 
 
-## Shows the result computed by the engine itself.
+## Shows the results computed by the engine itself, from the lowest damage to the highest.
 func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> void:
-	var damage: Array[int] = [0, 0]
-	var killed: Array[bool] = [false, false]
-	for event: GameEvent in controller.engine.preview(state, cmd):
+	var low: Array[GameEvent] = controller.engine.preview(state, cmd, SigilRng.Luck.LOW)
+	var high: Array[GameEvent] = controller.engine.preview(state, cmd, SigilRng.Luck.HIGH)
+	var critical: Array[GameEvent] = controller.engine.preview(state, cmd, SigilRng.Luck.CRITICAL)
+	for event: GameEvent in low:
 		match event.type:
-			&"DamageDealt":
-				damage[event.data["player"]] += event.data["amount"]
-			&"UnitEliminated":
-				killed[event.data["player"]] = true
 			&"UnitPushed":
 				marks.ghost = event.data["to"]
 				marks.ghost_player = event.data["player"]
@@ -409,9 +406,27 @@ func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> v
 					marks.ghost = event.data["path"].back()
 					marks.ghost_player = event.data["player"]
 	for index: int in 2:
-		if damage[index] > 0:
-			var suffix: String = " " + tr("UI_LETHAL") if killed[index] else ""
-			marks.labels[state.units[index].pos] = "-%d%s" % [damage[index], suffix]
+		var least: int = _damage_in(low, index)
+		var most: int = maxi(least, _damage_in(high, index))
+		if most > 0:
+			var suffix: String = ""
+			if _kills(low, index):
+				suffix = " " + tr("UI_LETHAL")
+			elif _kills(high, index) or _kills(critical, index):
+				suffix = " " + tr("UI_MAYBE_LETHAL")
+			marks.labels[state.units[index].pos] = "-%s%s" % [EventText.numbers(least, most), suffix]
+
+
+func _damage_in(events: Array[GameEvent], index: int) -> int:
+	var total: int = 0
+	for event: GameEvent in events:
+		if event.type == &"DamageDealt" and event.data["player"] == index:
+			total += event.data["amount"]
+	return total
+
+
+func _kills(events: Array[GameEvent], index: int) -> bool:
+	return events.any(func(event: GameEvent) -> bool: return event.type == &"UnitEliminated" and event.data["player"] == index)
 
 
 ## For a direction, any tile of the line counts as the first one.

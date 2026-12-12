@@ -6,6 +6,8 @@ const KINDS: Array[String] = ["spell", "ultimate"]
 const TARGETINGS: Array[String] = [
 	"unit", "self", "tile", "line_tile", "direction", "enemy_within", "free_tile", "tile_pair", "own_wall", "own_shadow",
 ]
+## Ops whose damage is drawn between two numbers.
+const DAMAGE_OPS: Array[String] = ["damage", "damage_line", "mark_strike", "shatter_wall"]
 const OPS: Array[String] = [
 	"damage", "damage_line", "shield", "heal", "push", "pull", "dash_to_target", "apply_status",
 	"ignite", "mark_strike", "teleport", "swap_shadow", "slide", "raise_wall", "shatter_wall", "create_smoke",
@@ -20,6 +22,8 @@ var cooldown: int
 var start_cooldown: int
 ## Uses allowed in one turn, 0 = no limit but the cooldown.
 var per_turn: int
+## Chance of a critical hit, in percent.
+var crit: int
 var targeting: Dictionary
 var effects: Array[Dictionary] = []
 
@@ -34,6 +38,7 @@ static func from_dict(source: Dictionary, label: String, errors: Array[String]) 
 	def.cooldown = source.get("cooldown", 0)
 	def.start_cooldown = source.get("start_cooldown", 0)
 	def.per_turn = source.get("per_turn", 0)
+	def.crit = source.get("crit", 0)
 	def.targeting = source["targeting"]
 	var name: String = "%s.%s" % [label, def.id]
 	if not String(def.kind) in KINDS:
@@ -43,8 +48,25 @@ static func from_dict(source: Dictionary, label: String, errors: Array[String]) 
 	for effect: Dictionary in source["effects"]:
 		if not effect.get("op", "") in OPS:
 			errors.append("%s: unknown op \"%s\"" % [name, effect.get("op", "")])
+		for key: String in ["amount", "execute_amount"]:
+			if effect.get("op", "") in DAMAGE_OPS and (key == "amount" or effect.has(key)) and not _is_range(effect.get(key)):
+				errors.append("%s: \"%s\" must be [lowest, highest]" % [name, key])
 		def.effects.append(effect)
+	if def.crit < 0 or def.crit > 100:
+		errors.append("%s: crit is a percentage" % name)
 	return def
+
+
+static func _is_range(value: Variant) -> bool:
+	return value is Array and value.size() == 2 and value[0] > 0 and value[0] <= value[1]
+
+
+## [lowest, highest] damage drawn, before any bonus. Empty if the ability draws none.
+func damage_range() -> Array:
+	for effect: Dictionary in effects:
+		if effect["op"] in DAMAGE_OPS:
+			return effect["amount"]
+	return []
 
 
 func targeting_type() -> String:

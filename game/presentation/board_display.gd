@@ -84,7 +84,7 @@ func _above(tile: Vector2) -> Vector2:
 
 
 ## Text that rises and fades above a unit. Doesn't block anything.
-func float_text(player: int, text: String, color: Color, duration: float) -> void:
+func float_text(player: int, text: String, color: Color, duration: float, font_size: int = 20) -> void:
 	if duration <= 0.0:
 		return
 	var label: Label = Label.new()
@@ -92,7 +92,7 @@ func float_text(player: int, text: String, color: Color, duration: float) -> voi
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 6)
-	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_font_size_override("font_size", font_size)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
 	label.position = _above(unit_tiles[player]) - Vector2(label.get_minimum_size().x * 0.5, FLOAT_RISE)

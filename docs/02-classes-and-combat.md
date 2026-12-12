@@ -1,6 +1,6 @@
 # 02 — Classes & Combat
 
-> **Doc version:** 0.6.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.7.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## Universal combat model
 
@@ -16,6 +16,9 @@ Every class has:
 - The **basic attack** works once per turn.
 - The **ultimate** is an ability like the others, only dearer: 6 AP, a whole turn. With 2 AP kept, it can be combined with a 2 AP spell.
   It is ready on your 3rd turn of the round, then 4 turns after each use.
+- **Damage is drawn** between two numbers, and each damaging spell has a chance of a **critical hit**: ×1.5 ([ADR-0018](decisions/ADR-0018-damage-ranges-and-critical-hits.md)).
+  15% for the basic attack, 10% for the other spells, 5% for the ultimate. Both numbers are shown before the click.
+  Bonuses, stacks, shields, heals, fire, pushes and chasms stay fixed.
 - Everything is public: the enemy sees your AP for next turn and your cooldowns.
 
 > All numbers are **placeholders for the graybox prototype**, kept until real playtests.
@@ -46,12 +49,12 @@ Every class has:
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
-| Fire Bolt (basic) | 2 | 30 dmg, range 2–5, LoS. **50 dmg if the enemy stands in fire** | once per turn |
-| Fireball | 3 | Any tile, range 2–5, LoS: 40 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
-| Comet | 3 | Any tile, range 1–6, no LoS. **Lands at the start of her next turn** on 3×3 tiles: 60 dmg to everyone, Pyra included | 3 |
+| Fire Bolt (basic) | 2 | 26–34 dmg, range 2–5, LoS. **+20 dmg if the enemy stands in fire** | once per turn |
+| Fireball | 3 | Any tile, range 2–5, LoS: 35–45 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
+| Comet | 3 | Any tile, range 1–6, no LoS. **Lands at the start of her next turn** on 3×3 tiles: 52–68 dmg (drawn when cast, shown to both) to everyone, Pyra included | 3 |
 | Ember Shield | 2 | Shield 40; if an attack breaks it, 40 dmg to an adjacent attacker | 3 |
 | Flame Dash | 2 | Dash up to 3 tiles in a line, over the enemy and chasms; **leaves fire on her tile and the tiles crossed** | 2 |
-| **Inferno (Ult)** | 6 | 70 dmg on a line of 5 tiles through everything, destroys Frozen Walls, **and the line burns** | 4, ready on turn 3 |
+| **Inferno (Ult)** | 6 | 62–78 dmg on a line of 5 tiles through everything, destroys Frozen Walls, **and the line burns** | 4, ready on turn 3 |
 
 - **Combos:** Fireball then Fire Bolt. Comet, then fire on the ways out. Dash away and leave a burning trail.
 - **Answers:** charge over the fire (dashes fly over it), break her shield with a small hit, stay off her lines, hook her back into her own fire or comet.
@@ -63,12 +66,12 @@ Every class has:
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
-| Hammer (basic) | 2 | 30 dmg, range 1 | once per turn |
-| Shield Bash | 3 | 30 dmg, range 1, **push 2**; +30 dmg if stopped by an obstacle, a wall or the edge | 1 |
-| Chain Hook | 3 | **Straight line only**, range 2–4, LoS: 20 dmg and **pulls the enemy next to him** | 3 |
+| Hammer (basic) | 2 | 26–34 dmg, range 1 | once per turn |
+| Shield Bash | 3 | 26–34 dmg, range 1, **push 2**; +30 dmg if stopped by an obstacle, a wall or the edge | 1 |
+| Chain Hook | 3 | **Straight line only**, range 2–4, LoS: 17–23 dmg and **pulls the enemy next to him** | 3 |
 | Iron Skin | 2 | Shield 40; **if an attack breaks it, his next Hammer deals +30** | 3 |
 | Bull Rush | 2 | Charge up to 4 tiles in a line; if he stops next to the enemy, they get −1 Move next turn | 2 |
-| **Earthbreaker (Ult)** | 6 | 70 dmg within 2 tiles, **push 3**, +40 dmg if stopped, then shield 40 | 4, ready on turn 3 |
+| **Earthbreaker (Ult)** | 6 | 62–78 dmg within 2 tiles, **push 3**, +40 dmg if stopped, then shield 40 | 4, ready on turn 3 |
 
 - **Combos:** Hook then Hammer. Rush to the good side, then Bash into a rock, a chasm or a fire. Keep 2 AP, then Rush + Earthbreaker.
 - **Answers:** never end a turn in line with him, or between him and an obstacle; let Iron Skin expire, or break it with fire.
@@ -80,12 +83,12 @@ Every class has:
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
-| Ice Dart (basic) | 2 | 20 dmg, range 1–4, LoS, **1 Chill**. At 3 Chill: rooted next turn, Chill back to 0 | once per turn |
+| Ice Dart (basic) | 2 | 17–23 dmg, range 1–4, LoS, **1 Chill**. At 3 Chill: rooted next turn, Chill back to 0 | once per turn |
 | Frozen Wall | 3 | 2-tile wall within range 4 (30 HP per tile); blocks movement and LoS for 3 turns | 3 |
-| Shatter | 3 | Destroys one of his wall tiles within 5: 50 dmg and 1 Chill to the enemy next to it | 2 |
+| Shatter | 3 | Destroys one of his wall tiles within 5: 44–56 dmg and 1 Chill to the enemy next to it | 2 |
 | Frost Ward | 2 | Shield 40; if an attack breaks it, 2 Chill to the attacker | 3 |
 | Glide | 2 | Slides in a line until something stops him | 2 |
-| **Blizzard (Ult)** | 6 | 50 dmg to the enemy within 3 tiles, and root next turn | 4, ready on turn 3 |
+| **Blizzard (Ult)** | 6 | 44–56 dmg to the enemy within 3 tiles, and root next turn | 4, ready on turn 3 |
 
 ---
 
@@ -94,12 +97,12 @@ Every class has:
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
-| Dagger (basic) | 2 | 30 dmg, range 1 | once per turn |
-| Backstab | 3 | 40 dmg, range 1; **+30 if the enemy is also next to Shade's shadow** | 1 |
+| Dagger (basic) | 2 | 26–34 dmg, range 1 | once per turn |
+| Backstab | 3 | 35–45 dmg, range 1; **+30 if the enemy is also next to Shade's shadow** | 1 |
 | Swap | 1 | Changes place with the shadow | 1 |
 | Smoke Bomb | 2 | 3×3 smoke for 2 turns; blocks LoS; Shade takes −20 dmg inside | 4 |
 | Shadow Step | 2 | Teleport to any free tile within 3 (no LoS needed); **leaves a shadow** for 2 turns | 2 |
-| **Assassinate (Ult)** | 6 | Range 1: 70 dmg, or **120 dmg** if the target is at 40% HP or less | 4, ready on turn 3 |
+| **Assassinate (Ult)** | 6 | Range 1: 62–78 dmg, or **106–134 dmg** if the target is at 40% HP or less | 4, ready on turn 3 |
 
 ---
 
@@ -118,9 +121,9 @@ Every class has:
 
 | Pair | Rounds won | Turns per round (median) | Biggest turn |
 |------|------------|--------------------------|--------------|
-| Pyra vs Kael | 61 – 39 | 6 | 170 dmg |
+| Pyra vs Kael | 63 – 37 | 5 | 185 dmg |
 
-Every ability of both classes is used. **To watch:** Pyra is ahead since shards land anywhere. Whoever plays first wins 51% of these rounds (65% with shards at the center). Shade and Warden can't be simulated before M1.
+Every ability of both classes is used. **To watch:** Pyra is ahead since shards land anywhere. Whoever plays first wins 56% of these rounds (65% with shards at the center). Shade and Warden can't be simulated before M1.
 
 ## Balance principles
 - **4–7 turns of fighting per round**, 1 or 2 ultimates per hero per round, no kill from full HP in one turn.

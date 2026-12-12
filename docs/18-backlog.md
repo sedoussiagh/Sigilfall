@@ -1,6 +1,6 @@
 # 18 — Backlog
 
-> **Doc version:** 0.6.1 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.7.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 Every open task. Each `##` is a milestone card and each `###` a task card on the
 [project board](https://github.com/users/sedoussiagh/projects/5). Finished tasks are in [16](16-m0-tasks.md) and [17](17-m2-tasks.md).
@@ -58,7 +58,7 @@ First part of Warden, the control class. Chill is their signature: three marks a
 
 **Steps**
 - [ ] Status `chill` on units: saved, copied, part of the state hash
-- [ ] Ice Dart (basic): 20 damage and 1 Chill
+- [ ] Ice Dart (basic): 17–23 damage and 1 Chill
 - [ ] Frost Ward: shield 4; if an attack breaks it, 2 Chill to the attacker
 - [ ] Event and log line when Chill is gained and when it turns into a root
 - [ ] Chill marks in the player panel and next to the unit
@@ -83,7 +83,7 @@ Warden changes the map: a wall protects, blocks a path or a shot, then explodes 
 **Steps**
 - [ ] Targeting `tile_pair`: choose a first tile, then its neighbor, with mouse and keyboard
 - [ ] Op `raise_wall`: 2 tiles, 30 HP each, 3 turns
-- [ ] Targeting `own_wall` and op `shatter_wall`: 50 damage and 1 Chill
+- [ ] Targeting `own_wall` and op `shatter_wall`: 44–56 damage and 1 Chill
 - [ ] Walls can be targeted and destroyed by the enemy, with their HP shown
 - [ ] Walls drawn in the three views, with the turns left
 - [ ] Rulings in doc 15 §8–9
@@ -107,7 +107,7 @@ Last two spells, then Warden can be chosen in the menu.
 
 **Steps**
 - [ ] Op `slide` for Glide
-- [ ] Blizzard (ultimate): 50 damage within 3 tiles and root
+- [ ] Blizzard (ultimate): 44–56 damage within 3 tiles and root
 - [ ] Warden in the menu, with names and descriptions of the 6 abilities in English and French
 - [ ] Simple placeholder look in the 3D view and the two graybox views
 - [ ] Full match by random bots and by `GreedyBot`, without errors
@@ -189,7 +189,7 @@ The damage spells, then Shade can be chosen in the menu.
 
 **Steps**
 - [ ] Dagger (basic), and Backstab with +3 near the shadow
-- [ ] Assassinate (ultimate): 70 damage, 120 if the enemy is at 40% HP or less
+- [ ] Assassinate (ultimate): 62–78 damage, 106–134 if the enemy is at 40% HP or less
 - [ ] The preview shows the bonus before the click
 - [ ] Shade in the menu, texts in English and French, simple placeholder look in all views
 - [ ] Full matches by bots, replay and fuzz tests
@@ -367,6 +367,23 @@ Shards always fell in the same places, mostly the center, and taking one meant e
 **Accept**
 - Over 200 draws, shards land in every part of the map
 - Walking across a shard takes it and the hero can go on walking
+
+### M1-18 Damage ranges and critical hits
+P0 · M · After: M1-16
+
+As in Dofus: a spell deals between two numbers, and sometimes a critical hit.
+
+**Steps**
+- [x] `[lowest, highest]` damage and critical chance per spell, in `game/data/`
+- [x] Draws from the match RNG: replays and the two windows still agree
+- [x] The preview shows both numbers, "KO!" or "KO?", and never reveals the draw; nor does the bot read it
+- [x] Critical hits in gold on the board, and in the log
+- [x] ADR-0018, docs 02 and 15 §5, §11
+
+**Read:** doc 15 §5 and §11, ADR-0018
+
+**Accept**
+- Over many casts, every number of the range comes out and critical hits match their percentage
 
 ---
 

@@ -1,23 +1,23 @@
 {
   "id": "pyra", "name": "Pyra", "hp": 300, "move": 4,
   "abilities": [
-    { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "per_turn": 1,
+    { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
       "targeting": { "type": "unit", "range": [2, 5], "los": true },
-      "effects": [ { "op": "damage", "amount": 30, "bonus_on_fire": 20 } ] },
-    { "id": "fireball", "kind": "spell", "cost": 3, "cooldown": 2,
+      "effects": [ { "op": "damage", "amount": [26, 34], "bonus_on_fire": 20 } ] },
+    { "id": "fireball", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10,
       "targeting": { "type": "tile", "range": [2, 5], "los": true },
-      "effects": [ { "op": "damage", "amount": 40 }, { "op": "ignite", "shape": "cross" } ] },
-    { "id": "comet", "kind": "spell", "cost": 3, "cooldown": 3,
+      "effects": [ { "op": "damage", "amount": [35, 45] }, { "op": "ignite", "shape": "cross" } ] },
+    { "id": "comet", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
       "targeting": { "type": "tile", "range": [1, 6] },
-      "effects": [ { "op": "mark_strike", "amount": 60, "radius": 1 } ] },
+      "effects": [ { "op": "mark_strike", "amount": [52, 68], "radius": 1 } ] },
     { "id": "ember_shield", "kind": "spell", "cost": 2, "cooldown": 3,
       "targeting": { "type": "self" },
       "effects": [ { "op": "shield", "amount": 40, "on_break_damage_adjacent": 40 } ] },
     { "id": "flame_dash", "kind": "spell", "cost": 2, "cooldown": 2,
       "targeting": { "type": "line_tile", "range": [1, 3], "crosses": ["unit", "chasm"] },
       "effects": [ { "op": "dash_to_target", "fire_trail": true } ] },
-    { "id": "inferno", "kind": "ultimate", "cost": 6, "cooldown": 4, "start_cooldown": 3,
+    { "id": "inferno", "kind": "ultimate", "cost": 6, "cooldown": 4, "crit": 5, "start_cooldown": 3,
       "targeting": { "type": "direction", "length": 5 },
-      "effects": [ { "op": "damage_line", "amount": 70, "destroy_walls": true }, { "op": "ignite", "shape": "line" } ] }
+      "effects": [ { "op": "damage_line", "amount": [62, 78], "destroy_walls": true }, { "op": "ignite", "shape": "line" } ] }
   ]
 }

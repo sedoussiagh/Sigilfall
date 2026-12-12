@@ -1,6 +1,6 @@
 # 03 — Maps & Sigil Shards
 
-> **Doc version:** 0.6.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.7.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## 1. Grid basics
 
@@ -89,7 +89,7 @@ It ignores shields and can eliminate. It guarantees that every round ends ([ADR-
 
 ### Damage formula (for reference, owned by 02)
 ```
-damage = base_damage + sigil_stacks × 10 + (power_bonus if consumed) + other_bonuses
+damage = drawn_damage × (1.5 if critical) + sigil_stacks × 10 + (power_bonus if consumed) + other_bonuses
 damage_to_hp = max(0, damage - shield)   # shield absorbs first
 ```
 

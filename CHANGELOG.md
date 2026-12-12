@@ -28,6 +28,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - [17 — M2 tasks](docs/17-m2-tasks.md) and [ADR-0014](docs/decisions/ADR-0014-start-m2-early.md): M2 starts before the M0 playtest.
 
 ### Changed
+- **Damage ranges and critical hits**: a spell deals between two numbers (26 to 34 for example), with a 5 to 15% chance of ×1.5 damage ([ADR-0018](docs/decisions/ADR-0018-damage-ranges-and-critical-hits.md)).
 - Heroes start each round on a default tile; the player can pick another one, then confirms with "Ready".
 - **Bigger numbers**: everything about health is multiplied by 10 (HP, damage, shields, heals, Sigil stacks, Sigil Burn).
 - **Shards** land on any tile away from both heroes, and are taken by walking over them ([ADR-0017](docs/decisions/ADR-0017-shards-anywhere.md)).

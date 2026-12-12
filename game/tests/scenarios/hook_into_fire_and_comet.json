@@ -59,8 +59,8 @@
 		"ap": 6,
 		"board": {
 			"beam": [
-				14,
-				7,
+				12,
+				8,
 				"power"
 			],
 			"fire": [
@@ -116,7 +116,7 @@
 		"match_seed": 2,
 		"move_left": 4,
 		"phase": 1,
-		"rng": 134253570,
+		"rng": 1384496955,
 		"round_index": 1,
 		"round_turn": 2,
 		"score": [
@@ -136,7 +136,7 @@
 				},
 				"energy": 0,
 				"haste": 0,
-				"hp": 150,
+				"hp": 154,
 				"max_hp": 300,
 				"move": 4,
 				"next_basic_bonus": 0,
@@ -175,7 +175,7 @@
 				},
 				"energy": 0,
 				"haste": 0,
-				"hp": 180,
+				"hp": 175,
 				"max_hp": 300,
 				"move": 3,
 				"next_basic_bonus": 0,
@@ -206,7 +206,7 @@
 		"winner": -1
 	},
 	"format": 1,
-	"rules_version": "0.6.1",
+	"rules_version": "0.7.0",
 	"start": {
 		"active_player": 0,
 		"ap": 8,

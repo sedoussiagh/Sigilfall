@@ -36,6 +36,8 @@ static func open_map() -> MapDef:
 static func duel(classes: Array[StringName], a: Vector2i, b: Vector2i, map: MapDef = null) -> MatchState:
 	var state: MatchState = MatchState.new()
 	state.rng = SigilRng.new(1)
+	# Damage in the middle of its range and no critical hit, so the tests can check exact values.
+	state.rng.luck = SigilRng.Luck.AVERAGE
 	state.board = BoardState.create(map if map != null else open_map())
 	state.units = [
 		UnitState.create(0, data().classes[classes[0]]), UnitState.create(1, data().classes[classes[1]])]

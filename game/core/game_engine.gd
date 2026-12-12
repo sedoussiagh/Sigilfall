@@ -114,9 +114,11 @@ func apply(state: MatchState, cmd: Command) -> Array[GameEvent]:
 	return events
 
 
-## What `cmd` would do, without doing it.
-func preview(state: MatchState, cmd: Command) -> Array[GameEvent]:
-	return apply(state.duplicate_state(), cmd)
+## What `cmd` would do with this luck, without doing it. Never shows the real draws.
+func preview(state: MatchState, cmd: Command, luck: SigilRng.Luck = SigilRng.Luck.AVERAGE) -> Array[GameEvent]:
+	var copy: MatchState = state.duplicate_state()
+	copy.rng.luck = luck
+	return apply(copy, cmd)
 
 
 func _validate_path(state: MatchState, cmd: Command) -> String:

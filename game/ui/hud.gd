@@ -205,7 +205,7 @@ func _show_detail(ability_id: StringName) -> void:
 	if ability_id == &"":
 		detail.text = tr("UI_SPAWN_HELP")
 	else:
-		detail.text = tr("DETAIL_%s_%s" % [_buttons_for, ability_id])
+		detail.text = EventText.ability_detail(_buttons_for, engine.data.classes[_buttons_for].ability(ability_id), engine.rules)
 
 
 ## Short text built from the data, so it never disagrees with the rules.
@@ -213,12 +213,12 @@ func _summary(ability: AbilityDef) -> String:
 	var parts: Array[String] = []
 	for effect: Dictionary in ability.effects:
 		match effect["op"]:
-			"damage", "damage_line": parts.append(tr("EFFECT_damage") % effect["amount"])
+			"damage", "damage_line": parts.append(tr("EFFECT_damage") % EventText.numbers(effect["amount"][0], effect["amount"][1]))
 			"shield": parts.append(tr("EFFECT_shield") % effect["amount"])
 			"push": parts.append(tr("EFFECT_push") % effect["tiles"])
 			"pull": parts.append(tr("EFFECT_pull"))
 			"ignite": parts.append(tr("EFFECT_fire"))
-			"mark_strike": parts.append(tr("EFFECT_strike") % effect["amount"])
+			"mark_strike": parts.append(tr("EFFECT_strike") % EventText.numbers(effect["amount"][0], effect["amount"][1]))
 			"dash_to_target": parts.append(tr("EFFECT_dash") % ability.max_range())
 	match ability.targeting_type():
 		"unit", "tile", "enemy_within":

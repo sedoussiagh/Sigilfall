@@ -1,6 +1,6 @@
 # 08 — AI Design
 
-> **Doc version:** 0.5.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.7.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## 1. Goals
 
@@ -90,3 +90,5 @@ Apprentice never uses its ultimate on turns where it would overkill by more than
 - Bot takes a guaranteed kill when available.
 - Bot ends its turn on a reachable shard when nothing better is available.
 - Turn computation < 300 ms (Duelist) on the reference machine.
+
+**Luck:** the bot searches on a copy of the state with `rng.luck = AVERAGE`. It must never read the real draws, and it searches again when a draw makes its plan illegal.

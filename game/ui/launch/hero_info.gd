@@ -7,6 +7,7 @@ const PIPS: int = 5
 ## Strengths out of 5: power, defense, mobility, difficulty. For the player, not used by the rules.
 const PROFILE: Dictionary[StringName, Array] = {&"pyra": [5, 2, 4, 4], &"kael": [4, 5, 2, 2]}
 
+var rules: RulesDef
 var _box: VBoxContainer
 var _detail: Label
 
@@ -57,7 +58,7 @@ func _spell(def: ClassDef, ability: AbilityDef, accent: Color) -> Button:
 
 func _show_detail(def: ClassDef, ability: AbilityDef) -> void:
 	_detail.text = "%s — %s\n%s" % [
-		EventText.ability_name(def.id, ability.id), tr("UI_COST") % ability.cost, tr("DETAIL_%s_%s" % [def.id, ability.id])]
+		EventText.ability_name(def.id, ability.id), tr("UI_COST") % ability.cost, EventText.ability_detail(def.id, ability, rules)]
 
 
 func _strength(title: String, value: int, accent: Color) -> HBoxContainer:

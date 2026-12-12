@@ -17,6 +17,8 @@ var enemy: UnitState
 var ability: AbilityDef
 var target: Vector2i
 var events: Array[GameEvent]
+## Drawn once per cast, for all its damage.
+var critical: bool = false
 
 
 func _init(match_state: MatchState, shard_system: ShardSystem, unit: UnitState, def: AbilityDef, at: Vector2i,
@@ -41,6 +43,8 @@ static func supports(def: ClassDef) -> bool:
 
 
 func run() -> void:
+	if ability.crit > 0:
+		critical = state.rng.chance(ability.crit)
 	for effect: Dictionary in ability.effects:
 		if caster.hp <= 0:
 			return
@@ -52,9 +56,10 @@ func run() -> void:
 func _op_damage(effect: Dictionary) -> void:
 	if ability.targeting_type() == "tile" and enemy.pos != target:
 		return
-	var amount: int = effect["amount"]
+	var drawn: Array = effect["amount"]
 	if effect.has("execute_amount") and enemy.hp * 100 <= enemy.max_hp * int(effect["execute_below_pct"]):
-		amount = effect["execute_amount"]
+		drawn = effect["execute_amount"]
+	var amount: int = _draw(drawn)
 	if state.board.fire.has(enemy.pos):
 		amount += effect.get("bonus_on_fire", 0)
 	if ability.id == &"basic":
@@ -70,7 +75,7 @@ func _op_damage_line(effect: Dictionary) -> void:
 			if state.board.walls.erase(tile):
 				events.append(GameEvent.new(&"WallMelted", {"tile": tile}))
 	if enemy.pos in tiles:
-		_hit(effect["amount"])
+		_hit(_draw(effect["amount"]))
 
 
 func _op_shield(effect: Dictionary) -> void:
@@ -98,12 +103,13 @@ func _op_ignite(effect: Dictionary) -> void:
 	Combat.ignite(state, rules, caster.player, tiles, events)
 
 
-## The comet lands at the start of the caster's next turn: GameEngine does it.
+## The comet lands at the start of the caster's next turn: GameEngine does it. Its damage is drawn now, for everyone to see.
 func _op_mark_strike(effect: Dictionary) -> void:
+	var amount: int = _draw(effect["amount"])
 	state.board.strikes.append({
-		"pos": target, "owner": caster.player, "amount": effect["amount"], "radius": effect["radius"]})
+		"pos": target, "owner": caster.player, "amount": amount, "radius": effect["radius"]})
 	events.append(GameEvent.new(&"StrikeMarked", {
-		"player": caster.player, "tile": target, "amount": effect["amount"], "radius": effect["radius"]}))
+		"player": caster.player, "tile": target, "amount": amount, "radius": effect["radius"], "critical": critical}))
 
 
 func _op_dash_to_target(effect: Dictionary) -> void:
@@ -125,8 +131,14 @@ func _line() -> Array[Vector2i]:
 	return Targeting.line_tiles(state, caster.pos, target - caster.pos, ability.targeting["length"])
 
 
+## A number between the two, higher for a critical hit. Fixed bonuses come after.
+func _draw(limits: Array) -> int:
+	var amount: int = state.rng.between(limits[0], limits[1])
+	return amount * rules.critical_damage_pct / 100 if critical else amount
+
+
 ## Steps 3 and 4 of the damage order, then the hit.
 func _hit(base: int) -> void:
 	var amount: int = base + caster.sigil_stacks * rules.sigil_stack_damage + caster.power
 	caster.power = 0
-	Combat.deal(caster, enemy, amount, ability.id, events)
+	Combat.deal(caster, enemy, amount, ability.id, events, true, critical)

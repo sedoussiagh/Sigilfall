@@ -12,6 +12,9 @@ const CAST: float = HeroModel.IMPACT
 const DEATH: float = 0.8
 const HIT: float = 0.35
 const FLOAT: float = 0.9
+## A critical hit stays longer on screen, in bigger letters.
+const CRITICAL_TIME: float = 1.6
+const CRITICAL_SIZE: int = 30
 const BANNER: float = 1.4
 const FALL: float = 0.3
 
@@ -66,8 +69,13 @@ func _show(event: GameEvent) -> void:
 			unit.hp = data["hp"]
 			unit.shield = data.get("shield", unit.shield)
 			board.show_hit(unit.player, HIT * time_scale)
-			board.float_text(unit.player, "-%d" % data["amount"], Palette.DANGER, FLOAT * time_scale)
-			await _wait(HIT)
+			if data.get("critical", false):
+				var text: String = tr("UI_CRITICAL") % data["amount"]
+				board.float_text(unit.player, text, Palette.CRITICAL, FLOAT * CRITICAL_TIME * time_scale, CRITICAL_SIZE)
+				await _wait(HIT * CRITICAL_TIME)
+			else:
+				board.float_text(unit.player, "-%d" % data["amount"], Palette.DANGER, FLOAT * time_scale)
+				await _wait(HIT)
 		&"Healed":
 			unit.hp = data["hp"]
 			board.float_text(unit.player, "+%d" % data["amount"], Palette.HEAL, FLOAT * time_scale)

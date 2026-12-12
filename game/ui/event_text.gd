@@ -19,6 +19,20 @@ static func ability_name(class_id: StringName, ability_id: StringName) -> String
 	return translate("ABILITY_%s_%s" % [class_id, ability_id])
 
 
+## "26 to 34", or one number if they are the same.
+static func numbers(low: int, high: int) -> String:
+	return str(low) if low == high else translate("UI_FROM_TO") % [low, high]
+
+
+## What the ability does, and its critical hits.
+static func ability_detail(class_id: StringName, ability: AbilityDef, rules: RulesDef) -> String:
+	var text: String = translate("DETAIL_%s_%s" % [class_id, ability.id])
+	if ability.crit == 0:
+		return text
+	var limits: Array = ability.damage_range().map(func(amount: int) -> int: return amount * rules.critical_damage_pct / 100)
+	return text + " " + translate("DETAIL_CRIT") % [ability.crit, numbers(limits[0], limits[1])]
+
+
 static func status(id: String, amount: int) -> String:
 	return translate("STATUS_%s" % id) % amount
 
@@ -34,6 +48,8 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			return "%s : %s" % [who, ability_name(state.units[data["player"]].class_id, data["ability"])]
 		&"DamageDealt":
 			var text: String = translate("LOG_DAMAGE") % [who, data["amount"]]
+			if data["critical"]:
+				text += translate("LOG_CRITICAL")
 			if data["source"] in [&"fire", &"strike"]:
 				text += translate("LOG_FIRE" if data["source"] == &"fire" else "LOG_COMET")
 			return text + (translate("LOG_ABSORBED") % data["absorbed"] if data["absorbed"] > 0 else "")
@@ -46,7 +62,7 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 		&"StatusApplied":
 			return "%s : %s" % [who, status(data["status"], data["amount"])]
 		&"StrikeMarked":
-			return translate("LOG_STRIKE") % who
+			return translate("LOG_STRIKE") % who + (translate("LOG_CRITICAL") if data["critical"] else "")
 		&"ShardBeam":
 			return translate("LOG_BEAM") % translate("SHARD_%s" % data["type"])
 		&"ShardSpawned":

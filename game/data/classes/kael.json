@@ -1,23 +1,23 @@
 {
   "id": "kael", "name": "Kael", "hp": 300, "move": 3,
   "abilities": [
-    { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "per_turn": 1,
+    { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
-      "effects": [ { "op": "damage", "amount": 30 } ] },
-    { "id": "shield_bash", "kind": "spell", "cost": 3, "cooldown": 1,
+      "effects": [ { "op": "damage", "amount": [26, 34] } ] },
+    { "id": "shield_bash", "kind": "spell", "cost": 3, "cooldown": 1, "crit": 10,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
-      "effects": [ { "op": "damage", "amount": 30 }, { "op": "push", "tiles": 2, "collision_damage": 30 } ] },
-    { "id": "chain_hook", "kind": "spell", "cost": 3, "cooldown": 3,
+      "effects": [ { "op": "damage", "amount": [26, 34] }, { "op": "push", "tiles": 2, "collision_damage": 30 } ] },
+    { "id": "chain_hook", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
       "targeting": { "type": "unit", "range": [2, 4], "los": true, "line": true },
-      "effects": [ { "op": "damage", "amount": 20 }, { "op": "pull" } ] },
+      "effects": [ { "op": "damage", "amount": [17, 23] }, { "op": "pull" } ] },
     { "id": "iron_skin", "kind": "spell", "cost": 2, "cooldown": 3,
       "targeting": { "type": "self" },
       "effects": [ { "op": "shield", "amount": 40, "on_break_basic_bonus": 30 } ] },
     { "id": "bull_rush", "kind": "spell", "cost": 2, "cooldown": 2,
       "targeting": { "type": "line_tile", "range": [1, 4], "crosses": [] },
       "effects": [ { "op": "dash_to_target", "slow_if_adjacent": 1 } ] },
-    { "id": "earthbreaker", "kind": "ultimate", "cost": 6, "cooldown": 4, "start_cooldown": 3,
+    { "id": "earthbreaker", "kind": "ultimate", "cost": 6, "cooldown": 4, "crit": 5, "start_cooldown": 3,
       "targeting": { "type": "enemy_within", "range": [1, 2] },
-      "effects": [ { "op": "damage", "amount": 70 }, { "op": "push", "tiles": 3, "collision_damage": 40 }, { "op": "shield", "amount": 40 } ] }
+      "effects": [ { "op": "damage", "amount": [62, 78] }, { "op": "push", "tiles": 3, "collision_damage": 40 }, { "op": "shield", "amount": 40 } ] }
   ]
 }

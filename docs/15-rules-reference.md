@@ -1,6 +1,6 @@
 # 15 — Rules Reference
 
-> **Doc version:** 0.6.1 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.7.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 Exact rulings for `core/`. Read only the section your task names. Numbers live in `game/data/`;
 this doc defines **behavior**. If a case is missing here, add a ruling before coding it.
@@ -78,12 +78,17 @@ It is symmetric: `los(a, b) == los(b, a)` for every pair. Test values are in §1
 
 For each `damage` / `damage_line` op of an ability:
 
-1. `amount` (or `execute_amount` if target HP × 100 ≤ max HP × `execute_below_pct`, shield not counted, checked before damage)
+1. A number drawn between the two of `amount`, both included (of `execute_amount` if target HP × 100 ≤ max HP × `execute_below_pct`, shield not counted, checked before damage).
+   Critical hit: × `critical_damage_pct` / 100, rounded down
 2. + conditional bonus of the op, + `next_basic_bonus` if it is a basic attack (consumed)
 3. + attacker's Sigil stacks × 10, + Power (consumed)
 4. − `owner_damage_reduction` if the target is the Shade who owns the smoke it stands in (min 0)
 5. Shield absorbs first, the rest goes to HP.
 
+- **Critical hit:** drawn once per cast, at the start, for any ability with a `crit` chance, even if it ends up hitting nothing. It counts for all
+  the damage the ability draws, not for bonuses, stacks, Power, collision or chasm.
+- **Not drawn, never critical:** fire, collision, chasm, Ember Shield reflect, shields, heals, Sigil Burn.
+- **Previews** show the lowest and highest damage without a critical hit, "KO!" if the lowest kills and "KO?" if the highest or a critical hit would. They never use the real draw. Bots count the middle of the range.
 - **No stacks and no Power** on: fire, comets, collision, chasm, Ember Shield reflect. Steps 4–5 still apply.
 - With several damaging abilities in a turn, stacks count on each; Power only on the first.
 - Conditional bonuses are checked when the op runs: Fire Bolt looks at the fire under the enemy at that moment.
@@ -130,8 +135,8 @@ For each `damage` / `damage_line` op of an ability:
   and the tiles crossed, the enemy's included, not the landing tile.
 - **Bull Rush** crosses nothing. If it ends at distance 1 of the enemy, the enemy gets slow 1.
 - **Fireball** lights its target and the 4 neighbors, after the damage.
-- **Comet:** marks 3×3 tiles (clipped to the map) around the target. It lands at step 3 of its owner's next turn and deals 60 to every unit
-  in them: the enemy first, then the owner if the enemy is still alive. It ignores LoS and grass, lights nothing, and
+- **Comet:** marks 3×3 tiles (clipped to the map) around the target. It lands at step 3 of its owner's next turn and deals its damage to every unit
+  in them, the same number for both, drawn when it is cast and shown on the board: the enemy first, then the owner if the enemy is still alive. It ignores LoS and grass, lights nothing, and
   doesn't affect Frozen Walls. Several comets land in the order they were cast.
 - **Inferno** hits the enemy if in the 5 tiles, destroys every Frozen Wall in them, then lights them.
 - **Warden and Shade:** rulings to write with their code (M1).
@@ -181,7 +186,8 @@ func roll(n: int) -> int:   # 0 .. n-1
 
 Weighted draw: `r = roll(sum of weights)`, then walk the list in file order.
 
-**Order of rolls in a match:** first player (`roll(2)`), then per beam: tile, then type (except the first beam of a round).
+**Order of rolls in a match:** first player (`roll(2)`), then per beam: tile, then type (except the first beam of a round); per cast of an ability with a `crit` chance: critical (`roll(100) < crit`),
+then each damage op that hits: `lowest + roll(highest − lowest + 1)`. The comet draws when it is cast.
 
 **State hash:** FNV-1a 32-bit over the UTF-8 bytes of `JSON.stringify(state.to_dict(), "", true)` (sorted keys, ints only).
 

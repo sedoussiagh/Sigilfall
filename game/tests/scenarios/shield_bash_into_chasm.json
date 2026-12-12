@@ -27,7 +27,7 @@
 		"match_seed": 1,
 		"move_left": 3,
 		"phase": 1,
-		"rng": 270369,
+		"rng": 2647435461,
 		"round_index": 1,
 		"round_turn": 1,
 		"score": [
@@ -47,7 +47,7 @@
 				},
 				"energy": 0,
 				"haste": 0,
-				"hp": 140,
+				"hp": 138,
 				"max_hp": 300,
 				"move": 4,
 				"next_basic_bonus": 0,
@@ -117,7 +117,7 @@
 		"winner": -1
 	},
 	"format": 1,
-	"rules_version": "0.6.1",
+	"rules_version": "0.7.0",
 	"start": {
 		"active_player": 1,
 		"ap": 6,
