@@ -119,6 +119,13 @@ func rebuild_map() -> void:
 	refresh()
 
 
+func fit(area: Rect2) -> void:
+	free_area = area
+	if _map != null:
+		camera.setup(_map.map.size, size, free_area)
+		refresh()
+
+
 func turn_camera(steps: int, animated: bool = true) -> void:
 	camera.turn(steps, animated)
 	refresh()

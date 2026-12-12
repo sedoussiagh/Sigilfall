@@ -24,7 +24,9 @@ static func create(id: StringName, silhouette: bool = false) -> HeroFigure:
 	body.rotation.y = 0.0
 	figure._clips = CharacterAssembler.animations_of(body)
 	figure._parts = CharacterAssembler.meshes_of(body)
-	figure._clips.animation_finished.connect(func(_clip: StringName) -> void: figure._clips.play(&"idle_ready", BLEND))
+	figure._clips.animation_finished.connect(func(clip: StringName) -> void:
+		if clip != &"death":
+			figure._clips.play(&"idle_ready", BLEND))
 	figure._clips.play(&"idle_ready")
 	if silhouette:
 		var shadow: StandardMaterial3D = Toon.flat(Color("070c11"))
@@ -39,6 +41,16 @@ func show_off() -> void:
 		return
 	_clips.play(poses[_next % poses.size()], BLEND)
 	_next += 1
+
+
+func play(clip: StringName) -> void:
+	_clips.play(clip, BLEND)
+
+
+## Stands up again after a fall.
+func revive() -> void:
+	if _clips.assigned_animation == &"death":
+		_clips.play(&"idle_ready")
 
 
 func fade_in(duration: float) -> void:

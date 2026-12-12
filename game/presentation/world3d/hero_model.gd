@@ -104,10 +104,13 @@ func set_fade(value: float) -> void:
 		part.set_instance_shader_parameter("fade", value)
 
 
+static func clip_for(hero: StringName, ability_id: StringName, on_self: bool) -> StringName:
+	return ABILITIES.get(ability_id, SELF_CLIP if on_self else ATTACKS.get(hero, &"cast_ranged"))
+
+
 ## `duration` is the time before the effect.
 func cast(ability_id: StringName, on_self: bool, duration: float) -> void:
-	var clip: StringName = ABILITIES.get(ability_id, SELF_CLIP if on_self else ATTACKS.get(class_id, &"cast_ranged"))
-	clips.play(clip, BLEND, IMPACT / duration)
+	clips.play(clip_for(class_id, ability_id, on_self), BLEND, IMPACT / duration)
 
 
 func hit(duration: float) -> void:

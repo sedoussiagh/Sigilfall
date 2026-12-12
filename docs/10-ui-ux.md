@@ -35,23 +35,32 @@ Boot → Launch screen
 ## 3. Match HUD
 
 ```
-┌───────────────────────────────────────────────────────────────┐
-│ [P1 portrait] HP ██████░░ 140/180  🛡30  ◆◆◇ stacks   R1  ●○ │ ○○  [P2 …]│
-│                    Turn: P1  ⏱ 0:24 (+0:60)                    │
-│                                                               │
-│                         (board)                               │
-│                                                               │
-│            (what the ability under the mouse does)            │
-│ [●●●●○○ AP, 3 steps]  [Q basic] [W] [E] [S] [Space mobility] [R ult] [End turn] │
-└───────────────────────────────────────────────────────────────┘
+┌──────┬──────────────────────────────────────────────┐
+│avatar│      Round 1 | Score 0 - 0 | Turn 3 | Ada     │
+│█████░│      0:24 (+0:60)      next shard on turn 5   │
+│216 🛡40├─────────────────────────────────────────────┤
+│ 6 AP │ [Slowed 1]                                   │
+│ 4 MP │ [Sigil +10]                                  │
+│ [Q]  │                                              │
+│ [W]  │                  (board)      ┌ Bob · Shade ┐ │
+│ [E]  │                            (B)│ 117 / 260   │ │
+│ [S]  │                               │ 🛡40 6AP 5MP│ │
+│[Spc] │                               └─────────────┘ │
+│ [R]  │                                              │
+│ End  │                                              │
+│ » ⇄ ☰│                                              │
+└──────┴──────────────────────────────────────────────┘
 ```
 
-- Top: both players' HP bars, shield value, Sigil stacks, round score (eliminations), timer + reserve.
-- Bottom: action points as dots (those the aimed ability would spend are ringed), steps left, six abilities with cost and cooldown, End turn.
-- Each player panel shows the AP of the next turn: a kept point is a threat the enemy must see.
-- Event log (toggle, `L`): text history of the last 20 events.
-- Hover a unit: tooltip with statuses (slow, root, power), cooldowns of the enemy (public info).
-
+- **One column for my hero**: animated portrait, HP, shield, AP, MP, 6 spells, end turn. Thin by default; `C` or `»` makes it wide
+  (name, HP out of the maximum, names of the spells). `X` or `⇄` puts it on the other side. Both choices are kept, also in the settings.
+- **Colors:** HP blood red, AP yellow, MP green, shield blue. The same on the board. Each number has its unit written next to it.
+- **Spells:** one icon each, with key, cost, and turns to wait over a grey icon. Under the mouse: name, cost, range, effect, and the AP it costs blink.
+  The aimed spell turns gold with a dark icon and a shadow.
+- **Portrait:** plays the spells, hits and falls of the hero; flashes red at 30% HP or less.
+- **Enemy:** HP bar over the hero at all times. The mouse over the enemy shows HP, shield, AP and MP (those of their next turn if it isn't their turn).
+- **Log** (`L`) and **controls** (`H`): hidden at first, on the side away from the column.
+- Same order and position of the spells for every class: muscle memory transfers.
 - Before the first turn, the heroes are already on the board. A click on a highlighted tile moves yours, as often as you like; "Ready" (the End turn button) confirms.
 
 ## 4. Board feedback
@@ -87,6 +96,8 @@ Boot → Launch screen
 | Rotate camera | — | `A` / `D` (90°) |
 | Zoom | Wheel | `+` / `-` |
 | Threat view | — | hold `Alt` |
+| Column wide or thin, other side | `»` `⇄` in the column | `C`, `X` |
+| Log, controls | Buttons in the column | `L`, `H` |
 | Animation speed, 3D quality | Settings | — |
 | Turn the hero (launch screen) | Drag, `◀` `▶` | Left / right arrows |
 | Tactical mode: board without decoration | — | `T` |

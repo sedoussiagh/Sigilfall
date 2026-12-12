@@ -36,6 +36,11 @@ func set_highlights(value: BoardHighlights) -> void:
 	refresh()
 
 
+## Uses this part of the screen for the board, the rest being covered by the HUD.
+func fit(_area: Rect2) -> void:
+	pass
+
+
 ## Pixel of the center of a tile, on the ground.
 func center_of(_tile: Vector2) -> Vector2:
 	return Vector2.ZERO
@@ -126,7 +131,7 @@ func _draw_health(player: int, bar: Rect2) -> void:
 	var unit: UnitState = shown.units[player]
 	var alpha: float = unit_alpha[player]
 	draw_rect(bar.grow(1.0), Color(Color.BLACK, alpha))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, bar.size.y)), Color(Palette.HEAL, alpha))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, bar.size.y)), Color(Palette.HP, alpha))
 
 
 func _draw_name(player: int, at: Vector2) -> void:

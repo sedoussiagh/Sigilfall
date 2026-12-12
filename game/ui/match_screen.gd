@@ -162,8 +162,8 @@ func cancel() -> void:
 func toggle_debug() -> void:
 	if debug == null:
 		debug = DebugPanel.new()
-		debug.position = hud.left_column().position
-		debug.size = hud.left_column().size
+		debug.position = hud.side_panel().position
+		debug.size = hud.side_panel().size
 		add_child(debug)
 		debug.save_requested.connect(_save_scenario)
 		debug.load_requested.connect(_load_scenario)
@@ -192,13 +192,14 @@ func _build() -> void:
 	add_child(player.banner)
 	add_child(player)
 	announcement = _big_label(36)
-	announcement.position = Vector2(0, hud.board_rect().position.y + 24.0)
-	announcement.size = Vector2(size.x, 56)
+	_center_announcement()
 	announcement.hide()
 	add_child(announcement)
 	_build_result()
 	player.shown_changed.connect(_refresh)
 	player.logged.connect(hud.add_log)
+	player.event_started.connect(hud.column.react)
+	hud.layout_changed.connect(_fit_board)
 	hud.ability_pressed.connect(select)
 	hud.end_turn_pressed.connect(end_turn)
 	hud.menu_pressed.connect(func() -> void: menu_requested.emit())
@@ -222,6 +223,21 @@ func _open_board() -> void:
 	player.board = board
 	board.tile_clicked.connect(click_tile)
 	board.tile_hovered.connect(func(_tile: Vector2i) -> void: _refresh_highlights())
+
+
+## The column took more or less room, or changed side.
+func _fit_board() -> void:
+	board.fit(hud.board_rect())
+	_center_announcement()
+	if debug != null:
+		debug.position = hud.side_panel().position
+	_refresh_highlights()
+
+
+func _center_announcement() -> void:
+	var area: Rect2 = hud.board_rect()
+	announcement.position = Vector2(area.position.x, area.position.y + 24.0)
+	announcement.size = Vector2(area.size.x, 56)
 
 
 ## Goes on from what the old view was showing, even in the middle of an animation.
@@ -375,6 +391,7 @@ func _refresh_highlights() -> void:
 		else:
 			_mark_ability(marks, state)
 	board.set_highlights(marks)
+	hud.show_enemy(board)
 
 
 func _mark_moves(marks: BoardHighlights, state: MatchState) -> void:
@@ -588,6 +605,12 @@ func _press_key(key: Key) -> void:
 			_zoom_camera(-1)
 		KEY_L:
 			hud.toggle_log()
+		KEY_H:
+			hud.toggle_help()
+		KEY_C:
+			hud.column.toggle_wide()
+		KEY_X:
+			hud.column.toggle_side()
 		KEY_F:
 			player.time_scale = 1.0 if player.time_scale < 1.0 else GameSettings.SPEEDS.back()
 		KEY_ENTER, KEY_KP_ENTER:

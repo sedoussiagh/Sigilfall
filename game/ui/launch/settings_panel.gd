@@ -27,6 +27,10 @@ func setup(screen_size: Vector2, rules: RulesDef) -> void:
 			GameSettings.apply_window(get_window()))
 	_choice(tr("SETTING_DECOR"), [tr("SETTING_DECOR_FULL"), tr("SETTING_DECOR_TACTICAL")], int(GameSettings.tactical),
 		func(index: int) -> void: GameSettings.tactical = index == 1)
+	_choice(tr("SETTING_COLUMN"), [tr("SETTING_COLUMN_LEFT"), tr("SETTING_COLUMN_RIGHT")], int(GameSettings.column_right),
+		func(index: int) -> void: GameSettings.column_right = index == 1)
+	_choice(tr("SETTING_COLUMN_SIZE"), [tr("SETTING_COLUMN_THIN"), tr("SETTING_COLUMN_WIDE")], int(GameSettings.column_wide),
+		func(index: int) -> void: GameSettings.column_wide = index == 1)
 	_choice(tr("SETTING_TIMER"), [tr("SETTING_TIMER_ON") % rules.turn_seconds, tr("SETTING_TIMER_OFF")], int(not GameSettings.use_timer),
 		func(index: int) -> void: GameSettings.use_timer = index == 0)
 	add_button(tr("UI_CLOSE"), close)

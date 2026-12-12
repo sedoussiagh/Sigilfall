@@ -19,8 +19,11 @@ const DANGER: Color = Color("ee5a5a")
 const CRITICAL: Color = Color("ffd24a")
 const HEAL: Color = Color("6fd08c")
 const SHIELD: Color = Color("8fd3ff")
-## Action points.
-const AP: Color = Color("5fc8ff")
+## Health, like blood.
+const HP: Color = Color("d3202f")
+## Action points and steps.
+const AP: Color = Color("ffd23f")
+const MP: Color = Color("5fd068")
 const FIRE: Color = Color("ff7a2a")
 const ICE: Color = Color("8fd6f7")
 const SMOKE: Color = Color("8a7fb5")

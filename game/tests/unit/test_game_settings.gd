@@ -9,6 +9,8 @@ func before_each() -> void:
 	GameSettings.path = PATH
 	GameSettings.quality = GameSettings.Quality.MEDIUM
 	GameSettings.tactical = false
+	GameSettings.column_right = false
+	GameSettings.column_wide = false
 
 
 func after_each() -> void:
@@ -20,12 +22,17 @@ func after_each() -> void:
 func test_choices_are_kept() -> void:
 	GameSettings.quality = GameSettings.Quality.HIGH
 	GameSettings.tactical = true
+	GameSettings.column_right = true
+	GameSettings.column_wide = true
 	GameSettings.write()
+	GameSettings.column_right = false
+	GameSettings.column_wide = false
 	GameSettings.quality = GameSettings.Quality.LOW
 	GameSettings.tactical = false
 	GameSettings.read()
 	assert_eq(GameSettings.quality, GameSettings.Quality.HIGH)
 	assert_true(GameSettings.tactical)
+	assert_true(GameSettings.column_right and GameSettings.column_wide)
 
 
 func test_a_missing_or_wrong_file_is_harmless() -> void:

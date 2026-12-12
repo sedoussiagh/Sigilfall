@@ -4,6 +4,8 @@ extends Node
 
 signal shown_changed
 signal logged(text: String)
+## Just before the event is shown.
+signal event_started(event: GameEvent)
 
 const STEP: float = 0.24
 const DASH: float = 0.32
@@ -35,6 +37,7 @@ func play(events: Array[GameEvent], final_state: MatchState) -> void:
 		var line: String = EventText.describe(event, board.shown)
 		if line != "":
 			logged.emit(line)
+		event_started.emit(event)
 		await _show(event)
 		shown_changed.emit()
 		board.refresh()

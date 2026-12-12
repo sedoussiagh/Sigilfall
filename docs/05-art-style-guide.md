@@ -98,7 +98,7 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
 - Clean fantasy: dark translucent panels `#14161C` at 85%, gold thin borders, rounded 6 px.
 - Font: a readable sans for numbers and UI (e.g. Inter or Nunito), a display font for titles only.
 - Damage numbers: bold, outlined, color = damage source class.
-- Icons: flat, 2-tone, class-colored, 64 px source.
+- Icons: flat, 2-tone (ivory and the class color), 64 px source: `game/assets/icons/spells/<class>_<ability>.svg`, one per ability.
 
 ## 9. Do / Don't
 

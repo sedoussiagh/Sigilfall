@@ -211,7 +211,7 @@ func test_the_computer_plays_its_own_turns_only() -> void:
 	_open(options)
 	var state: MatchState = screen.controller.state
 	await wait_until(func() -> bool: return state.active_player == 0, 5.0)
-	assert_eq(screen.hud._buttons_for, &"pyra", "my spells, even during the other turn")
+	assert_eq(screen.hud.column.hero, &"pyra", "my spells, even during the other turn")
 	_click(screen.controller.engine.legal_spawns(state, 0)[0])
 	screen.end_turn()
 	await wait_until(func() -> bool: return state.phase == MatchState.Phase.TURN and state.active_player == 0, 20.0)

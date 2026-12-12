@@ -28,6 +28,12 @@ func show_state(state: MatchState) -> void:
 	super.show_state(state)
 
 
+func fit(area: Rect2) -> void:
+	position = area.position
+	size = area.size
+	set_isometric(isometric)
+
+
 func set_isometric(value: bool) -> void:
 	isometric = value
 	if shown != null:

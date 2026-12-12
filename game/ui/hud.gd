@@ -5,42 +5,48 @@ extends Control
 signal ability_pressed(ability_id: StringName)
 signal end_turn_pressed
 signal menu_pressed
+## The column changed size or side: the board has another area.
+signal layout_changed
 
 const LOG_LINES: int = 20
 const SIDE_WIDTH: float = 240.0
+const LOG_HEIGHT: float = 250.0
 const MARGIN: float = 10.0
 const TOP: float = 60.0
-const BOTTOM: float = 96.0
-const PANEL_HEIGHT: float = 300.0
-const BUTTON_HEIGHT: float = 74.0
+## Under the board: the nearest corner of the map stays visible.
+const BOTTOM: float = 34.0
+const DETAIL_WIDTH: float = 270.0
 const LOW_TIME: float = 5.0
 ## Physical keys, so the layout is the same on QWERTY and AZERTY.
 ## One per ability, in the order of the class file: basic, three spells, mobility, ultimate.
 const ABILITY_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E, KEY_S, KEY_SPACE, KEY_R]
-const ABILITY_WIDTH: float = 142.0
 
 var engine: GameEngine
 ## Whose spells are shown. -1 = those of the active player.
 var local_player: int = -1
-var panels: Array[PlayerPanel] = []
+var column: BattleColumn
+var enemy_card: EnemyCard
 var title: Label
 var clock_label: Label
 var notice: Label
 var end_button: Button
-## What the ability under the mouse, or being aimed, does.
-var detail: Label
-var ability_buttons: Dictionary[StringName, Button] = {}
+## What the spell under the mouse does.
+var detail: PanelContainer
+var ability_buttons: Dictionary[StringName, SpellButton]:
+	get:
+		return column.buttons
 
-var _keys: Dictionary[StringName, Array] = {}
-var _captions: Dictionary[StringName, Array] = {}
-var _buttons_for: StringName
-var _points: ActionPoints
-var _detail_shade: ColorRect
+var _detail_text: Label
+var _detail_title: Label
+var _detail_facts: Label
+var _hint: Label
+var _shade: ColorRect
 var _selected: StringName
-## This window's player is choosing a start tile.
-var _choosing: bool = false
-var _ability_bar: HBoxContainer
+var _hovered: StringName
+## The player can act, and the shown hero is the active one.
+var _spends: bool = false
 var _log_panel: PanelContainer
+var _help_panel: PanelContainer
 var _log: Label
 var _log_lines: Array[String] = []
 
@@ -50,30 +56,47 @@ func setup(game_engine: GameEngine, mine: int = -1) -> void:
 	local_player = mine
 	# Clicks beside the panels go to the board behind.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for player: int in 2:
-		var panel: PlayerPanel = PlayerPanel.new()
-		panel.player = player
-		panel.engine = engine
-		panel.size = Vector2(SIDE_WIDTH, PANEL_HEIGHT)
-		panel.position = Vector2(MARGIN if player == maxi(0, local_player) else size.x - SIDE_WIDTH - MARGIN, TOP)
-		add_child(panel)
-		panels.append(panel)
-	_build_shade(Rect2(0, 0, size.x, TOP - 4.0))
-	title = _label(Vector2(0, 4), Vector2(size.x, 28), 20)
-	clock_label = _label(Vector2(0, 31), Vector2(size.x, 24), 17)
+	_shade = ColorRect.new()
+	_shade.color = Color(Palette.BACKGROUND, 0.85)
+	add_child(_shade)
+	title = _label(20)
+	clock_label = _label(16)
+	notice = _label(14)
+	_hint = _label(15)
+	_hint.text = tr("UI_SPAWN_HELP")
+	_hint.add_theme_stylebox_override("normal", _hint_box())
 	_build_log()
-	_build_side_info()
-	_build_bar()
+	_build_help()
+	column = BattleColumn.new()
+	add_child(column)
+	column.setup(engine)
+	end_button = column.end_button
+	column.ability_pressed.connect(func(id: StringName) -> void: ability_pressed.emit(id))
+	column.end_turn_pressed.connect(func() -> void: end_turn_pressed.emit())
+	column.menu_pressed.connect(func() -> void: menu_pressed.emit())
+	column.log_pressed.connect(toggle_log)
+	column.help_pressed.connect(toggle_help)
+	column.ability_hovered.connect(_hover_ability)
+	column.layout_changed.connect(_arrange)
+	enemy_card = EnemyCard.new()
+	enemy_card.engine = engine
+	add_child(enemy_card)
+	_build_detail()
+	_arrange()
 
 
+## Part of the screen left to the board.
 func board_rect() -> Rect2:
-	var left: float = SIDE_WIDTH + MARGIN * 2.0
-	return Rect2(left, TOP, size.x - left * 2.0, size.y - TOP - BOTTOM)
+	var left: float = column.position.x + column.size.x + MARGIN
+	if GameSettings.column_right:
+		return Rect2(MARGIN, TOP, column.position.x - MARGIN * 2.0, size.y - TOP - BOTTOM)
+	return Rect2(left, TOP, size.x - left - MARGIN, size.y - TOP - BOTTOM)
 
 
-## This window's player and the log. The debug panel covers it.
-func left_column() -> Rect2:
-	return Rect2(MARGIN, TOP, SIDE_WIDTH, size.y - TOP - BOTTOM)
+## Where the debug panel goes: on the other side from the column, like the log and the help.
+func side_panel() -> Rect2:
+	var x: float = MARGIN if GameSettings.column_right else size.x - SIDE_WIDTH - MARGIN
+	return Rect2(x, TOP, SIDE_WIDTH, size.y - TOP - MARGIN)
 
 
 func add_log(text: String) -> void:
@@ -87,10 +110,18 @@ func toggle_log() -> void:
 	_log_panel.visible = not _log_panel.visible
 
 
+func toggle_help() -> void:
+	_help_panel.visible = not _help_panel.visible
+	_help_panel.reset_size()
+
+
+## Whose hero the column shows.
+func shown_player(shown: MatchState) -> int:
+	return shown.active_player if local_player == -1 else local_player
+
+
 ## `selected` is the ability being aimed, or an empty name.
 func update(shown: MatchState, playable: bool, selected: StringName) -> void:
-	for panel: PlayerPanel in panels:
-		panel.update(shown)
 	var who: String = EventText.player_name(shown.active_player)
 	var picking: bool = shown.phase == MatchState.Phase.SPAWN_PICK
 	title.text = "%s   |   %s   |   %s   |   %s" % [
@@ -98,19 +129,29 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 		tr("UI_TO_PLAY" if not picking else "UI_PICK_SPAWN" if playable else "UI_THEY_PICK_SPAWN") % who]
 	title.add_theme_color_override("font_color", Palette.PLAYERS[shown.active_player].lightened(0.3))
 	_update_notice(shown)
-	var mine: UnitState = shown.active_unit() if local_player == -1 else shown.units[local_player]
-	var aimed: AbilityDef = engine.class_of(mine).ability(selected)
-	if mine == shown.active_unit():
-		_points.show_points(shown.ap, aimed.cost if aimed != null else 0, shown.move_left)
-	else:
-		_points.show_points(engine.ap_next_turn(mine), 0, engine.move_next_turn(mine))
-	_update_abilities(shown, mine, playable, selected)
-	if selected != _selected or _choosing != (picking and playable):
-		_choosing = picking and playable
-		_selected = selected
-		_show_detail(selected)
+	var mine: UnitState = shown.units[shown_player(shown)]
+	var active: bool = mine == shown.active_unit() and not picking
+	column.show_unit(mine, shown.ap if active else engine.ap_next_turn(mine), shown.move_left if active else engine.move_next_turn(mine))
+	for id: StringName in ability_buttons:
+		var button: SpellButton = ability_buttons[id]
+		button.disabled = not playable or engine.why_unusable(shown, mine.player, id) != GameEngine.OK
+		button.set_pressed_no_signal(id == selected)
+		button.queue_redraw()
+	_selected = selected
+	_spends = playable and active and not picking
+	_update_cost()
+	_hint.visible = picking and playable
 	end_button.text = tr("UI_READY" if picking else "UI_END_TURN")
 	end_button.disabled = not playable
+
+
+## The other hero, if the mouse is over it.
+func show_enemy(board: BoardDisplay) -> void:
+	var enemy: UnitState = board.shown.units[1 - shown_player(board.shown)]
+	if enemy.hp > 0 and board.hovered != BoardDisplay.NO_TILE and board.hovered == enemy.pos:
+		enemy_card.show_unit(board.shown, enemy, board.position + board.center_of(Vector2(enemy.pos)), board_rect())
+	else:
+		enemy_card.hide()
 
 
 func show_clock(clock: TurnClock, player: int) -> void:
@@ -124,11 +165,12 @@ static func key_label(key: Key) -> String:
 	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(key))
 
 
+## Letters in the order of the class file, or the numbers 1 to 6.
 func ability_for_key(key: Key) -> StringName:
-	for id: StringName in _keys:
-		if key in _keys[id]:
-			return id
-	return &""
+	var index: int = ABILITY_KEYS.find(key)
+	if index == -1:
+		index = key - KEY_1
+	return ability_buttons.keys()[index] if index >= 0 and index < ability_buttons.size() else &""
 
 
 func _update_notice(shown: MatchState) -> void:
@@ -144,7 +186,7 @@ func _update_notice(shown: MatchState) -> void:
 		notice.text = tr("UI_SHARD_LANDS") % [tr("SHARD_%s" % beam["type"]), shown.round_turn + 1]
 	var burn: int = engine.burn_amount(shown.round_turn + 1)
 	if burn > 0:
-		notice.text += "\n" + tr("UI_BURN") % burn
+		notice.text = tr("UI_BURN") % burn
 	notice.add_theme_color_override("font_color", Palette.DANGER if burn > 0 else Palette.SIGIL)
 
 
@@ -156,90 +198,74 @@ func _next_beam_turn(shown: MatchState) -> int:
 	return turn
 
 
-func _update_abilities(shown: MatchState, unit: UnitState, playable: bool, selected: StringName) -> void:
-	if _buttons_for != unit.class_id:
-		_create_ability_buttons(unit)
-	for id: StringName in ability_buttons:
-		var button: Button = ability_buttons[id]
-		var what: String = _captions[id][2]
-		if unit.cooldowns[id] > 0:
-			what = tr("UI_WAIT") % unit.cooldowns[id]
-		button.text = "%s\n%s · %s" % [_captions[id][0], _captions[id][1], what]
-		button.disabled = not playable or engine.why_unusable(shown, unit.player, id) != GameEngine.OK
-		button.set_pressed_no_signal(id == selected)
+func _hover_ability(ability_id: StringName) -> void:
+	_hovered = ability_id
+	_update_cost()
+	detail.visible = ability_id != &""
+	if not detail.visible:
+		return
+	var button: SpellButton = ability_buttons[ability_id]
+	_detail_title.text = button.title
+	_detail_facts.text = _facts(button)
+	_detail_text.text = EventText.ability_detail(column.hero, button.ability, engine.rules)
+	detail.reset_size()
+	_place_detail.call_deferred(button)
 
 
-func _create_ability_buttons(unit: UnitState) -> void:
-	for button: Button in ability_buttons.values():
-		_ability_bar.remove_child(button)
-		button.queue_free()
-	ability_buttons.clear()
-	_keys.clear()
-	_captions.clear()
-	_buttons_for = unit.class_id
-	var abilities: Array[AbilityDef] = engine.class_of(unit).abilities
-	for i: int in abilities.size():
-		_add_ability_button(unit, abilities[i], [ABILITY_KEYS[i], (KEY_1 + i) as Key])
+## Beside the column, at the height of the spell.
+func _place_detail(button: SpellButton) -> void:
+	detail.reset_size()
+	var x: float = column.position.x - DETAIL_WIDTH - MARGIN if GameSettings.column_right else column.position.x + column.size.x + MARGIN
+	detail.position = Vector2(x, clampf(column.position.y + button.position.y, TOP, size.y - detail.size.y - MARGIN))
 
 
-func _add_ability_button(unit: UnitState, ability: AbilityDef, keys: Array[Key]) -> void:
-	var key_text: String = tr("UI_SPACE") if keys[0] == KEY_SPACE else key_label(keys[0])
-	_keys[ability.id] = keys
-	_captions[ability.id] = [
-		"[%s] %s" % [key_text, EventText.ability_name(unit.class_id, ability.id)],
-		tr("UI_COST") % ability.cost, _summary(ability)]
-	var button: Button = _button("", ABILITY_WIDTH)
-	button.toggle_mode = true
-	button.pressed.connect(func() -> void: ability_pressed.emit(ability.id))
-	button.mouse_entered.connect(_show_detail.bind(ability.id))
-	button.mouse_exited.connect(func() -> void: _show_detail(_selected))
-	if ability.kind == &"ultimate":
-		button.add_theme_color_override("font_color", Palette.SIGIL)
-	_ability_bar.add_child(button)
-	ability_buttons[ability.id] = button
+## Cost, range and turns to wait.
+func _facts(button: SpellButton) -> String:
+	var parts: Array[String] = [tr("UI_COST") % button.ability.cost]
+	match button.ability.targeting_type():
+		"unit", "tile", "enemy_within", "tile_pair", "own_wall", "free_tile":
+			parts.append(tr("EFFECT_range") % [button.ability.min_range(), button.ability.max_range()])
+	if button.wait > 0:
+		parts.append(tr("UI_WAIT") % button.wait)
+	elif button.ability.cooldown > 0:
+		parts.append(tr("UI_EVERY") % button.ability.cooldown)
+	return " · ".join(parts)
 
 
-func _show_detail(ability_id: StringName) -> void:
-	detail.visible = ability_id != &"" or _choosing
-	_detail_shade.visible = detail.visible
-	if ability_id == &"":
-		detail.text = tr("UI_SPAWN_HELP")
-	else:
-		detail.text = EventText.ability_detail(_buttons_for, engine.data.classes[_buttons_for].ability(ability_id), engine.rules)
+func _update_cost() -> void:
+	var looked: StringName = _hovered if _hovered != &"" else _selected
+	var affordable: bool = _spends and ability_buttons.has(looked) and not ability_buttons[looked].disabled
+	column.cost = ability_buttons[looked].ability.cost if affordable else 0
+	column.queue_redraw()
 
 
-## Short text built from the data, so it never disagrees with the rules.
-func _summary(ability: AbilityDef) -> String:
-	var parts: Array[String] = []
-	for effect: Dictionary in ability.effects:
-		match effect["op"]:
-			"damage", "damage_line", "shatter_wall": parts.append(tr("EFFECT_damage") % EventText.numbers(effect["amount"][0], effect["amount"][1]))
-			"shield": parts.append(tr("EFFECT_shield") % effect["amount"])
-			"push": parts.append(tr("EFFECT_push") % effect["tiles"])
-			"pull": parts.append(tr("EFFECT_pull"))
-			"ignite": parts.append(tr("EFFECT_fire"))
-			"mark_strike": parts.append(tr("EFFECT_strike") % EventText.numbers(effect["amount"][0], effect["amount"][1]))
-			"slide": parts.append(tr("EFFECT_slide"))
-			"teleport": parts.append(tr("EFFECT_teleport") % ability.max_range())
-			"swap_shadow": parts.append(tr("EFFECT_swap"))
-			"raise_wall": parts.append(tr("EFFECT_wall") % effect["duration"])
-			"create_smoke": parts.append(tr("EFFECT_smoke") % effect["duration"])
-			"dash_to_target": parts.append(tr("EFFECT_dash") % ability.max_range())
-	match ability.targeting_type():
-		"unit", "tile", "enemy_within", "tile_pair", "own_wall":
-			if ability.max_range() > 1:
-				parts.append(tr("EFFECT_range") % [ability.min_range(), ability.max_range()])
-		"direction":
-			if not ability.has_op("slide"):
-				parts.append(tr("EFFECT_line") % ability.targeting["length"])
-	return ", ".join(parts)
+func _arrange() -> void:
+	column.arrange(size)
+	detail.hide()
+	var area: Rect2 = board_rect()
+	_shade.position = Vector2(area.position.x, 4.0)
+	_shade.size = Vector2(area.size.x, TOP - 8.0)
+	_place(title, Rect2(area.position.x, 5, area.size.x, 28))
+	_place(clock_label, Rect2(area.position.x, 32, area.size.x * 0.4, 22))
+	_place(notice, Rect2(area.position.x + area.size.x * 0.4, 33, area.size.x * 0.6, 22))
+	_hint.reset_size()
+	_hint.position = Vector2(area.get_center().x - _hint.size.x * 0.5, area.end.y - 14.0)
+	var side: Rect2 = side_panel()
+	_place(_log_panel, Rect2(side.position.x, side.end.y - LOG_HEIGHT, side.size.x, LOG_HEIGHT))
+	_help_panel.position = side.position
+	_help_panel.reset_size()
+	layout_changed.emit()
+
+
+func _place(panel: Control, area: Rect2) -> void:
+	panel.position = area.position
+	panel.size = area.size
 
 
 func _build_log() -> void:
 	_log_panel = PanelContainer.new()
-	_log_panel.position = Vector2(MARGIN, TOP + PANEL_HEIGHT + MARGIN)
-	_log_panel.size = Vector2(SIDE_WIDTH, size.y - TOP - PANEL_HEIGHT - BOTTOM - MARGIN)
 	_log_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_log_panel.hide()
 	add_child(_log_panel)
 	# The text grows upwards from the bottom, so the newest lines stay visible.
 	var holder: Control = Control.new()
@@ -255,78 +281,45 @@ func _build_log() -> void:
 	holder.add_child(_log)
 
 
-## Dark strip that keeps texts readable over the board, and stops clicks from reaching it.
-func _build_shade(area: Rect2) -> ColorRect:
-	var shade: ColorRect = ColorRect.new()
-	shade.color = Color(Palette.BACKGROUND, 0.85)
-	shade.position = area.position
-	shade.size = area.size
-	add_child(shade)
-	return shade
-
-
-func _build_side_info() -> void:
-	var at: Vector2 = Vector2(size.x - SIDE_WIDTH - MARGIN, TOP + PANEL_HEIGHT + MARGIN)
-	_build_shade(Rect2(at - Vector2(6, 0), Vector2(SIDE_WIDTH + 12.0, size.y - BOTTOM - at.y)))
-	notice = _label(at, Vector2(SIDE_WIDTH, 70), 15)
-	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var help: Label = _label(at + Vector2(0, 104), Vector2(SIDE_WIDTH, 130), 13)
-	help.add_theme_constant_override("line_spacing", 0)
-	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	help.add_theme_color_override("font_color", Palette.TEXT_DIM)
+func _build_help() -> void:
+	_help_panel = PanelContainer.new()
+	_help_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_help_panel.hide()
+	add_child(_help_panel)
+	var help: Label = Label.new()
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.add_theme_font_size_override("font_size", 13)
+	help.custom_minimum_size.x = SIDE_WIDTH - 12.0
 	help.text = tr("UI_HELP") % [key_label(KEY_A), key_label(KEY_D)]
+	_help_panel.add_child(help)
 
 
-func _build_bar() -> void:
-	_build_shade(Rect2(0, size.y - BOTTOM + 4.0, size.x, BOTTOM))
-	var bar: HBoxContainer = _row()
-	bar.position = Vector2(MARGIN, size.y - BOTTOM + 12.0)
-	bar.size = Vector2(size.x - MARGIN * 2.0, BUTTON_HEIGHT)
-	bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(bar)
-	var line: Rect2 = Rect2(board_rect().position.x, size.y - BOTTOM - 46.0, board_rect().size.x, 44.0)
-	_detail_shade = _build_shade(line)
-	_detail_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	detail = _label(line.position + Vector2(10, 1), line.size - Vector2(20, 2), 14)
-	detail.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_show_detail(&"")
-	var menu: Button = _button(tr("UI_MENU"), 70.0)
-	menu.pressed.connect(func() -> void: menu_pressed.emit())
-	bar.add_child(menu)
-	_points = ActionPoints.new()
-	_points.custom_minimum_size = Vector2(120, BUTTON_HEIGHT)
-	_points.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_child(_points)
-	_ability_bar = _row()
-	bar.add_child(_ability_bar)
-	end_button = _button(tr("UI_END_TURN"), 90.0)
-	end_button.pressed.connect(func() -> void: end_turn_pressed.emit())
-	bar.add_child(end_button)
+func _build_detail() -> void:
+	detail = PanelContainer.new()
+	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	detail.custom_minimum_size.x = DETAIL_WIDTH
+	detail.add_theme_stylebox_override("panel", LaunchTheme.box(Color(Palette.PANEL, 0.97), Color(LaunchTheme.GOLD, 0.7), 12.0))
+	detail.hide()
+	add_child(detail)
+	var lines: VBoxContainer = VBoxContainer.new()
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	detail.add_child(lines)
+	_detail_title = LaunchTheme.label("", 18, LaunchTheme.GOLD, true)
+	_detail_facts = LaunchTheme.label("", 14, Palette.AP)
+	_detail_text = LaunchTheme.label("", 14, Palette.TEXT)
+	for line: Label in [_detail_title, _detail_facts, _detail_text]:
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size.x = DETAIL_WIDTH - 24.0
+		lines.add_child(line)
 
 
-func _row() -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return row
+func _hint_box() -> StyleBoxFlat:
+	var box: StyleBoxFlat = LaunchTheme.box(Color(Palette.BACKGROUND, 0.9), Color.TRANSPARENT, 8.0)
+	return box
 
 
-func _button(text: String, width: float) -> Button:
-	var button: Button = Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(width, BUTTON_HEIGHT)
-	button.focus_mode = Control.FOCUS_NONE
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.add_theme_font_size_override("font_size", 13)
-	return button
-
-
-func _label(at: Vector2, label_size: Vector2, font_size: int) -> Label:
+func _label(font_size: int) -> Label:
 	var label: Label = Label.new()
-	label.position = at
-	label.size = label_size
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", font_size)
