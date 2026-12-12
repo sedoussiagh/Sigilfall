@@ -46,9 +46,14 @@ func legal_moves(state: MatchState, player: int) -> Dictionary[Vector2i, Array]:
 
 func legal_spawns(state: MatchState, player: int) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
-	if state.phase == MatchState.Phase.SPAWN_PICK and state.active_player == player:
+	if can_pick_spawn(state, player):
 		tiles.assign(state.board.map.spawns[player])
 	return tiles
+
+
+## Both players choose at the same time: each one once, in any order.
+func can_pick_spawn(state: MatchState, player: int) -> bool:
+	return state.phase == MatchState.Phase.SPAWN_PICK and state.picks[player] == UnitState.NO_POS
 
 
 ## Empty if the ability can't be used now.
@@ -82,7 +87,7 @@ func why_unusable(state: MatchState, player: int, ability_id: StringName) -> Str
 
 ## OK, or the reason the command is refused. Never changes the state.
 func validate(state: MatchState, cmd: Command) -> String:
-	if cmd.player != state.active_player:
+	if cmd.player != state.active_player and not (cmd.type == Command.PICK_SPAWN and can_pick_spawn(state, cmd.player)):
 		return "not_your_turn"
 	var expected: MatchState.Phase = MatchState.Phase.TURN
 	if cmd.type == Command.PICK_SPAWN:
@@ -154,7 +159,7 @@ func _validate_path(state: MatchState, cmd: Command) -> String:
 	return OK
 
 
-## Docs/15 section 13: both heroes stand on their middle spawn tile until their player picks one.
+## Docs/15 section 13: both heroes stand on their middle spawn tile until both players have picked.
 func _place_units(state: MatchState) -> void:
 	for unit: UnitState in state.units:
 		var tiles: Array = state.board.map.spawns[unit.player]
@@ -164,13 +169,18 @@ func _place_units(state: MatchState) -> void:
 
 
 func _pick_spawn(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
-	var unit: UnitState = state.units[cmd.player]
-	unit.pos = cmd.target
-	events.append(GameEvent.new(&"UnitSpawned", {"player": cmd.player, "tile": cmd.target}))
+	state.picks[cmd.player] = cmd.target
+	state.active_player = 1 - cmd.player
+	if can_pick_spawn(state, state.active_player):
+		return
+	# Whoever chose first, the result is the same: in a match between two windows, both orders happen.
+	for unit: UnitState in state.units:
+		unit.pos = state.picks[unit.player]
+		state.picks[unit.player] = UnitState.NO_POS
+		events.append(GameEvent.new(&"UnitSpawned", {"player": unit.player, "tile": unit.pos}))
 	state.active_player = state.first_player
-	if cmd.player == state.first_player:
-		state.phase = MatchState.Phase.TURN
-		_start_turn(state, events)
+	state.phase = MatchState.Phase.TURN
+	_start_turn(state, events)
 
 
 func _move(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:

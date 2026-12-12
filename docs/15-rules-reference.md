@@ -236,8 +236,9 @@ All on `game/data/maps/graybox_01.map.json`, coordinates `(x, y)`.
 
 - Round 1: random first player. Next rounds: the loser plays **second**, and starts with 2 AP kept.
 - Reset between rounds: everything except the score, the bonuses (§14) and the RNG state.
-- **Spawns:** at the start of each round, both heroes stand on the middle tile of their list of spawns (by y, then x). The second player
-  keeps it or picks another of their spawns, then the first player does. The tile is final once the player is ready; until then, the enemy sees the default one.
+- **Spawns:** at the start of each round, both heroes stand on the middle tile of their list of spawns (by y, then x). Both players then choose at the same
+  time, in any order: keep it, or pick another of their spawns. The tile is final once the player is ready. The enemy sees the default one until both are ready;
+  then both tiles are shown and the first player's turn starts. The result doesn't depend on who was ready first.
 - Barrels, pillars and slabs are back at the start of each round (§15).
 - The round ends at the first unit at HP ≤ 0. Damage is applied one hit at a time, so both can't die together.
 - Timers live outside `core/`: on timeout, `MatchController` sends `EndTurnCommand`.

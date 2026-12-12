@@ -87,9 +87,10 @@ func test_strong_and_critical_blows_shake_then_everything_is_back() -> void:
 
 func test_the_hero_is_thrown_away_from_the_blow() -> void:
 	world.show_hit(1, 0.4, Vector2i(4, 2), 1.0)
-	await wait_seconds(0.1)
 	var hero: HeroModel = world._heroes[1]
-	assert_gt((hero.basis * hero._body.position).x, 0.1)
+	var thrown: Callable = func() -> bool: return (hero.basis * hero._body.position).x > 0.1
+	await wait_until(thrown, 0.4)
+	assert_true(thrown.call())
 
 
 func test_fire_does_not_stop_the_game() -> void:

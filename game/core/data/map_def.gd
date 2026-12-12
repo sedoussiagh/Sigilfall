@@ -11,6 +11,9 @@ const PILLAR: String = "pillar"
 const SLAB: String = "slab"
 const PROPS: Array[String] = [BARREL, PILLAR, SLAB]
 const SPAWNS: Array[String] = ["1", "2"]
+## How many each player can choose from.
+const SPAWNS_MIN: int = 3
+const SPAWNS_MAX: int = 11
 const KNOWN: String = ".#~\"C12"
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
 const OFF_MAP: String = ""
@@ -103,8 +106,9 @@ func _check(rules: RulesDef, errors: Array[String]) -> void:
 
 func _check_spawns(rules: RulesDef, label: String, errors: Array[String]) -> void:
 	for player: int in 2:
-		if spawns[player].size() < 3 or spawns[player].size() > 5:
-			errors.append("%s: player %d has %d spawns, expected 3 to 5" % [label, player + 1, spawns[player].size()])
+		if spawns[player].size() < SPAWNS_MIN or spawns[player].size() > SPAWNS_MAX:
+			errors.append("%s: player %d has %d spawns, expected %d to %d" % [
+				label, player + 1, spawns[player].size(), SPAWNS_MIN, SPAWNS_MAX])
 	for a: Vector2i in spawns[0]:
 		for b: Vector2i in spawns[1]:
 			var gap: int = distance(a, b)

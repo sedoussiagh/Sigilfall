@@ -13,17 +13,28 @@ func _end_turn() -> Array[GameEvent]:
 	return engine.apply(state, Command.end_turn(state.active_player))
 
 
-func test_new_match_picks_spawns_second_player_first() -> void:
+func test_both_players_pick_a_spawn_without_seeing_the_other_one() -> void:
 	var match_state: MatchState = engine.new_match(Fixture.data().maps[&"graybox_01"], [&"pyra", &"kael"], 1)
 	var second: int = match_state.active_player
 	assert_eq(second, 1 - match_state.first_player)
 	for unit: UnitState in match_state.units:
 		assert_true(unit.pos in match_state.board.map.spawns[unit.player], "placed by default")
-	engine.apply(match_state, Command.pick_spawn(second, engine.legal_spawns(match_state, second)[0]))
-	assert_eq(match_state.active_player, match_state.first_player)
-	assert_eq(match_state.phase, MatchState.Phase.SPAWN_PICK)
+	var other_order: MatchState = match_state.duplicate_state()
 	var first: int = match_state.first_player
-	engine.apply(match_state, Command.pick_spawn(first, engine.legal_spawns(match_state, first)[0]))
+	var picks: Array[Command] = [Command.pick_spawn(second, engine.legal_spawns(match_state, second)[0]),
+		Command.pick_spawn(first, engine.legal_spawns(match_state, first)[0])]
+	var before: Vector2i = match_state.units[second].pos
+	assert_eq(engine.apply(match_state, picks[0]).size(), 0, "nothing is said")
+	assert_eq(match_state.units[second].pos, before, "nor shown")
+	assert_eq(match_state.phase, MatchState.Phase.SPAWN_PICK)
+	assert_ne(engine.validate(match_state, picks[0]), GameEngine.OK, "only once")
+	var events: Array[GameEvent] = engine.apply(match_state, picks[1])
+	assert_eq(Fixture.types(events).slice(0, 3), [&"UnitSpawned", &"UnitSpawned", &"TurnStarted"])
+	assert_eq(match_state.units[second].pos, picks[0].target)
+	assert_eq(match_state.units[first].pos, picks[1].target)
+	engine.apply(other_order, picks[1])
+	engine.apply(other_order, picks[0])
+	assert_eq(other_order.state_hash(), match_state.state_hash(), "the order doesn't matter")
 	assert_eq(match_state.phase, MatchState.Phase.TURN)
 	assert_eq(match_state.active_player, first)
 	assert_eq(match_state.move_left, match_state.active_unit().move)

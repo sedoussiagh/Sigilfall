@@ -40,6 +40,8 @@ var _stats: MatchStats = MatchStats.new()
 ## The heroes are presented: nobody plays yet. Any key or click ends it.
 var _entrance: Tween
 var _announce_tween: Tween
+## Start tile shown here, before both players are ready. NO_TILE: the default one.
+var _spawn_choice: Vector2i = BoardDisplay.NO_TILE
 var _tab_held: float = -1.0
 var _round_shown: int = 1
 var _turn_owner: int = -1
@@ -113,8 +115,16 @@ func is_entering() -> bool:
 
 ## True when the player can act.
 func is_playable() -> bool:
-	return options.controls(controller.state.active_player) and not player.is_playing \
+	return options.controls(_actor()) and not player.is_playing \
+		and (controller.state.phase != MatchState.Phase.SPAWN_PICK or controller.engine.can_pick_spawn(controller.state, _actor())) \
 		and controller.state.phase != MatchState.Phase.MATCH_END and not result.visible and not is_entering()
+
+
+## Who this window plays for now. Both players choose their start tile at the same time.
+func _actor() -> int:
+	if controller.state.phase == MatchState.Phase.SPAWN_PICK and options.local_player != -1:
+		return options.local_player
+	return controller.state.active_player
 
 
 ## Aims an ability, or stops aiming if it was already selected.
@@ -132,7 +142,7 @@ func click_tile(tile: Vector2i) -> void:
 		return
 	var state: MatchState = controller.state
 	if state.phase == MatchState.Phase.SPAWN_PICK:
-		if tile in controller.engine.legal_spawns(state, state.active_player):
+		if tile in controller.engine.legal_spawns(state, _actor()):
 			_try_spawn(tile)
 	elif _aims_wall():
 		_click_wall(tile)
@@ -175,19 +185,30 @@ func pick_boon(id: StringName) -> void:
 func end_turn() -> void:
 	if not is_playable() or controller.state.phase == MatchState.Phase.BOON_PICK:
 		return
-	var active: int = controller.state.active_player
+	var active: int = _actor()
 	if controller.state.phase == MatchState.Phase.SPAWN_PICK:
-		_submit(Command.pick_spawn(active, board.shown.units[active].pos))
+		var tile: Vector2i = board.shown.units[active].pos
+		if options.local_player == -1:
+			_spawn_choice = BoardDisplay.NO_TILE
+		_submit(Command.pick_spawn(active, tile))
 	else:
 		_submit(Command.end_turn(active))
 
 
 ## Moves the hero on the board only: the start tile is final once the player is ready.
 func _try_spawn(tile: Vector2i) -> void:
-	var active: int = controller.state.active_player
-	board.shown.units[active].pos = tile
-	board.unit_tiles[active] = Vector2(tile)
+	_spawn_choice = tile
+	_show_spawn_choice()
 	_refresh()
+
+
+## Only in this window: the enemy sees it once both are ready.
+func _show_spawn_choice() -> void:
+	if controller.state.phase != MatchState.Phase.SPAWN_PICK:
+		_spawn_choice = BoardDisplay.NO_TILE
+	elif _spawn_choice != BoardDisplay.NO_TILE:
+		board.shown.units[_actor()].pos = _spawn_choice
+		board.unit_tiles[_actor()] = Vector2(_spawn_choice)
 
 
 ## A command of this window's player. The friend gets it too.
@@ -350,6 +371,7 @@ func _on_events(events: Array[GameEvent]) -> void:
 	first_tile = BoardDisplay.NO_TILE
 	board.set_highlights(BoardHighlights.new())
 	await player.play(events, controller.state)
+	_show_spawn_choice()
 	if controller.state.phase == MatchState.Phase.MATCH_END:
 		_show_result()
 	else:
@@ -441,7 +463,7 @@ func _refresh_highlights() -> void:
 		marks.enemy_moves = controller.engine.move_range(state, 1 - hud.shown_player(state))
 	elif is_playable() and state.phase != MatchState.Phase.BOON_PICK:
 		if state.phase == MatchState.Phase.SPAWN_PICK:
-			marks.targets = controller.engine.legal_spawns(state, state.active_player)
+			marks.targets = controller.engine.legal_spawns(state, _actor())
 		elif Input.is_key_pressed(KEY_ALT):
 			marks.threat = controller.engine.threat_tiles(state, 1 - state.active_player)
 		elif selected == &"":
@@ -651,13 +673,16 @@ func _process(delta: float) -> void:
 func _play_opponent(delta: float) -> void:
 	if not _from_friend.is_empty():
 		var next: Array = _from_friend.pop_front()
-		if not controller.submit(next[0]) or controller.state.state_hash() != next[1]:
+		var cmd: Command = next[0]
+		# The two windows may get the two start tiles in a different order: the next command compares the states.
+		if not controller.submit(cmd) or (cmd.type != Command.PICK_SPAWN and controller.state.state_hash() != next[1]):
 			options.link.leave()
 			_on_friend_lost("NET_DESYNC")
-	elif _bot != null and controller.state.phase != MatchState.Phase.MATCH_END and not options.controls(controller.state.active_player):
+	elif _bot != null and _is_bot_turn():
 		_bot_wait -= delta
 		if _bot_task == -1:
 			var state: MatchState = controller.state.duplicate_state()
+			state.active_player = 1 - options.local_player
 			_bot_task = WorkerThreadPool.add_task(func() -> void: _bot_choice = _bot.choose(state))
 		elif _bot_wait <= 0.0 and WorkerThreadPool.is_task_completed(_bot_task):
 			_stop_thinking()
@@ -665,6 +690,13 @@ func _play_opponent(delta: float) -> void:
 			if not controller.submit(_bot_choice):
 				# Its plan no longer fits, for example after loading a situation.
 				_bot = GreedyBot.new(controller.engine, controller.state.match_seed)
+
+
+func _is_bot_turn() -> bool:
+	var state: MatchState = controller.state
+	if state.phase == MatchState.Phase.SPAWN_PICK:
+		return controller.engine.can_pick_spawn(state, 1 - options.local_player)
+	return state.phase != MatchState.Phase.MATCH_END and not options.controls(state.active_player)
 
 
 func _stop_thinking() -> void:

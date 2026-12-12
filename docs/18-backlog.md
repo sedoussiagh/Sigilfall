@@ -448,6 +448,18 @@ Asked on 2026-12-12: prepare the next move while the other plays, and send small
 **Accept**
 - Waiting for the other player no longer feels like a pause
 
+### M1-23 Start tiles chosen at the same time
+P1 · M · After: M1-20
+
+**Steps**
+- [x] Both players choose together, hidden until both are ready, online too
+- [x] Nine start tiles per player, different on each map
+
+**Read:** doc 15 §13
+
+**Accept**
+- The two windows agree whatever the order of the two choices
+
 ---
 
 ## M2 — 3D vertical slice

@@ -20,7 +20,8 @@
 **Both dimensions must be odd**, so the grid has a true middle tile for **C**. With an even dimension,
 a single center tile can't be mirror-symmetric.
 
-Design rule: the Manhattan distance between **any** P1 spawn and **any** P2 spawn is **11–14 tiles** → contact in ~2–3 turns with Move 4–5.
+Design rule: the Manhattan distance between **any** P1 spawn and **any** P2 spawn is **11–20 tiles**: never in reach on the first turn, and contact in ~2–4 turns with Move 4–5.
+Each player has **9 spawns**, different on each map: the middle, the flanks, some closer, some further back.
 
 ## 2. Terrain
 
@@ -30,7 +31,7 @@ Design rule: the Manhattan distance between **any** P1 spawn and **any** P2 spaw
 | Obstacle (rock, pillar, tree, wall) | `#` | ❌ | ✅ | Push stopped here: Kael's bonus damage |
 | Chasm / deep water | `~` | ❌ | ❌ | Pushed into it: **30 dmg**, the unit stays on the last floor tile before the chasm |
 | Tall grass | `"` | ✅ | ✅ through it | A unit **in** grass can be targeted only from adjacent tiles (distance 1). Units in grass can target out normally if LoS from their tile is clear. |
-| Spawn tile P1 / P2 | `1` / `2` | ✅ | ❌ | 3–5 per side; player picks one before round start |
+| Spawn tile P1 / P2 | `1` / `2` | ✅ | ❌ | 3–11 per side (9 on the launch maps); both players pick one at the same time before the round, hidden until both are ready |
 | Center | `C` | ✅ | ❌ | Exactly one per map. Decoration only |
 
 Dynamic blockers (created in combat): **Frozen Wall** tiles (block movement + LoS, 30 HP, melt after 3 turns) and **Smoke** (blocks LoS only, 2 turns).
@@ -131,15 +132,15 @@ Maps are plain text in `game/data/maps/<id>.map.json` so they can be edited by h
   "tiles": [
     "..#...........#..",
     "........#........",
-    "............#....",
-    ".....#.~.~.....#.",
+    "...1........#.2..",
+    "..1..#.~.~....2#.",
     "..#...~..#~.\"\"...",
-    "..1...~...~...2..",
+    ".11...~...~...22.",
     "..1.....C.....2..",
-    "..1...~...~...2..",
+    ".11...~...~...22.",
     "...\"\".~#..~...#..",
-    ".#.....~.~.#.....",
-    "....#............",
+    ".#1....~.~.#..2..",
+    "..1.#........2...",
     "........#........",
     "..#...........#.."
   ],
@@ -149,7 +150,7 @@ Maps are plain text in `game/data/maps/<id>.map.json` so they can be edited by h
 ```
 
 - One string per row, one character per tile (IDs from §2).
-- The loader validates: size (both dimensions odd), exactly one `C` on the middle tile, 3–5 spawns per side, spawn distance (11–14), symmetry, connectivity (every walkable tile reachable).
+- The loader validates: size (both dimensions odd), exactly one `C` on the middle tile, 3–11 spawns per side, spawn distance (11–20), symmetry, connectivity (every walkable tile reachable).
 - `props`: tiles of the barrels, cracked pillars and cracked slabs (`barrel`, `pillar`, `slab`; rules in [15](15-rules-reference.md) §15). The loader checks that they are on plain floor, symmetrical,
   and that the map stays connected with every slab fallen and every barrel and pillar standing.
 - `theme`: `temple`, `frost` or `ash`. For now it only changes the colors of the temple pieces in 3D (own pieces: M3) — gameplay never depends on it.

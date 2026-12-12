@@ -264,7 +264,11 @@ func test_the_computer_plays_its_own_turns_only() -> void:
 	options.names = ["Alice", "Robot"]
 	_open(options)
 	var state: MatchState = screen.controller.state
-	await wait_until(func() -> bool: return state.active_player == 0, 5.0)
+	assert_true(screen.is_playable(), "no need to wait for the computer")
+	var mine: Vector2i = screen.controller.engine.legal_spawns(state, 0).back()
+	_click(mine)
+	await wait_until(func() -> bool: return not screen.controller.engine.can_pick_spawn(state, 1), 5.0)
+	assert_eq(screen.board.shown.units[0].pos, mine, "my choice stays when the computer is ready")
 	assert_eq(screen.hud.column.hero, &"pyra", "my spells, even during the other turn")
 	_click(screen.controller.engine.legal_spawns(state, 0)[0])
 	screen.end_turn()
@@ -291,10 +295,11 @@ func test_the_start_tile_can_change_until_ready() -> void:
 	assert_eq(screen.board.shown.units[active].pos, tiles.back())
 	assert_eq(state.active_player, active, "nothing is final yet")
 	screen.hud.end_button.pressed.emit()
-	assert_eq(state.units[active].pos, tiles.back())
+	assert_eq(state.picks[active], tiles.back())
 	assert_eq(state.active_player, 1 - active)
 	var middle: Vector2i = state.units[1 - active].pos
 	screen.end_turn()
+	assert_eq(state.units[active].pos, tiles.back())
 	assert_eq(state.units[1 - active].pos, middle, "ready at once keeps the default tile")
 	assert_eq(state.phase, MatchState.Phase.TURN)
 

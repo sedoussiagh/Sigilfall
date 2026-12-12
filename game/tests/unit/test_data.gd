@@ -20,7 +20,7 @@ func test_all_files_load_without_error() -> void:
 	assert_eq(data.classes.size(), 4)
 	assert_eq(data.classes[&"pyra"].hp, 300)
 	assert_eq(data.shards.size(), 5)
-	assert_eq(data.rules.spawn_distance_max, 14)
+	assert_eq(data.rules.spawn_distance_max, 20)
 
 
 func test_every_class_has_six_abilities_and_one_ultimate() -> void:
@@ -70,7 +70,7 @@ func test_broken_symmetry_is_rejected() -> void:
 
 func test_wrong_spawn_distance_is_rejected() -> void:
 	var source: Dictionary = _map_source()
-	source["tiles"][6] = "1.......C.......2"
+	source["tiles"][6] = "...1....C....2..."
 	assert_string_contains(_errors_of(source), "spawn distance")
 
 

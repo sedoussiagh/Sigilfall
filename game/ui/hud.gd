@@ -120,8 +120,11 @@ func shown_player(shown: MatchState) -> int:
 
 ## `selected` is the ability being aimed, or an empty name.
 func update(shown: MatchState, playable: bool, selected: StringName) -> void:
-	var who: String = EventText.player_name(shown.active_player)
 	var picking: bool = shown.phase == MatchState.Phase.SPAWN_PICK
+	var who: String = EventText.player_name(shown.active_player)
+	if picking:
+		# Both choose at the same time: once ready, this window waits for the other one.
+		who = EventText.player_name(shown_player(shown) if playable else 1 - shown_player(shown))
 	var choosing: bool = shown.phase == MatchState.Phase.BOON_PICK
 	var doing: String = "UI_TO_PLAY" if not picking else "UI_PICK_SPAWN" if playable else "UI_THEY_PICK_SPAWN"
 	_status = tr("BOON_THEY_CHOOSE" if choosing else doing) % who

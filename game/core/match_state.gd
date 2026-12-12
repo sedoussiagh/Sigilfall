@@ -25,6 +25,9 @@ var boons: Array[Array] = [[], []]
 ## Ids each player can choose from, during BOON_PICK.
 var offers: Array[Array] = [[], []]
 
+## Start tile each player has chosen, during SPAWN_PICK. NO_POS until then: the enemy must not see it yet.
+var picks: Array[Vector2i] = [UnitState.NO_POS, UnitState.NO_POS]
+
 # Current turn
 var move_left: int
 ## Action points left.
@@ -71,6 +74,7 @@ func duplicate_state() -> MatchState:
 	copy.winner = winner
 	copy.boons = boons.duplicate(true)
 	copy.offers = offers.duplicate(true)
+	copy.picks = picks.duplicate()
 	copy.move_left = move_left
 	copy.ap = ap
 	return copy
@@ -83,6 +87,7 @@ func to_dict() -> Dictionary:
 		"active_player": active_player, "first_player": first_player, "round_index": round_index,
 		"round_turn": round_turn, "score": score, "winner": winner, "move_left": move_left, "ap": ap,
 		"boons": boons.map(_to_strings), "offers": offers.map(_to_strings),
+		"picks": picks.map(func(tile: Vector2i) -> Array: return [tile.x, tile.y]),
 	}
 
 
@@ -102,7 +107,7 @@ func state_hash() -> int:
 static func from_dict(source: Dictionary, layout: MapDef) -> MatchState:
 	var state: MatchState = MatchState.new()
 	for key: String in source:
-		if key not in ["rng", "board", "units", "score", "boons", "offers"]:
+		if key not in ["rng", "board", "units", "score", "boons", "offers", "picks"]:
 			state.set(key, source[key])
 	state.rng = SigilRng.new(source["rng"])
 	state.board = BoardState.from_dict(source["board"], layout)
@@ -110,6 +115,8 @@ static func from_dict(source: Dictionary, layout: MapDef) -> MatchState:
 		state.units.append(UnitState.from_dict(unit))
 	state.score.assign(source["score"])
 	for player: int in 2:
+		if source.has("picks"):
+			state.picks[player] = Vector2i(source["picks"][player][0], source["picks"][player][1])
 		for key: String in ["boons", "offers"]:
 			for id: String in source.get(key, [[], []])[player]:
 				state.get(key)[player].append(StringName(id))

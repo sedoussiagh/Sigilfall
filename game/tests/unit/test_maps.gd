@@ -42,8 +42,11 @@ func test_the_center_has_two_ways_in() -> void:
 func test_one_way_to_the_center_is_hidden() -> void:
 	_each_map(func(map: MapDef, id: String) -> void:
 		var board: BoardState = BoardState.create(map)
-		var hidden: Dictionary[Vector2i, bool] = _joined(map.spawns[0][1], func(tile: Vector2i) -> bool:
-			return map.is_floor(tile) and not LineOfSight.is_clear(board, map.center, tile))
+		var is_hidden: Callable = func(tile: Vector2i) -> bool:
+			return map.is_floor(tile) and not LineOfSight.is_clear(board, map.center, tile)
+		var hidden: Dictionary[Vector2i, bool] = {}
+		for start: Vector2i in map.spawns[0].filter(is_hidden):
+			hidden.merge(_joined(start, is_hidden))
 		var nearest: int = hidden.keys().map(
 			func(tile: Vector2i) -> int: return MapDef.distance(tile, map.center)).min()
 		assert_lte(nearest, HIDDEN_UNTIL, id))

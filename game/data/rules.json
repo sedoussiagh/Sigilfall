@@ -1,5 +1,5 @@
 {
-  "rules_version": "0.10.0",
+  "rules_version": "0.11.0",
   "eliminations_to_win": 2,
   "ap_per_turn": 6,
   "ap_saved_max": 2,
@@ -24,7 +24,7 @@
   "shard_distance_to_units": 3,
   "sigil_burn_from_round_turn": 13,
   "sigil_burn_step": 10,
-  "spawn_distance": [11, 14],
+  "spawn_distance": [11, 20],
   "turn_seconds": 45,
   "reserve_seconds_per_round": 60
 }

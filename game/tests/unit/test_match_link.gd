@@ -62,7 +62,8 @@ func test_full_match_between_two_windows() -> void:
 		if state.phase == MatchState.Phase.MATCH_END:
 			break
 		var mine: MatchScreen = screens[state.active_player]
-		assert_false(screens[1 - state.active_player].is_playable(), "only the active player's window obeys")
+		if state.phase != MatchState.Phase.SPAWN_PICK:
+			assert_false(screens[1 - state.active_player].is_playable(), "only the active player's window obeys")
 		mine._submit(bot.choose(mine.controller.state))
 		await wait_until(_hashes_agree, 2.0, 0.005)
 		if not _hashes_agree():
@@ -121,6 +122,24 @@ func test_a_silent_friend_is_gone() -> void:
 	host._silence = MatchLink.SILENCE + 1.0
 	await wait_for_signal(host.closed, 2.0)
 	assert_signal_emitted_with_parameters(host, "closed", ["NET_CUT"])
+
+
+func test_both_choose_their_start_tile_at_the_same_time() -> void:
+	await _connect()
+	var tiles: Array[Vector2i] = []
+	for screen: MatchScreen in screens:
+		assert_true(screen.is_playable())
+		var mine: int = screen.options.local_player
+		tiles.append(screen.controller.engine.legal_spawns(screen.controller.state, mine)[0])
+		screen.click_tile(tiles[mine])
+	# Both are ready before anything has travelled: each window hears about the other one last.
+	screens[0].end_turn()
+	assert_false(screens[0].is_playable())
+	screens[1].end_turn()
+	await wait_until(func() -> bool: return screens.all(func(screen: MatchScreen) -> bool:
+		return screen.controller.state.phase == MatchState.Phase.TURN), 3.0)
+	assert_true(_hashes_agree())
+	assert_eq([screens[0].controller.state.units[0].pos, screens[0].controller.state.units[1].pos], tiles)
 
 
 func test_codes() -> void:

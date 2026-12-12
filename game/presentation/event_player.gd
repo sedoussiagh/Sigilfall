@@ -199,7 +199,9 @@ func _show(event: GameEvent) -> void:
 			await _wait(HIT * 0.5)
 		&"TileEffectExpired":
 			for layer: Dictionary in [board.shown.board.walls, board.shown.board.smoke, board.shown.board.fire]:
-				layer.erase(data["tile"])
+				# The smoke of one player and the wall of the other can share a tile.
+				if layer.get(data["tile"], {}).get("owner", -1) == board.shown.active_player:
+					layer.erase(data["tile"])
 		&"StrikeMarked":
 			board.shown.board.strikes.append({
 				"pos": data["tile"], "owner": unit.player, "amount": data["amount"], "radius": data["radius"]})
