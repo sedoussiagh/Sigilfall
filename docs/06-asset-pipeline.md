@@ -1,0 +1,114 @@
+# 06 — Blender → Godot Asset Pipeline
+
+> **Doc version:** 0.3.0 · **Status:** Draft · **Last updated:** 2026-12-12
+
+Tools: **Blender 5.3 / 5.2 LTS** → **glTF 2.0 (.glb)** → **Godot 4.7**. Pin versions per milestone.
+
+## 1. Folder layout
+
+```
+art/                         # Blender sources (Git LFS)
+├── characters/
+│   ├── base/body_a.blend, body_b.blend, rig_humanoid.blend
+│   ├── hair/hair_short_01.blend …
+│   ├── outfits/outfit_tunic.blend …
+│   └── accessories/acc_hood_01.blend …
+├── props/<theme>/prop_rock_01.blend …
+├── maps/<map_id>/           # optional hero pieces
+└── vfx/                     # meshes for VFX (rings, shards)
+
+game/assets/                 # exported, imported by Godot (Git LFS for .glb/.png)
+├── characters/{base,hair,outfits,accessories}/*.glb
+├── animations/*.glb         # animation library
+├── props/<theme>/*.glb
+├── textures/
+└── shaders/
+```
+
+Rule: **only `game/` is loaded by Godot**. Blender files never live inside `game/`.
+
+## 2. Naming conventions
+
+`<category>_<name>_<variant>` in **snake_case**, ASCII only.
+
+| Prefix | Use | Example |
+|--------|-----|---------|
+| `body_` | Base bodies | `body_a.glb` |
+| `head_` | Face presets | `head_a_02.glb` |
+| `hair_` | Hair meshes | `hair_braid_01.glb` |
+| `outfit_` | Outfits | `outfit_robe_a.glb` (per body type) |
+| `acc_` | Accessories | `acc_hood_01.glb` |
+| `prop_` | Environment | `prop_pillar_temple_02.glb` |
+| `anim_` | Animation libs | `anim_common.glb`, `anim_pyra.glb` |
+| `vfx_` | VFX meshes | `vfx_ring_rune.glb` |
+
+Bones: Godot humanoid names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`…). Attachment helper bones: `socket_head`, `socket_back`, `socket_hand_r`, `socket_hand_l`.
+
+## 3. Scale & orientation
+
+- 1 Blender unit = **1 m** = 1 tile width is **1.0 m** in Godot.
+- Character height ≈ 1.6 m. Origin at feet, centered.
+- Forward = **-Y in Blender** → exported as glTF +Z forward; Godot characters face **-Z** after import (set "Root Type/Rotation" in import if needed, test once and document the result here).
+- Apply all transforms (Ctrl+A) before export.
+
+## 4. Rig
+
+- One shared humanoid skeleton for body A and B (same bone names, different proportions via rest pose allowed).
+- Use Godot's **SkeletonProfileHumanoid** retargeting on import so animations can be shared.
+- Max 4 bone influences per vertex. Clothing and hair are skinned to the same skeleton (outfits) or rigid on a socket (accessories, most hair).
+
+## 5. Animations
+
+Animation list (per body type, shared across classes unless marked):
+
+| Clip | Loop | Notes |
+|------|------|-------|
+| `idle_calm` / `idle_proud` / `idle_ready` | ✅ | The 3 stances |
+| `walk` | ✅ | 1 tile per 0.35 s |
+| `run` | ✅ | Haste |
+| `hit_light`, `hit_heavy` | ❌ | |
+| `death` | ❌ | Then dissolve VFX |
+| `victory`, `defeat` | ✅ | End screens |
+| `cast_ranged` (Pyra, Warden) | ❌ | Wind-up 0.3 s, release frame marked |
+| `cast_self` | ❌ | Shields, Glide |
+| `melee_light`, `melee_heavy` (Shade, Kael) | ❌ | Impact frame marked |
+| `dash` / `charge` / `blink_out` / `blink_in` | ❌ | Mobility |
+| `ult_<class>` | ❌ | One per class, ≤ 2.5 s |
+
+- Mark gameplay timings with **animation method/call tracks** in Godot (`on_release`, `on_impact`), never hardcoded delays.
+- Export clips as actions in the `.glb`; in Godot, save them into an `AnimationLibrary` resource.
+
+## 6. Materials
+
+- **No Blender materials are used in-game**: on import, materials are replaced by the shared toon shader (`game/assets/shaders/toon.gdshader`).
+- In Blender, assign material **slots by name** that the importer maps: `M_Skin`, `M_Hair`, `M_Eyes`, `M_Outfit_Main`, `M_Outfit_Trim`, `M_Metal`, `M_Prop`.
+- Textures: base color as **grayscale value + palette tint** for recolorable parts, full color for props.
+- Use an `EditorScenePostImport` script (`game/tools/import/character_post_import.gd`) to swap materials automatically.
+
+## 7. Export settings (glTF 2.0)
+
+- Format: **glTF Binary (.glb)**
+- Include: selected objects, custom properties off, cameras/lights off
+- Transform: +Y up
+- Geometry: apply modifiers, UVs, normals, tangents off (unless normal maps), vertex colors on if used
+- Animation: export actions as separate clips, sampling 30 fps, "always sample" on
+- Save an **export preset** named `sigilfall_glb` and use it every time.
+
+## 8. Import settings in Godot
+
+- Store per-asset import presets (`.import` files are versioned).
+- Characters: humanoid retarget on, generate LODs on, shadow meshes on.
+- Props: generate collision **off** (gameplay uses the grid, not physics), LODs on.
+
+## 9. Checklist before committing an asset
+
+- [ ] Name follows conventions, file in the right folder
+- [ ] Transforms applied, origin at feet / base center
+- [ ] Triangle budget respected ([05](05-art-style-guide.md) §6)
+- [ ] Material slot names match the list
+- [ ] Opens in Godot without warnings, looks right with the toon shader
+- [ ] `.blend` committed in `art/`, `.glb` in `game/assets/` (both via LFS)
+
+## 10. Placeholders
+
+Until M2, use **Godot primitive meshes** (capsules, boxes) with class colors. Never block code work on art.

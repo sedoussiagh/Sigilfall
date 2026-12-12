@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to Sigilfall (code **and** design docs) are recorded here.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org/).
+
+Until the first playable build, versions track the **design docs** (`docs-vX.Y.Z` tags).
+From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/README.md).
+
+## [Unreleased]
+
+## [docs-0.4.0] — 2026-12-12
+Precise enough to start coding. First version pushed to Git.
+
+### Added
+- [15 — Rules reference](docs/15-rules-reference.md): turn order, line of sight algorithm, damage order, edge cases, test values.
+- [16 — M0 tasks](docs/16-m0-tasks.md): ordered tasks with files and acceptance tests.
+- Game data in `game/data/`: rules, shards, the 4 classes, AI personalities, one graybox map.
+- **Sigil Burn** from round-turn 13: every round is guaranteed to end ([ADR-0010](docs/decisions/ADR-0010-sigil-burn.md)).
+- AI developer agent: `CLAUDE.md`, `.claude/agents/`, `.claude/skills/` ([ADR-0013](docs/decisions/ADR-0013-ai-dev-agent.md)).
+- `tools/test.sh` (short test output) and `tools/balance/DuelSim.java` (bot-vs-bot simulator).
+
+### Changed
+- Shards are collected by **ending your turn** on them, and the first one lands on round-turn 2 instead of 1 ([ADR-0009](docs/decisions/ADR-0009-shard-pickup-and-timing.md)).
+- Shards land before the second player's turn, and the round loser now plays second (was first), still with +2 ult charge.
+- Haste shard: +3 Move next turn (was +2 this turn and next).
+- Map sizes are odd × odd: standard 17×13 (was 16×12), compact 13×11, epic up to 21×15 ([ADR-0011](docs/decisions/ADR-0011-odd-grids.md)).
+- Spawn distance (11–14) is the Manhattan distance between any P1 and any P2 spawn.
+- A unit pushed into a chasm stays on the last floor tile (was: nearest free tile).
+- Smaller launch scope: 14 creator meshes, live online and mobile after launch ([ADR-0012](docs/decisions/ADR-0012-launch-scope.md)).
+- Online: the seed stays on the server; shard rolls are sent when the beam appears.
+
+### Fixed
+- Example map now follows the size, symmetry, spawn and obstacle rules.
+- Default camera zoom fits the whole map and the HUD at 1080p.
+
+### Removed
+- `tools/balance/ttk_sim.py`, replaced by the duel simulator.
+
+### Known issues
+- Class numbers are unchanged placeholders. Simulations show Kael is much too strong and Shade much too weak ([14](docs/14-assessment.md) §1).
+
+## [docs-0.3.0] — 2026-12-12
+Design overhaul, full documentation set ready to start development.
+
+### Added
+- **Swift abilities**: each class has exactly one ability that does not use the action ([ADR-0002](docs/decisions/ADR-0002-swift-abilities.md)).
+- **Sigil stacks**: every shard gives +1 damage for the rest of the round, max 3 ([ADR-0003](docs/decisions/ADR-0003-sigil-stacks.md)).
+- **Greater Shards** from round-turn 9 (double effect).
+- Terrain types: chasm/water (blocks movement, not LoS) and tall grass (blocks LoS).
+- Comeback rule: round loser moves first with +2 ult charge.
+- Turn timer reserve: 30 s per turn + 60 s per round.
+- Kael is an official launch class (4 classes).
+- Docs 03–14, ADRs 0001–0008, doc templates, versioning policy.
+- Balance tool `tools/balance/ttk_sim.py`.
+
+### Changed
+- Basic attacks 2 → 3 damage; HP: Pyra 18, Warden 20, Shade 16, Kael 22.
+- Shields are weaker and **expire** after the opponent's next 2 turns.
+- Ultimate ready at **6** charges (was 5); damage charge max once per turn.
+- Inferno ignores walls/smoke and destroys Frozen Walls.
+- Standard map 16×12 (was 20×14); first shard at the center on turn 1.
+- Mend shard heals 3 (was Life, 6); Charge shard +2 (was +3).
+- Roadmap: 2D graybox first, async online before live ([ADR-0005](docs/decisions/ADR-0005-graybox-first.md), [ADR-0006](docs/decisions/ADR-0006-async-before-live.md)).
+- Target match length 15–25 min (was 15–30).
+
+### Removed
+- Persistent shields ("persists until used").
+
+## [docs-0.2.0] — 2026-12
+Snapshot: [`docs/archive/v0.2/`](docs/archive/v0.2/sigilfall-design-doc.md).
+- Character personalization, Dofus-scale maps, 3D presentation, Sigil Shards.
+
+## [docs-0.1.0]
+- Core concept: 8×8 grid, 3 classes, flat 2D.

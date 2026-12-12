@@ -1,0 +1,105 @@
+# 05 — Art Style Guide
+
+> **Doc version:** 0.4.0 · **Status:** Draft · **Last updated:** 2026-12-12
+
+## 1. Direction in one sentence
+
+**Stylized 3D, toon-shaded, chunky shapes, saturated class colors on calmer environments**,
+seen from a fixed tactical camera. References to study: Dofus / Wakfu (palette, readability),
+Hades (VFX punch), Into the Breach (tactical readability), Tunic (toon 3D).
+
+## 2. Readability rules (non-negotiable)
+
+1. **Gameplay > beauty.** A player must read, in under 1 second: who is where, which tiles block, where the shards are.
+2. Characters are the **most saturated** things on screen; environments are desaturated by ~30%.
+3. **Walkable vs blocked** is readable without the grid overlay (obstacles are tall and dark-edged, floor is flat and light).
+4. Tall grass and chasms have **unique silhouettes** (grass tufts, dark void with a rim light).
+5. No decorative object on a walkable tile may be taller than knee height.
+6. Grid lines: subtle at rest, highlighted on hover/targeting.
+
+## 3. Camera
+
+- Perspective camera, **pitch ~45°**, FOV ~30° (near-isometric look, keeps 3D depth).
+- 4 yaw angles (`A`/`D` rotate by 90°, see [10](10-ui-ux.md)) for occlusion; walls between camera and units fade to 30% opacity.
+- Zoom: 3 levels. Default frames the full 17×13 map at 1080p.
+- One tile ≈ **80 px** wide on screen at 1080p default zoom (a 17×13 map is ~1200 px wide, leaving room for the HUD).
+
+## 4. Color
+
+### Class colors
+| Class | Primary | Secondary | Accent / VFX |
+|-------|---------|-----------|--------------|
+| 🔥 Pyra | `#E8572A` ember orange | `#7A1F12` deep red | `#FFD27A` hot yellow |
+| ❄️ Warden | `#4FB3E8` ice blue | `#1D4E7A` deep blue | `#DFF6FF` frost white |
+| 🗡️ Shade | `#7B4FD6` violet | `#1E1530` near-black | `#FF3D6E` red glint |
+| 🛡️ Kael | `#D9A441` gold | `#4A5560` steel | `#FFF1C9` warm white |
+
+Each character's outfit gets a **class trim** in its primary color so the class is readable whatever outfit the player picks.
+
+### Team colors
+- Player 1: **cyan ring** under the character `#3FD0FF`. Player 2: **coral ring** `#FF6B5A`.
+- Always shown in addition to shape (colorblind-safe: P1 ring is solid, P2 ring is dashed).
+
+### Map palettes
+| Map | Palette |
+|-----|---------|
+| Sunken Temple | Mossy greens, sand stone `#CDBB94`, teal water |
+| Frozen Pass | Cold greys, snow `#EEF3F7`, dark pine |
+| Ashen Ruins | Charcoal, rust `#8A4B2F`, ember glows |
+
+### Gameplay colors (UI overlays)
+| Meaning | Color |
+|---------|-------|
+| Reachable tiles | `#7FD8FF` 35% |
+| Attack range | `#FF8A5B` 35% |
+| Area of effect | `#FF4D4D` 50% |
+| Blocked LoS | grey hatching |
+| Shard beam | white core + shard-type tint |
+
+## 5. Shading & lighting
+
+- Toon shader: **2 light bands + rim light**, soft outline (inverted hull or screen-space, decide in M2).
+- One directional light (sun) with real shadows, + ambient from map palette.
+- Post-processing: mild bloom (VFX only), tonemapping filmic, vignette only at low HP.
+
+## 6. Proportions & budgets
+
+- Characters: **slightly heroic-chibi**, ~5 heads tall, big hands and weapons (readable from far).
+- Character height ≈ 1.6 tiles.
+
+| Asset | Triangle budget | Textures |
+|-------|-----------------|----------|
+| Character (all parts) | ≤ 15k | 1× 1024² atlas + palette ramp |
+| Hair / outfit / accessory part | ≤ 3k each | shared atlas |
+| Environment prop | ≤ 2k | 512² or trim sheet |
+| Full map | ≤ 300k | — |
+
+Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at 30 fps.
+
+## 7. VFX
+
+- Every spell follows: **anticipation (0.2–0.4 s) → travel → impact (hit-stop 50–120 ms) → decal (lasts 1–3 turns)**.
+- Total cast duration ≤ **1.5 s** (ultimates ≤ 2.5 s). Players can toggle "fast animations" (×2 speed).
+- Particles use class palettes only. Impacts flash white for 1 frame.
+- Per-ability VFX bible: see [`archive/v0.2`](archive/v0.2/sigilfall-design-doc.md) §8 (still valid) plus Kael entries:
+  - **Shield Bash:** shield flash, heavy thud, target skids with dust; crack on the obstacle when the wall bonus triggers.
+  - **Bull Rush:** dust trail, ground cracks along the path.
+  - **Iron Skin:** steel plates snap onto the body, golden glint.
+  - **Earthbreaker:** ground slam, ring of stone shards, golden shield bubble.
+- **Sigil stack:** shard bursts into a rune that flies into the hero and joins an orbit (1–3 runes visible).
+
+## 8. UI style
+
+- Clean fantasy: dark translucent panels `#14161C` at 85%, gold thin borders, rounded 6 px.
+- Font: a readable sans for numbers and UI (e.g. Inter or Nunito), a display font for titles only.
+- Damage numbers: bold, outlined, color = damage source class.
+- Icons: flat, 2-tone, class-colored, 64 px source.
+
+## 9. Do / Don't
+
+| Do | Don't |
+|----|-------|
+| Big, simple shapes | Thin noisy details |
+| Strong silhouettes per class | Realistic textures |
+| Color carries meaning | Using class colors for decoration |
+| Animate anticipation | Instant hits with no wind-up |
