@@ -39,6 +39,8 @@ Warden + Shade effects (walls, smoke, teleport, flags), AI ([08](08-ai-design.md
 **Open the Steam page right after the M2 gate**: wishlists need months to grow, and the slice gives the first trailer.
 
 ## M2 — highlights
+The tasks are in [17 — M2 tasks](17-m2-tasks.md). Started early: [ADR-0014](decisions/ADR-0014-start-m2-early.md).
+
 Toon shader, camera rig (4 angles, shake, ult framing), `CharacterAssembler` with placeholder mesh, walk/idle/cast/hit/death anims, Pyra + Kael VFX, Sunken Temple 3D, audio placeholders, "fast animations".
 
 ## Risk-driven ordering

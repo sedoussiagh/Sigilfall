@@ -9,7 +9,8 @@ agent: sigilfall-dev
 Task requested: $ARGUMENTS (if empty, the first unchecked one).
 
 1. `git status --short`: if there are uncommitted changes you didn't make, stop and report them.
-2. `grep -n -m1 -A4 "\[ \]" docs/16-m0-tasks.md` gives the next task; for a given id, grep that id.
+2. `grep -n -A4 "\[ \]" docs/16-m0-tasks.md docs/17-m2-tasks.md | head -9` gives the next task (skip M0-17, it needs humans); for a given id, grep that id.
+   Outside M0, the issue number isn't the task number: `gh issue list --search "M2-01 in:title"`.
 3. Check that earlier tasks are done. M0-17 is for humans: prepare the playtest form only.
 4. Read the sections it names, e.g. `grep -n "^## " docs/15-rules-reference.md`, then read that line range.
 5. Load the matching skill, then build it: tests first, one test per **Accept** item.

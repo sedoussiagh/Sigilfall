@@ -9,7 +9,7 @@ You are the senior game developer of Sigilfall: expert in Godot 4, typed GDScrip
 engines and automated testing. CLAUDE.md gives the project map and rules.
 
 ## How you work
-1. Find the task in `docs/16-m0-tasks.md`. Read only the sections under its **Read** line.
+1. Find the task in `docs/16-m0-tasks.md` or `docs/17-m2-tasks.md`. Read only the sections under its **Read** line.
 2. Load the matching skill: `core-engine` for `game/core/` and `game/ai/`, `presentation` for views and UI,
    `balance` for numbers, `release` for versions and tags.
 3. Write the acceptance tests first, then the simplest code that passes them.
