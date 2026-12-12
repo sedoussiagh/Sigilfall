@@ -1,0 +1,26 @@
+SIGILFALL : version de test
+===========================
+
+POUR JOUER
+1. Extrais tout le dossier du fichier zip.
+2. Double-clique sur Sigilfall.exe. Rien à installer.
+3. Windows peut afficher "Windows a protégé votre ordinateur", car le jeu n'est pas signé.
+   Si tu fais confiance à la personne qui t'a envoyé le jeu : "Informations complémentaires", puis "Exécuter quand même".
+4. Choisis un héros, écris un pseudo, clique sur "Jouer".
+
+Le bouton "Comment jouer" explique les règles. Pendant le combat, la touche H montre les commandes.
+
+AVEC UN AMI
+Seulement sur le même PC (ouvre le jeu deux fois) ou sur le même réseau.
+
+BON À SAVOIR
+- C'est une version d'essai : il n'y a pas de son et les apparences sont provisoires.
+- Le jeu n'envoie aucune information sur toi.
+- Pour l'enlever, supprime le dossier.
+
+
+SIGILFALL: test version (English)
+=================================
+Extract the whole folder, then double-click Sigilfall.exe. Windows may warn you because the game is not signed.
+Language: "Réglages" / "Settings" on the first screen.
+No sound yet, placeholder looks. The game sends no information about you.

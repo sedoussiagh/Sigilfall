@@ -41,7 +41,17 @@ func setup(game_data: GameData) -> void:
 	add_child(info)
 	_build_turn_buttons()
 	_build_start()
+	_build_version()
 	_choose(GameSettings.hero)
+
+
+## Testers need it to say which version they played.
+func _build_version() -> void:
+	var version: Label = LaunchTheme.label("v" + ProjectSettings.get_setting("application/config/version"), 12, LaunchTheme.MIST)
+	version.position = Vector2(size.x - MARGIN - 200.0, size.y - 28.0)
+	version.size = Vector2(200, 20)
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(version)
 
 
 func cards_playable() -> Array[StringName]:
