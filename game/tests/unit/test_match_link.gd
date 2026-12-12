@@ -1,0 +1,119 @@
+extends GutTest
+## Two windows in one process: what one player does reaches the other, and nothing unreadable does.
+
+const PORT: int = 24299
+
+var host: MatchLink
+var guest: MatchLink
+var screens: Array[MatchScreen] = []
+
+
+func before_each() -> void:
+	Strings.install()
+	screens.clear()
+	host = _link(&"pyra", "Alice")
+	guest = _link(&"kael", "Bob")
+
+
+func after_each() -> void:
+	EventText.names = ["", ""]
+
+
+func _link(hero: StringName, player_name: String) -> MatchLink:
+	var link: MatchLink = MatchLink.new()
+	link.setup(Fixture.data(), hero, player_name)
+	link.use_timer = false
+	link.started.connect(_on_started)
+	add_child_autofree(link)
+	return link
+
+
+func _on_started(options: MatchOptions, match_seed: int) -> void:
+	options.save_replay = false
+	options.view = MatchOptions.View.TOP
+	var screen: MatchScreen = MatchScreen.new()
+	screen.size = Vector2(1280, 720)
+	add_child_autofree(screen)
+	screen.start(options, Fixture.data(), match_seed)
+	screen.player.time_scale = 0.0
+	screens.append(screen)
+
+
+func _connect() -> void:
+	assert_true(host.host(PORT))
+	assert_true(guest.join("127.0.0.1", PORT))
+	await wait_until(func() -> bool: return screens.size() == 2, 5.0)
+	screens.sort_custom(func(a: MatchScreen, b: MatchScreen) -> bool: return a.options.local_player < b.options.local_player)
+
+
+func _hashes_agree() -> bool:
+	return screens[0].controller.state.state_hash() == screens[1].controller.state.state_hash()
+
+
+func test_full_match_between_two_windows() -> void:
+	await _connect()
+	assert_eq(screens[0].options.names, ["Alice", "Bob"] as Array[String])
+	assert_eq(screens[1].options.class_ids, [&"pyra", &"kael"] as Array[StringName])
+	var bot: GreedyBot = GreedyBot.new(screens[0].controller.engine, 1)
+	for i: int in 400:
+		var state: MatchState = screens[0].controller.state
+		if state.phase == MatchState.Phase.MATCH_END:
+			break
+		var mine: MatchScreen = screens[state.active_player]
+		assert_false(screens[1 - state.active_player].is_playable(), "only the active player's window obeys")
+		mine._submit(bot.choose(mine.controller.state))
+		await wait_until(_hashes_agree, 2.0, 0.005)
+		if not _hashes_agree():
+			fail_test("The windows no longer agree")
+			return
+	assert_eq(screens[0].controller.state.phase, MatchState.Phase.MATCH_END)
+	screens[0]._ask_rematch()
+	host.ask_rematch()
+	await wait_frames(5)
+	assert_eq(screens.size(), 2, "both must agree")
+	guest.ask_rematch()
+	await wait_until(func() -> bool: return screens.size() == 4, 3.0)
+	assert_eq(screens.size(), 4)
+
+
+func test_leaving_is_announced() -> void:
+	await _connect()
+	guest.leave()
+	await wait_until(func() -> bool: return screens[0].result.visible, 3.0)
+	assert_true(screens[0].result.visible)
+	assert_false(screens[0].is_playable())
+
+
+func test_cheating_stops_the_match() -> void:
+	await _connect()
+	var wrong: Command = Command.pick_spawn(1, Vector2i(8, 6))
+	guest.send_command(wrong, 0)
+	await wait_until(func() -> bool: return screens[0].result.visible, 3.0)
+	assert_true(screens[0].result.visible)
+	assert_true(screens[0].controller.replay.commands.is_empty())
+
+
+func test_nobody_there() -> void:
+	watch_signals(guest)
+	guest.join("127.0.0.1", PORT + 1)
+	await wait_for_signal(guest.closed, 8.0)
+	assert_signal_emitted_with_parameters(guest, "closed", ["NET_NOBODY"])
+
+
+func test_unreadable_commands_are_refused() -> void:
+	for source: Variant in [null, 3.0, {}, {"type": "move"}, {"type": "move", "player": "0"},
+			{"type": "move", "player": 0.0, "path": 4.0}, {"type": "move", "player": 0.0, "path": [[1.0]]},
+			{"type": "ability", "player": 0.0, "ability": [], "target": [1.0, 2.0]},
+			{"type": "ability", "player": 0.0, "ability": "basic", "target": ["a", 2.0]}]:
+		assert_null(MatchLink.read_command(source), str(source))
+	var cmd: Command = Command.move(1, [Vector2i(2, 3), Vector2i(2, 4)])
+	var read: Command = MatchLink.read_command(JSON.parse_string(JSON.stringify(cmd.to_dict())))
+	assert_eq(read.to_dict(), cmd.to_dict())
+
+
+func test_names() -> void:
+	assert_true(PlayerName.is_valid("Zoé_42"))
+	assert_true(PlayerName.is_valid("Le Grand-Duc"))
+	for wrong: String in ["", "ab", "a  b", " abc", "<b>abc</b>", "12345678901234567"]:
+		assert_false(PlayerName.is_valid(wrong), wrong)
+	assert_eq(PlayerName.clean("  [b]Bob[/b]  \n"), "bBobb")

@@ -22,9 +22,6 @@ static func board_map(rows: Array[String]) -> MapDef:
 	map.rows = rows
 	map.size = Vector2i(rows[0].length(), rows.size())
 	map.center = map.size / 2
-	for tile: Vector2i in map.all_tiles():
-		if map.at(tile) == MapDef.SHARD_SPOT:
-			map.shard_spots.append(tile)
 	return map
 
 

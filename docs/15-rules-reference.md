@@ -1,6 +1,6 @@
 # 15 — Rules Reference
 
-> **Doc version:** 0.5.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.6.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 Exact rulings for `core/`. Read only the section your task names. Numbers live in `game/data/`;
 this doc defines **behavior**. If a case is missing here, add a ruling before coding it.
@@ -9,7 +9,7 @@ this doc defines **behavior**. If a case is missing here, add a ruling before co
 
 **Start of turn** (unit U is active):
 1. If second player: shard step (§10).
-2. Sigil Burn: if round-turn ≥ 13, U loses `round_turn − 12` HP, ignoring shields. If U dies, the round ends.
+2. Sigil Burn: if round-turn ≥ 13, U loses `(round_turn − 12) × 10` HP, ignoring shields. If U dies, the round ends.
 3. The comets **of U** land (§9). If someone dies, the round ends.
 4. U's cooldowns −1 (min 0), uses per turn back to 0.
 5. U's shield timer −1; at 0 the shield is removed.
@@ -21,7 +21,7 @@ this doc defines **behavior**. If a case is missing here, add a ruling before co
 a cooldown at 0 and, if it has a limit per turn, a use left. The ultimate has no other condition. A command is final.
 
 **End of turn:**
-1. If U stands on a shard, U collects it (§10).
+1. If U stands on a shard, U takes it (§10): only possible if it landed on U.
 2. If U stands in fire, it burns (§8). If U dies, the round ends.
 3. Remove slow and root from U. U keeps `min(ap, 2)` points.
 4. The other player's turn starts. After the second player, `round_turn` +1.
@@ -31,7 +31,7 @@ A cooldown of 2 means: used on your turn *t*, usable again on your turn *t+2*. T
 ## 2. Movement
 
 - 4 directions, 1 point per tile. `#`, `~`, Frozen Walls and the enemy block. Grass, smoke and shards don't.
-- Walking picks nothing up. Each burning tile entered hurts (§8); if the unit dies, it stops there.
+- Entering a tile with a shard takes it (§10), and the walk goes on. Each burning tile entered hurts (§8); if the unit dies, it stops there.
 - The path offered to the player crosses as little fire as the steps left allow, then is as short as possible.
 - `MoveCommand.path` excludes the start tile. Each step must be adjacent to the previous one.
 
@@ -68,7 +68,7 @@ It is symmetric: `los(a, b) == los(b, a)` for every pair. Test values are in §1
 | `tile_pair` | Two adjacent free tiles, both within `range`, no LoS needed, without shard or beam |
 | `enemy_within` | The enemy within `range`, no LoS needed |
 
-- *Free tile* = floor, grass, smoke, spawn or shard spot, with no unit and no wall.
+- *Free tile* = floor, grass, smoke, or spawn, with no unit and no wall.
 - **Tall grass:** a unit standing in it can be targeted by `unit` abilities only from distance 1. `tile`, `direction` and `enemy_within` ignore grass.
 - Min range counts: Pyra can't use Fire Bolt or Fireball at distance 1.
 - In a command, the target tile is: the enemy (`unit`, `enemy_within`), the caster (`self`), the landing tile (`line_tile`),
@@ -80,22 +80,22 @@ For each `damage` / `damage_line` op of an ability:
 
 1. `amount` (or `execute_amount` if target HP × 100 ≤ max HP × `execute_below_pct`, shield not counted, checked before damage)
 2. + conditional bonus of the op, + `next_basic_bonus` if it is a basic attack (consumed)
-3. + attacker's Sigil stacks, + Power (consumed)
+3. + attacker's Sigil stacks × 10, + Power (consumed)
 4. − `owner_damage_reduction` if the target is the Shade who owns the smoke it stands in (min 0)
 5. Shield absorbs first, the rest goes to HP.
 
 - **No stacks and no Power** on: fire, comets, collision, chasm, Ember Shield reflect. Steps 4–5 still apply.
 - With several damaging abilities in a turn, stacks count on each; Power only on the first.
 - Conditional bonuses are checked when the op runs: Fire Bolt looks at the fire under the enemy at that moment.
-- **Frozen Wall target:** it loses `amount` + stacks + Power HP; the other effects don't apply.
+- **Frozen Wall target:** it loses `amount` + stacks × 10 + Power HP; the other effects don't apply.
 - Effects run in the order of the data. If the target dies, the remaining effects on it are skipped; self effects still run.
 
 ## 6. Push and pull
 
 - Direction: from attacker to target on the axis with the larger difference; if equal, the x axis.
 - Tile by tile. Blocked by `#`, wall, map edge → stop, apply `collision_damage` once (even if the first step is blocked).
-- Next tile is `~` → stop on the current tile, apply 3 chasm damage. This is not a collision.
-- Each burning tile entered hurts at once (§8). If the target dies, it stops there.
+- Next tile is `~` → stop on the current tile, apply 30 chasm damage. This is not a collision.
+- A shard on a tile entered is taken by the target, and each burning tile entered hurts at once (§8). If the target dies, it stops there.
 - **Pull** (Chain Hook): same rules toward the attacker, until the tile next to it. Reaching the attacker is not a collision.
 
 ## 7. Statuses
@@ -112,25 +112,25 @@ For each `damage` / `damage_line` op of an ability:
 ## 8. Shields, fire, walls, smoke
 
 - **Shield:** one at a time. A new one replaces the old one (amount, timer and break effect) only if its amount is ≥ the current amount. Timer = 2, so it covers exactly 2 enemy turns.
-- **Ember Shield:** when an attack brings it to 0 and Pyra survives, the attacker takes 4 damage if at distance 1 at that moment. Expiring doesn't trigger it.
+- **Ember Shield:** when an attack brings it to 0 and Pyra survives, the attacker takes 40 damage if at distance 1 at that moment. Expiring doesn't trigger it.
   "Attack" = any damage from an enemy ability, its push damage included. Fire and comets are not attacks. A reflect never triggers another reflect.
   If it eliminates the attacker, the rest of the ability is cancelled.
-- **Iron Skin:** when an attack brings it to 0 and Kael survives, his next basic attack deals +3. Same definition of "attack". The bonus doesn't add up.
-- **Fire:** on walkable tiles only (not obstacles, chasms or Frozen Walls). 2 damage to **any** unit, its owner included, when it enters
+- **Iron Skin:** when an attack brings it to 0 and Kael survives, his next basic attack deals +30. Same definition of "attack". The bonus doesn't add up.
+- **Fire:** on walkable tiles only (not obstacles, chasms or Frozen Walls). 20 damage to **any** unit, its owner included, when it enters
   a burning tile by walking, being pushed or pulled, or landing from a dash, and when it ends its turn on one. Lighting a fire under
   a unit doesn't hurt it at once. Timer 2, so it covers exactly 2 enemy turns. A new fire replaces the old one, whoever lit it.
   Fire doesn't block LoS, and it goes out only with time.
-- **Frozen Wall:** timer 3, 3 HP per tile. Removed at the start of Warden's 3rd next turn.
+- **Frozen Wall:** timer 3, 30 HP per tile. Removed at the start of Warden's 3rd next turn.
 - **Smoke:** 3×3 around Shade (clipped to the map), timer 2. A new cast replaces the old one.
 
 ## 9. Ability rulings
 
-- **Dashes** fly over fire: only the landing tile can burn the unit.
+- **Dashes** fly over fire and shards: only the landing tile counts.
 - **Flame Dash** crosses the enemy and chasms, not obstacles or walls, and must land on a free tile. It lights the tile she leaves
   and the tiles crossed, the enemy's included, not the landing tile.
 - **Bull Rush** crosses nothing. If it ends at distance 1 of the enemy, the enemy gets slow 1.
 - **Fireball** lights its target and the 4 neighbors, after the damage.
-- **Comet:** marks 3×3 tiles (clipped to the map) around the target. It lands at step 3 of its owner's next turn and deals 6 to every unit
+- **Comet:** marks 3×3 tiles (clipped to the map) around the target. It lands at step 3 of its owner's next turn and deals 60 to every unit
   in them: the enemy first, then the owner if the enemy is still alive. It ignores LoS and grass, lights nothing, and
   doesn't affect Frozen Walls. Several comets land in the order they were cast.
 - **Inferno** hits the enemy if in the 5 tiles, destroys every Frozen Wall in them, then lights them.
@@ -141,15 +141,16 @@ For each `damage` / `damage_line` op of an ability:
 
 Shard step, at the start of the **second player's** turn:
 1. If a beam is waiting, its shard lands (Greater if round-turn ≥ 9).
-2. If round-turn is 1, 4, 7, 10…, create a beam: pick the spot, then the type.
+2. If round-turn is 1, 4, 7, 10…, create a beam: draw the tile, then the type.
 
-- 1st, 3rd, 5th… beam: the center **C**, or a random empty **S** if C still holds a shard. Others: a random empty **S**.
-- *Empty* = no shard and no Frozen Wall (a unit is fine). C follows the same test. If no spot is empty, skip the beam.
-- 2 shards on the board after step 1 → no beam this time (the alternation still advances).
+- The tile is drawn among all walkable tiles without shard or Frozen Wall, at Manhattan distance 3 or more from both units. If there is none, skip the beam.
+- 2 shards on the board after step 1 → no beam this time.
+- A unit may come on the tile after the beam: the shard still lands.
 - The first type is always Power, without an RNG roll. Others: weighted draw from `shards.json`.
-- The alternation and "the first type is Power" restart every round.
-- List the spots by y, then x, before drawing, so the result is deterministic.
-- Collecting: effect first, then +1 stack (max 3).
+- "The first type is Power" restarts every round.
+- List the tiles by y, then x, before drawing, so the result is deterministic.
+- **Taking:** whoever enters the tile, during any turn: walking, landing from a dash, pushed or pulled. Effect first, then +1 stack (max 3), then the fire of the tile if it burns.
+- A shard that lands on a unit is taken at the end of that unit's own turn: until then the enemy can push it away.
 
 ## 11. Random numbers and state hash
 
@@ -180,7 +181,7 @@ func roll(n: int) -> int:   # 0 .. n-1
 
 Weighted draw: `r = roll(sum of weights)`, then walk the list in file order.
 
-**Order of rolls in a match:** first player (`roll(2)`), then per beam: spot (only if random), then type.
+**Order of rolls in a match:** first player (`roll(2)`), then per beam: tile, then type (except the first beam of a round).
 
 **State hash:** FNV-1a 32-bit over the UTF-8 bytes of `JSON.stringify(state.to_dict(), "", true)` (sorted keys, ints only).
 

@@ -1,6 +1,6 @@
 # 18 — Backlog
 
-> **Doc version:** 0.5.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.6.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 Every open task. Each `##` is a milestone card and each `###` a task card on the
 [project board](https://github.com/users/sedoussiagh/projects/5). Finished tasks are in [16](16-m0-tasks.md) and [17](17-m2-tasks.md).
@@ -58,7 +58,7 @@ First part of Warden, the control class. Chill is their signature: three marks a
 
 **Steps**
 - [ ] Status `chill` on units: saved, copied, part of the state hash
-- [ ] Ice Dart (basic): 2 damage and 1 Chill
+- [ ] Ice Dart (basic): 20 damage and 1 Chill
 - [ ] Frost Ward: shield 4; if an attack breaks it, 2 Chill to the attacker
 - [ ] Event and log line when Chill is gained and when it turns into a root
 - [ ] Chill marks in the player panel and next to the unit
@@ -82,8 +82,8 @@ Warden changes the map: a wall protects, blocks a path or a shot, then explodes 
 
 **Steps**
 - [ ] Targeting `tile_pair`: choose a first tile, then its neighbor, with mouse and keyboard
-- [ ] Op `raise_wall`: 2 tiles, 3 HP each, 3 turns
-- [ ] Targeting `own_wall` and op `shatter_wall`: 5 damage and 1 Chill
+- [ ] Op `raise_wall`: 2 tiles, 30 HP each, 3 turns
+- [ ] Targeting `own_wall` and op `shatter_wall`: 50 damage and 1 Chill
 - [ ] Walls can be targeted and destroyed by the enemy, with their HP shown
 - [ ] Walls drawn in the three views, with the turns left
 - [ ] Rulings in doc 15 §8–9
@@ -107,7 +107,7 @@ Last two spells, then Warden can be chosen in the menu.
 
 **Steps**
 - [ ] Op `slide` for Glide
-- [ ] Blizzard (ultimate): 5 damage within 3 tiles and root
+- [ ] Blizzard (ultimate): 50 damage within 3 tiles and root
 - [ ] Warden in the menu, with names and descriptions of the 6 abilities in English and French
 - [ ] Simple placeholder look in the 3D view and the two graybox views
 - [ ] Full match by random bots and by `GreedyBot`, without errors
@@ -172,7 +172,7 @@ Smoke cuts lines of sight and protects Shade: the answer to ranged classes.
 
 **Steps**
 - [ ] Op `create_smoke`: 3×3 around Shade for 2 turns
-- [ ] −2 damage for Shade inside their own smoke
+- [ ] −20 damage for Shade inside their own smoke
 - [ ] Damage preview takes the smoke into account
 - [ ] Smoke drawn in the three views, units inside stay readable
 
@@ -189,7 +189,7 @@ The damage spells, then Shade can be chosen in the menu.
 
 **Steps**
 - [ ] Dagger (basic), and Backstab with +3 near the shadow
-- [ ] Assassinate (ultimate): 7 damage, 12 if the enemy is at 40% HP or less
+- [ ] Assassinate (ultimate): 70 damage, 120 if the enemy is at 40% HP or less
 - [ ] The preview shows the bonus before the click
 - [ ] Shade in the menu, texts in English and French, simple placeholder look in all views
 - [ ] Full matches by bots, replay and fuzz tests
@@ -245,10 +245,11 @@ P1 · M · After: M1-09
 A solo mode: also the easiest way to test the game alone.
 
 **Steps**
-- [ ] Menu: "2 players" or "against the computer", with the level (Apprentice, Duelist, Master)
+- [x] Play button on the launch screen, against the simple bot (M2-09)
+- [ ] Level choice: Apprentice, Duelist, Master
 - [ ] Mistakes and noise by level (doc 08 §5)
-- [ ] Waiting time of 0.6–1.2 s and a "thinking" sign
-- [ ] Player input blocked during the computer's turn
+- [x] Waiting time before each action
+- [x] Player input blocked during the computer's turn
 - [ ] Texts in English and French
 
 **Read:** doc 08 §5 and §7, doc 10 §2–3
@@ -328,6 +329,45 @@ P1 · M · After: M1-03, M1-07 · human
 **Accept**
 - Every class is somebody's favorite, and none is called boring by most players
 
+### M1-16 Bigger numbers
+P0 · S · After: —
+
+Damage of 3 or 4 looks weak. Everything about health is multiplied by 10: a hit now shows 30 or 40.
+
+**Steps**
+- [x] HP, damage, shields, heals, Power, Sigil stacks and Sigil Burn ×10, in `game/data/` and in the rules
+- [x] Steps, ranges and action points don't change
+- [x] Texts, docs 02, 03 and 15, tests and saved situations
+- [x] Bots give the same results as before
+
+**Read:** doc 02, doc 03 §4, doc 15 §5
+
+**Accept**
+- Every damage shown is a multiple of 10, and no fight lasts longer or shorter than before
+
+### M1-17 Shards anywhere, taken on the way
+P0 · M · After: —
+
+Shards always fell in the same places, mostly the center, and taking one meant ending the turn on it. Now they fall anywhere and walking over one is enough.
+
+**Steps**
+- [x] The landing tile is drawn among all the free tiles of the map, away from both heroes
+- [x] Any hero who enters the tile takes the shard: walking, landing from a dash, pushed or pulled
+- [x] Taking a shard in the middle of a walk doesn't stop it
+- [x] The path shown before the click announces the shard
+- [x] ADR-0017, doc 03 §4 and doc 15 §2, §6, §10
+
+**Rulings**
+- At least 3 tiles from both heroes when the beam appears, so nobody gets it for free. The beam still comes one round-turn before the shard.
+- A dash flies over a shard without taking it, as for fire. On a burning tile, the shard is taken first, then the fire hurts.
+- A shard that lands on a hero is taken at the end of that hero's turn: the enemy has one turn to push them away.
+
+**Read:** doc 03 §4, doc 15 §10
+
+**Accept**
+- Over 200 draws, shards land in every part of the map
+- Walking across a shard takes it and the hero can go on walking
+
 ---
 
 ## M2 — 3D vertical slice
@@ -402,6 +442,55 @@ P1 · M · After: M2-05, M2-06, M2-07, M1-10 · human
 
 **Accept**
 - All 5 would play again, or the reasons are written down as cards
+
+### M2-09 One player per window
+P0 · L · After: —
+
+The game was two players sharing one window. Now each window belongs to one player, against a friend in another window or against the computer.
+
+**Steps**
+- [x] A window only obeys its own player, and shows their spells all the time
+- [x] Against the computer, with the simple bot (levels: M1-10)
+- [x] Against a friend: one creates the match, the other joins with an address. Same PC or same network
+- [x] Both windows compare their state after each command
+- [x] Message when the friend leaves, rematch if both want it
+
+**Read:** doc 09 §2, doc 10 §2–3
+
+**Accept**
+- A full match between two real windows ends with the same state on both sides
+- A wrong or unreadable message from the other window never crashes the game
+
+### M2-10 Launch screen
+P0 · L · After: M2-09
+
+First impression of the game: the hero at the center, as in a big game.
+
+**Steps**
+- [x] One card per hero with an animated portrait; heroes not ready yet are shown as locked
+- [x] The chosen hero stands at the center in 3D and turns left and right with the mouse, buttons or keys
+- [x] Name, specialty, short description, strengths and the 6 spells of the hero
+- [x] Player name, required to start, remembered for the next time
+- [x] Settings: language, animation speed, 3D quality, full screen, turn timer; all saved
+- [x] English and French
+
+**Read:** doc 04 §4, doc 05 §4 and §8, doc 10 §1–2
+
+**Accept**
+- From the launch to the match in 3 clicks for a player who already has a name
+- 60 fps in medium quality at 1080p on an Intel UHD 620
+
+### M2-11 Player name above the hero
+P1 · XS · After: M2-09
+
+**Steps**
+- [x] Name in the team color above the health bar, in every view
+- [x] Same name in the panels, the messages and the log
+
+**Read:** doc 10 §3–4
+
+**Accept**
+- The name stays readable at every zoom and never hides the damage preview
 
 ---
 

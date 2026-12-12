@@ -1,23 +1,23 @@
 {
-  "id": "kael", "name": "Kael", "hp": 30, "move": 3,
+  "id": "kael", "name": "Kael", "hp": 300, "move": 3,
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "per_turn": 1,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
-      "effects": [ { "op": "damage", "amount": 3 } ] },
+      "effects": [ { "op": "damage", "amount": 30 } ] },
     { "id": "shield_bash", "kind": "spell", "cost": 3, "cooldown": 1,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
-      "effects": [ { "op": "damage", "amount": 3 }, { "op": "push", "tiles": 2, "collision_damage": 3 } ] },
+      "effects": [ { "op": "damage", "amount": 30 }, { "op": "push", "tiles": 2, "collision_damage": 30 } ] },
     { "id": "chain_hook", "kind": "spell", "cost": 3, "cooldown": 3,
       "targeting": { "type": "unit", "range": [2, 4], "los": true, "line": true },
-      "effects": [ { "op": "damage", "amount": 2 }, { "op": "pull" } ] },
+      "effects": [ { "op": "damage", "amount": 20 }, { "op": "pull" } ] },
     { "id": "iron_skin", "kind": "spell", "cost": 2, "cooldown": 3,
       "targeting": { "type": "self" },
-      "effects": [ { "op": "shield", "amount": 4, "on_break_basic_bonus": 3 } ] },
+      "effects": [ { "op": "shield", "amount": 40, "on_break_basic_bonus": 30 } ] },
     { "id": "bull_rush", "kind": "spell", "cost": 2, "cooldown": 2,
       "targeting": { "type": "line_tile", "range": [1, 4], "crosses": [] },
       "effects": [ { "op": "dash_to_target", "slow_if_adjacent": 1 } ] },
     { "id": "earthbreaker", "kind": "ultimate", "cost": 6, "cooldown": 4, "start_cooldown": 3,
       "targeting": { "type": "enemy_within", "range": [1, 2] },
-      "effects": [ { "op": "damage", "amount": 7 }, { "op": "push", "tiles": 3, "collision_damage": 4 }, { "op": "shield", "amount": 4 } ] }
+      "effects": [ { "op": "damage", "amount": 70 }, { "op": "push", "tiles": 3, "collision_damage": 40 }, { "op": "shield", "amount": 40 } ] }
   ]
 }

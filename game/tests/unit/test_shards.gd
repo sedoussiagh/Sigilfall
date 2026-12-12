@@ -19,13 +19,11 @@ func test_timeline_over_12_round_turns() -> void:
 	var beams: Array[int] = []
 	var landings: Array[int] = []
 	var greater: Array[bool] = []
-	var tiles: Array[Vector2i] = []
 	var round_types: Array[StringName] = []
 	for turn: int in range(1, 13):
 		for event: GameEvent in _pass_round_turn():
 			if event.type == &"ShardBeam":
 				beams.append(turn)
-				tiles.append(event.data["tile"])
 				round_types.append(event.data["type"])
 			elif event.type == &"ShardSpawned":
 				landings.append(turn)
@@ -36,10 +34,6 @@ func test_timeline_over_12_round_turns() -> void:
 	assert_eq(landings, [2, 5, 8, 11] as Array[int])
 	assert_eq(greater, [false, false, false, true] as Array[bool])
 	assert_eq(round_types[0], &"power")
-	var center: Vector2i = state.board.map.center
-	assert_eq(tiles[0], center)
-	assert_true(tiles[1] in state.board.map.shard_spots)
-	assert_eq(tiles[2], center)
 
 
 func test_never_more_than_two_shards() -> void:
@@ -48,26 +42,82 @@ func test_never_more_than_two_shards() -> void:
 		assert_lt(state.board.shards.size(), 3)
 	assert_eq(state.board.shards.size(), 2)
 	assert_true(state.board.beam.is_empty())
-	assert_eq(state.board.beam_count, 4, "the alternation advances without a beam")
 
 
-func test_walking_over_a_shard_does_nothing() -> void:
+func test_shards_land_everywhere_but_not_near_the_heroes() -> void:
+	var quarters: Dictionary[Vector2i, int] = {}
+	for i: int in 200:
+		state.board.beam = {}
+		state.board.first_type_given = true
+		engine.shards._create_beam(state, [])
+		var tile: Vector2i = state.board.beam["pos"]
+		assert_true(state.is_free(tile))
+		for unit: UnitState in state.units:
+			assert_gt(MapDef.distance(unit.pos, tile), 2)
+		var quarter: Vector2i = Vector2i(tile.x * 4 / 17, tile.y * 3 / 13)
+		quarters[quarter] = quarters.get(quarter, 0) + 1
+	assert_eq(quarters.size(), 12, "every part of the map")
+
+
+func test_walking_over_a_shard_takes_it() -> void:
 	state.board.shards[Vector2i(3, 6)] = {"type": "ward", "greater": false}
-	engine.apply(state, Command.move(0, [Vector2i(3, 6), Vector2i(4, 6)]))
+	var events: Array[GameEvent] = engine.apply(state, Command.move(0, [Vector2i(3, 6), Vector2i(4, 6)]))
+	assert_eq(Fixture.types(events), [
+		&"UnitMoved", &"ShardCollected", &"ShieldGained", &"SigilStackGained", &"UnitMoved"] as Array[StringName])
+	assert_eq(state.units[0].pos, Vector2i(4, 6), "the walk goes on")
+	assert_eq(state.units[0].sigil_stacks, 1)
+	assert_eq(state.board.shards.size(), 0)
+
+
+func test_the_stack_counts_at_once() -> void:
+	state.units[1].pos = Vector2i(7, 6)
+	state.board.shards[Vector2i(3, 6)] = {"type": "power", "greater": false}
+	engine.apply(state, Command.move(0, [Vector2i(3, 6)]))
+	engine.apply(state, Command.ability(0, &"basic", Vector2i(7, 6)))
+	assert_eq(state.units[1].hp, 300 - 30 - 10 - 20)
+
+
+func test_a_dash_takes_only_the_shard_it_lands_on() -> void:
+	for x: int in [3, 4]:
+		state.board.shards[Vector2i(x, 6)] = {"type": "energy", "greater": false}
+	engine.apply(state, Command.ability(0, &"flame_dash", Vector2i(4, 6)))
+	assert_eq(state.board.shards.keys(), [Vector2i(3, 6)])
+	assert_eq(state.units[0].energy, 2)
+
+
+func test_a_pushed_unit_takes_the_shard_before_the_fire_hurts() -> void:
+	state = Fixture.duel([&"kael", &"pyra"], Vector2i(3, 4), Vector2i(4, 4))
+	state.units[1].hp = 100
+	state.board.shards[Vector2i(5, 4)] = {"type": "ward", "greater": false}
+	state.board.fire[Vector2i(5, 4)] = {"owner": 0, "timer": 2}
+	engine.apply(state, Command.ability(0, &"shield_bash", Vector2i(4, 4)))
+	assert_eq(state.units[1].pos, Vector2i(6, 4))
+	assert_eq(state.units[1].hp, 70)
+	assert_eq(state.units[1].shield, 20)
+	assert_eq(state.units[1].sigil_stacks, 1)
+
+
+func test_a_shard_landing_on_a_hero_is_taken_at_the_end_of_their_turn() -> void:
+	state.active_player = 0
 	engine.apply(state, Command.end_turn(0))
-	assert_eq(state.units[0].sigil_stacks, 0)
-	assert_eq(state.board.shards.size(), 1)
+	state.board.beam = {"pos": state.units[0].pos, "type": &"power"}
+	engine.apply(state, Command.end_turn(1))
+	engine.apply(state, Command.end_turn(0))
+	assert_eq(state.units[0].sigil_stacks, 0, "it has just landed: the enemy can still push")
+	engine.apply(state, Command.end_turn(1))
+	engine.apply(state, Command.end_turn(0))
+	assert_eq(state.units[0].sigil_stacks, 1)
 
 
 func test_each_type_and_stack_cap() -> void:
 	var unit: UnitState = state.units[0]
 	unit.sigil_stacks = 2
-	unit.hp = 5
+	unit.hp = 50
 	for type: String in ["power", "haste", "energy", "ward", "mend"]:
 		state.board.shards[unit.pos] = {"type": type, "greater": true}
 		var events: Array[GameEvent] = []
 		engine.shards.collect(state, unit, events)
-	assert_eq([unit.power, unit.haste, unit.energy, unit.shield, unit.hp], [4, 5, 4, 8, 14])
+	assert_eq([unit.power, unit.haste, unit.energy, unit.shield, unit.hp], [40, 5, 4, 80, 140])
 	assert_eq(unit.sigil_stacks, 3)
 
 

@@ -18,7 +18,7 @@ func test_zero_seed_works() -> void:
 
 func _full_state() -> MatchState:
 	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(1, 1), Vector2i(5, 5))
-	state.board.walls[Vector2i(3, 3)] = {"hp": 3, "owner": 0, "timer": 3}
+	state.board.walls[Vector2i(3, 3)] = {"hp": 30, "owner": 0, "timer": 3}
 	state.board.smoke[Vector2i(4, 4)] = {"owner": 1, "timer": 2}
 	state.board.fire[Vector2i(5, 4)] = {"owner": 1, "timer": 2}
 	state.board.strikes.append({"pos": Vector2i(6, 2), "owner": 0, "amount": 6, "radius": 1})
@@ -36,11 +36,11 @@ func test_changing_a_clone_keeps_the_original() -> void:
 	var state: MatchState = _full_state()
 	var before: int = state.state_hash()
 	var clone: MatchState = state.duplicate_state()
-	clone.units[0].hp = 1
+	clone.units[0].hp = 10
 	clone.units[1].cooldowns[&"shield_bash"] = 2
 	clone.score[0] = 1
 	clone.rng.next()
-	clone.board.walls[Vector2i(3, 3)]["hp"] = 1
+	clone.board.walls[Vector2i(3, 3)]["hp"] = 10
 	clone.board.smoke[Vector2i(4, 4)]["timer"] = 1
 	clone.board.fire[Vector2i(5, 4)]["timer"] = 1
 	clone.board.strikes[0]["amount"] = 1

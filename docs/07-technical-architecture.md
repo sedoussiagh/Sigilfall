@@ -1,6 +1,6 @@
 # 07 — Technical Architecture
 
-> **Doc version:** 0.5.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.6.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 This is the doc to read before writing code. Rules referenced here are defined in
 [02](02-classes-and-combat.md) and [03](03-maps-and-shards.md); exact rulings are in
@@ -50,9 +50,9 @@ game/
 ├── presentation/
 │   ├── graybox/                 # M0: 2D top-down view
 │   └── world3d/                 # M2+: 3D board, characters, VFX, camera
-├── ui/                          # HUD, menus, creator
+├── ui/                          # HUD, match screen, launch/ (first screen), creator
 ├── profile/                     # Character data, saves, settings
-├── net/                         # Online (M5+)
+├── net/                         # MatchLink (two windows); online in M5+
 ├── autoload/                    # Few singletons: Data, Settings, SceneRouter, Audio
 ├── scenes/                      # main.tscn, match.tscn, menu.tscn…
 └── tests/
@@ -150,7 +150,7 @@ rarely new code.
 ```json
 { "id": "shield_bash", "kind": "spell", "cost": 3, "cooldown": 1,
   "targeting": { "type": "unit", "range": [1, 1], "los": true },
-  "effects": [ { "op": "damage", "amount": 3 }, { "op": "push", "tiles": 2, "collision_damage": 3 } ] }
+  "effects": [ { "op": "damage", "amount": 30 }, { "op": "push", "tiles": 2, "collision_damage": 30 } ] }
 ```
 
 The four real class files already exist in `game/data/classes/`. They define the schema.
@@ -181,10 +181,13 @@ Global numbers live in `game/data/rules.json` (already written).
 ## 8. Presentation layer
 
 - `MatchController` (Node): owns `GameEngine` + `MatchState`, receives input from UI, calls `validate`/`apply`, forwards events to `EventPlayer`.
-- `EventPlayer`: queue; for each event updates the board's copy of the state, calls `BoardDisplay`, and `await`s the animation. "Fast animations" setting scales durations.
+- `EventPlayer`: queue; for each event updates the board's copy of the state, calls `BoardDisplay`, and `await`s the animation. The animation speed setting scales durations.
 - `BoardDisplay`: what every view must do (show a state, highlights, tile ↔ pixel, cast, hit, move). `MatchScreen` and `EventPlayer` know only this class; `V` changes the view during a match.
 - **Graybox view (M0):** `BoardView`, simple volumes drawn in 2D, isometric or from above. `BoardProjection` converts tiles to pixels for both. Must exist forever as a debug view.
-- **3D view (M2+, default):** `BoardWorld` renders in a `SubViewport` behind the HUD, with bars and texts drawn in 2D on top. `WorldMap` (board and light; `TempleMap` or, in tactical mode, `TacticalMap`), `PropKit` (meshes from Blender), `WorldCamera`, `TileEffects` (fire, comets), `TileMarks` (highlights), `CharacterAssembler` (parts and sockets on the shared skeleton), `HeroModel` (clips, facing, flash, fade), `Toon` (materials and simple meshes). Repeated meshes use `MultiMesh`. `ViewSettings` keeps the quality level (shadows, smoothing, 3D resolution). Still to come: `VfxDirector` scenes per ability id (`vfx/<ability_id>.tscn`, M2-06).
+- **3D view (M2+, default):** `BoardWorld` renders in a `SubViewport` behind the HUD, with bars and texts drawn in 2D on top. `WorldMap` (board and light; `TempleMap` or, in tactical mode, `TacticalMap`), `PropKit` (meshes from Blender), `WorldCamera`, `TileEffects` (fire, comets), `TileMarks` (highlights), `CharacterAssembler` (parts and sockets on the shared skeleton), `HeroModel` (clips, facing, flash, fade), `Toon` (materials and simple meshes). Repeated meshes use `MultiMesh`. `GameSettings` keeps every choice of the player, quality level included (shadows, smoothing, 3D resolution). Still to come: `VfxDirector` scenes per ability id (`vfx/<ability_id>.tscn`, M2-06).
+- `MatchOptions` says who plays: the heroes, the names, the opponent (computer or friend) and the only player this window obeys. The computer searches in a worker thread.
+- `LaunchScreen`: hero choice, name, settings. `HeroStage` renders the hero in its own `SubViewport`.
+- `MatchLink`: TCP connection with a friend's window ([09](09-networking.md) §9). `main.gd` owns it, rematches included.
 - Input: hover tile → `preview()` → show damage numbers and affected tiles before confirming.
 
 ## 9. Autoloads (keep them few)

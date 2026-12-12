@@ -27,6 +27,12 @@ func is_beam_turn(round_turn: int) -> bool:
 	return since_first >= 0 and since_first % data.rules.shard_interval_round_turns == 0
 
 
+## A unit has just entered its tile, or ends its turn there: it takes the shard, then the fire burns it.
+func enter(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
+	collect(state, unit, events)
+	Combat.burn(state, data.rules, unit, events)
+
+
 func collect(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
 	if not state.board.shards.has(unit.pos):
 		return
@@ -48,19 +54,22 @@ func collect(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> vo
 
 func _create_beam(state: MatchState, events: Array[GameEvent]) -> void:
 	var board: BoardState = state.board
-	board.beam_count += 1
 	if board.shards.size() >= data.rules.max_shards_on_board:
 		return
-	var tile: Vector2i = board.map.center
-	if board.beam_count % 2 == 0 or not _is_empty(board, tile):
-		var spots: Array[Vector2i] = board.map.shard_spots.filter(
-			func(spot: Vector2i) -> bool: return _is_empty(board, spot))
-		if spots.is_empty():
-			return
-		tile = spots[state.rng.roll(spots.size())]
+	var tiles: Array[Vector2i] = landing_tiles(state)
+	if tiles.is_empty():
+		return
+	var tile: Vector2i = tiles[state.rng.roll(tiles.size())]
 	var type: StringName = _draw_type(state)
 	board.beam = {"pos": tile, "type": type}
 	events.append(GameEvent.new(&"ShardBeam", {"tile": tile, "type": type}))
+
+
+## Where the next beam may appear, by y, then x.
+func landing_tiles(state: MatchState) -> Array[Vector2i]:
+	return state.board.map.all_tiles().filter(func(tile: Vector2i) -> bool:
+		return state.board.is_walkable(tile) and not state.board.shards.has(tile) and state.units.all(
+			func(unit: UnitState) -> bool: return MapDef.distance(unit.pos, tile) >= data.rules.shard_distance_to_units))
 
 
 func _draw_type(state: MatchState) -> StringName:
@@ -76,7 +85,3 @@ func _draw_type(state: MatchState) -> StringName:
 			return def.id
 		left -= def.weight
 	return data.first_shard_type
-
-
-static func _is_empty(board: BoardState, tile: Vector2i) -> bool:
-	return not board.shards.has(tile) and not board.walls.has(tile)

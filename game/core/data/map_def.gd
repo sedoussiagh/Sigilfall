@@ -6,9 +6,8 @@ const WALL: String = "#"
 const CHASM: String = "~"
 const GRASS: String = "\""
 const CENTER: String = "C"
-const SHARD_SPOT: String = "S"
 const SPAWNS: Array[String] = ["1", "2"]
-const KNOWN: String = ".#~\"CS12"
+const KNOWN: String = ".#~\"C12"
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
 const OFF_MAP: String = ""
 
@@ -17,7 +16,6 @@ var display_name: String
 var size: Vector2i
 var rows: Array[String] = []
 var center: Vector2i
-var shard_spots: Array[Vector2i] = []
 var spawns: Array[Array] = [[], []]
 
 
@@ -80,8 +78,6 @@ func _check(rules: RulesDef, errors: Array[String]) -> void:
 			errors.append("%s: unknown tile \"%s\" at %s" % [label, tile_char, tile])
 		elif tile_char == CENTER:
 			centers.append(tile)
-		elif tile_char == SHARD_SPOT:
-			shard_spots.append(tile)
 		elif tile_char in SPAWNS:
 			spawns[SPAWNS.find(tile_char)].append(tile)
 	center = size / 2

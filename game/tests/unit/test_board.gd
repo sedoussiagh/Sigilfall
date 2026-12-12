@@ -42,5 +42,5 @@ func test_walls_chasms_and_enemy_block() -> void:
 	assert_eq(Pathfinding.reachable(state, Vector2i(0, 0), 9).size(), 3)
 	state.units[1].pos = Vector2i(2, 0)
 	assert_eq(Pathfinding.reachable(state, Vector2i(0, 0), 9).size(), 6)
-	state.board.walls[Vector2i(0, 1)] = {"hp": 3, "owner": 1, "timer": 3}
+	state.board.walls[Vector2i(0, 1)] = {"hp": 30, "owner": 1, "timer": 3}
 	assert_eq(Pathfinding.reachable(state, Vector2i(0, 0), 9).size(), 1)

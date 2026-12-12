@@ -13,7 +13,7 @@ func before_each() -> void:
 func test_round_end_resets_and_helps_the_loser() -> void:
 	var map: MapDef = Fixture.data().maps[&"graybox_01"]
 	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(2, 6), Vector2i(5, 6), map)
-	state.units[1].hp = 1
+	state.units[1].hp = 10
 	state.units[0].sigil_stacks = 2
 	engine.apply(state, Command.ability(0, &"basic", Vector2i(5, 6)))
 	assert_eq(state.score, [1, 0] as Array[int])
@@ -21,7 +21,7 @@ func test_round_end_resets_and_helps_the_loser() -> void:
 	assert_eq(state.active_player, 1, "the loser plays second, so picks first")
 	assert_eq(state.first_player, 0)
 	assert_eq(state.units[1].saved_ap, 2)
-	assert_eq(state.units[1].hp, 30)
+	assert_eq(state.units[1].hp, 300)
 	assert_eq(state.units[0].sigil_stacks + state.units[0].saved_ap, 0)
 	assert_eq(state.round_index, 2)
 
@@ -29,7 +29,7 @@ func test_round_end_resets_and_helps_the_loser() -> void:
 func test_match_ends_at_two_eliminations() -> void:
 	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(2, 4), Vector2i(5, 4))
 	state.score = [1, 1]
-	state.units[1].hp = 1
+	state.units[1].hp = 10
 	var types: Array[StringName] = Fixture.types(engine.apply(state, Command.ability(0, &"basic", Vector2i(5, 4))))
 	assert_eq(types.back(), &"MatchEnded")
 	assert_eq(state.winner, 0)

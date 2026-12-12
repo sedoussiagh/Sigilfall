@@ -1,6 +1,6 @@
 # Sigilfall documentation
 
-> **Docs version:** see [`VERSION`](VERSION) (currently **0.4.0**). History: [`../CHANGELOG.md`](../CHANGELOG.md).
+> **Docs version:** see [`VERSION`](VERSION) (currently **0.6.0**). History: [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ## Source of truth
 
@@ -26,7 +26,7 @@ Before 1.0 (pre-release), core changes also bump MINOR.
 ### 2. Per-document header
 Each doc starts with:
 ```
-> **Doc version:** 0.3.0 · **Status:** <Draft | Review | Approved for prototype | Final> · **Last updated:** YYYY-MM-DD
+> **Doc version:** 0.6.0 · **Status:** <Draft | Review | Approved for prototype | Final> · **Last updated:** YYYY-MM-DD
 ```
 Update the header of every doc you touch, using the new set version.
 
@@ -86,7 +86,7 @@ which docs version it implements in `CHANGELOG.md`.
 | [0006](decisions/ADR-0006-async-before-live.md) | Async online before live online | Accepted |
 | [0007](decisions/ADR-0007-business-model.md) | Premium early access, cosmetics only | Proposed |
 | [0008](decisions/ADR-0008-four-directional-grid.md) | 4-directional movement, Manhattan ranges | Accepted |
-| [0009](decisions/ADR-0009-shard-pickup-and-timing.md) | Shards are collected at end of turn, first one on round-turn 2 | Accepted |
+| [0009](decisions/ADR-0009-shard-pickup-and-timing.md) | Shards are collected at end of turn, first one on round-turn 2 | Superseded by 0017 |
 | [0010](decisions/ADR-0010-sigil-burn.md) | Sigil Burn guarantees the end of a round | Accepted |
 | [0011](decisions/ADR-0011-odd-grids.md) | Odd map dimensions, 17×13 standard | Accepted |
 | [0012](decisions/ADR-0012-launch-scope.md) | Smaller launch scope | Accepted |
@@ -94,3 +94,4 @@ which docs version it implements in `CHANGELOG.md`.
 | [0014](decisions/ADR-0014-start-m2-early.md) | Start M2 before the M0 playtest | Accepted |
 | [0015](decisions/ADR-0015-mobile-renderer.md) | Godot's Mobile renderer | Accepted |
 | [0016](decisions/ADR-0016-action-points.md) | Action points instead of one action and one Swift | Accepted |
+| [0017](decisions/ADR-0017-shards-anywhere.md) | Shards land anywhere and are taken on the way | Accepted |

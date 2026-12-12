@@ -20,6 +20,8 @@ const ABILITY_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E, KEY_S, KEY_SPACE, KEY_R]
 const ABILITY_WIDTH: float = 142.0
 
 var engine: GameEngine
+## Whose spells are shown. -1 = those of the active player.
+var local_player: int = -1
 var panels: Array[PlayerPanel] = []
 var title: Label
 var clock_label: Label
@@ -41,8 +43,9 @@ var _log: Label
 var _log_lines: Array[String] = []
 
 
-func setup(game_engine: GameEngine) -> void:
+func setup(game_engine: GameEngine, mine: int = -1) -> void:
 	engine = game_engine
+	local_player = mine
 	# Clicks beside the panels go to the board behind.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for player: int in 2:
@@ -50,7 +53,7 @@ func setup(game_engine: GameEngine) -> void:
 		panel.player = player
 		panel.engine = engine
 		panel.size = Vector2(SIDE_WIDTH, PANEL_HEIGHT)
-		panel.position = Vector2(MARGIN if player == 0 else size.x - SIDE_WIDTH - MARGIN, TOP)
+		panel.position = Vector2(MARGIN if player == maxi(0, local_player) else size.x - SIDE_WIDTH - MARGIN, TOP)
 		add_child(panel)
 		panels.append(panel)
 	_build_shade(Rect2(0, 0, size.x, TOP - 4.0))
@@ -66,7 +69,7 @@ func board_rect() -> Rect2:
 	return Rect2(left, TOP, size.x - left * 2.0, size.y - TOP - BOTTOM)
 
 
-## Player 1 and the log. The debug panel covers it.
+## This window's player and the log. The debug panel covers it.
 func left_column() -> Rect2:
 	return Rect2(MARGIN, TOP, SIDE_WIDTH, size.y - TOP - BOTTOM)
 
@@ -93,9 +96,13 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 		tr("UI_PICK_SPAWN" if picking else "UI_TO_PLAY") % who]
 	title.add_theme_color_override("font_color", Palette.PLAYERS[shown.active_player].lightened(0.3))
 	_update_notice(shown)
-	var aimed: AbilityDef = engine.class_of(shown.active_unit()).ability(selected)
-	_points.show_points(shown.ap, aimed.cost if aimed != null else 0, shown.move_left)
-	_update_abilities(shown, playable, selected)
+	var mine: UnitState = shown.active_unit() if local_player == -1 else shown.units[local_player]
+	var aimed: AbilityDef = engine.class_of(mine).ability(selected)
+	if mine == shown.active_unit():
+		_points.show_points(shown.ap, aimed.cost if aimed != null else 0, shown.move_left)
+	else:
+		_points.show_points(engine.ap_next_turn(mine), 0, 0 if mine.root > 0 else maxi(0, mine.move + mine.haste - mine.slow))
+	_update_abilities(shown, mine, playable, selected)
 	if selected != _selected:
 		_selected = selected
 		_show_detail(selected)
@@ -145,8 +152,7 @@ func _next_beam_turn(shown: MatchState) -> int:
 	return turn
 
 
-func _update_abilities(shown: MatchState, playable: bool, selected: StringName) -> void:
-	var unit: UnitState = shown.active_unit()
+func _update_abilities(shown: MatchState, unit: UnitState, playable: bool, selected: StringName) -> void:
 	if _buttons_for != unit.class_id:
 		_create_ability_buttons(unit)
 	for id: StringName in ability_buttons:

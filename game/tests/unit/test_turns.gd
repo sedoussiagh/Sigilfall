@@ -36,11 +36,11 @@ func test_start_1_shards_step_only_for_second_player() -> void:
 
 func test_start_2_burn_ignores_shield() -> void:
 	state.round_turn = 14
-	state.units[1].shield = 5
+	state.units[1].shield = 50
 	state.units[1].shield_expires_in = 2
 	_end_turn()
-	assert_eq(state.units[1].hp, 28)
-	assert_eq(state.units[1].shield, 5)
+	assert_eq(state.units[1].hp, 280)
+	assert_eq(state.units[1].shield, 50)
 
 
 func test_start_3_cooldowns() -> void:
@@ -95,16 +95,16 @@ func test_energy_adds_points_next_turn_only() -> void:
 func test_start_5_shield_covers_two_enemy_turns() -> void:
 	engine.apply(state, Command.ability(0, &"ember_shield", state.units[0].pos))
 	_end_turn()
-	assert_eq(state.units[0].shield, 4)
+	assert_eq(state.units[0].shield, 40)
 	_end_turn()
 	_end_turn()
-	assert_eq(state.units[0].shield, 4, "still up on the second enemy turn")
+	assert_eq(state.units[0].shield, 40, "still up on the second enemy turn")
 	assert_true(&"ShieldExpired" in Fixture.types(_end_turn()))
 	assert_eq(state.units[0].shield, 0)
 
 
 func test_start_6_walls_and_smoke_of_the_player_tick() -> void:
-	state.board.walls[Vector2i(3, 3)] = {"hp": 3, "owner": 1, "timer": 1}
+	state.board.walls[Vector2i(3, 3)] = {"hp": 30, "owner": 1, "timer": 1}
 	state.board.smoke[Vector2i(4, 4)] = {"owner": 0, "timer": 1}
 	_end_turn()
 	assert_eq(state.board.walls.size(), 0)
@@ -132,9 +132,9 @@ func test_start_8_points_and_uses_reset() -> void:
 
 func test_end_1_collects_under_the_unit() -> void:
 	state.board.shards[Vector2i(1, 1)] = {"type": "mend", "greater": false}
-	state.units[0].hp = 10
+	state.units[0].hp = 100
 	_end_turn()
-	assert_eq(state.units[0].hp, 15)
+	assert_eq(state.units[0].hp, 150)
 	assert_eq(state.units[0].sigil_stacks, 1)
 
 

@@ -78,15 +78,15 @@ static func burn(state: MatchState, rules: RulesDef, unit: UnitState, events: Ar
 		deal(state.enemy_of(unit.player), unit, rules.fire_damage, &"fire", events, false)
 
 
-static func push(state: MatchState, rules: RulesDef, attacker: UnitState, target: UnitState, tiles: int,
+static func push(state: MatchState, shards: ShardSystem, attacker: UnitState, target: UnitState, tiles: int,
 		collision_damage: int, events: Array[GameEvent]) -> void:
-	_shove(state, rules, attacker, target, push_direction(attacker.pos, target.pos), tiles, collision_damage, events)
+	_shove(state, shards, attacker, target, push_direction(attacker.pos, target.pos), tiles, collision_damage, events)
 
 
 ## Draws the target next to the attacker.
-static func pull(state: MatchState, rules: RulesDef, attacker: UnitState, target: UnitState, events: Array[GameEvent]) -> void:
+static func pull(state: MatchState, shards: ShardSystem, attacker: UnitState, target: UnitState, events: Array[GameEvent]) -> void:
 	var tiles: int = MapDef.distance(attacker.pos, target.pos) - 1
-	_shove(state, rules, attacker, target, push_direction(target.pos, attacker.pos), tiles, 0, events)
+	_shove(state, shards, attacker, target, push_direction(target.pos, attacker.pos), tiles, 0, events)
 
 
 static func push_direction(from: Vector2i, to: Vector2i) -> Vector2i:
@@ -96,8 +96,8 @@ static func push_direction(from: Vector2i, to: Vector2i) -> Vector2i:
 	return Vector2i(0, signi(gap.y))
 
 
-## Tile by tile, burning on the way.
-static func _shove(state: MatchState, rules: RulesDef, attacker: UnitState, target: UnitState, direction: Vector2i,
+## Tile by tile. The target takes the shards and the fire on the way.
+static func _shove(state: MatchState, shards: ShardSystem, attacker: UnitState, target: UnitState, direction: Vector2i,
 		tiles: int, collision_damage: int, events: Array[GameEvent]) -> void:
 	var from: Vector2i = target.pos
 	var hit: String = ""
@@ -110,15 +110,15 @@ static func _shove(state: MatchState, rules: RulesDef, attacker: UnitState, targ
 			hit = "collision"
 			break
 		target.pos = next
-		if state.board.fire.has(next):
+		if state.board.is_special(next):
 			events.append(GameEvent.new(&"UnitPushed", {"player": target.player, "from": from, "to": next, "collided": false}))
 			from = next
-			burn(state, rules, target, events)
+			shards.enter(state, target, events)
 			if target.hp <= 0:
 				return
 	events.append(GameEvent.new(&"UnitPushed", {
 		"player": target.player, "from": from, "to": target.pos, "collided": hit == "collision"}))
 	if hit == "chasm":
-		deal(attacker, target, rules.chasm_push_damage, &"chasm", events)
+		deal(attacker, target, shards.data.rules.chasm_push_damage, &"chasm", events)
 	elif hit == "collision":
 		deal(attacker, target, collision_damage, &"collision", events)

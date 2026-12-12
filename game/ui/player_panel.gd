@@ -35,7 +35,7 @@ func _draw() -> void:
 		hp_text += "   " + tr("UI_SHIELD") % unit.shield
 	_line(hp_text, 17, Palette.SHIELD if unit.shield > 0 else Palette.TEXT)
 	_pips(unit.sigil_stacks, engine.rules.max_sigil_stacks)
-	_line(tr("UI_STACKS") % unit.sigil_stacks, 15, Palette.SIGIL, 72.0)
+	_line(tr("UI_STACKS") % (unit.sigil_stacks * engine.rules.sigil_stack_damage), 15, Palette.SIGIL, 72.0)
 	var ap_text: String = tr("UI_AP") % state.ap if active else tr("UI_AP_NEXT") % engine.ap_next_turn(unit)
 	_line(ap_text, 15, Palette.AP)
 	for status: String in STATUSES:

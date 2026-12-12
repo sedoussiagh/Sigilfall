@@ -9,6 +9,7 @@ const MAX_MOVES: int = 14
 ## Tiles worth aiming at: at most this far from the enemy.
 const AIM: int = 2
 const KILL: int = 1000
+## HP, shield and damage count per 10.
 const HP: int = 10
 const SHIELD: int = 6
 const STACK: int = 25
@@ -91,15 +92,15 @@ func _score(state: MatchState, me: int) -> int:
 		# The round has just ended: whoever scored plays first, or has won the match.
 		var winner: int = state.winner if state.phase == MatchState.Phase.MATCH_END else state.first_player
 		return KILL if winner == me else -KILL
-	var score: int = HP * (unit.hp - enemy.hp) + SHIELD * (unit.shield - enemy.shield)
+	var score: int = (HP * (unit.hp - enemy.hp) + SHIELD * (unit.shield - enemy.shield)) / 10
 	score += STACK * (unit.sigil_stacks - enemy.sigil_stacks) + SAVED_AP * mini(state.ap, engine.rules.ap_saved_max)
-	score += SLOW * enemy.slow + 2 * unit.next_basic_bonus
+	score += SLOW * enemy.slow + unit.next_basic_bonus / 5
 	if state.board.fire.has(enemy.pos):
 		score += HP
 	for strike: Dictionary in state.board.strikes:
 		var hit: UnitState = enemy if strike["owner"] == me else unit
 		if hit.pos in state.board.strike_tiles(strike["pos"], strike["radius"]):
-			score += HP * strike["amount"] / 3 * (1 if hit == enemy else -3)
+			score += HP * strike["amount"] / 30 * (1 if hit == enemy else -3)
 	return score + _place(state, me, unit.pos)
 
 
@@ -108,7 +109,7 @@ func _place(state: MatchState, me: int, tile: Vector2i) -> int:
 	var gap: int = MapDef.distance(tile, state.enemy_of(me).pos)
 	var score: int = -4 * absi(gap - DISTANCE.get(state.units[me].class_id, 3))
 	if state.board.fire.has(tile):
-		score -= HP * engine.rules.fire_damage
+		score -= HP * engine.rules.fire_damage / 10
 	if state.board.shards.has(tile):
 		score += STACK
 	for shard: Vector2i in state.board.shards:

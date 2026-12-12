@@ -18,7 +18,7 @@ func test_all_files_load_without_error() -> void:
 	var data: GameData = GameData.load_all()
 	assert_eq(data.errors, [] as Array[String])
 	assert_eq(data.classes.size(), 4)
-	assert_eq(data.classes[&"pyra"].hp, 30)
+	assert_eq(data.classes[&"pyra"].hp, 300)
 	assert_eq(data.shards.size(), 5)
 	assert_eq(data.rules.spawn_distance_max, 14)
 

@@ -1,10 +1,10 @@
 {
   "first_type": "power",
   "types": [
-    { "id": "power", "weight": 25, "effect": { "op": "apply_status", "status": "power", "amount": 2, "greater_amount": 4 } },
+    { "id": "power", "weight": 25, "effect": { "op": "apply_status", "status": "power", "amount": 20, "greater_amount": 40 } },
     { "id": "haste", "weight": 20, "effect": { "op": "apply_status", "status": "haste", "amount": 3, "greater_amount": 5 } },
     { "id": "energy", "weight": 20, "effect": { "op": "apply_status", "status": "energy", "amount": 2, "greater_amount": 4 } },
-    { "id": "ward", "weight": 20, "effect": { "op": "shield", "amount": 4, "greater_amount": 8 } },
-    { "id": "mend", "weight": 15, "effect": { "op": "heal", "amount": 5, "greater_amount": 9 } }
+    { "id": "ward", "weight": 20, "effect": { "op": "shield", "amount": 40, "greater_amount": 80 } },
+    { "id": "mend", "weight": 15, "effect": { "op": "heal", "amount": 50, "greater_amount": 90 } }
   ]
 }

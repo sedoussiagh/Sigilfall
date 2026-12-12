@@ -59,11 +59,10 @@
 		"ap": 6,
 		"board": {
 			"beam": [
-				8,
-				6,
+				14,
+				7,
 				"power"
 			],
-			"beam_count": 1,
 			"fire": [
 				[
 					5,
@@ -117,7 +116,7 @@
 		"match_seed": 2,
 		"move_left": 4,
 		"phase": 1,
-		"rng": 540738,
+		"rng": 134253570,
 		"round_index": 1,
 		"round_turn": 2,
 		"score": [
@@ -137,8 +136,8 @@
 				},
 				"energy": 0,
 				"haste": 0,
-				"hp": 15,
-				"max_hp": 30,
+				"hp": 150,
+				"max_hp": 300,
 				"move": 4,
 				"next_basic_bonus": 0,
 				"player": 0,
@@ -176,8 +175,8 @@
 				},
 				"energy": 0,
 				"haste": 0,
-				"hp": 18,
-				"max_hp": 30,
+				"hp": 180,
+				"max_hp": 300,
 				"move": 3,
 				"next_basic_bonus": 0,
 				"player": 1,
@@ -207,13 +206,12 @@
 		"winner": -1
 	},
 	"format": 1,
-	"rules_version": "0.5.0",
+	"rules_version": "0.6.0",
 	"start": {
 		"active_player": 0,
 		"ap": 8,
 		"board": {
 			"beam": [],
-			"beam_count": 0,
 			"fire": [],
 			"first_type_given": false,
 			"map": "graybox_01",
@@ -246,8 +244,8 @@
 				},
 				"energy": 0,
 				"haste": 0,
-				"hp": 30,
-				"max_hp": 30,
+				"hp": 300,
+				"max_hp": 300,
 				"move": 4,
 				"next_basic_bonus": 0,
 				"player": 0,
@@ -285,8 +283,8 @@
 				},
 				"energy": 0,
 				"haste": 0,
-				"hp": 30,
-				"max_hp": 30,
+				"hp": 300,
+				"max_hp": 300,
 				"move": 3,
 				"next_basic_bonus": 0,
 				"player": 1,

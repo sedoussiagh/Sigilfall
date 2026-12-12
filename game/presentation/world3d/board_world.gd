@@ -40,7 +40,7 @@ func _ready() -> void:
 	if not free_area.has_area():
 		free_area = Rect2(Vector2.ZERO, size)
 	_viewport.own_world_3d = true
-	ViewSettings.apply(_viewport)
+	GameSettings.apply(_viewport)
 	_viewport.add_child(camera)
 	add_child(_viewport)
 	var picture: TextureRect = TextureRect.new()
@@ -98,12 +98,12 @@ func _build(state: MatchState) -> void:
 
 
 func _build_map(layout: MapDef) -> void:
-	_map = TacticalMap.new() if ViewSettings.tactical else TempleMap.new()
+	_map = TacticalMap.new() if GameSettings.tactical else TempleMap.new()
 	_map.setup(layout)
 	_viewport.add_child(_map)
 
 
-## Tactical mode on or off, from ViewSettings. The heroes and the marks stay.
+## Tactical mode on or off, from GameSettings. The heroes and the marks stay.
 func rebuild_map() -> void:
 	_map.queue_free()
 	_build_map(shown.board.map)
@@ -309,9 +309,10 @@ func _draw() -> void:
 	for player: int in 2:
 		if shown.units[player].is_placed() and unit_alpha[player] > 0.0:
 			_draw_health(player, Rect2(_above(unit_tiles[player]) - BAR * 0.5, BAR))
+			_draw_name(player, _above(unit_tiles[player]) - Vector2(0, 15))
 	for tile: Vector2i in highlights.labels:
 		var empty: bool = shown.unit_at(tile) == null
-		var anchor: Vector2 = _pixel(_spot(Vector2(tile)) + Vector3.UP * 0.35) if empty else _above(Vector2(tile)) - Vector2(0, 18)
+		var anchor: Vector2 = _pixel(_spot(Vector2(tile)) + Vector3.UP * 0.35) if empty else _above(Vector2(tile)) - Vector2(0, 34)
 		_text(anchor, highlights.labels[tile], 17, Palette.TEXT)
 
 

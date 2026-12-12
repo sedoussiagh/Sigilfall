@@ -4,25 +4,28 @@
 Dofus-inspired maps, with 3D movement, spells and effects. Learn it in one minute,
 **15–25 minute** matches, desktop-first and mobile-later.
 
-> **Status:** A two-player match on one PC is playable in 3D, with Pyra and Kael (placeholder shapes, unbalanced numbers).
+> **Status:** Playable in 3D against the computer or a friend (one window each), with Pyra and Kael (placeholder shapes, unbalanced numbers).
 > Next: playtest (see [`docs/16-m0-tasks.md`](docs/16-m0-tasks.md)).
 
 ## Play it
 
 Install Godot 4.7 and set the `GODOT` variable to its executable, then run `play.cmd` (Windows) or
-`"$GODOT" --path game`. Texts are in English and French.
+`"$GODOT" --path game`. Choose a hero, type your name, play. Texts are in English and French.
+
+**With a friend:** each opens the game. One clicks "With a friend" then "Create a match"; the other types the address shown and joins.
+On the same PC, open the game twice and keep the address `127.0.0.1`. Windows may ask to allow the game on your private network.
 
 ---
 
 ## The pitch (30 seconds)
 
 Two heroes. One grid. Six abilities each, one of them an ultimate. Every turn: **move, and spend
-6 action points on any combo of spells**. Fight over the **Sigil Shards**: end your turn on
+6 action points on any combo of spells**. Fight over the **Sigil Shards**: walk over
 one and your hits get stronger for the rest of the round. **First to 2 eliminations wins.**
 
 ## Core pillars
 
-1. **Simple to learn, hard to master**: 3 abilities, deep positioning, terrain and reads.
+1. **Simple to learn, hard to master**: 6 abilities, deep positioning, terrain and reads.
 2. **Every cast is a moment**: heavy juice on movement and spells.
 3. **Yours**: full cosmetic avatar personalization.
 4. **Healthy fun**: short matches, no grind, no FOMO, no pay-to-win.

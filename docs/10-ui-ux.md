@@ -1,6 +1,6 @@
 # 10 — UI / UX
 
-> **Doc version:** 0.5.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.6.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 ## 1. Principles
 
@@ -10,23 +10,32 @@
 - **Nothing to dismiss:** the turn change is a short message ("Player 2, your turn!", about 1 s). The player can act at once.
 - Desktop first (mouse + keyboard), layouts designed to scale to touch.
 
+- **One player per window.** It obeys and shows the spells of its own player only, always on the left.
+
 ## 2. Screen flow
 
 ```
-Boot → Title → Main menu
-  ├─ Play ─► Mode select (Tutorial | vs AI | Local | Online async | Online live*) ─► Character & class select ─► Map select/random ─► Match ─► Results ─► (rematch | menu)
-  ├─ Characters ─► Slots ─► Creator
-  ├─ Replays*
-  ├─ Settings (Audio, Display, Gameplay, Accessibility, Controls, Language)
-  └─ Quit
+Boot → Launch screen
+  ├─ hero + name ─► Play (against the computer) ─► Match ─► Results ─► (rematch | launch screen)
+  │             └─► With a friend: create | join an address ─► Match
+  ├─ Watch the last match, How to play, Settings, Quit
+  └─ * Tutorial, map choice, online, character slots and creator
 * later milestones
 ```
+
+### Launch screen
+
+- **Center:** the chosen hero in 3D on a pedestal. Turns with the mouse, `◀` `▶` or the arrow keys; a click makes it show off a spell.
+- **Left:** one animated portrait per hero. Heroes that can't be played yet are dark and locked.
+- **Right:** name, specialty, two sentences, strengths out of 5, the 6 spells with their AP and text.
+- **Bottom:** player name (3 to 16 characters, [04](04-character-creator.md) §4), required to start, kept for the next time.
+- **Settings:** language, animation speed, 3D quality, window or full screen, decorated or tactical board, turn timer. Saved at once.
 
 ## 3. Match HUD
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│ [P1 portrait] HP ██████░░ 14/18  🛡3  ◆◆◇ stacks   R1  ●○ │ ○○  [P2 …]│
+│ [P1 portrait] HP ██████░░ 140/180  🛡30  ◆◆◇ stacks   R1  ●○ │ ○○  [P2 …]│
 │                    Turn: P1  ⏱ 0:24 (+0:60)                    │
 │                                                               │
 │                         (board)                               │
@@ -47,14 +56,14 @@ Boot → Title → Main menu
 | State | Visual |
 |-------|--------|
 | Reachable tiles | Blue fill; number of tiles left on hover |
-| Path preview | Dotted line + footprints |
+| Path preview | Dotted line + footprints, fire damage and shards on the way |
+| Heroes | Player name in the team color, above the health bar |
 | Ability range | Orange fill; tiles without LoS hatched grey |
 | AoE / line | Red fill on affected tiles |
 | Fire | Flames and orange tile |
 | Comet waiting | Red frame on its 9 tiles, its damage, the comet in the sky |
 | Enemy threat (hold `Alt`) | Red outline of all tiles the enemy can hit next turn |
 | Shard beam | Light pillar + icon + "lands next turn" label |
-| Standing on a shard | "Collected if you end your turn here" label |
 | Sigil Burn (RT ≥ 12) | HUD warning with the HP lost next turn |
 | Push preview | Ghost of the target at the landing tile + collision icon |
 
@@ -71,8 +80,8 @@ Boot → Title → Main menu
 | Rotate camera | — | `A` / `D` (90°) |
 | Zoom | Wheel | `+` / `-` |
 | Threat view | — | hold `Alt` |
-| Fast animations | Settings | `F` toggle |
-| 3D quality (low, medium, high) | Main menu | — |
+| Animation speed, 3D quality | Settings | — |
+| Turn the hero (launch screen) | Drag, `◀` `▶` | Left / right arrows |
 | Tactical mode: board without decoration | — | `T` |
 | Change view: 3D, isometric graybox, graybox from above | — | `V` |
 | Debug panel (graybox) | — | `F3` |
@@ -85,7 +94,7 @@ All rebindable. Touch (later): tap = select, tap again = confirm, long-press = i
 2. **Abilities & cooldowns** (Kael): Shield Bash into a rock, Iron Skin.
 3. **Action points and combos** (Shade): Shadow Step → Backstab, keep 2 AP for later.
 4. **Line of sight & range** (Pyra vs Warden bot): use pillars, minimum range.
-5. **Shards & ultimates** (any class vs Apprentice bot): grab the center, see stacks, fire the ult.
+5. **Shards & ultimates** (any class vs Apprentice bot): walk over one, see stacks, fire the ult.
 
 Skippable; each step unlocks a cosmetic accessory color (no gameplay reward).
 

@@ -56,8 +56,6 @@ func _build_floor() -> void:
 				floor_piece = &"chasm"
 			MapDef.CENTER:
 				floor_piece = &"tile_center"
-			MapDef.SHARD_SPOT:
-				floor_piece = &"tile_shard"
 			MapDef.WALL:
 				var obstacle: MeshInstance3D = Toon.instance(_kit[OBSTACLES[_random.randi() % OBSTACLES.size()]], null, at)
 				obstacle.rotation.y = _quarter()

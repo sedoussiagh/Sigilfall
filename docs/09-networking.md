@@ -1,6 +1,6 @@
 # 09 — Networking
 
-> **Doc version:** 0.4.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.6.0 · **Status:** Draft · **Last updated:** 2026-12-12
 
 ## 1. Strategy
 
@@ -70,3 +70,11 @@ MMR (live only), cosmetic unlocks, settings sync (optional). GDPR: export & dele
 - [ ] M0–M4: commands serializable, replays work offline, state hash implemented
 - [ ] M5: Nakama + async + validator + notifications
 - [ ] M7: dedicated server + live queue + reconnect
+
+## 9. Two windows, same PC or same network (done)
+
+`game/net/match_link.gd`, no server and no account: one player creates the match, the other joins its address (TCP, port 24242).
+
+- Messages are JSON texts: `hello` (rules version, hero, name) → `start` (seed, map, heroes, names, timer) → `command` (one command and the state hash after it) → `again` (rematch).
+- The one who creates is player 1. Each side checks the version, the shape of every message, whose turn it is, `validate`, then the hash. Anything wrong stops the match with a message.
+- No reconnection, and the address is trusted: this is for friends, not for public play.

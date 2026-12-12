@@ -10,6 +10,7 @@ const SUPPORTED_OPS: Array[String] = [
 const ENEMY_OPS: Array[String] = ["damage", "damage_line", "push", "pull", "apply_status"]
 
 var state: MatchState
+var shards: ShardSystem
 var rules: RulesDef
 var caster: UnitState
 var enemy: UnitState
@@ -18,10 +19,11 @@ var target: Vector2i
 var events: Array[GameEvent]
 
 
-func _init(match_state: MatchState, rules_def: RulesDef, unit: UnitState, def: AbilityDef, at: Vector2i,
+func _init(match_state: MatchState, shard_system: ShardSystem, unit: UnitState, def: AbilityDef, at: Vector2i,
 		out_events: Array[GameEvent]) -> void:
 	state = match_state
-	rules = rules_def
+	shards = shard_system
+	rules = shard_system.data.rules
 	caster = unit
 	enemy = match_state.enemy_of(unit.player)
 	ability = def
@@ -80,11 +82,11 @@ func _op_heal(effect: Dictionary) -> void:
 
 
 func _op_push(effect: Dictionary) -> void:
-	Combat.push(state, rules, caster, enemy, effect["tiles"], effect["collision_damage"], events)
+	Combat.push(state, shards, caster, enemy, effect["tiles"], effect["collision_damage"], events)
 
 
 func _op_pull(_effect: Dictionary) -> void:
-	Combat.pull(state, rules, caster, enemy, events)
+	Combat.pull(state, shards, caster, enemy, events)
 
 
 func _op_apply_status(effect: Dictionary) -> void:
@@ -113,8 +115,8 @@ func _op_dash_to_target(effect: Dictionary) -> void:
 		trail.append_array(Targeting.line_tiles(
 			state, from, (target - from).sign(), MapDef.distance(from, target) - 1))
 		Combat.ignite(state, rules, caster.player, trail, events)
-	# Flies over the fire, but lands in it.
-	Combat.burn(state, rules, caster, events)
+	# Flies over shards and fire: only the landing tile counts.
+	shards.enter(state, caster, events)
 	if caster.hp > 0 and effect.has("slow_if_adjacent") and MapDef.distance(caster.pos, enemy.pos) == 1:
 		Combat.apply_status(enemy, "slow", effect["slow_if_adjacent"], events)
 
@@ -125,6 +127,6 @@ func _line() -> Array[Vector2i]:
 
 ## Steps 3 and 4 of the damage order, then the hit.
 func _hit(base: int) -> void:
-	var amount: int = base + caster.sigil_stacks + caster.power
+	var amount: int = base + caster.sigil_stacks * rules.sigil_stack_damage + caster.power
 	caster.power = 0
 	Combat.deal(caster, enemy, amount, ability.id, events)

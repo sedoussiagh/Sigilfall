@@ -149,12 +149,12 @@ func _move(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
 		unit.pos = tile
 		state.move_left -= 1
 		walked.append(tile)
-		if tile != cmd.path.back() and not state.board.fire.has(tile):
+		if tile != cmd.path.back() and not state.board.is_special(tile):
 			continue
 		events.append(GameEvent.new(&"UnitMoved", {"player": cmd.player, "from": from, "path": walked, "dash": false}))
 		from = tile
 		walked = []
-		Combat.burn(state, rules, unit, events)
+		shards.enter(state, unit, events)
 		if unit.hp <= 0:
 			_end_round(state, events)
 			return
@@ -168,7 +168,7 @@ func _use_ability(state: MatchState, cmd: Command, events: Array[GameEvent]) -> 
 	unit.cooldowns[ability.id] = ability.cooldown
 	events.append(GameEvent.new(&"AbilityCast", {
 		"player": cmd.player, "ability": ability.id, "target": cmd.target, "from": unit.pos, "ap": state.ap}))
-	AbilityResolver.new(state, rules, unit, ability, cmd.target, events).run()
+	AbilityResolver.new(state, shards, unit, ability, cmd.target, events).run()
 	if state.has_dead_unit():
 		_end_round(state, events)
 
@@ -234,14 +234,14 @@ func _burn(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void
 
 ## HP lost at the start of a turn in this round-turn.
 func burn_amount(round_turn: int) -> int:
-	return maxi(0, round_turn - rules.sigil_burn_from_round_turn + 1)
+	return rules.sigil_burn_step * maxi(0, round_turn - rules.sigil_burn_from_round_turn + 1)
 
 
 ## Docs/15 section 1, "End of turn".
 func _end_turn(state: MatchState, events: Array[GameEvent]) -> void:
 	var unit: UnitState = state.active_unit()
-	shards.collect(state, unit, events)
-	Combat.burn(state, rules, unit, events)
+	# A shard that landed on this unit, and the fire it stays in.
+	shards.enter(state, unit, events)
 	if unit.hp <= 0:
 		_end_round(state, events)
 		return

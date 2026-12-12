@@ -12,9 +12,12 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - Godot MCP server in `.mcp.json` (needs Node.js and the `GODOT` variable): the agent can run the game and read its errors.
 - Blender MCP server in `.mcp.json` (needs uv and the MCP for Blender add-on 2.3.1), for art from milestone M2.
 - [18 — Backlog](docs/18-backlog.md): every open task with steps, priority, size and acceptance, same text as the board cards. `tools/backlog.mjs` creates and updates the cards; `/next-task` builds the top card of the Ready column.
+- **Launch screen**: animated hero portraits, the chosen hero in 3D to turn around, description, strengths and spells, player name, settings (language, animation speed, quality, full screen, board, timer).
+- **One player per window**: against the computer, or against a friend in another window, on the same PC or network.
+- Player names above the heroes, in the panels and in the log.
 - `tools/board.sh`: moves cards on the project board.
 - Rules engine in `game/core/` for Pyra and Kael: data loading, movement, line of sight, abilities, shards, rounds, replays.
-- Playable two-player match on one PC: menu, spawn pick, movement with undo, exact damage preview, timer, log, replay of the last match, English and French. Start it with `play.cmd`.
+- Playable match: spawn pick, movement, exact damage preview, timer, log, replay of the last match, English and French. Start it with `play.cmd`.
 - Isometric graybox board with simple volumes; `V` switches to the view from above.
 - Debug panel (`F3`): seed, state, line of sight, and saving or loading a situation. Files in `game/tests/scenarios/` are replayed by the tests.
 - Playable 3D view (default): toon shading, shadows, camera with 4 angles (`A`/`D`) and 3 zoom levels (wheel), animated placeholder heroes. `V` switches to the graybox views.
@@ -25,6 +28,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - [17 — M2 tasks](docs/17-m2-tasks.md) and [ADR-0014](docs/decisions/ADR-0014-start-m2-early.md): M2 starts before the M0 playtest.
 
 ### Changed
+- **Bigger numbers**: everything about health is multiplied by 10 (HP, damage, shields, heals, Sigil stacks, Sigil Burn).
+- **Shards** land on any tile away from both heroes, and are taken by walking over them ([ADR-0017](docs/decisions/ADR-0017-shards-anywhere.md)).
 - **Action points** replace "one action and one Swift": 6 per turn for any combo of spells, up to 2 kept for the next turn. The ultimate is a spell like the others at 6 AP, without its own gauge ([ADR-0016](docs/decisions/ADR-0016-action-points.md)).
 - **New kits.** Pyra: burning ground, Comet that lands on her next turn. Kael: Chain Hook, harder pushes, Iron Skin that rewards him when an attack breaks it. Warden and Shade redesigned on paper. More HP for everyone.
 - The turn change is a short message: no more click to start. 45 s per turn instead of 30.
@@ -32,6 +37,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - `tools/balance/run.sh` plays bots on the real engine and replaces `DuelSim.java`.
 
 ### Removed
+- Two players sharing one window.
 - Taking back a move.
 
 ## [docs-0.4.0] — 2026-12-12

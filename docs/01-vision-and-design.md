@@ -1,6 +1,6 @@
 # 01 — Vision & Design
 
-> **Doc version:** 0.5.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
+> **Doc version:** 0.6.0 · **Status:** Approved for prototype · **Last updated:** 2026-12-12
 
 ## One-line vision
 Create your own duelist, then fight to the death on tactical maps where every move
@@ -43,9 +43,9 @@ Abilities go on cooldown (in your turns). The ultimate is ready on your 3rd turn
 - Between rounds: HP, cooldowns, shields, Sigil stacks and kept AP reset.
 
 ## Why matches end (no shrinking zone)
-**Sigil Shards** land at the map center (first one on round-turn 2) and at marked spots. **End your turn on a shard**
-to collect it. Every shard gives
-an effect **plus a Sigil stack: +1 damage on all your hits for the rest of the round** (max 3).
+**Sigil Shards** land anywhere on the map, announced one round-turn before (first one on round-turn 2). **Walk over a shard**
+to take it. Every shard gives
+an effect **plus a Sigil stack: +10 damage on all your hits for the rest of the round** (max 3).
 A player who ignores shards falls behind on every hit and gets caught. From round-turn 9,
 shards become **Greater** (double effect). From round-turn 13, **Sigil Burn** drains both heroes a little
 more each turn, so no round can stall forever.
@@ -53,7 +53,7 @@ more each turn, so no round can stall forever.
 
 ## Fun & "healthy addictive" philosophy
 - **Mastery** — low floor (one currency), high ceiling (combos, positioning, terrain, shard control).
-- **Moments** — hooking Pyra into her own comet, a push into a chasm, knocking the enemy off a shard.
+- **Moments** — hooking Pyra into her own comet, a push into a chasm, snatching a shard on the way to a hit.
 - **No dark patterns** — no energy, no loot boxes, no streak FOMO, no pay-to-win. See [`12-progression-and-healthy-engagement.md`](12-progression-and-healthy-engagement.md).
 
 ## Key design decisions (locked)
@@ -67,5 +67,5 @@ more each turn, so no round can stall forever.
 | Art | Real-time stylized 3D (Godot 4), fixed camera with 4 angles |
 | Maps | Isometric grid, standard 17×13 |
 | Personalization | Avatar creator, cosmetic-only |
-| Modes | Tutorial, vs AI, local hot-seat, online async → online live |
+| Modes | Tutorial, vs AI, friend on the same PC or network (one window each), online async → online live |
 | Business | Premium early access + free demo; cosmetics only, never gameplay |

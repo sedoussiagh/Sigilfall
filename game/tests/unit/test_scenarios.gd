@@ -51,7 +51,7 @@ func test_any_state_survives_a_file() -> void:
 
 func test_walls_smoke_fire_and_comets_survive_a_file() -> void:
 	var state: MatchState = _play(1, 10).expected_state()
-	state.board.walls[Vector2i(3, 3)] = {"hp": 3, "owner": 1, "timer": 2}
+	state.board.walls[Vector2i(3, 3)] = {"hp": 30, "owner": 1, "timer": 2}
 	state.board.smoke[Vector2i(4, 4)] = {"owner": 0, "timer": 1}
 	state.board.fire[Vector2i(5, 4)] = {"owner": 1, "timer": 2}
 	state.board.strikes.append({"pos": Vector2i(6, 2), "owner": 0, "amount": 6, "radius": 1})
@@ -76,9 +76,9 @@ func test_changed_rules_restore_the_saved_situation() -> void:
 	autofree(controller)
 	controller.start(Fixture.data(), &"graybox_01", [&"pyra", &"kael"], 99)
 	var scenario: Scenario = _through_text(_play(3, 30))
-	scenario.expected["units"][0]["hp"] = 1
+	scenario.expected["units"][0]["hp"] = 10
 	assert_false(controller.load_scenario(scenario))
-	assert_eq(controller.state.units[0].hp, 1)
+	assert_eq(controller.state.units[0].hp, 10)
 	assert_eq(controller.to_scenario().commands.size(), 0)
 
 

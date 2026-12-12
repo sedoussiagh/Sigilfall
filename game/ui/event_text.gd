@@ -3,12 +3,16 @@ extends RefCounted
 ## Turns events into lines for the log.
 
 
+## Chosen names of the two players. Empty = "Player 1".
+static var names: Array[String] = ["", ""]
+
+
 static func translate(key: String) -> String:
 	return TranslationServer.translate(key)
 
 
 static func player_name(player: int) -> String:
-	return translate("UI_PLAYER") % (player + 1)
+	return names[player] if names[player] != "" else translate("UI_PLAYER") % (player + 1)
 
 
 static func ability_name(class_id: StringName, ability_id: StringName) -> String:

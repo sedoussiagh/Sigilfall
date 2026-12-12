@@ -28,8 +28,6 @@ func _build() -> void:
 				_add_obstacle(tile, Toon.instance(Toon.box(Vector3(0.94, BLOCK_HEIGHT, 0.94)), block, at + Vector3.UP * BLOCK_HEIGHT * 0.5))
 			MapDef.GRASS:
 				grass.append(Transform3D(Basis.IDENTITY, at + Vector3.UP * GRASS_HEIGHT * 0.5))
-			MapDef.CENTER, MapDef.SHARD_SPOT:
-				marks.append(flat)
 		spots.append(Transform3D(Basis.IDENTITY, at + Vector3.DOWN * 0.15))
 		colors.append(GRASS_FLOOR if map.at(tile) == MapDef.GRASS else FLOOR[(tile.x + tile.y) % 2])
 	_add_many(Toon.box(Vector3(0.96, 0.3, 0.96)), Toon.material(Color.WHITE, 0.0, false), spots, colors)

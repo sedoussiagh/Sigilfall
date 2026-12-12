@@ -15,7 +15,6 @@ var strikes: Array[Dictionary] = []
 var shards: Dictionary[Vector2i, Dictionary] = {}
 ## Empty, or {"pos", "type"}
 var beam: Dictionary = {}
-var beam_count: int
 var first_type_given: bool
 
 
@@ -32,6 +31,11 @@ func is_walkable(tile: Vector2i) -> bool:
 func is_opaque(tile: Vector2i) -> bool:
 	var tile_char: String = map.at(tile)
 	return tile_char == MapDef.WALL or tile_char == MapDef.GRASS or walls.has(tile) or smoke.has(tile)
+
+
+## Something happens to a unit that enters this tile.
+func is_special(tile: Vector2i) -> bool:
+	return fire.has(tile) or shards.has(tile)
 
 
 ## Tiles hit by a comet, its center first.
@@ -66,7 +70,6 @@ func duplicate_state() -> BoardState:
 	copy.strikes = strikes.duplicate(true)
 	copy.shards = shards.duplicate(true)
 	copy.beam = beam.duplicate()
-	copy.beam_count = beam_count
 	copy.first_type_given = first_type_given
 	return copy
 
@@ -75,7 +78,7 @@ func to_dict() -> Dictionary:
 	return {
 		"map": String(map.id), "walls": _layer_to_list(walls), "smoke": _layer_to_list(smoke),
 		"fire": _layer_to_list(fire), "strikes": strikes.map(_strike_to_list),
-		"shards": _layer_to_list(shards), "beam_count": beam_count, "first_type_given": first_type_given,
+		"shards": _layer_to_list(shards), "first_type_given": first_type_given,
 		"beam": [] if beam.is_empty() else [beam["pos"].x, beam["pos"].y, String(beam["type"])],
 	}
 
@@ -115,6 +118,5 @@ static func from_dict(source: Dictionary, layout: MapDef) -> BoardState:
 	var light: Array = source["beam"]
 	if not light.is_empty():
 		board.beam = {"pos": Vector2i(light[0], light[1]), "type": StringName(light[2])}
-	board.beam_count = source["beam_count"]
 	board.first_type_given = source["first_type_given"]
 	return board

@@ -56,7 +56,6 @@ func test_full_match_with_clicks_then_replay() -> void:
 	assert_eq(screen.board.shown.state_hash(), final_hash)
 	var options: MatchOptions = _options()
 	options.replay = recorded
-	options.fast = true
 	_open(options)
 	await wait_until(func() -> bool: return screen.result.visible, 20.0)
 	assert_eq(screen.controller.state.state_hash(), final_hash)
@@ -101,7 +100,7 @@ func test_debug_panel_loads_a_situation() -> void:
 	_pick_spawns()
 	screen.toggle_debug()
 	screen._load_scenario("res://tests/scenarios/shield_bash_into_chasm.json")
-	assert_eq(screen.controller.state.units[0].hp, 14)
+	assert_eq(screen.controller.state.units[0].hp, 140)
 	assert_eq(screen.board.shown.state_hash(), screen.controller.state.state_hash())
 	screen.end_turn()
 	assert_eq(screen.controller.state.active_player, 0)
@@ -119,3 +118,24 @@ func test_changing_view_keeps_the_match() -> void:
 		var moves: Dictionary = screen.controller.engine.legal_moves(screen.controller.state, screen.controller.state.active_player)
 		assert_eq(screen.board.tile_at(screen.board.center_of(moves.keys()[0])), moves.keys()[0])
 	assert_true(screen.board is BoardWorld)
+
+
+func test_the_computer_plays_its_own_turns_only() -> void:
+	var options: MatchOptions = _options()
+	options.opponent = MatchOptions.Opponent.COMPUTER
+	options.local_player = 0
+	options.names = ["Alice", "Robot"]
+	_open(options)
+	var state: MatchState = screen.controller.state
+	await wait_until(func() -> bool: return state.active_player == 0, 5.0)
+	assert_eq(screen.hud._buttons_for, &"pyra", "my spells, even during the other turn")
+	_click(screen.controller.engine.legal_spawns(state, 0)[0])
+	await wait_until(func() -> bool: return state.phase == MatchState.Phase.TURN and state.active_player == 0, 20.0)
+	assert_true(screen.is_playable())
+	assert_eq(EventText.player_name(1), "Robot")
+	screen.end_turn()
+	assert_false(screen.is_playable())
+	var played: int = screen.controller.replay.commands.size()
+	await wait_until(func() -> bool: return state.active_player == 0, 20.0)
+	assert_gt(screen.controller.replay.commands.size(), played)
+	EventText.names = ["", ""]

@@ -23,7 +23,7 @@ func _play_turn(state: MatchState) -> void:
 
 func test_takes_a_kill() -> void:
 	var state: MatchState = Fixture.duel([&"kael", &"pyra"], Vector2i(1, 4), Vector2i(6, 4))
-	state.units[1].hp = 5
+	state.units[1].hp = 50
 	_play_turn(state)
 	assert_eq(state.score, [1, 0] as Array[int])
 
@@ -31,7 +31,7 @@ func test_takes_a_kill() -> void:
 func test_combines_spells() -> void:
 	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(1, 4), Vector2i(5, 4))
 	_play_turn(state)
-	assert_lt(state.units[1].hp + state.units[1].shield, 30 - 4)
+	assert_lt(state.units[1].hp + state.units[1].shield, 300 - 40)
 
 
 func test_leaves_the_fire() -> void:
@@ -39,4 +39,4 @@ func test_leaves_the_fire() -> void:
 	state.board.fire[Vector2i(1, 4)] = {"owner": 1, "timer": 2}
 	state.ap = 0
 	_play_turn(state)
-	assert_eq(state.units[0].hp, 30)
+	assert_eq(state.units[0].hp, 300)

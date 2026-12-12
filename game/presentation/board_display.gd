@@ -8,6 +8,7 @@ signal tile_hovered(tile: Vector2i)
 
 const NO_TILE: Vector2i = UnitState.NO_POS
 const FLOAT_RISE: float = 32.0
+const NAME_SIZE: int = 15
 
 var shown: MatchState
 var highlights: BoardHighlights = BoardHighlights.new()
@@ -122,6 +123,10 @@ func _draw_health(player: int, bar: Rect2) -> void:
 	var alpha: float = unit_alpha[player]
 	draw_rect(bar.grow(1.0), Color(Color.BLACK, alpha))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, bar.size.y)), Color(Palette.HEAL, alpha))
+
+
+func _draw_name(player: int, at: Vector2) -> void:
+	_text(at, EventText.player_name(player), NAME_SIZE, Color(Palette.PLAYERS[player].lightened(0.35), unit_alpha[player]))
 
 
 func _text(at: Vector2, text: String, font_size: int, color: Color) -> void:

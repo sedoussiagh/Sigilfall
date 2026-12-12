@@ -80,7 +80,8 @@ func _draw() -> void:
 		draw_line(center_of(attack_line[0]) + chest, center_of(attack_line[1]) + chest, Palette.RANGE, LINE_WIDTH * 2.0, true)
 	for tile: Vector2i in highlights.labels:
 		var anchor: Vector2 = center_of(tile) if shown.unit_at(tile) == null else _above(tile)
-		_text(anchor - Vector2(0, projection.unit * 0.5), highlights.labels[tile], 16, Palette.TEXT)
+		var gap: float = projection.unit * 0.5 + (0.0 if shown.unit_at(tile) == null else 18.0)
+		_text(anchor - Vector2(0, gap), highlights.labels[tile], 16, Palette.TEXT)
 
 
 ## Back to front, so what is nearer covers what is behind.
@@ -118,8 +119,6 @@ func _draw_ground(tile: Vector2i) -> void:
 		return
 	var color: Color = Palette.FLOOR_A if (tile.x + tile.y) % 2 == 0 else Palette.FLOOR_B
 	draw_colored_polygon(outline, Palette.GRASS if tile_char == MapDef.GRASS else color)
-	if tile_char == MapDef.CENTER or tile_char == MapDef.SHARD_SPOT:
-		_outline(projection.square(Vector2(tile) + BoardProjection.CENTER, 0.22), Color(Palette.SIGIL, 0.5), 2.0)
 
 
 ## The two far sides of the hole, where the floor stops.
@@ -269,6 +268,7 @@ func _draw_unit(player: int) -> void:
 	if not projection.isometric:
 		bar.position.y = center_of(tile).y + width * 0.38
 	_draw_health(player, bar)
+	_draw_name(player, _above(tile) - Vector2(0, 20))
 
 
 ## Just over the head of a unit standing on this tile.

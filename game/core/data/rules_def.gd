@@ -3,11 +3,12 @@ extends RefCounted
 ## Global numbers from game/data/rules.json.
 
 const KEYS: Array[String] = [
-	"eliminations_to_win", "ap_per_turn", "ap_saved_max", "loser_bonus_ap", "max_sigil_stacks",
+	"eliminations_to_win", "ap_per_turn", "ap_saved_max", "loser_bonus_ap", "max_sigil_stacks", "sigil_stack_damage",
 	"shield_duration_enemy_turns", "chasm_push_damage", "fire_damage", "fire_duration_enemy_turns",
 	"first_shard_round_turn",
 	"shard_interval_round_turns", "greater_shard_from_round_turn", "max_shards_on_board",
-	"sigil_burn_from_round_turn", "turn_seconds", "reserve_seconds_per_round",
+	"shard_distance_to_units",
+	"sigil_burn_from_round_turn", "sigil_burn_step", "turn_seconds", "reserve_seconds_per_round",
 ]
 
 var rules_version: String
@@ -17,6 +18,8 @@ var ap_per_turn: int
 var ap_saved_max: int
 var loser_bonus_ap: int
 var max_sigil_stacks: int
+## Extra damage per stack.
+var sigil_stack_damage: int
 var shield_duration_enemy_turns: int
 var chasm_push_damage: int
 var fire_damage: int
@@ -25,7 +28,11 @@ var first_shard_round_turn: int
 var shard_interval_round_turns: int
 var greater_shard_from_round_turn: int
 var max_shards_on_board: int
+## A beam appears at least this far from both units.
+var shard_distance_to_units: int
 var sigil_burn_from_round_turn: int
+## HP lost on the first burning round-turn, and added on each of the next ones.
+var sigil_burn_step: int
 var turn_seconds: int
 var reserve_seconds_per_round: int
 var spawn_distance_min: int

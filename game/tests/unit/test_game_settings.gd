@@ -2,40 +2,40 @@ extends GutTest
 
 const PATH: String = "user://test_settings.cfg"
 
-var _path: String = ViewSettings.path
+var _path: String = GameSettings.path
 
 
 func before_each() -> void:
-	ViewSettings.path = PATH
-	ViewSettings.quality = ViewSettings.Quality.MEDIUM
-	ViewSettings.tactical = false
+	GameSettings.path = PATH
+	GameSettings.quality = GameSettings.Quality.MEDIUM
+	GameSettings.tactical = false
 
 
 func after_each() -> void:
 	DirAccess.remove_absolute(PATH)
 	before_each()
-	ViewSettings.path = _path
+	GameSettings.path = _path
 
 
 func test_choices_are_kept() -> void:
-	ViewSettings.quality = ViewSettings.Quality.HIGH
-	ViewSettings.tactical = true
-	ViewSettings.write()
-	ViewSettings.quality = ViewSettings.Quality.LOW
-	ViewSettings.tactical = false
-	ViewSettings.read()
-	assert_eq(ViewSettings.quality, ViewSettings.Quality.HIGH)
-	assert_true(ViewSettings.tactical)
+	GameSettings.quality = GameSettings.Quality.HIGH
+	GameSettings.tactical = true
+	GameSettings.write()
+	GameSettings.quality = GameSettings.Quality.LOW
+	GameSettings.tactical = false
+	GameSettings.read()
+	assert_eq(GameSettings.quality, GameSettings.Quality.HIGH)
+	assert_true(GameSettings.tactical)
 
 
 func test_a_missing_or_wrong_file_is_harmless() -> void:
-	ViewSettings.read()
-	assert_eq(ViewSettings.quality, ViewSettings.Quality.MEDIUM)
+	GameSettings.read()
+	assert_eq(GameSettings.quality, GameSettings.Quality.MEDIUM)
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value("view", "quality", 99)
 	file.save(PATH)
-	ViewSettings.read()
-	assert_eq(ViewSettings.quality, ViewSettings.Quality.HIGH)
+	GameSettings.read()
+	assert_eq(GameSettings.quality, GameSettings.Quality.HIGH)
 
 
 func test_tactical_mode_keeps_the_match_and_changes_only_the_map() -> void:

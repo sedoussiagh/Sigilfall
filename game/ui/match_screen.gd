@@ -1,6 +1,7 @@
 class_name MatchScreen
 extends Control
-## One local match: turns clicks and keys into commands, and shows what they would do first.
+## One match seen by one player: turns clicks and keys into commands, and shows what they would do first.
+## The other player is the computer, or a friend in another window (MatchOptions.Opponent).
 
 signal menu_requested
 signal rematch_requested
@@ -9,9 +10,11 @@ signal settled
 
 const MAP_ID: StringName = &"graybox_01"
 const END_TURN_HOLD: float = 0.3
-const FAST_SCALE: float = 0.35
 ## "Your turn" message: seconds to appear, to stay, to go.
 const ANNOUNCE: Array[float] = [0.12, 0.75, 0.3]
+## Seconds before the first command of the computer's turn, then between two commands.
+const BOT_THINKS: float = 0.8
+const BOT_PAUSE: float = 0.25
 
 var options: MatchOptions
 var controller: MatchController
@@ -34,10 +37,19 @@ var _round_shown: int = 1
 var _turn_owner: int = -1
 ## The match no longer starts from its seed, so it can't be saved as a replay.
 var _from_scenario: bool = false
+var _bot: GreedyBot
+## The computer searches in another thread, so the picture never freezes. -1 = not searching.
+var _bot_task: int = -1
+var _bot_choice: Command
+var _bot_wait: float = BOT_THINKS
+## Commands of the friend not shown yet: [command, hash of the state after it].
+var _from_friend: Array[Array] = []
+var _rematch: Button
 
 
 func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void:
 	options = match_options
+	EventText.names = options.names.duplicate()
 	controller = MatchController.new()
 	add_child(controller)
 	if options.replay != null:
@@ -48,6 +60,12 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 			clock = TurnClock.new(data.rules)
 	_build()
 	controller.events_applied.connect(_on_events)
+	if options.opponent == MatchOptions.Opponent.COMPUTER:
+		_bot = GreedyBot.new(controller.engine, match_seed)
+	elif options.opponent == MatchOptions.Opponent.FRIEND:
+		options.link.command_received.connect(func(cmd: Command, state_hash: int) -> void: _from_friend.append([cmd, state_hash]))
+		options.link.closed.connect(_on_friend_lost)
+		options.link.rematch_asked.connect(_on_rematch_asked)
 	_refresh()
 	if options.replay != null:
 		_run_replay(options.replay.commands)
@@ -55,8 +73,8 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 
 ## True when the player can act.
 func is_playable() -> bool:
-	return options.replay == null and not player.is_playing \
-		and controller.state.phase != MatchState.Phase.MATCH_END
+	return options.controls(controller.state.active_player) and not player.is_playing \
+		and controller.state.phase != MatchState.Phase.MATCH_END and not result.visible
 
 
 ## Aims an ability, or stops aiming if it was already selected.
@@ -73,18 +91,24 @@ func click_tile(tile: Vector2i) -> void:
 		return
 	var state: MatchState = controller.state
 	if state.phase == MatchState.Phase.SPAWN_PICK:
-		controller.submit(Command.pick_spawn(state.active_player, tile))
+		_submit(Command.pick_spawn(state.active_player, tile))
 	elif selected != &"":
-		controller.submit(Command.ability(state.active_player, selected, _target_for(tile)))
+		_submit(Command.ability(state.active_player, selected, _target_for(tile)))
 	else:
 		var moves: Dictionary[Vector2i, Array] = controller.engine.legal_moves(state, state.active_player)
 		if moves.has(tile):
-			controller.submit(Command.move(state.active_player, _typed_path(moves[tile])))
+			_submit(Command.move(state.active_player, _typed_path(moves[tile])))
 
 
 func end_turn() -> void:
 	if is_playable():
-		controller.submit(Command.end_turn(controller.state.active_player))
+		_submit(Command.end_turn(controller.state.active_player))
+
+
+## A command of this window's player. The friend gets it too.
+func _submit(cmd: Command) -> void:
+	if controller.submit(cmd) and options.opponent == MatchOptions.Opponent.FRIEND:
+		options.link.send_command(cmd, controller.state.state_hash())
 
 
 func cancel() -> void:
@@ -110,7 +134,7 @@ func _build() -> void:
 	hud = Hud.new()
 	hud.size = size
 	add_child(hud)
-	hud.setup(controller.engine)
+	hud.setup(controller.engine, options.local_player)
 	if clock == null:
 		hud.clock_label.text = tr("UI_NO_TIMER" if options.replay == null else "UI_REPLAY")
 	player = EventPlayer.new()
@@ -120,7 +144,7 @@ func _build() -> void:
 	player.banner.position = Vector2(0, size.y * 0.5 - 60.0)
 	player.banner.size = Vector2(size.x, 120)
 	player.banner.hide()
-	player.time_scale = FAST_SCALE if options.fast else 1.0
+	player.time_scale = GameSettings.time_scale()
 	add_child(player.banner)
 	add_child(player)
 	announcement = _big_label(36)
@@ -176,18 +200,42 @@ func _build_result() -> void:
 	_result_label = _big_label(40)
 	result.add_child(_result_label)
 	if options.replay == null:
-		_result_button("UI_REMATCH", func() -> void: rematch_requested.emit())
+		_rematch = _result_button("UI_REMATCH", _ask_rematch)
 	_result_button("UI_MENU", func() -> void: menu_requested.emit())
 	result.hide()
 	add_child(result)
 
 
-func _result_button(key: String, pressed: Callable) -> void:
+func _ask_rematch() -> void:
+	if options.opponent == MatchOptions.Opponent.FRIEND:
+		_rematch.disabled = true
+		_rematch.text = tr("NET_WAITING_FOR") % EventText.player_name(1 - options.local_player)
+	rematch_requested.emit()
+
+
+func _on_rematch_asked() -> void:
+	if not _rematch.disabled:
+		_rematch.text = tr("NET_WANTS_REMATCH") % EventText.player_name(1 - options.local_player)
+
+
+## The friend left, or the two windows no longer agree. The match stops here.
+func _on_friend_lost(reason: String) -> void:
+	_from_friend.clear()
+	if _rematch != null:
+		_rematch.hide()
+	if controller.state.phase != MatchState.Phase.MATCH_END:
+		_result_label.text = tr(reason)
+	result.show()
+	_refresh()
+
+
+func _result_button(key: String, pressed: Callable) -> Button:
 	var button: Button = Button.new()
 	button.text = tr(key)
 	button.custom_minimum_size = Vector2(0, 48)
 	button.pressed.connect(pressed)
 	result.add_child(button)
+	return button
 
 
 func _big_label(font_size: int) -> Label:
@@ -224,7 +272,8 @@ func _update_turn_owner(state: MatchState) -> void:
 	_turn_owner = state.active_player
 	if clock != null:
 		clock.start_turn()
-	_announce(tr("UI_YOUR_TURN") % EventText.player_name(_turn_owner), Palette.PLAYERS[_turn_owner])
+	var key: String = "UI_YOUR_TURN" if options.controls(_turn_owner) else "UI_THEIR_TURN"
+	_announce(tr(key) % EventText.player_name(_turn_owner), Palette.PLAYERS[_turn_owner])
 
 
 func _announce(text: String, color: Color) -> void:
@@ -291,6 +340,9 @@ func _mark_moves(marks: BoardHighlights, state: MatchState) -> void:
 		marks.labels[tile] = str(state.move_left - marks.path.size())
 		# Shows the damage of the fire on the way.
 		_mark_preview(marks, state, Command.move(state.active_player, marks.path))
+		for step: Vector2i in marks.path:
+			if state.board.shards.has(step):
+				marks.labels[step] = "+ " + tr("SHARD_%s" % state.board.shards[step]["type"])
 	var here: Vector2i = state.active_unit().pos
 	if state.board.shards.has(here):
 		marks.labels[here] = tr("UI_COLLECT_HINT")
@@ -372,11 +424,43 @@ func _process(delta: float) -> void:
 		if _tab_held >= END_TURN_HOLD:
 			_tab_held = -1.0
 			end_turn()
-	if clock != null and is_playable() and controller.state.phase == MatchState.Phase.TURN:
+	if not result.visible and not player.is_playing:
+		_play_opponent(delta)
+	# The other player's clock runs for display: their own window ends their turn.
+	if clock != null and not player.is_playing and not result.visible and controller.state.phase == MatchState.Phase.TURN:
 		var out_of_time: bool = clock.advance(controller.state.active_player, delta)
 		hud.show_clock(clock, controller.state.active_player)
 		if out_of_time:
 			end_turn()
+
+
+func _play_opponent(delta: float) -> void:
+	if not _from_friend.is_empty():
+		var next: Array = _from_friend.pop_front()
+		if not controller.submit(next[0]) or controller.state.state_hash() != next[1]:
+			options.link.leave()
+			_on_friend_lost("NET_DESYNC")
+	elif _bot != null and controller.state.phase != MatchState.Phase.MATCH_END and not options.controls(controller.state.active_player):
+		_bot_wait -= delta
+		if _bot_task == -1:
+			var state: MatchState = controller.state.duplicate_state()
+			_bot_task = WorkerThreadPool.add_task(func() -> void: _bot_choice = _bot.choose(state))
+		elif _bot_wait <= 0.0 and WorkerThreadPool.is_task_completed(_bot_task):
+			_stop_thinking()
+			_bot_wait = BOT_PAUSE if _bot_choice.type != Command.END_TURN else BOT_THINKS
+			if not controller.submit(_bot_choice):
+				# Its plan no longer fits, for example after loading a situation.
+				_bot = GreedyBot.new(controller.engine, controller.state.match_seed)
+
+
+func _stop_thinking() -> void:
+	if _bot_task != -1:
+		WorkerThreadPool.wait_for_task_completion(_bot_task)
+		_bot_task = -1
+
+
+func _exit_tree() -> void:
+	_stop_thinking()
 
 
 func _input(event: InputEvent) -> void:
@@ -412,7 +496,7 @@ func _press_key(key: Key) -> void:
 		KEY_L:
 			hud.toggle_log()
 		KEY_F:
-			player.time_scale = 1.0 if player.time_scale < 1.0 else FAST_SCALE
+			player.time_scale = 1.0 if player.time_scale < 1.0 else GameSettings.SPEEDS.back()
 		KEY_ENTER, KEY_KP_ENTER:
 			_confirm_only_target()
 		_:
@@ -424,8 +508,8 @@ func _press_key(key: Key) -> void:
 ## From a graybox view, goes back to the 3D view in tactical mode.
 func toggle_tactical() -> void:
 	var world: BoardWorld = board as BoardWorld
-	ViewSettings.tactical = world == null or not ViewSettings.tactical
-	ViewSettings.write()
+	GameSettings.tactical = world == null or not GameSettings.tactical
+	GameSettings.write()
 	if world != null:
 		world.rebuild_map()
 	else:
@@ -474,8 +558,9 @@ func _save_scenario() -> void:
 
 
 func _load_scenario(path: String) -> void:
-	if player.is_playing or options.replay != null:
+	if player.is_playing or options.replay != null or options.opponent == MatchOptions.Opponent.FRIEND:
 		return
+	_stop_thinking()
 	var errors: Array[String] = []
 	var scenario: Scenario = ScenarioFolder.read(path, controller.engine.data, errors)
 	if scenario == null:
