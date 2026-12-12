@@ -11,11 +11,16 @@ POUR JOUER
 Le bouton "Comment jouer" explique les règles. Pendant le combat, la touche H montre les commandes.
 
 AVEC UN AMI
-Seulement sur le même PC (ouvre le jeu deux fois) ou sur le même réseau.
+Vous pouvez être dans deux maisons différentes, avec internet.
+1. Tous les deux : le jeu de la même version, un héros, un pseudo, puis "Avec un ami".
+2. L'un clique sur "Créer une partie" et envoie le code à l'autre.
+3. L'autre écrit le code et clique sur "Rejoindre".
+Si la connexion coupe, la partie s'arrête : recréez-en une.
 
 BON À SAVOIR
 - C'est une version d'essai : il n'y a pas de son et les apparences sont provisoires.
-- Le jeu n'envoie aucune information sur toi.
+- Contre l'ordinateur, rien ne sort de ton PC. Contre un ami, ton pseudo, ton héros et tes coups passent par un service de Cloudflare,
+  qui ne les garde pas.
 - Pour l'enlever, supprime le dossier.
 
 
@@ -23,4 +28,5 @@ SIGILFALL: test version (English)
 =================================
 Extract the whole folder, then double-click Sigilfall.exe. Windows may warn you because the game is not signed.
 Language: "Réglages" / "Settings" on the first screen.
-No sound yet, placeholder looks. The game sends no information about you.
+With a friend anywhere: one creates the match and sends the code, the other types it. Same version for both.
+No sound yet, placeholder looks. Against a friend, your name, hero and moves go through a Cloudflare service that keeps nothing.

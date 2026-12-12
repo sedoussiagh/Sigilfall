@@ -78,6 +78,57 @@ func test_full_match_between_two_windows() -> void:
 	assert_eq(screens.size(), 4)
 
 
+func _relay() -> void:
+	var relay: FakeRelay = FakeRelay.new()
+	add_child_autofree(relay)
+	relay.start(PORT + 2)
+	for link: MatchLink in [host, guest]:
+		link.relay_url = "ws://127.0.0.1:%d" % (PORT + 2)
+
+
+func test_a_code_links_two_players_through_the_relay() -> void:
+	_relay()
+	watch_signals(host)
+	host.host_online()
+	await wait_for_signal(host.code_received, 5.0)
+	assert_signal_emitted_with_parameters(host, "code_received", [FakeRelay.CODE])
+	guest.join_online(FakeRelay.CODE)
+	await wait_until(func() -> bool: return screens.size() == 2, 5.0)
+	assert_eq(screens.size(), 2)
+	screens.sort_custom(func(a: MatchScreen, b: MatchScreen) -> bool: return a.options.local_player < b.options.local_player)
+	var bot: GreedyBot = GreedyBot.new(screens[0].controller.engine, 1)
+	for i: int in 12:
+		var mine: MatchScreen = screens[screens[0].controller.state.active_player]
+		mine._submit(bot.choose(mine.controller.state))
+		await wait_until(_hashes_agree, 2.0, 0.005)
+	assert_true(_hashes_agree())
+	guest.leave()
+	await wait_until(func() -> bool: return screens[0].result.visible, 3.0)
+	assert_signal_emitted_with_parameters(host, "closed", ["NET_LEFT"])
+
+
+func test_a_wrong_code_is_announced() -> void:
+	_relay()
+	watch_signals(guest)
+	guest.join_online("AAAAA")
+	await wait_for_signal(guest.closed, 5.0)
+	assert_signal_emitted_with_parameters(guest, "closed", ["NET_NO_CODE"])
+
+
+func test_a_silent_friend_is_gone() -> void:
+	await _connect()
+	watch_signals(host)
+	host._silence = MatchLink.SILENCE + 1.0
+	await wait_for_signal(host.closed, 2.0)
+	assert_signal_emitted_with_parameters(host, "closed", ["NET_CUT"])
+
+
+func test_codes() -> void:
+	assert_eq(MatchLink.read_code(" k7q-fm "), "K7QFM")
+	for wrong: String in ["", "K7QF", "K7QFMA", "K7Q0M", "127.0.0.1", "../.."]:
+		assert_eq(MatchLink.read_code(wrong), "", wrong)
+
+
 func test_leaving_is_announced() -> void:
 	await _connect()
 	guest.leave()

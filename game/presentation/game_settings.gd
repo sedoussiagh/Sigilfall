@@ -36,7 +36,6 @@ static var hero: StringName = &"pyra"
 ## A map, or MatchOptions.RANDOM_MAP.
 static var map: StringName = &"random"
 ## Last address typed to join a friend.
-static var friend_address: String = "127.0.0.1"
 
 
 
@@ -56,7 +55,6 @@ static func read() -> void:
 	player_name = _value(file, PLAYER, "player_name", player_name)
 	hero = StringName(_value(file, PLAYER, "hero", String(hero)))
 	map = StringName(_value(file, PLAYER, "map", String(map)))
-	friend_address = _value(file, PLAYER, "friend_address", friend_address)
 
 
 ## The saved value, or `current` if there is none of the right type.
@@ -79,7 +77,6 @@ static func write() -> void:
 	file.set_value(PLAYER, "player_name", player_name)
 	file.set_value(PLAYER, "hero", String(hero))
 	file.set_value(PLAYER, "map", String(map))
-	file.set_value(PLAYER, "friend_address", friend_address)
 	var error: Error = file.save(path)
 	if error != OK:
 		push_error("Can't write %s: %s" % [path, error_string(error)])

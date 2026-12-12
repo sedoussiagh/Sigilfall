@@ -625,6 +625,21 @@ P1 · M · After: M2-13
 **Accept**
 - Who plays, the time left and the score are read at a glance, 60 fps at 1080p
 
+### M2-15 Play with a friend anywhere
+P0 · M · After: M2-09
+
+Asked on 2026-12-12: testers are in different homes.
+
+**Steps**
+- [x] Relay on Cloudflare, codes of 5 letters
+- [x] Code shown, copied, typed; clear message for each failure
+- [ ] Relay online, full match through it
+
+**Read:** doc 09 §9–10
+
+**Accept**
+- Two PCs on two networks finish a match with the same state
+
 ---
 
 ## M3 — Full roster & maps

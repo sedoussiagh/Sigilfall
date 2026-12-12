@@ -1,6 +1,7 @@
 class_name MatchLink
 extends Node
-## Connection between two windows of the game: one creates the match, the other joins it.
+## Connection between two windows of the game: one creates the match, the other joins it. Either directly (same PC or
+## same network), or through the relay (relay/worker.mjs), where a short code finds the match.
 ## Only commands travel; both sides run the same rules (docs/09 section 2). Messages are JSON texts,
 ## checked before use: what comes from the other side is never trusted.
 
@@ -9,13 +10,23 @@ signal started(options: MatchOptions, match_seed: int)
 signal command_received(cmd: Command, state_hash: int)
 ## The friend wants to play again.
 signal rematch_asked
+## The relay has opened a match: the friend needs this code.
+signal code_received(code: String)
 ## `reason` is a key of strings.json.
 signal closed(reason: String)
 
-enum State { IDLE, WAITING, JOINING, GREETING, READY }
+## CALLING: waiting for the code of the relay.
+enum State { IDLE, CALLING, WAITING, JOINING, GREETING, READY }
 
 const PORT: int = 24242
 const JOIN_SECONDS: float = 6.0
+const RELAY_SECONDS: float = 15.0
+const CODE_LENGTH: int = 5
+## A sign of life every BEAT seconds. Nothing at all for SILENCE seconds: the friend is gone.
+const BEAT: float = 10.0
+const SILENCE: float = 45.0
+## Why the relay closes: relay/worker.mjs.
+const CLOSE_REASONS: Dictionary[int, String] = {4001: "NET_LEFT", 4002: "NET_TOO_LATE", 4404: "NET_NO_CODE"}
 
 var state: State = State.IDLE
 var is_host: bool = false
@@ -26,10 +37,16 @@ var use_timer: bool = true
 ## Chosen by the host: a map, or MatchOptions.RANDOM_MAP.
 var map_id: StringName = MatchOptions.RANDOM_MAP
 
+var relay_url: String = ProjectSettings.get_setting("network/relay_url", "")
+
 var _data: GameData
 var _server: TCPServer
 var _stream: StreamPeerTCP
-var _packets: PacketPeerStream
+var _socket: WebSocketPeer
+## Reads from _stream or _socket.
+var _packets: PacketPeer
+var _silence: float
+var _beat: float
 var _since: float
 var _friend_hero: StringName
 var _friend_name: String
@@ -60,6 +77,40 @@ func join(address: String, port: int = PORT) -> bool:
 	if _stream.connect_to_host(address.strip_edges(), port) != OK:
 		return false
 	state = State.JOINING
+	_since = 0.0
+	return true
+
+
+## Through the relay: code_received gives what the friend must type.
+func host_online() -> bool:
+	is_host = true
+	return _call("/host", State.CALLING)
+
+
+func join_online(code: String) -> bool:
+	is_host = false
+	return _call("/join/" + code, State.JOINING)
+
+
+## The code in what a player typed, or "" if it looks like something else.
+static func read_code(text: String) -> String:
+	var code: String = text.replace(" ", "").replace("-", "").to_upper()
+	if code.length() != CODE_LENGTH:
+		return ""
+	for letter: String in code:
+		if not letter in "ABCDEFGHJKMNPQRSTUVWXYZ23456789":
+			return ""
+	return code
+
+
+func _call(path: String, next: State) -> bool:
+	_socket = WebSocketPeer.new()
+	# Keeps the box and the relay from closing a quiet connection.
+	_socket.heartbeat_interval = 20.0
+	if _socket.connect_to_url(relay_url + path) != OK:
+		_socket = null
+		return false
+	state = next
 	_since = 0.0
 	return true
 
@@ -96,6 +147,12 @@ func leave() -> void:
 	if _server != null:
 		_server.stop()
 		_server = null
+	if _socket != null:
+		_socket.close()
+		# Sends the goodbye now: nobody polls after this.
+		_socket.poll()
+		_socket = null
+	_packets = null
 
 
 func _exit_tree() -> void:
@@ -103,6 +160,9 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if _socket != null and state not in [State.GREETING, State.READY]:
+		_wait_for_relay(delta)
+		return
 	match state:
 		State.WAITING:
 			if _server.is_connection_available():
@@ -116,31 +176,79 @@ func _process(delta: float) -> void:
 			elif _stream.get_status() != StreamPeerTCP.STATUS_CONNECTING or _since > JOIN_SECONDS:
 				_close("NET_NOBODY")
 		State.GREETING, State.READY:
+			_silence += delta
+			_beat += delta
+			if _beat > BEAT:
+				_beat = 0.0
+				_send({"type": "ping"})
 			_receive()
 
 
+func _wait_for_relay(delta: float) -> void:
+	_since += delta
+	_socket.poll()
+	while state in [State.CALLING, State.WAITING, State.JOINING] and _socket.get_available_packet_count() > 0:
+		var message: Variant = JSON.parse_string(_socket.get_packet().get_string_from_utf8())
+		var kind: Variant = message.get("type") if message is Dictionary else null
+		if kind == "code" and state == State.CALLING:
+			state = State.WAITING
+			code_received.emit(str(message.get("code")))
+		elif kind == "joined" and state != State.CALLING:
+			_packets = _socket
+			_greet()
+			return
+	if _socket == null:
+		return
+	if _socket.get_ready_state() == WebSocketPeer.STATE_CLOSED:
+		_close(CLOSE_REASONS.get(_socket.get_close_code(), "NET_NO_RELAY"))
+	elif state != State.WAITING and _since > RELAY_SECONDS:
+		_close("NET_NO_RELAY")
+
+
 func _greet() -> void:
-	_stream.set_no_delay(true)
-	_packets = PacketPeerStream.new()
-	_packets.stream_peer = _stream
+	if _stream != null:
+		_stream.set_no_delay(true)
+		_packets = PacketPeerStream.new()
+		(_packets as PacketPeerStream).stream_peer = _stream
 	state = State.GREETING
-	_send({"type": "hello", "rules": _data.rules.rules_version, "name": player_name, "hero": String(hero)})
+	_silence = 0.0
+	_beat = 0.0
+	_send({"type": "hello", "rules": _version(), "name": player_name, "hero": String(hero)})
+
+
+## Two builds with different numbers would not agree: both the rules and the game must be the same.
+func _version() -> String:
+	return "%s/%s" % [_data.rules.rules_version, ProjectSettings.get_setting("application/config/version", "")]
+
+
+func _is_open() -> bool:
+	if _socket != null:
+		return _socket.get_ready_state() == WebSocketPeer.STATE_OPEN
+	return _stream != null and _stream.get_status() == StreamPeerTCP.STATUS_CONNECTED
 
 
 func _receive() -> void:
-	_stream.poll()
+	if _socket != null:
+		_socket.poll()
+	else:
+		_stream.poll()
 	while state in [State.GREETING, State.READY] and _packets.get_available_packet_count() > 0:
+		_silence = 0.0
 		var message: Variant = JSON.parse_string(_packets.get_packet().get_string_from_utf8())
 		if not message is Dictionary or not _handle(message):
 			_lose("NET_BAD_MESSAGE")
 			return
-	if state != State.IDLE and _stream != null and _stream.get_status() != StreamPeerTCP.STATUS_CONNECTED:
-		_lose("NET_LEFT")
+	if state not in [State.GREETING, State.READY]:
+		return
+	if not _is_open():
+		_lose("NET_LEFT" if _socket == null else CLOSE_REASONS.get(_socket.get_close_code(), "NET_CUT"))
+	elif _silence > SILENCE:
+		_lose("NET_CUT")
 
 
-## A stranger who leaves or talks nonsense before the match doesn't stop the host from waiting.
+## On the same network, a stranger who leaves or talks nonsense before the match doesn't stop the host from waiting.
 func _lose(reason: String) -> void:
-	if is_host and state == State.GREETING:
+	if is_host and state == State.GREETING and _socket == null:
 		_stream.disconnect_from_host()
 		_stream = null
 		state = State.WAITING
@@ -151,6 +259,8 @@ func _lose(reason: String) -> void:
 ## False if the message isn't one this window can accept now.
 func _handle(message: Dictionary) -> bool:
 	match message.get("type"):
+		"ping":
+			return true
 		"hello":
 			return state == State.GREETING and _on_hello(message)
 		"start":
@@ -172,7 +282,7 @@ func _handle(message: Dictionary) -> bool:
 
 
 func _on_hello(message: Dictionary) -> bool:
-	if message.get("rules") != _data.rules.rules_version:
+	if message.get("rules") != _version():
 		_close("NET_OTHER_VERSION")
 		return true
 	_friend_hero = StringName(str(message.get("hero")))
@@ -227,7 +337,11 @@ func _emit_start(match_seed: int) -> void:
 
 
 func _send(message: Dictionary) -> void:
-	if _packets != null and _stream != null and _stream.get_status() == StreamPeerTCP.STATUS_CONNECTED:
+	if _packets == null or not _is_open():
+		return
+	if _socket != null:
+		_socket.send_text(JSON.stringify(message))
+	else:
 		_packets.put_packet(JSON.stringify(message).to_utf8_buffer())
 
 

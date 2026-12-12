@@ -78,3 +78,14 @@ MMR (live only), cosmetic unlocks, settings sync (optional). GDPR: export & dele
 - Messages are JSON texts: `hello` (rules version, hero, name) → `start` (seed, map, heroes, names, timer) → `command` (one command and the state hash after it) → `again` (rematch).
 - The one who creates is player 1. Each side checks the version, the shape of every message, whose turn it is, `validate`, then the hash. Anything wrong stops the match with a message.
 - No reconnection, and the address is trusted: this is for friends, not for public play.
+
+## 10. Two players anywhere, with a code (done)
+
+Home routers refuse incoming connections, so both games call a relay: `relay/worker.mjs`, a Cloudflare Worker with one Durable Object per match
+([ADR-0019](decisions/ADR-0019-relay-for-friends.md)). Its address is `network/relay_url` in `project.godot`.
+
+- `/host` opens a room and answers `{"type":"code","code":"K7QFM"}`; `/join/K7QFM` enters it; both then get `{"type":"joined"}`. From there the messages are those of §9.
+- The relay only passes texts on: at most 4 KB each and 200 per 10 s. It stores and logs nothing. A room nobody joins closes after 30 minutes.
+- `ping` every 10 s; after 45 s without any message, the friend is considered gone. No reconnection yet: a cut ends the match.
+- Both must have the same rules version **and** the same game version: change `config/version` for every build given to players.
+- Publish: `cd relay && npx wrangler@4 deploy`. Check: `node relay/check.mjs wss://<address>`.

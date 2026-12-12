@@ -1,0 +1,9 @@
+{
+  // Publish: npx wrangler@4 deploy    Try here: npx wrangler@4 dev, then node check.mjs
+  "name": "sigilfall-relay",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "send_metrics": false,
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

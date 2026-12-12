@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Play with a friend anywhere** (M2-15): one creates the match and gets a 5-letter code, the other types it. A small relay on Cloudflare passes the messages.
 - **Frozen Pass and Ashen Ruins in 3D** (M3-04, M3-05): each map has its own floor, obstacles, tall grass, holes, border, scenery and light. The holes of the Pass are now one lake.
 - **Top bar and column in relief**: carved stone, metal rims, glass gems for points and rounds won, a glass tube for HP, a medallion for the time.
 - **Bonus between rounds**: after each round except the last, keep one of three bonuses until the end of the match, the loser first. 8 for all heroes, 2 more for each.

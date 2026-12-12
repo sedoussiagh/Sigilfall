@@ -17,7 +17,7 @@
 ```
 Boot → Launch screen
   ├─ hero + name ─► Play (against the computer) ─► Match ─► Results ─► (rematch | launch screen)
-  │             └─► With a friend: create | join an address ─► Match
+  │             └─► With a friend: create (code) | join ─► Match
   ├─ Watch the last match, How to play, Settings, Quit
   └─ * Tutorial, map choice, online, character slots and creator
 * later milestones

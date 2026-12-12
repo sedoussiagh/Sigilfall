@@ -27,6 +27,10 @@ window/stretch/mode="canvas_items"
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
+[network]
+
+relay_url=""
+
 [rendering]
 
 renderer/rendering_method="mobile"
