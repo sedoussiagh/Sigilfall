@@ -29,12 +29,12 @@
   "UI_SHIELD": {"en": "Shield %d", "fr": "Bouclier %d"},
   "UI_STACKS": {"en": "Sigil: +%d damage", "fr": "Sigil : +%d dégâts"},
   "UI_ULT": {"en": "Ultimate %d / %d", "fr": "Ultime %d / %d"},
-  "UI_COOLDOWN": {"en": "%s: ready in %d", "fr": "%s : prêt dans %d"},
+  "UI_COOLDOWN": {"en": "In %d: %s", "fr": "Dans %d : %s"},
   "UI_WAIT": {"en": "Ready in %d", "fr": "Prêt dans %d"},
   "UI_CLOCK": {"en": "%d s (reserve %d s)", "fr": "%d s (réserve %d s)"},
   "UI_NO_TIMER": {"en": "No timer", "fr": "Sans chrono"},
   "UI_REPLAY": {"en": "Replay", "fr": "Rediffusion"},
-  "UI_SHARD_LANDS": {"en": "Shard of %s: lands on turn %d", "fr": "Éclat de %s : tombe au tour %d"},
+  "UI_SHARD_LANDS": {"en": "Shard of %s: lands on turn %d", "fr": "Éclat « %s » : tombe au tour %d"},
   "UI_SHARD_BEAM_IN": {"en": "Next shard announced on turn %d", "fr": "Prochain éclat annoncé au tour %d"},
   "UI_SHARDS_FULL": {"en": "No new shard while %s are on the board", "fr": "Pas de nouvel éclat tant qu'il y en a %s sur le plateau"},
   "UI_BURN": {"en": "Sigil Burn: -%d HP at the next turn", "fr": "Brûlure du Sigil : -%d PV au prochain tour"},
@@ -42,8 +42,8 @@
   "UI_LETHAL": {"en": "KO!", "fr": "KO !"},
   "UI_CONFIRM_SELF": {"en": "Click to confirm", "fr": "Clique pour valider"},
   "UI_HELP": {
-    "en": "Click: move or target\nRight-click / Esc: cancel\nEnter: confirm the only target\nHold Tab: end turn\nHold Alt: tiles the enemy can hit\nL: hide the log",
-    "fr": "Clic : bouger ou viser\nClic droit / Échap : annuler\nEntrée : valider la seule cible\nMaintenir Tab : fin du tour\nMaintenir Alt : cases menacées\nL : cacher le journal"
+    "en": "Click: move or target\nRight-click / Esc: cancel\nEnter: confirm the only target\nHold Tab: end turn\nHold Alt: tiles the enemy can hit\nV: top or isometric view\nL: hide the log",
+    "fr": "Clic : bouger ou viser\nClic droit / Échap : annuler\nEntrée : valider la seule cible\nMaintenir Tab : fin du tour\nMaintenir Alt : cases menacées\nV : vue de dessus ou isométrique\nL : cacher le journal"
   },
   "UI_SPACE": {"en": "Space", "fr": "Espace"},
   "STATUS_slow": {"en": "Slowed %d", "fr": "Ralenti %d"},
@@ -78,8 +78,8 @@
   "LOG_BURN": {"en": "Sigil Burn: %s loses %d HP", "fr": "Brûlure du Sigil : %s perd %d PV"},
   "LOG_HEAL": {"en": "%s heals %d HP", "fr": "%s récupère %d PV"},
   "LOG_SHIELD": {"en": "%s: shield %d", "fr": "%s : bouclier %d"},
-  "LOG_BEAM": {"en": "Shard of %s announced", "fr": "Éclat de %s annoncé"},
-  "LOG_LANDED": {"en": "Shard of %s landed", "fr": "Éclat de %s tombé"},
-  "LOG_COLLECTED": {"en": "%s takes the shard of %s", "fr": "%s prend l'éclat de %s"},
+  "LOG_BEAM": {"en": "Shard of %s announced", "fr": "Éclat « %s » annoncé"},
+  "LOG_LANDED": {"en": "Shard of %s landed", "fr": "Éclat « %s » tombé"},
+  "LOG_COLLECTED": {"en": "%s takes the shard of %s", "fr": "%s prend l'éclat « %s »"},
   "LOG_ELIMINATED": {"en": "%s is eliminated", "fr": "%s est éliminé"}
 }

@@ -69,6 +69,7 @@ Boot → Title → Main menu
 | Zoom | Wheel | `+` / `-` |
 | Threat view | — | hold `Alt` |
 | Fast animations | Settings | `F` toggle |
+| Top or isometric view (graybox) | — | `V` |
 
 All rebindable. Touch (later): tap = select, tap again = confirm, long-press = info.
 

@@ -44,7 +44,7 @@ func _draw() -> void:
 	for ability: AbilityDef in engine.class_of(unit).abilities:
 		if unit.cooldowns[ability.id] > 0:
 			var ability_name: String = EventText.ability_name(unit.class_id, ability.id)
-			_line(tr("UI_COOLDOWN") % [ability_name, unit.cooldowns[ability.id]], 14, Palette.TEXT_DIM)
+			_line(tr("UI_COOLDOWN") % [unit.cooldowns[ability.id], ability_name], 14, Palette.TEXT_DIM)
 
 
 func _line(text: String, font_size: int, color: Color, indent: float = 0.0) -> void:

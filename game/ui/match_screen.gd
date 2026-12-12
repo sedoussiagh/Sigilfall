@@ -102,6 +102,7 @@ func _build() -> void:
 	board = BoardView.new()
 	board.position = hud.board_rect().position
 	board.size = hud.board_rect().size
+	board.isometric = not options.top_view
 	add_child(board)
 	board.show_state(controller.state)
 	player = EventPlayer.new()
@@ -343,6 +344,9 @@ func _press_key(key: Key) -> void:
 			cancel()
 		Hud.UNDO_KEY:
 			undo()
+		KEY_V:
+			options.top_view = not options.top_view
+			board.set_isometric(not options.top_view)
 		KEY_L:
 			hud.toggle_log()
 		KEY_F:

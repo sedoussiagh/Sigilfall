@@ -8,7 +8,7 @@ signal undo_pressed
 signal menu_pressed
 
 const LOG_LINES: int = 20
-const SIDE_WIDTH: float = 280.0
+const SIDE_WIDTH: float = 240.0
 const MARGIN: float = 10.0
 const TOP: float = 60.0
 const BOTTOM: float = 96.0

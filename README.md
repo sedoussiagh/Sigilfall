@@ -4,7 +4,7 @@
 Dofus-inspired maps, with 3D movement, spells and effects. Learn it in one minute,
 **15–25 minute** matches, desktop-first and mobile-later.
 
-> **Status:** M0 graybox. A two-player match on one PC is playable, with Pyra and Kael (2D, no art, unbalanced numbers).
+> **Status:** M0 graybox. A two-player match on one PC is playable, with Pyra and Kael (simple isometric shapes, no art, unbalanced numbers).
 > Next: debug panel and playtest (see [`docs/16-m0-tasks.md`](docs/16-m0-tasks.md)).
 
 ## Play it

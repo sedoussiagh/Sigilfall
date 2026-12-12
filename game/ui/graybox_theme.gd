@@ -25,7 +25,7 @@ static func _box(fill: Color, border: Color) -> StyleBoxFlat:
 	box.border_color = border
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(5)
-	box.set_content_margin_all(6)
+	box.set_content_margin_all(3)
 	return box
 
 

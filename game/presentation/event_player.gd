@@ -36,7 +36,7 @@ func _show(event: GameEvent) -> void:
 	match event.type:
 		&"UnitSpawned":
 			unit.pos = data["tile"]
-			board.unit_points[unit.player] = board.center_of(unit.pos)
+			board.unit_tiles[unit.player] = Vector2(unit.pos)
 			board.shown.active_player = 1 - unit.player
 		&"TurnStarted":
 			board.shown.phase = MatchState.Phase.TURN
@@ -49,7 +49,7 @@ func _show(event: GameEvent) -> void:
 			await _slide(unit, data["to"], STEP * 2.0)
 		&"AbilityCast":
 			if data["target"] != data["from"]:
-				board.attack_line = [board.center_of(data["from"]), board.center_of(data["target"])]
+				board.attack_line = [Vector2(data["from"]), Vector2(data["target"])]
 				board.queue_redraw()
 				await _wait(HIT)
 				board.attack_line = []
@@ -95,17 +95,17 @@ func _show(event: GameEvent) -> void:
 
 func _slide(unit: UnitState, tile: Vector2i, duration: float) -> void:
 	var player: int = unit.player
-	var to: Vector2 = board.center_of(tile)
-	if time_scale > 0.0 and to != board.unit_points[player]:
+	var to: Vector2 = Vector2(tile)
+	if time_scale > 0.0 and to != board.unit_tiles[player]:
 		var tween: Tween = create_tween()
-		tween.tween_method(_set_point.bind(player), board.unit_points[player], to, duration * time_scale)
+		tween.tween_method(_set_tile.bind(player), board.unit_tiles[player], to, duration * time_scale)
 		await tween.finished
-	_set_point(to, player)
+	_set_tile(to, player)
 	unit.pos = tile
 
 
-func _set_point(point: Vector2, player: int) -> void:
-	board.unit_points[player] = point
+func _set_tile(tile: Vector2, player: int) -> void:
+	board.unit_tiles[player] = tile
 	board.queue_redraw()
 
 

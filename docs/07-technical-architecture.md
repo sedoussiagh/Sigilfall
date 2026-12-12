@@ -177,7 +177,7 @@ Global numbers live in `game/data/rules.json` (already written).
 
 - `MatchController` (Node): owns `GameEngine` + `MatchState`, receives input from UI, calls `validate`/`apply`, forwards events to `EventPlayer`.
 - `EventPlayer`: queue; for each event calls the view (`BoardView`, `UnitView`, `VfxDirector`, `CameraDirector`, `Hud`) and `await`s completion. "Fast animations" setting scales durations.
-- **Graybox view (M0):** `TileMapLayer` or simple `Polygon2D` squares, colored circles for units, labels for HP. Must exist forever as a debug view.
+- **Graybox view (M0):** drawn by `BoardView` with simple volumes, isometric by default and from above with `V`. `BoardProjection` converts tiles to pixels for both. Must exist forever as a debug view.
 - **3D view (M2+):** `GridMap` or instanced meshes for the board, `CharacterAssembler` for units, `VfxDirector` scenes per ability id (`vfx/<ability_id>.tscn`).
 - Input: hover tile → `preview()` → show damage numbers and affected tiles before confirming.
 

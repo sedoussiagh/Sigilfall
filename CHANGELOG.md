@@ -14,7 +14,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - `tools/github_tasks.sh`: creates GitHub issues from the docs and adds them to the project board.
 - `tools/board.sh`: moves cards on the project board.
 - Rules engine in `game/core/` for Pyra and Kael: data loading, movement, line of sight, abilities, shards, rounds, replays.
-- Playable two-player match on one PC in 2D: menu, spawn pick, movement with undo, exact damage preview, timer, log, replay of the last match, English and French. Start it with `play.cmd`.
+- Playable two-player match on one PC: menu, spawn pick, movement with undo, exact damage preview, timer, log, replay of the last match, English and French. Start it with `play.cmd`.
+- Isometric graybox board with simple volumes; `V` switches to the view from above.
 
 ## [docs-0.4.0] — 2026-12-12
 Precise enough to start coding. First version pushed to Git.
