@@ -401,6 +401,60 @@ Asked on 2026-12-12: a reason to want the next round.
 **Accept**
 - Both windows agree on the bonuses; a replay gives the same match
 
+### M1-20 Living scenery
+P1 · L · After: M1-19
+
+Asked on 2026-12-12: a board that changes during the round. Numbers are placeholders.
+
+**Proposed rulings**
+- Barrel: blocks movement, not sight. Any damage, or a hero pushed into it, makes it explode: 40 damage to everyone within 1 tile, diagonals
+  included, and fire on its tile. A barrel reached by the explosion explodes too.
+- Cracked pillar: blocks movement and sight, 40 HP. Destroyed, it falls away from the attacker: 50 damage to a hero on the 2 tiles in that direction. Its tile is then free.
+- Cracked slab: becomes a chasm when a hero leaves it.
+- Attacks that target an enemy or a tile can target a barrel or a pillar. This damage hits everyone and is never critical.
+- Everything is back at the start of each round, placed with the symmetry of the map. Slabs that fall never cut the map in two.
+- Sunken Temple: 2 pillars, 2 barrels. Frozen Pass: 4 slabs (thin ice), 2 pillars. Ashen Ruins: 4 barrels, 2 slabs.
+
+**Steps**
+- [ ] Rulings in doc 15, numbers in data, the three maps
+- [ ] Preview before the click: who is hit, which way the pillar falls
+- [ ] Models, also in tactical mode
+- [ ] The computer knows about them
+
+**Read:** doc 15 §2–6, doc 03 §5–7
+
+**Accept**
+- Both windows agree after explosions in a chain; a replay gives the same match
+
+### M1-21 Two versions per spell
+P1 · XL · After: M1-20
+
+Asked on 2026-12-12: choose a version of each spell before the match, for instance a wider Fireball or one that pushes.
+
+**Steps**
+- [ ] List of the versions, approved by the owner before coding
+- [ ] Data, choice on the launch screen, both windows, replays
+
+**Read:** doc 02
+
+**Accept**
+- Two players with the same hero can play in clearly different ways
+
+### M1-22 Something to do during the enemy turn
+P1 · L · After: M1-21
+
+Asked on 2026-12-12: prepare the next move while the other plays, and send small reactions.
+
+**Steps**
+- [ ] Proposal approved by the owner before coding
+- [ ] Plan a move and a spell during the enemy turn
+- [ ] Small reactions, with a way to hide them
+
+**Read:** doc 10 §3
+
+**Accept**
+- Waiting for the other player no longer feels like a pause
+
 ---
 
 ## M2 — 3D vertical slice
@@ -544,6 +598,33 @@ The board was empty until each player had picked a tile. Heroes now stand on a d
 **Accept**
 - A player happy with the default tile starts in one click
 
+### M2-13 Blows you can feel
+P1 · M · After: M2-06
+
+**Steps**
+- [x] Shake, short hold on the hit, slow motion and close-up on the last blow
+- [x] Stronger effects for each spell
+- [x] "Less motion" in the settings
+
+**Read:** doc 05 §7
+
+**Accept**
+- The weight of a hit is seen without reading the number, 60 fps during the spells at 1080p
+
+### M2-14 Top bar and column in relief
+P1 · M · After: M2-13
+
+**Steps**
+- [x] Carved stone and metal, lit like the board
+- [x] Medallion with the time, a plate per player with the rounds won
+- [x] Column: glass tube for HP, gems for the points, spell buttons that sink
+- [x] Card of the enemy in the same style
+
+**Read:** doc 10 §3
+
+**Accept**
+- Who plays, the time left and the score are read at a glance, 60 fps at 1080p
+
 ---
 
 ## M3 — Full roster & maps
@@ -598,10 +679,10 @@ P1 · L · After: M2-06, M1-04, M1-08, M1-15
 P1 · L · After: M1-12, M1-14
 
 **Steps**
-- [ ] Snow and ice pieces made by a Blender script, as for the temple
-- [ ] Frozen lake, tall grass under snow, rocks, borders
-- [ ] Light and colors of the map (doc 05 §4)
-- [ ] Tactical mode works
+- [x] Snow and ice pieces made by a Blender script, as for the temple
+- [x] Frozen lake, tall grass under snow, rocks, borders
+- [x] Light and colors of the map (doc 05 §4)
+- [x] Tactical mode works
 
 **Read:** doc 05 §2–6, doc 06, doc 03 §6
 
@@ -612,10 +693,10 @@ P1 · L · After: M1-12, M1-14
 P1 · L · After: M1-13, M1-14
 
 **Steps**
-- [ ] Ruined walls, burnt wood, embers, made by a Blender script
-- [ ] Light and colors of the map (doc 05 §4)
-- [ ] Pyra's fire stays easy to tell from the decoration
-- [ ] Tactical mode works
+- [x] Ruined walls, burnt wood, embers, made by a Blender script
+- [x] Light and colors of the map (doc 05 §4)
+- [x] Pyra's fire stays easy to tell from the decoration
+- [x] Tactical mode works
 
 **Read:** doc 05 §2–6, doc 06, doc 03 §6
 
