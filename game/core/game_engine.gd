@@ -17,13 +17,14 @@ func _init(game_data: GameData) -> void:
 	boons = BoonSystem.new(game_data)
 
 
+## `class_ids`: a key of GameData.heroes for each player.
 func new_match(map: MapDef, class_ids: Array[StringName], match_seed: int) -> MatchState:
 	var state: MatchState = MatchState.new()
 	state.match_seed = match_seed
 	state.rng = SigilRng.new(match_seed)
 	state.board = BoardState.create(map)
 	for player: int in 2:
-		state.units.append(UnitState.create(player, data.classes[class_ids[player]]))
+		state.units.append(UnitState.create(player, data.heroes[class_ids[player]]))
 	state.first_player = state.rng.roll(2)
 	state.active_player = 1 - state.first_player
 	_place_units(state)
@@ -31,7 +32,7 @@ func new_match(map: MapDef, class_ids: Array[StringName], match_seed: int) -> Ma
 
 
 func class_of(unit: UnitState) -> ClassDef:
-	return data.classes[unit.class_id]
+	return data.heroes[unit.hero]
 
 
 ## tile -> path, without the current tile.
@@ -80,7 +81,7 @@ func why_unusable(state: MatchState, player: int, ability_id: StringName) -> Str
 		return "used_up"
 	if ability.cost > state.ap:
 		return "not_enough_ap"
-	if unit.root > 0 and (ability.has_op("dash_to_target") or ability.has_op("slide")):
+	if unit.root > 0 and ["dash_to_target", "slide", "jump"].any(ability.has_op):
 		return "rooted"
 	return OK
 
@@ -129,10 +130,12 @@ func apply(state: MatchState, cmd: Command) -> Array[GameEvent]:
 	return events
 
 
-## What `cmd` would do with this luck, without doing it. Never shows the real draws.
+## What `cmd` would do with this luck, without doing it. Never shows the real draws,
+## nor the traps of the enemy.
 func preview(state: MatchState, cmd: Command, luck: SigilRng.Luck = SigilRng.Luck.AVERAGE) -> Array[GameEvent]:
 	var copy: MatchState = state.duplicate_state()
 	copy.rng.luck = luck
+	copy.board.forget_traps_against(cmd.player)
 	return apply(copy, cmd)
 
 
@@ -198,9 +201,13 @@ func _move(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
 		from = tile
 		walked = []
 		Scenery.leave(state, left, events)
+		var traps: int = state.board.traps.size()
 		shards.enter(state, unit, events)
 		if unit.hp <= 0:
 			_end_round(state, events)
+			return
+		# The walk stops on a trap.
+		if state.board.traps.size() < traps:
 			return
 
 
@@ -403,9 +410,19 @@ func threat_tiles(state: MatchState, player: int) -> Array[Vector2i]:
 		for ability: AbilityDef in attacks:
 			for tile: Vector2i in Targeting.tiles_in_range(clone, unit, ability):
 				found[tile] = true
+				for near: Vector2i in _blast(clone, ability, tile):
+					found[near] = true
 	return found.keys()
+
+
+## What a spell that hits around its target hits there.
+func _blast(state: MatchState, ability: AbilityDef, at: Vector2i) -> Array[Vector2i]:
+	for effect: Dictionary in ability.effects:
+		if effect["op"] == "damage_around":
+			return state.board.strike_tiles(at, effect["radius"])
+	return []
 
 
 func _is_attack_ready_next_turn(unit: UnitState, ability: AbilityDef) -> bool:
 	return unit.cooldowns[ability.id] <= 1 and ability.cost <= ap_next_turn(unit) \
-		and ["damage", "damage_line", "shatter_wall"].any(ability.has_op)
+		and ["damage", "damage_line", "shatter_wall", "damage_around"].any(ability.has_op)

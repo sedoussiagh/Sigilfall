@@ -93,6 +93,23 @@ static func burn(state: MatchState, rules: RulesDef, unit: UnitState, events: Ar
 		deal(state, state.enemy_of(unit.player), unit, fire_damage(rules, unit), &"fire", events, false)
 
 
+## The traps of the enemy under this unit go off. Not an attack. Docs/15 section 8.
+static func spring(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
+	for trap: Dictionary in state.board.traps.duplicate():
+		if trap["pos"] != unit.pos or trap["owner"] == unit.player or unit.hp <= 0:
+			continue
+		state.board.traps.erase(trap)
+		events.append(GameEvent.new(&"TrapSprung", {"player": trap["owner"], "tile": unit.pos}))
+		deal(state, state.units[trap["owner"]], unit, trap["damage"], &"trap", events, false)
+		if unit.hp <= 0:
+			return
+		if state.active_player == unit.player:
+			state.move_left = maxi(0, state.move_left - int(trap["move_loss"]))
+			events.append(GameEvent.new(&"MoveChanged", {"player": unit.player, "amount": -int(trap["move_loss"]), "move": state.move_left}))
+		else:
+			apply_status(unit, "slow", trap["move_loss"], events)
+
+
 static func fire_damage(rules: RulesDef, unit: UnitState) -> int:
 	return maxi(0, rules.fire_damage - unit.boost(&"fire_reduction"))
 

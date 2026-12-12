@@ -10,13 +10,13 @@
     { "id": "shard_hunter", "effect": { "shard_heal": 30 } },
     { "id": "ember_feet", "effect": { "fire_reduction": 10 } },
     { "id": "last_breath", "effect": { "last_breath_ap": 2, "last_breath_pct": 30 } },
-    { "id": "lasting_embers", "class": "pyra", "effect": { "fire_turns": 1 } },
+    { "id": "lasting_embers", "class": "pyra", "needs": "fireball", "effect": { "fire_turns": 1 } },
     { "id": "shielding_dash", "class": "pyra", "effect": { "dash_shield": 20 } },
     { "id": "brutal_impact", "class": "kael", "effect": { "collision": 15 } },
-    { "id": "long_chain", "class": "kael", "effect": { "chain_hook_range": 1 } },
-    { "id": "thick_ice", "class": "warden", "effect": { "wall_hp": 20 } },
+    { "id": "long_chain", "class": "kael", "needs": "chain_hook", "effect": { "chain_hook_range": 1 } },
+    { "id": "thick_ice", "class": "warden", "needs": "frozen_wall", "effect": { "wall_hp": 20 } },
     { "id": "biting_cold", "class": "warden", "effect": { "basic_chill": 1 } },
     { "id": "lasting_shadow", "class": "shade", "effect": { "shadow_turns": 1 } },
-    { "id": "dense_smoke", "class": "shade", "effect": { "smoke_reduction": 10 } }
+    { "id": "dense_smoke", "class": "shade", "needs": "smoke_bomb", "effect": { "smoke_reduction": 10 } }
   ]
 }

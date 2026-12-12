@@ -7,6 +7,8 @@ const ICE: Color = Color("8fd6f7")
 const FROST: Color = Color("dff6ff")
 const SMOKE: Color = Color("54467c")
 const DARK: Color = Color("3a1f78")
+const TRAP: Color = Color("b48cff")
+const TEETH: int = 8
 const RISE: float = 0.28
 const BREAK: float = 0.3
 const WALL_HEIGHT: float = 1.25
@@ -30,6 +32,7 @@ var _ice: ShaderMaterial
 var _smoke: MultiMesh
 var _smoke_node: MultiMeshInstance3D
 var _shadows: Array[HeroModel] = [null, null]
+var _traps: Array[Node3D] = []
 
 
 static func create(size: Vector2i) -> TileObjects:
@@ -53,7 +56,9 @@ static func create(size: Vector2i) -> TileObjects:
 	return objects
 
 
-func update(shown: MatchState) -> void:
+## `traps`: only those this window may show.
+func update(shown: MatchState, traps: Array[Dictionary] = []) -> void:
+	_show_traps(traps)
 	for tile: Vector2i in _walls.keys():
 		if not shown.board.walls.has(tile):
 			_break(tile)
@@ -69,6 +74,32 @@ func update(shown: MatchState) -> void:
 			_smoke.set_instance_transform(i * PUFFS.size() + j, Transform3D(Basis.from_scale(Vector3.ONE * puff.w), at))
 	for unit: UnitState in shown.units:
 		_show_shadow(unit)
+
+
+func _show_traps(traps: Array[Dictionary]) -> void:
+	while _traps.size() < traps.size():
+		_traps.append(_new_trap())
+		add_child(_traps.back())
+	for i: int in _traps.size():
+		_traps[i].visible = i < traps.size()
+		if _traps[i].visible:
+			_traps[i].position = WorldMap.place(traps[i]["pos"], _size) + Vector3.UP * 0.03
+
+
+## A ring of teeth on the ground.
+static func _new_trap() -> Node3D:
+	var trap: Node3D = Node3D.new()
+	trap.add_child(Toon.instance(Toon.ring(0.28, 0.36), Toon.flat(TRAP), Vector3.ZERO))
+	for i: int in TEETH:
+		var way: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * i / TEETH)
+		var tooth: MeshInstance3D = Toon.instance(Toon.cylinder(0.06, 0.0, 0.26, 4), Toon.material(FROST, 0.1), way * 0.32 + Vector3.UP * 0.12)
+		tooth.basis = Basis(way.cross(Vector3.UP).normalized(), 0.5)
+		trap.add_child(tooth)
+	return trap
+
+
+func traps_shown() -> int:
+	return _traps.filter(func(trap: Node3D) -> bool: return trap.visible).size()
 
 
 ## Number of ice walls standing.

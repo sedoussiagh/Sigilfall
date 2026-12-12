@@ -31,6 +31,7 @@ A cooldown of 2 means: used on your turn *t*, usable again on your turn *t+2*. T
 ## 2. Movement
 
 - 4 directions, 1 point per tile. `#`, `~`, Frozen Walls, barrels, cracked pillars (§15) and the enemy block. Grass, smoke and shards don't.
+- The walk stops on a hidden trap that springs (§8). The path is never refused because of it, and its preview doesn't show it.
 - Entering a tile with a shard takes it (§10), and the walk goes on. Each burning tile entered hurts (§8); if the unit dies, it stops there.
 - The path offered to the player crosses as little fire as the steps left allow, then is as short as possible.
 - `MoveCommand.path` excludes the start tile. Each step must be adjacent to the previous one.
@@ -68,7 +69,7 @@ It is symmetric: `los(a, b) == los(b, a)` for every pair. Test values are in §1
 | `tile_pair` | Two adjacent free tiles, both within `range`, no LoS needed, without shard or beam |
 | `enemy_within` | The enemy within `range`, no LoS needed |
 | `own_wall` | One of the caster's Frozen Wall tiles within `range`, no LoS needed |
-| `own_shadow` | The caster's shadow, at any distance, if its tile is free |
+| `own_shadow` | The caster's shadow, at any distance, if its tile is free (`occupied`: even under a unit) |
 
 - *Free tile* = floor, grass, smoke, or spawn, with no unit, wall, barrel or pillar. A fallen slab is a chasm.
 - **Tall grass:** a unit standing in it can be targeted by `unit` abilities only from distance 1. `tile`, `direction` and `enemy_within` ignore grass.
@@ -90,9 +91,9 @@ For each `damage` / `damage_line` op of an ability:
 
 - **Critical hit:** drawn once per cast, at the start, for any ability with a `crit` chance, even if it ends up hitting nothing. It counts for all
   the damage the ability draws, not for bonuses, stacks, Power, collision or chasm.
-- **Not drawn, never critical:** fire, collision, chasm, explosion, falling pillar, Ember Shield reflect, shields, heals, Sigil Burn.
+- **Not drawn, never critical:** fire, collision, chasm, explosion, falling pillar, trap, Ember Shield reflect, shields, heals, Sigil Burn.
 - **Previews** show the lowest and highest damage without a critical hit, "KO!" if the lowest kills and "KO?" if the highest or a critical hit would. They never use the real draw. Bots count the middle of the range.
-- **No stacks and no Power** on: fire, comets, collision, chasm, explosion, falling pillar, Ember Shield reflect. Steps 4–5 still apply.
+- **No stacks and no Power** on: fire, comets, collision, chasm, explosion, falling pillar, trap, Ember Shield reflect. Steps 4–5 still apply.
 - With several damaging abilities in a turn, stacks count on each; Power only on the first.
 - Conditional bonuses are checked when the op runs: Fire Bolt looks at the fire under the enemy at that moment.
 - **Frozen Wall target** (`unit` and `tile`, whoever raised the wall): it loses `amount` (critical included) + stacks × 10 + Power HP. Nothing else applies to it: no conditional or next basic bonus (kept),
@@ -113,9 +114,9 @@ For each `damage` / `damage_line` op of an ability:
 | Status | Effect | Ends |
 |--------|--------|------|
 | Slow | −X Move on the next turn. Doesn't add up: highest wins | End of that turn |
-| Root | `move_left` = 0; no dash, no slide. Teleports and other abilities allowed | End of that turn |
+| Root | `move_left` = 0; no dash, no slide, no Blast Jump. Teleports and other abilities allowed | End of that turn |
 | Chill | Adds up. At the start of a turn with 3 or more: root for that turn, and back to 0, whatever was above 3 is lost | When it turns into a root, or end of the round |
-| Power | +X on the next `damage` op of an ability. Highest wins | When used |
+| Power | +X on the next `damage` op of an ability (Power shard, War Cry). Highest wins | When used |
 | Haste | +X Move next turn. Highest wins | Start of next turn |
 | Energy | +X AP next turn. Highest wins | Start of next turn |
 | Next basic bonus | +X on the next basic attack (Iron Skin). Highest wins | When used, or end of the round |
@@ -124,7 +125,7 @@ For each `damage` / `damage_line` op of an ability:
 
 - **Shield:** one at a time. A new one replaces the old one (amount, timer and break effect) only if its amount is ≥ the current amount. Timer = 2, so it covers exactly 2 enemy turns.
 - **Ember Shield:** when an attack brings it to 0 and Pyra survives, the attacker takes 40 damage if at distance 1 at that moment. Expiring doesn't trigger it.
-  "Attack" = any damage from an enemy ability, its push damage included. Fire, comets, explosions and falling pillars are not attacks. A reflect never triggers another reflect.
+  "Attack" = any damage from an enemy ability, its push damage included. Fire, comets, explosions, falling pillars and traps are not attacks. A reflect never triggers another reflect.
   If it eliminates the attacker, the rest of the ability is cancelled.
 - **Iron Skin:** when an attack brings it to 0 and Kael survives, his next basic attack deals +30. Same definition of "attack". The bonus doesn't add up.
 - **Fire:** on walkable tiles only (not obstacles, chasms or Frozen Walls). 20 damage to **any** unit, its owner included, when it enters
@@ -139,8 +140,21 @@ For each `damage` / `damage_line` op of an ability:
 - **Shadow:** appears on the tile Shade leaves with Shadow Step. One at a time, a new one replaces it. Timer 2, so it covers exactly 2 enemy turns.
   It blocks nothing, can't be targeted, and both players see it.
 
+- **Trap:** hidden: only its owner sees it. The enemy knows that a trap was set, not where, and neither previews nor bots use it against them.
+  Springs when the enemy of its owner enters the tile in any way, after the shard and the fire: 40 damage, then −2 MP at once (min 0) during that unit's own turn, or slow 2 during the other one.
+  A walk stops there; a push goes on. Never springs for its owner. No time limit, gone at the end of the round. Two per player: a third one removes the oldest.
+
 ## 9. Ability rulings
 
+- **Styles:** each class has two. The second one replaces two spells of the first one, everything else is the same. The style is chosen before the match, seen by both players and kept until the end.
+- **Detonation:** damage, then push 1 (§6), collision 20. No fire.
+- **Blast Jump** flies over everything, obstacles and walls included, to a free tile. Landing: shard, fire, trap, Shielding Dash, then the damage, if she is still alive.
+- **Around a tile** (Blast Jump, Exploding Shadow): the 3×3 tiles around the landing tile or the shadow, through everything. One draw for all: the enemy, then each barrel, pillar and Frozen Wall (by y, then x).
+  It is an attack. Stacks and Power count, and Power is kept if nothing is hit.
+- **Frost Nova** needs no LoS, like Blizzard. **Ice Lance** looks at the Chill when it hits and doesn't use it up.
+- **Exploding Shadow:** legal even if a unit stands on the shadow. The shadow then disappears. Shade isn't hurt.
+- **War Cry:** Power 20 (it doesn't add up with a Power shard) and +1 MP this turn, none if rooted.
+- **Shockwave** goes through everything, like Inferno, but leaves Frozen Walls alone. It pushes only an enemy it hits.
 - **Dashes** fly over fire and shards: only the landing tile counts.
 - **Flame Dash** crosses the enemy and chasms, not obstacles or walls, and must land on a free tile. It lights the tile she leaves
   and the tiles crossed, the enemy's included, not the landing tile.
@@ -171,7 +185,7 @@ Shard step, at the start of the **second player's** turn:
 - The first type is always Power, without an RNG roll. Others: weighted draw from `shards.json`.
 - "The first type is Power" restarts every round.
 - List the tiles by y, then x, before drawing, so the result is deterministic.
-- **Taking:** whoever enters the tile, during any turn: walking, landing from a dash, pushed or pulled. Effect first, then +1 stack (max 3), then the fire of the tile if it burns.
+- **Taking:** whoever enters the tile, during any turn: walking, landing from a dash, pushed or pulled. Effect first, then +1 stack (max 3), then the fire of the tile if it burns, then the trap (§8).
 - A shard that lands on a unit is taken at the end of that unit's own turn: until then the enemy can push it away.
 
 ## 11. Random numbers and state hash
@@ -247,7 +261,7 @@ All on `game/data/maps/graybox_01.map.json`, coordinates `(x, y)`.
 
 After every round except the last, each player takes one bonus out of three and keeps it until the end of the match. Numbers: `game/data/boons.json`.
 
-- **Offer:** drawn when the round ends, for the loser, then for the winner. Pool: the bonuses for all heroes and those of the player's hero, in file order,
+- **Offer:** drawn when the round ends, for the loser, then for the winner. Pool: the bonuses for all heroes and those of the player's hero, in file order, except those for a spell their style doesn't have (`needs`),
   without the ones the player already has. Three times: `roll(size of the pool)`, and the bonus drawn leaves the pool. Both players may be offered the same one.
 - **Order:** the loser picks first, then the winner, who has seen that pick. Then the next round starts (§13). Nothing else is legal in between.
 - **Time:** 20 s each, outside `core/`. Then the first bonus of the offer is taken. The reserve of the turn doesn't count.
@@ -264,7 +278,7 @@ After every round except the last, each player takes one bonus out of three and 
 | Ember Feet | Fire deals 10 to this hero, whoever lit it. Comets and Inferno don't change |
 | Last Breath | At step 8 of a turn, if HP × 100 ≤ max HP × 30: +2 AP. Once per round |
 | Lasting Embers | Pyra's fire has timer 3 instead of 2 |
-| Shielding Dash | After the landing and its fire, shield 20, by the rule of §8: it never replaces a higher one |
+| Shielding Dash | Flame Dash or Blast Jump: after the landing and its fire, shield 20, by the rule of §8: it never replaces a higher one |
 | Brutal Impact | +15 to the collision damage of Kael's pushes. Chasms don't change |
 | Long Chain | Chain Hook: range 2–5 |
 | Thick Ice | Each wall tile raised has 50 HP |
@@ -291,6 +305,6 @@ Placed by the map file (doc 03 §7), numbers in `rules.json`. "Player" below is 
 - A shadow left on a fallen slab stays, but its tile isn't free: no Shadow Swap.
 
 **All of them**
-- Attacks that target the enemy's tile or a tile can target a barrel or a pillar: only their damage counts on it, then their effects on the ground and on the caster. Inferno hits those in its line, after the enemy. Abilities "within" a distance (§4) only see the enemy.
+- Attacks that target the enemy's tile or a tile can target a barrel or a pillar: only their damage counts on it, then their effects on the ground and on the caster. Inferno and Shockwave hit those in their line, after the enemy. Abilities "within" a distance (§4) only see the enemy.
 - The player can be hurt by what they start. As soon as a unit is eliminated, the rest of the reaction is cancelled.
 - A comet hits the units first, then the objects in its tiles: its center, then by y, then x. A fire lit then covers 1 enemy turn only, since the fires of its owner count down just after (§1).

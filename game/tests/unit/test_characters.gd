@@ -41,7 +41,10 @@ func test_every_ability_has_a_clip() -> void:
 	for id: StringName in CLASSES:
 		var hero: HeroModel = HeroModel.create(id, 0)
 		add_child_autofree(hero)
-		for ability: AbilityDef in Fixture.data().classes[id].abilities:
+		var abilities: Array[AbilityDef] = []
+		for style: ClassDef in Fixture.data().styles_of(id):
+			abilities.append_array(style.abilities)
+		for ability: AbilityDef in abilities:
 			for on_self: bool in [true, false]:
 				hero.cast(ability.id, on_self, 0.4)
 				assert_true(hero.clips.is_playing(), ability.id)

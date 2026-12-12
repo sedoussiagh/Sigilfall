@@ -13,6 +13,8 @@ const NAME_SIZE: int = 15
 var shown: MatchState
 ## The classes of the match, to know the shape of a spell. Optional.
 var classes: Dictionary[StringName, ClassDef] = {}
+## The player who looks at the board, -1 for both: hidden traps are only shown to their owner.
+var viewer: int = -1
 var highlights: BoardHighlights = BoardHighlights.new()
 var hovered: Vector2i = NO_TILE
 ## Position (in tiles) and opacity per unit, animated by EventPlayer.
@@ -58,7 +60,7 @@ func refresh() -> void:
 
 
 func is_ultimate(player: int, ability_id: StringName) -> bool:
-	var hero: ClassDef = classes.get(shown.units[player].class_id)
+	var hero: ClassDef = classes.get(shown.units[player].hero)
 	var ability: AbilityDef = hero.ability(ability_id) if hero != null else null
 	return ability != null and ability.kind == &"ultimate"
 
@@ -133,6 +135,21 @@ func begin_fall(_tile: Vector2i, _direction: Vector2i, _tiles: Array[Vector2i], 
 ## A slab falls into the hole.
 func begin_crumble(_tile: Vector2i, _duration: float) -> void:
 	pass
+
+
+## The trap on this tile goes off.
+func begin_trap(_tile: Vector2i, _duration: float) -> void:
+	pass
+
+
+## The unit jumps: it goes up, then down, while its tile changes.
+func begin_jump(_player: int, _duration: float) -> void:
+	pass
+
+
+## The traps this window may show.
+func visible_traps() -> Array[Dictionary]:
+	return shown.board.traps.filter(func(trap: Dictionary) -> bool: return viewer in [-1, trap["owner"]])
 
 
 ## The unit falls. It fades afterwards, through `unit_alpha`.

@@ -11,6 +11,8 @@ const STEP: float = 0.24
 const DASH: float = 0.32
 ## Tiles covered in that time; a longer slide takes longer.
 const DASH_TILES: float = 4.0
+## Over everything, wherever it lands.
+const JUMP: float = 0.42
 ## Half of a teleport: the hero goes, then comes back elsewhere.
 const VANISH: float = 0.2
 ## Time before the effect: attack clips hit then.
@@ -39,6 +41,7 @@ const CLOSE_OUT: float = 0.5
 ## Damage that comes from the ground or the Sigil, not from a blow.
 const SOFT: Array[StringName] = [&"fire", &"burn"]
 const BANNER: float = 1.4
+const TRAP: StringName = &"trap"
 const FALL: float = 0.3
 ## A barrel blows up, a pillar comes down, a slab goes.
 const EXPLOSION: float = 0.28
@@ -89,7 +92,11 @@ func _show(event: GameEvent) -> void:
 			for tile: Vector2i in data["path"]:
 				board.begin_move(unit.player, tile, HeroModel.Move.DASH if data["dash"] else HeroModel.Move.WALK)
 				var far: float = maxf(1.0, MapDef.distance(unit.pos, tile) / DASH_TILES)
-				await _slide(unit, tile, DASH * far if data["dash"] else STEP)
+				if data.get("jump", false):
+					board.begin_jump(unit.player, JUMP * time_scale)
+					await _slide(unit, tile, JUMP)
+				else:
+					await _slide(unit, tile, DASH * far if data["dash"] else STEP)
 		&"UnitTeleported":
 			await _fade(unit.player, 1.0, 0.0, VANISH)
 			unit.pos = data["to"]
@@ -161,7 +168,9 @@ func _show(event: GameEvent) -> void:
 			_caster = unit.player
 			var ultimate: bool = board.is_ultimate(unit.player, data["ability"])
 			var before: float = ULTIMATE if ultimate else CAST
-			board.begin_cast(unit.player, data["ability"], data["target"], before * time_scale)
+			# Where a hidden trap goes is only for its owner.
+			var secret: bool = data["ability"] == TRAP and not board.viewer in [-1, unit.player]
+			board.begin_cast(unit.player, data["ability"], unit.pos if secret else data["target"], before * time_scale)
 			await _wait(before)
 			if ultimate:
 				board.shake(1.1, SHAKE_TIME * 1.6 * time_scale)
@@ -207,6 +216,20 @@ func _show(event: GameEvent) -> void:
 				"pos": data["tile"], "owner": unit.player, "amount": data["amount"], "radius": data["radius"]})
 			board.refresh()
 			await _wait(HIT)
+		&"TrapSet":
+			board.shown.board.traps.append({"pos": data["tile"], "owner": unit.player})
+			board.refresh()
+		&"TrapSprung":
+			board.shown.board.traps = board.shown.board.traps.filter(func(trap: Dictionary) -> bool: return trap["pos"] != data["tile"])
+			board.begin_trap(data["tile"], EXPLOSION * time_scale)
+			board.refresh()
+			await _wait(EXPLOSION * 0.4)
+		&"MoveChanged":
+			# After the text of what came before.
+			await _wait(HIT)
+			board.shown.move_left = data["move"]
+			board.float_text(unit.player, tr("UI_MP_CHANGE") % data["amount"], Palette.MP, FLOAT * time_scale)
+			await _wait(HIT * 0.5)
 		&"StrikeLanded":
 			board.begin_strike(data["tile"], FALL * time_scale)
 			await _wait(FALL)
@@ -250,7 +273,7 @@ func _blow(unit: UnitState, data: Dictionary) -> void:
 	var last: bool = unit.hp <= 0
 	var power: float = minf(data["amount"] / HARD, 1.0) + (CRITICAL_POWER if critical else 0.0)
 	var from: Vector2i = BoardDisplay.NO_TILE
-	if _caster >= 0 and _caster != unit.player and not data["source"] in [&"strike", &"explosion", &"pillar"]:
+	if _caster >= 0 and _caster != unit.player and not data["source"] in [&"strike", &"explosion", &"pillar", &"trap"]:
 		from = board.shown.units[_caster].pos
 	board.show_hit(unit.player, HIT * time_scale / (SLOW if last else 1.0), from, power)
 	if last:

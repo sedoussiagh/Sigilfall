@@ -5,7 +5,7 @@ extends RefCounted
 
 ## What hurts without being a spell.
 const SOURCES: Dictionary[StringName, String] = {
-	&"fire": "LOG_FIRE", &"strike": "LOG_COMET", &"explosion": "LOG_EXPLOSION", &"pillar": "LOG_PILLAR"}
+	&"fire": "LOG_FIRE", &"strike": "LOG_COMET", &"explosion": "LOG_EXPLOSION", &"pillar": "LOG_PILLAR", &"trap": "LOG_TRAP"}
 
 ## Chosen names of the two players. Empty = "Player 1".
 static var names: Array[String] = ["", ""]
@@ -21,6 +21,10 @@ static func player_name(player: int) -> String:
 
 static func ability_name(class_id: StringName, ability_id: StringName) -> String:
 	return translate("ABILITY_%s_%s" % [class_id, ability_id])
+
+
+static func style_name(def: ClassDef) -> String:
+	return translate("STYLE_%s_%s" % [def.id, def.style])
 
 
 ## "26 to 34", or one number if they are the same.
@@ -100,6 +104,10 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			return translate("LOG_SHADOW_FADED") % who
 		&"SmokeCreated":
 			return translate("LOG_SMOKE_CREATED") % who
+		&"TrapSet":
+			return translate("LOG_TRAP_SET") % who
+		&"TrapSprung":
+			return translate("LOG_TRAP_SPRUNG") % who
 		&"StrikeMarked":
 			return translate("LOG_STRIKE") % who + (translate("LOG_CRITICAL") if data["critical"] else "")
 		&"ShardBeam":

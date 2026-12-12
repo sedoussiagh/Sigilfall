@@ -26,6 +26,8 @@ const SHIELD_ICON: Texture2D = preload("res://assets/icons/ui/shield.svg")
 
 var engine: GameEngine
 var hero: StringName
+## With the style.
+var _hero_key: StringName
 var portrait: HeroPortrait
 var end_button: Button
 var buttons: Dictionary[StringName, SpellButton] = {}
@@ -108,7 +110,8 @@ func show_unit(unit: UnitState, ap: int, mp: int) -> void:
 	_unit = unit
 	_ap = ap
 	_mp = mp
-	if hero != unit.class_id:
+	if _hero_key != unit.hero:
+		_hero_key = unit.hero
 		_change_hero(unit.class_id)
 	if unit.hp > 0:
 		portrait.figure.revive()
@@ -226,7 +229,7 @@ func _change_hero(id: StringName) -> void:
 		remove_child(button)
 		button.queue_free()
 	buttons.clear()
-	var abilities: Array[AbilityDef] = engine.data.classes[id].abilities
+	var abilities: Array[AbilityDef] = engine.data.heroes[_hero_key].abilities
 	for i: int in abilities.size():
 		_add_spell(abilities[i], Hud.ABILITY_KEYS[i])
 	layout_changed.emit()

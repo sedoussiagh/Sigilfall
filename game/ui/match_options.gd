@@ -10,6 +10,7 @@ enum Opponent { NOBODY, COMPUTER, FRIEND }
 ## Draws a map at the start of each match.
 const RANDOM_MAP: StringName = &"random"
 
+## Keys of GameData.heroes.
 var class_ids: Array[StringName] = [&"pyra", &"kael"]
 ## A map, or RANDOM_MAP.
 var map_id: StringName = &"graybox_01"

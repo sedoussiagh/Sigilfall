@@ -7,6 +7,7 @@ enum Move { WALK, DASH, PUSH }
 const BUBBLE: Shader = preload("res://assets/shaders/bubble.gdshader")
 const TEAM: Array[Color] = [Color("3fd0ff"), Color("ff6b5a")]
 const TURN_SPEED: float = 14.0
+const JUMP_HEIGHT: float = 1.5
 const BLEND: float = 0.12
 ## Every attack clip hits at this time (IMPACT in build_heroes.py).
 const IMPACT: float = 0.4
@@ -29,6 +30,7 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 	&"chain_hook": &"cast_ranged", &"comet": &"cast_self",
 	&"frozen_wall": &"cast_self", &"blizzard": &"ult_warden", &"assassinate": &"ult_shade",
 	&"shadow_step": &"cast_self", &"shadow_swap": &"cast_self",
+	&"blast_jump": &"cast_self", &"nova": &"cast_self", &"trap": &"cast_self", &"shadow_burst": &"cast_self", &"shockwave": &"shield_bash",
 }
 
 const CHEERS: Dictionary[StringName, StringName] = {&"shade": &"victory_shade"}
@@ -146,6 +148,15 @@ func hit(duration: float, away: Vector3 = Vector3.ZERO, power: float = 0.0) -> v
 		_recoil = create_tween()
 		_recoil.tween_property(_body, "position", back, duration * 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_recoil.tween_property(_body, "position", Vector3.ZERO, duration * 0.75).set_trans(Tween.TRANS_SINE)
+
+
+## Up, then down, whatever the way along the ground.
+func jump(duration: float) -> void:
+	if _recoil != null:
+		_recoil.kill()
+	_recoil = create_tween()
+	_recoil.tween_property(_body, "position:y", JUMP_HEIGHT, duration * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_recoil.tween_property(_body, "position:y", 0.0, duration * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 func die(duration: float) -> void:

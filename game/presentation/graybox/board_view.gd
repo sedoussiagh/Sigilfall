@@ -97,6 +97,8 @@ func _draw() -> void:
 ## Back to front, so what is nearer covers what is behind.
 func _draw_objects() -> void:
 	var map: MapDef = shown.board.map
+	for trap: Dictionary in visible_traps():
+		draw_arc(center_of(Vector2(trap["pos"])), 9.0, 0.0, TAU, 16, Palette.SHADOW, 3.0)
 	for depth: int in map.size.x + map.size.y - 1:
 		for x: int in range(maxi(0, depth - map.size.y + 1), mini(depth, map.size.x - 1) + 1):
 			_draw_tile_objects(Vector2i(x, depth - x))

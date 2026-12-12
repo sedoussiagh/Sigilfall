@@ -5,6 +5,8 @@ const NO_POS: Vector2i = Vector2i(-1, -1)
 
 var player: int
 var class_id: StringName
+## Class and style: ClassDef.key.
+var hero: StringName
 var pos: Vector2i = NO_POS
 var hp: int
 var max_hp: int
@@ -42,6 +44,7 @@ static func create(owner: int, def: ClassDef, with_boosts: Dictionary[StringName
 	var unit: UnitState = UnitState.new()
 	unit.player = owner
 	unit.class_id = def.id
+	unit.hero = def.key
 	unit.boosts = with_boosts
 	unit.max_hp = def.hp + unit.boost(&"max_hp")
 	unit.hp = unit.max_hp
@@ -81,6 +84,7 @@ func duplicate_state() -> UnitState:
 	var copy: UnitState = UnitState.new()
 	copy.player = player
 	copy.class_id = class_id
+	copy.hero = hero
 	copy.pos = pos
 	copy.hp = hp
 	copy.max_hp = max_hp
@@ -118,7 +122,7 @@ func to_dict() -> Dictionary:
 		cooldown_dict[String(id)] = cooldowns[id]
 		use_dict[String(id)] = uses[id]
 	return {
-		"player": player, "class_id": String(class_id), "pos": [pos.x, pos.y], "hp": hp, "max_hp": max_hp,
+		"player": player, "class_id": String(class_id), "hero": String(hero), "pos": [pos.x, pos.y], "hp": hp, "max_hp": max_hp,
 		"move": move, "shield": shield, "shield_expires_in": shield_expires_in,
 		"shield_break_damage": shield_break_damage, "shield_break_bonus": shield_break_bonus,
 		"shield_break_chill": shield_break_chill, "chill": chill,
@@ -135,9 +139,10 @@ func to_dict() -> Dictionary:
 static func from_dict(source: Dictionary) -> UnitState:
 	var unit: UnitState = UnitState.new()
 	for key: String in source:
-		if key not in ["class_id", "pos", "shadow", "cooldowns", "uses", "boosts"]:
+		if key not in ["class_id", "hero", "pos", "shadow", "cooldowns", "uses", "boosts"]:
 			unit.set(key, source[key])
 	unit.class_id = StringName(source["class_id"])
+	unit.hero = StringName(source.get("hero", source["class_id"]))
 	unit.pos = Vector2i(source["pos"][0], source["pos"][1])
 	unit.shadow = Vector2i(source["shadow"][0], source["shadow"][1])
 	for id: String in source["cooldowns"]:

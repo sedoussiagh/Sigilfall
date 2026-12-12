@@ -11,9 +11,10 @@ func _init(game_data: GameData) -> void:
 
 ## Different bonuses this player can take and doesn't have yet.
 func draw(state: MatchState, player: int) -> Array[StringName]:
+	var hero: ClassDef = data.heroes[state.units[player].hero]
 	var pool: Array[StringName] = []
 	for boon: BoonDef in data.boons.values():
-		if boon.class_id in [&"", state.units[player].class_id] and not boon.id in state.boons[player]:
+		if boon.class_id in [&"", hero.id] and (boon.needs == &"" or hero.ability(boon.needs) != null) and not boon.id in state.boons[player]:
 			pool.append(boon.id)
 	var offer: Array[StringName] = []
 	while offer.size() < data.boon_choices and not pool.is_empty():

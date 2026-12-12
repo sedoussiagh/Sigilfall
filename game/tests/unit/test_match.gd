@@ -54,7 +54,7 @@ func test_passing_players_always_finish() -> void:
 
 
 func test_random_matches_finish_and_replay_the_same() -> void:
-	var ids: Array = engine.data.classes.keys()
+	var ids: Array = engine.data.heroes.keys()
 	var refused: int = 0
 	var unfinished: int = 0
 	var different: int = 0

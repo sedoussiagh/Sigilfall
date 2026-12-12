@@ -68,13 +68,25 @@ const HIT: Dictionary[StringName, Array] = {
 	&"shade_smoke_bomb": [["dust", "self", DARK, 2.0, 26], ["ring", "self", VIOLET, 1.9], ["flash", "self", VIOLET, 1.1]],
 	&"shade_shadow_step": [["dust", "self", DARK, 1.2, 16], ["dust", "target", DARK, 1.0, 10], ["sparks", "target", VIOLET, 0.9, 10]],
 	&"shade_assassinate": [["assassinate", "target", BLOOD, 1.0]],
+	&"pyra_detonation": [["flash", "target", EMBER, 2.1], ["star", "target", YOLK, 1.9], ["ring", "target", EMBER, 1.6], ["sparks", "target", YOLK, 2.0, 34],
+		["smoke", "target", SOOT, 1.3, 12], ["scorch", "target", SOOT, 1.2]],
+	&"pyra_blast_jump": [["flames", "self", EMBER, 1.0, 12], ["dust", "self", DUST, 1.2, 10], ["scorch", "self", SOOT, 0.9]],
+	&"warden_nova": [["ring", "self", FROST, 2.9], ["ring", "self", ICE, 2.2], ["flakes", "self", FROST, 2.4, 40], ["scorch", "self", FROST, 2.4],
+		["shards", "target", ICE, 1.0, 12], ["flash", "target", ICE, 1.0]],
+	&"warden_ice_lance": [["flash", "target", FROST, 1.3], ["star", "target", FROST, 1.6], ["shards", "target", ICE, 1.6, 28], ["flakes", "target", FROST, 1.1, 12]],
+	&"shade_trap": [["dust", "self", DARK, 0.9, 8], ["dust", "target", DARK, 0.6, 6]],
+	&"shade_shadow_burst": [["flash", "target", VIOLET, 2.3], ["ring", "target", VIOLET, 2.0], ["dust", "target", DARK, 2.0, 24], ["sparks", "target", VIOLET, 1.9, 28],
+		["scorch", "target", DARK, 1.6]],
+	&"kael_war_cry": [["ring", "self", GOLD, 1.9], ["ring", "self", YOLK, 1.2], ["pillar", "self", GOLD, 0.5], ["sparks", "self", YOLK, 1.4, 24]],
+	&"kael_shockwave": [["shockwave", "line", GOLD, 1.0]],
 }
 ## Size of what flies to the target, height of its curve, color of its trail, and what the trail is made of.
 ## The others fly straight, small.
 ## What flies, when it isn't a ball: radius at the back, at the front, length.
-const POINTED: Dictionary[StringName, Vector3] = {&"warden_basic": Vector3(0.11, 0.0, 0.62), &"shade_basic": Vector3(0.06, 0.0, 0.5)}
+const POINTED: Dictionary[StringName, Vector3] = {&"warden_ice_lance": Vector3(0.2, 0.0, 1.5), &"warden_basic": Vector3(0.11, 0.0, 0.62), &"shade_basic": Vector3(0.06, 0.0, 0.5)}
 const BOLTS: Dictionary[StringName, Array] = {
 	&"pyra_basic": [1.1, 0.15, EMBER, Bit.FLAME], &"pyra_fireball": [2.0, 1.5, EMBER, Bit.FLAME],
+	&"pyra_detonation": [1.6, 0.4, YOLK, Bit.FLAME], &"warden_ice_lance": [1.0, 0.0, FROST, Bit.SHARD],
 	&"kael_chain_hook": [1.0, 0.0, STONE, Bit.SPARK], &"warden_basic": [1.0, 0.1, FROST, Bit.FLAKE]}
 
 static var _looks: Dictionary[Shape, ShaderMaterial] = {}
@@ -235,6 +247,7 @@ func _run(steps: Array, path: Array[Vector3], target: Vector3, duration: float) 
 			"dust": burst(at + Vector3.UP * 0.25, color, Bit.PUFF, size, step[4], duration * 2.0)
 			"smoke": burst(at + Vector3.UP * 0.5, color, Bit.PUFF, size, step[4], duration * 3.0)
 			"inferno": _inferno(path, duration)
+			"shockwave": _shockwave(path, duration)
 			"earthbreaker": _earthbreaker(at, duration)
 			"blizzard": _blizzard(at, target, duration)
 			"assassinate": _assassinate(at, duration)
@@ -256,6 +269,25 @@ func _inferno(path: Array[Vector3], duration: float) -> void:
 			burst(at + Vector3.UP * 0.2, EMBER, Bit.FLAME, 1.9, 9, duration * 2.2)
 			burst(at + Vector3.UP * 0.4, YOLK, Bit.SPARK, 1.9, 8, duration * 2.4)
 			burst(at + Vector3.UP * 0.6, SOOT, Bit.PUFF, 1.1, 4, duration * 3.6))
+
+
+## The ground rises tile after tile, away from the shield.
+func _shockwave(path: Array[Vector3], duration: float) -> void:
+	for i: int in range(1, path.size()):
+		_later(duration * 0.14 * (i - 1), func() -> void:
+			ring(path[i], GOLD, 0.9, duration)
+			cracks(path[i], STONE, 0.8, duration * 4.0)
+			spikes(path[i], STONE, 0.3, duration * 1.6, 5)
+			burst(path[i] + Vector3.UP * 0.3, DUST, Bit.PUFF, 1.0, 8, duration * 2.2)
+			burst(path[i] + Vector3.UP * 0.4, GOLD, Bit.SPARK, 1.0, 8, duration * 1.6))
+
+
+## Violet jaws close on whoever walks on the trap.
+func trap_springs(at: Vector3, duration: float) -> void:
+	flash(at + Vector3.UP * 0.4, VIOLET, 1.4, duration)
+	ring(at, VIOLET, 1.1, duration * 1.4)
+	spikes(at, DARK, 0.42, duration * 3.0, 7)
+	burst(at + Vector3.UP * 0.4, VIOLET, Bit.SPARK, 1.2, 16, duration * 2.0)
 
 
 ## The ground gives way: a crater, slabs that stand up, a wave of dust.

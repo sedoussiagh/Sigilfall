@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Two styles per hero** (M1-21): the second one changes two spells. Explosive Pyra, Frost Warden, Illusionist Shade with traps the enemy can't see, Breaker Kael. Chosen under the hero on the launch screen. Rules 0.12.0.
 - **Start tiles chosen at the same time** (M1-23): nobody waits for the other one, and the two tiles are shown together. Nine tiles per player instead of three, different on each map. Rules 0.11.0.
 - **Entrance and victory** (M2-18): each hero is presented before the first turn (any key skips it); at the end, the winner raises their weapon next to a table of what both players did.
 - **Living scenery** (M1-20): barrels that blow up, cracked pillars that fall on whoever is behind, cracked slabs and thin ice that give way. They set each other off, and the board shows who will be hit before the click. Rules 0.10.0.

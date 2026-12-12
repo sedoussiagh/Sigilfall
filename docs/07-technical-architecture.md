@@ -157,10 +157,13 @@ rarely new code.
 ```
 
 The four real class files already exist in `game/data/classes/`. They define the schema.
+`styles` names the two styles; `second_style` holds the spells of the second one, each with the spell it `replaces`.
+`GameData.heroes` has the 8 results by key: `pyra` (first style), `pyra:explosive`. Matches, replays and messages between two windows use this key; `class_id` stays for models and texts.
 
 **Effect primitives for launch** (each one unit-tested):
 `damage`, `damage_line`, `shield`, `heal`, `push`, `pull`, `dash_to_target`, `apply_status` (slow, root, power, haste, energy, chill),
-`ignite`, `mark_strike`, `teleport`, `swap_shadow`, `slide`, `raise_wall`, `shatter_wall`, `create_smoke`.
+`ignite`, `mark_strike`, `teleport`, `swap_shadow`, `slide`, `raise_wall`, `shatter_wall`, `create_smoke`,
+`jump`, `damage_around`, `set_trap`, `clear_shadow`, `self_status`, `gain_move`.
 `AbilityResolver.SUPPORTED_OPS` says what is coded: a class with another op can't be picked in the menu.
 Conditional bonuses are parameters of the op (`collision_damage`, `bonus_on_fire`, `execute_amount`…), not separate ops.
 

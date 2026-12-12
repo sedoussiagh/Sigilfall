@@ -28,9 +28,13 @@ Boot → Launch screen
 - **Center:** the chosen hero in 3D on a pedestal. Turns with the mouse, `◀` `▶` or the arrow keys; a click makes it show off a spell.
 - **Left:** one animated portrait per hero, then the maps: a small drawing of each, and `?` for a random one. The choice is kept for the rematch and for the next time.
   With a friend, the one who creates the match chooses the map.
-- **Right:** name, specialty, two sentences, strengths out of 5, the 6 spells with their AP and text.
+- **Right:** name, specialty, two sentences, strengths out of 5, the two styles, the 6 spells with their AP and text. The two spells of the style are in gold. The style is kept for each hero.
 - **Bottom:** player name (3 to 16 characters, [04](04-character-creator.md) §4), required to start, kept for the next time.
 - **Settings:** language, animation speed, 3D quality, window or full screen, decorated or tactical board, turn timer. Saved at once.
+
+### Start of a round
+
+Both players choose their start tile at the same time. Each sees only their own hero move; the status line says who is still choosing. Both heroes take their place together.
 
 ## 3. Match HUD
 

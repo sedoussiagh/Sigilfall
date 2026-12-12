@@ -46,6 +46,31 @@ func test_full_match_with_warden_and_shade() -> void:
 	await _play_with_clicks(options)
 
 
+func test_full_match_with_the_second_styles() -> void:
+	var options: MatchOptions = _options()
+	options.class_ids = [&"shade:illusionist", &"pyra:explosive"]
+	await _play_with_clicks(options)
+
+
+func test_full_match_with_the_other_second_styles() -> void:
+	var options: MatchOptions = _options()
+	options.class_ids = [&"kael:breaker", &"warden:frost"]
+	options.map_id = &"frozen_pass"
+	await _play_with_clicks(options)
+
+
+func test_only_the_owner_sees_a_trap() -> void:
+	for viewer: int in 2:
+		var options: MatchOptions = _options()
+		options.class_ids = [&"shade:illusionist", &"kael"]
+		options.local_player = viewer
+		_open(options)
+		var state: MatchState = screen.controller.state
+		state.board.traps.append({"pos": Vector2i(8, 6), "owner": 0, "damage": 40, "move_loss": 2})
+		screen.board.show_state(state)
+		assert_eq((screen.board as BoardWorld).objects.traps_shown(), 1 - viewer)
+
+
 func test_full_match_in_the_ruins() -> void:
 	var options: MatchOptions = _options()
 	options.class_ids = [&"shade", &"warden"]
@@ -226,8 +251,9 @@ func test_every_text_has_both_languages() -> void:
 	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Strings.PATH))
 	for key: String in table:
 		assert_true(table[key].has("en") and table[key].has("fr"), key)
-	for id: StringName in [&"pyra", &"kael"]:
-		for ability: AbilityDef in Fixture.data().classes[id].abilities:
+	for hero: ClassDef in Fixture.data().heroes.values():
+		var id: StringName = hero.id
+		for ability: AbilityDef in hero.abilities:
 			for kind: String in ["ABILITY", "DETAIL"]:
 				assert_true(table.has("%s_%s_%s" % [kind, id, ability.id]), ability.id)
 

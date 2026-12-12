@@ -54,7 +54,7 @@ func _draw() -> void:
 		return
 	var color: Color = Palette.PLAYERS[_unit.player]
 	var inner: float = SIZE.x - PADDING * 2.0
-	_text("%s · %s" % [EventText.player_name(_unit.player), engine.class_of(_unit).display_name], 20.0, inner, 14, color.lightened(0.3))
+	_text("%s · %s" % [EventText.player_name(_unit.player), "%s (%s)" % [engine.class_of(_unit).display_name, EventText.style_name(engine.class_of(_unit))]], 20.0, inner, 14, color.lightened(0.3))
 	BattleColumn.draw_shield(self, Vector2(PADDING, 52.0), _unit.shield)
 	_text(tr("UI_AP") % _ap, 65.0, inner * 0.62, 16, Palette.AP, HORIZONTAL_ALIGNMENT_RIGHT)
 	_text(tr("UI_MP") % _mp, 65.0, inner, 16, Palette.MP, HORIZONTAL_ALIGNMENT_RIGHT)

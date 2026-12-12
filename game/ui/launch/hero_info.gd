@@ -2,6 +2,9 @@ class_name HeroInfo
 extends PanelContainer
 ## Who the hero is: specialty, description, strengths, and the six spells read from the game data.
 
+## Key of the style clicked.
+signal style_chosen(key: StringName)
+
 const WIDTH: float = 330.0
 const PIPS: int = 5
 ## Strengths out of 5: power, defense, mobility, difficulty. For the player, not used by the rules.
@@ -13,7 +16,8 @@ var _box: VBoxContainer
 var _detail: Label
 
 
-func show_hero(def: ClassDef, accent: Color) -> void:
+## `styles`: the two styles of this hero, `def` is the one chosen.
+func show_hero(def: ClassDef, styles: Array[ClassDef], accent: Color) -> void:
 	custom_minimum_size.x = WIDTH
 	if _box != null:
 		remove_child(_box)
@@ -30,28 +34,48 @@ func show_hero(def: ClassDef, accent: Color) -> void:
 	var profile: Array = PROFILE.get(def.id, [3, 3, 3, 3])
 	for i: int in profile.size():
 		_box.add_child(_strength(tr("HERO_STAT_%d" % i), profile[i], accent))
-	_box.add_child(_gap(4))
-	_box.add_child(LaunchTheme.label(tr("LAUNCH_SPELLS"), 17, LaunchTheme.GOLD, true))
+	_box.add_child(_gap(2))
+	_box.add_child(LaunchTheme.label(tr("LAUNCH_STYLE"), 17, LaunchTheme.GOLD, true))
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	for style: ClassDef in styles:
+		row.add_child(_style(style, style == def, accent))
+	_box.add_child(row)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	for ability: AbilityDef in def.abilities:
-		grid.add_child(_spell(def, ability, accent))
+		grid.add_child(_spell(def, ability, accent, not styles.all(func(style: ClassDef) -> bool: return ability in style.abilities)))
 	_box.add_child(grid)
 	_detail = LaunchTheme.label("", 13, LaunchTheme.MIST)
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail.custom_minimum_size = Vector2(WIDTH - 36.0, 74)
+	_detail.custom_minimum_size = Vector2(WIDTH - 36.0, 92)
 	_box.add_child(_detail)
 	_show_detail(def, def.abilities[0])
 
 
-func _spell(def: ClassDef, ability: AbilityDef, accent: Color) -> Button:
+func _style(def: ClassDef, chosen: bool, accent: Color) -> Button:
+	var button: Button = Button.new()
+	button.text = EventText.style_name(def)
+	button.toggle_mode = true
+	button.button_pressed = chosen
+	button.tooltip_text = tr("LAUNCH_STYLE_HELP")
+	button.custom_minimum_size = Vector2((WIDTH - 44.0) * 0.5, 34)
+	button.add_theme_font_size_override("font_size", 15)
+	if chosen:
+		LaunchTheme.make_primary(button, accent)
+	button.pressed.connect(func() -> void: style_chosen.emit(def.key))
+	return button
+
+
+## `own`: only this style has it.
+func _spell(def: ClassDef, ability: AbilityDef, accent: Color, own: bool) -> Button:
 	var button: Button = Button.new()
 	button.text = "%s  %d" % [EventText.ability_name(def.id, ability.id), ability.cost]
 	button.custom_minimum_size = Vector2((WIDTH - 44.0) * 0.5, 30)
 	button.add_theme_font_size_override("font_size", 12)
-	button.add_theme_color_override("font_color", accent.lightened(0.35) if ability.kind == &"ultimate" else LaunchTheme.IVORY)
+	button.add_theme_color_override("font_color", LaunchTheme.GOLD if own else accent.lightened(0.35) if ability.kind == &"ultimate" else LaunchTheme.IVORY)
 	button.mouse_entered.connect(_show_detail.bind(def, ability))
 	button.pressed.connect(_show_detail.bind(def, ability))
 	return button

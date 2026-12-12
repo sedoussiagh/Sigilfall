@@ -5,6 +5,7 @@ extends RefCounted
 const SUPPORTED_OPS: Array[String] = [
 	"damage", "damage_line", "shield", "heal", "push", "pull", "dash_to_target", "apply_status",
 	"ignite", "mark_strike", "raise_wall", "shatter_wall", "slide", "teleport", "swap_shadow", "create_smoke",
+	"jump", "damage_around", "set_trap", "clear_shadow", "self_status", "gain_move",
 ]
 ## Ops that act on the enemy: skipped once it is eliminated.
 const ENEMY_OPS: Array[String] = ["damage", "damage_line", "push", "pull", "apply_status"]
@@ -70,6 +71,8 @@ func _op_damage(effect: Dictionary) -> void:
 	var amount: int = _draw(drawn)
 	if state.board.fire.has(enemy.pos):
 		amount += effect.get("bonus_on_fire", 0)
+	if effect.has("bonus_on_chill") and enemy.chill >= effect["chill_needed"]:
+		amount += effect["bonus_on_chill"]
 	if caster.has_shadow() and MapDef.distance(enemy.pos, caster.shadow) <= 1:
 		amount += effect.get("bonus_near_shadow", 0)
 	if ability.id == &"basic":
@@ -105,6 +108,8 @@ func _op_heal(effect: Dictionary) -> void:
 
 
 func _op_push(effect: Dictionary) -> void:
+	if ability.has_op("damage_line") and not enemy.pos in _line():
+		return
 	Combat.push(state, shards, caster, enemy, effect["tiles"],
 		effect["collision_damage"] + caster.boost(&"collision"), events)
 
@@ -145,8 +150,63 @@ func _op_dash_to_target(effect: Dictionary) -> void:
 	shards.enter(state, caster, events)
 	if caster.hp > 0 and effect.has("slow_if_adjacent") and MapDef.distance(caster.pos, enemy.pos) == 1:
 		Combat.apply_status(enemy, "slow", effect["slow_if_adjacent"], events)
+	_shield_after_dash()
+
+
+func _shield_after_dash() -> void:
 	if caster.hp > 0 and caster.boost(&"dash_shield") > 0:
 		Combat.give_shield(rules, caster, caster.boost(&"dash_shield"), {}, events)
+
+
+## Over everything. Only the landing tile counts.
+func _op_jump(_effect: Dictionary) -> void:
+	var from: Vector2i = caster.pos
+	caster.pos = target
+	events.append(GameEvent.new(&"UnitMoved", {"player": caster.player, "from": from, "path": [target], "dash": true, "jump": true}))
+	Scenery.leave(state, from, events)
+	shards.enter(state, caster, events)
+	_shield_after_dash()
+
+
+## One draw for everything around the target: the enemy first, then the objects.
+func _op_damage_around(effect: Dictionary) -> void:
+	var tiles: Array[Vector2i] = state.board.strike_tiles(target, effect["radius"])
+	var objects: Array[Vector2i] = tiles.filter(func(tile: Vector2i) -> bool: return state.board.is_solid(tile) or state.board.walls.has(tile))
+	if not enemy.pos in tiles and objects.is_empty():
+		return
+	var amount: int = _with_bonuses(_draw(effect["amount"]))
+	if enemy.pos in tiles:
+		Combat.deal(state, caster, enemy, amount, ability.id, events, true, critical)
+	for tile: Vector2i in objects:
+		if state.has_dead_unit():
+			return
+		Scenery.strike(state, rules, caster.player, tile, amount, target, events)
+
+
+## Nothing in the events says where it is, except to its owner: see docs/15 section 8.
+func _op_set_trap(effect: Dictionary) -> void:
+	var mine: Array[Dictionary] = state.board.traps.filter(func(trap: Dictionary) -> bool: return trap["owner"] == caster.player)
+	if mine.size() >= int(effect["max"]):
+		state.board.traps.erase(mine[0])
+	state.board.traps.append({
+		"pos": target, "owner": caster.player, "damage": effect["damage"], "move_loss": effect["move_loss"]})
+	events.append(GameEvent.new(&"TrapSet", {"player": caster.player, "tile": target}))
+
+
+func _op_clear_shadow(_effect: Dictionary) -> void:
+	caster.clear_shadow()
+	events.append(GameEvent.new(&"ShadowFaded", {"player": caster.player}))
+
+
+func _op_self_status(effect: Dictionary) -> void:
+	Combat.apply_status(caster, effect["status"], effect["amount"], events)
+
+
+## Nothing for a rooted unit: it can't walk this turn.
+func _op_gain_move(effect: Dictionary) -> void:
+	if caster.root == 0:
+		state.move_left += int(effect["amount"])
+		events.append(GameEvent.new(&"MoveChanged", {"player": caster.player, "amount": effect["amount"], "move": state.move_left}))
 
 
 ## Straight on, until something stops the unit.

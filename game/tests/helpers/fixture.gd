@@ -40,7 +40,7 @@ static func duel(classes: Array[StringName], a: Vector2i, b: Vector2i, map: MapD
 	state.rng.luck = SigilRng.Luck.AVERAGE
 	state.board = BoardState.create(map if map != null else open_map())
 	state.units = [
-		UnitState.create(0, data().classes[classes[0]]), UnitState.create(1, data().classes[classes[1]])]
+		UnitState.create(0, data().heroes[classes[0]]), UnitState.create(1, data().heroes[classes[1]])]
 	state.units[0].pos = a
 	state.units[1].pos = b
 	state.phase = MatchState.Phase.TURN

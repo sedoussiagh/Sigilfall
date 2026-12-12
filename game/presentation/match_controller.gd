@@ -44,7 +44,7 @@ func load_scenario(scenario: Scenario) -> bool:
 	var same: bool = played.state_hash() == expected.state_hash()
 	state = expected
 	start_state = scenario.start if same else expected.duplicate_state()
-	var class_ids: Array[StringName] = [state.units[0].class_id, state.units[1].class_id]
+	var class_ids: Array[StringName] = [state.units[0].hero, state.units[1].hero]
 	replay = Replay.create(state.board.map.id, scenario.rules_version, state.match_seed, class_ids)
 	if same:
 		replay.commands.assign(scenario.commands)

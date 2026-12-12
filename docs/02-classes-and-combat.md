@@ -106,6 +106,25 @@ Every class has:
 
 ---
 
+## Two styles per hero
+
+Chosen on the launch screen. The second style changes two spells; HP, Move and the other four are the same. Rulings: [15](15-rules-reference.md) §9.
+
+| Hero | Styles | Instead of | Spell | AP | Effect | Cooldown |
+|------|--------|------------|-------|----|--------|----------|
+| Pyra | Burning / **Explosive** | Fireball | Detonation | 3 | Range 2–5, LoS: 45–55 dmg, **push 1** (+20 if stopped), no fire | 2 |
+| | | Flame Dash | Blast Jump | 2 | Jump within 3 tiles over anything, 17–23 dmg all around the landing | 3 |
+| Warden | Builder / **Frost** | Frozen Wall | Frost Nova | 3 | 20–26 dmg within 2 tiles, no LoS, **2 Chill** | 3 |
+| | | Shatter | Ice Lance | 3 | Range 1–5, LoS: 35–45 dmg, **+20 at 2 Chill or more** | 2 |
+| Shade | Assassin / **Illusionist** | Backstab | Trap | 2 | Hidden, within 3 tiles: 40 dmg, −2 MP, stops the walk. Two at most | 2 |
+| | | Smoke Bomb | Exploding Shadow | 2 | 30–40 dmg on 3×3 around the shadow, which disappears | 3 |
+| Kael | Guardian / **Breaker** | Iron Skin | War Cry | 2 | +20 on the next attack, +1 MP this turn | 3 |
+| | | Chain Hook | Shockwave | 3 | Line of 3 tiles through everything: 26–34 dmg, **push 1** (+30 if stopped) | 3 |
+
+The numbers are placeholders too.
+
+---
+
 ## Combat rules
 
 - **Line of sight (LoS):** needs an unblocked straight line. Obstacles, walls, smoke and tall grass block it. Chasms, fire and units don't.
@@ -130,7 +149,7 @@ After each round except the last, each player keeps one of three bonuses until t
 | All | Ember Feet | Fire deals 10 instead of 20 |
 | All | Last Breath | Once per round, starting a turn at 30% HP or less: +2 AP |
 | Pyra | Lasting Embers | Her fire burns one more turn |
-| Pyra | Shielding Dash | Flame Dash gives a shield of 20 |
+| Pyra | Shielding Dash | Flame Dash or Blast Jump gives a shield of 20 |
 | Kael | Brutal Impact | +15 damage when he pushes against an obstacle |
 | Kael | Long Chain | Chain Hook reaches 5 tiles |
 | Warden | Thick Ice | 50 HP per wall tile instead of 30 |
@@ -138,7 +157,7 @@ After each round except the last, each player keeps one of three bonuses until t
 | Shade | Lasting Shadow | The shadow stays one more turn |
 | Shade | Dense Smoke | −30 damage in the smoke instead of −20 |
 
-The numbers are placeholders, like those of the classes.
+A bonus about a spell that the style doesn't have is never offered. The numbers are placeholders, like those of the classes.
 
 ## Balance check (bots)
 

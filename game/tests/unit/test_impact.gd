@@ -40,8 +40,9 @@ func _damage(amount: int, critical: bool, left: int, source: StringName = &"back
 
 
 func test_every_spell_draws_something_when_it_hits() -> void:
-	for id: StringName in Fixture.data().classes:
-		for ability: AbilityDef in Fixture.data().classes[id].abilities:
+	for hero: ClassDef in Fixture.data().heroes.values():
+		var id: StringName = hero.id
+		for ability: AbilityDef in hero.abilities:
 			assert_true(SpellFx.HIT.has("%s_%s" % [id, ability.id]), "%s %s" % [id, ability.id])
 
 
@@ -140,7 +141,8 @@ func test_an_ultimate_darkens_the_world_then_everything_is_back() -> void:
 
 
 func test_every_ultimate_has_its_own_clip() -> void:
-	for id: StringName in Fixture.data().classes:
-		for ability: AbilityDef in Fixture.data().classes[id].abilities:
+	for hero: ClassDef in Fixture.data().heroes.values():
+		var id: StringName = hero.id
+		for ability: AbilityDef in hero.abilities:
 			var clip: StringName = HeroModel.clip_for(id, ability.id, false)
 			assert_eq(clip == StringName("ult_%s" % id), ability.kind == &"ultimate", "%s %s" % [id, ability.id])

@@ -419,16 +419,18 @@ Rulings: doc 15 §15. Frozen Pass got a floor tile on each side of its center, s
 **Accept**
 - Both windows agree after explosions in a chain; a replay gives the same match
 
-### M1-21 Two versions per spell
+### M1-21 Two styles per hero
 P1 · XL · After: M1-20
 
-Asked on 2026-12-12: choose a version of each spell before the match, for instance a wider Fireball or one that pushes.
+Asked on 2026-12-12, spells approved by the owner the same day: each hero has a second style that changes two spells.
 
 **Steps**
-- [ ] List of the versions, approved by the owner before coding
-- [ ] Data, choice on the launch screen, both windows, replays
+- [x] List of the spells, approved by the owner before coding
+- [x] Rules and data: eight spells, hidden traps, bonuses that fit the style
+- [x] Choice on the launch screen, kept for each hero; both windows, replays, computer
+- [x] Icons, effects, texts
 
-**Read:** doc 02
+**Read:** doc 02, doc 15 §8–9
 
 **Accept**
 - Two players with the same hero can play in clearly different ways

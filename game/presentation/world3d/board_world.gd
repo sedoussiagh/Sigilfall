@@ -10,7 +10,8 @@ const PICK: Vector3 = Vector3(0.56, 0.56, 0.56)
 const SHARD_LETTER: float = 1.65
 ## Abilities without anything flying to the target.
 const NO_BOLT: Array[StringName] = [
-	&"comet", &"frozen_wall", &"shatter", &"glide", &"blizzard", &"shadow_step", &"shadow_swap"]
+	&"comet", &"frozen_wall", &"shatter", &"glide", &"blizzard", &"shadow_step", &"shadow_swap",
+	&"blast_jump", &"nova", &"trap", &"shadow_burst", &"shockwave"]
 const GLIDE: StringName = &"glide"
 const CHAIN: StringName = &"chain_hook"
 ## Tiles the camera moves at strength 1.
@@ -173,7 +174,7 @@ func refresh() -> void:
 	marks.update(highlights, hovered)
 	effects.update(shown.board)
 	objects.instant = not _animated
-	objects.update(shown)
+	objects.update(shown, visible_traps())
 	props.instant = not _animated
 	props.update(shown.board)
 	_place_ghost()
@@ -331,7 +332,7 @@ func _draw_title() -> void:
 func _path_of(player: int, ability_id: StringName, target: Vector2i) -> Array[Vector3]:
 	var here: Vector2i = shown.units[player].pos
 	var path: Array[Vector3] = [_spot(Vector2(here))]
-	var hero: ClassDef = classes.get(shown.units[player].class_id)
+	var hero: ClassDef = classes.get(shown.units[player].hero)
 	var ability: AbilityDef = hero.ability(ability_id) if hero != null else null
 	if ability != null and ability.has_op("damage_line"):
 		for tile: Vector2i in Targeting.line_tiles(shown, here, target - here, ability.targeting["length"]):
@@ -365,7 +366,7 @@ func begin_entrance(player: int, duration: float) -> void:
 	var hero: HeroModel = _heroes[player]
 	_bare = true
 	_title = classes[hero.class_id].display_name.to_upper()
-	_title_player = EventText.player_name(player)
+	_title_player = "%s · %s" % [EventText.player_name(player), EventText.style_name(classes[shown.units[player].hero])]
 	_title_color = hero.accent()
 	# Mostly towards us, a little towards the enemy.
 	var to_us: Vector3 = (camera.basis.z * Vector3(1.0, 0.0, 1.0)).normalized()
@@ -418,6 +419,16 @@ func begin_fall(tile: Vector2i, direction: Vector2i, tiles: Array[Vector2i], dur
 func begin_crumble(tile: Vector2i, duration: float) -> void:
 	if duration > 0.0:
 		fx.crumble(_spot(Vector2(tile)), duration)
+
+
+func begin_trap(tile: Vector2i, duration: float) -> void:
+	if duration > 0.0:
+		fx.trap_springs(_spot(Vector2(tile)), duration)
+
+
+func begin_jump(player: int, duration: float) -> void:
+	if duration > 0.0:
+		_heroes[player].jump(duration)
 
 
 func show_hit(player: int, duration: float, from: Vector2i = NO_TILE, power: float = 0.0) -> void:

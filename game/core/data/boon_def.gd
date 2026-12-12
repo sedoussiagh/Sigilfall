@@ -10,6 +10,8 @@ const EFFECTS: Array[String] = [
 var id: StringName
 ## The only class it is offered to, or empty for all.
 var class_id: StringName
+## A spell the hero must have: not every style has it. Empty = none.
+var needs: StringName
 ## What it adds. UnitState.boost() gives the total.
 var effect: Dictionary[StringName, int] = {}
 
@@ -20,6 +22,7 @@ static func from_dict(source: Dictionary, errors: Array[String]) -> BoonDef:
 		return def
 	def.id = StringName(source["id"])
 	def.class_id = StringName(source.get("class", ""))
+	def.needs = StringName(source.get("needs", ""))
 	for key: String in source["effect"]:
 		if not key in EFFECTS:
 			errors.append("boon %s: unknown effect \"%s\"" % [def.id, key])

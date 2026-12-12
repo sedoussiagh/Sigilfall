@@ -19,6 +19,9 @@ const CHILL: int = 5
 const ROOT: int = 12
 const SHADOW: int = 5
 const SMOKE: int = 12
+## A hidden trap at most this far from the enemy.
+const TRAP: int = 14
+const TRAP_NEAR: int = 3
 ## A barrel next to where it stops is a gift for the enemy.
 const BARREL: int = 6
 ## Landing tiles tried for a teleport.
@@ -53,6 +56,7 @@ func choose(state: MatchState) -> Command:
 	if _plan.is_empty() or engine.validate(state, _plan[0]) != GameEngine.OK:
 		var copy: MatchState = state.duplicate_state()
 		copy.rng.luck = SigilRng.Luck.AVERAGE
+		copy.board.forget_traps_against(player)
 		_plan = _search(copy)
 	return _plan.pop_front()
 
@@ -135,7 +139,7 @@ func _score(state: MatchState, me: int) -> int:
 		return KILL if winner == me else -KILL
 	var score: int = (HP * (unit.hp - enemy.hp) + SHIELD * (unit.shield - enemy.shield)) / 10
 	score += STACK * (unit.sigil_stacks - enemy.sigil_stacks) + SAVED_AP * mini(state.ap, engine.ap_saved_max(unit))
-	score += SLOW * enemy.slow + unit.next_basic_bonus / 5
+	score += SLOW * enemy.slow + (unit.next_basic_bonus + unit.power) / 5
 	score += CHILL * (enemy.chill - unit.chill)
 	if engine.move_next_turn(enemy) == 0:
 		score += ROOT
@@ -145,6 +149,9 @@ func _score(state: MatchState, me: int) -> int:
 		score += SMOKE
 	if state.board.fire.has(enemy.pos):
 		score += HP
+	for trap: Dictionary in state.board.traps:
+		if trap["owner"] == me and MapDef.distance(trap["pos"], enemy.pos) <= TRAP_NEAR:
+			score += TRAP
 	for strike: Dictionary in state.board.strikes:
 		var hit: UnitState = enemy if strike["owner"] == me else unit
 		if hit.pos in state.board.strike_tiles(strike["pos"], strike["radius"]):

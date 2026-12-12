@@ -1,5 +1,6 @@
 {
   "id": "kael", "name": "Kael", "hp": 300, "move": 3,
+  "styles": ["guardian", "breaker"],
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
@@ -19,5 +20,13 @@
     { "id": "earthbreaker", "kind": "ultimate", "cost": 6, "cooldown": 4, "crit": 5, "start_cooldown": 3,
       "targeting": { "type": "enemy_within", "range": [1, 2] },
       "effects": [ { "op": "damage", "amount": [62, 78] }, { "op": "push", "tiles": 3, "collision_damage": 40 }, { "op": "shield", "amount": 40 } ] }
+  ],
+  "second_style": [
+    { "id": "war_cry", "replaces": "iron_skin", "kind": "spell", "cost": 2, "cooldown": 3,
+      "targeting": { "type": "self" },
+      "effects": [ { "op": "self_status", "status": "power", "amount": 20 }, { "op": "gain_move", "amount": 1 } ] },
+    { "id": "shockwave", "replaces": "chain_hook", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
+      "targeting": { "type": "direction", "length": 3 },
+      "effects": [ { "op": "damage_line", "amount": [26, 34] }, { "op": "push", "tiles": 1, "collision_damage": 30 } ] }
   ]
 }

@@ -15,6 +15,8 @@ var smoke: Dictionary[Vector2i, Dictionary] = {}
 var fire: Dictionary[Vector2i, Dictionary] = {}
 ## Comets on their way: {"pos", "owner", "amount", "radius"}. They land when their owner plays again.
 var strikes: Array[Dictionary] = []
+## Hidden traps, the oldest first: {"pos", "owner", "damage", "move_loss"}. Only their owner may see them.
+var traps: Array[Dictionary] = []
 ## tile -> {"type", "greater"}
 var shards: Dictionary[Vector2i, Dictionary] = {}
 ## Empty, or {"pos", "type"}
@@ -73,7 +75,12 @@ func is_opaque(tile: Vector2i) -> bool:
 
 ## Something happens to a unit that enters this tile.
 func is_special(tile: Vector2i) -> bool:
-	return fire.has(tile) or shards.has(tile)
+	return fire.has(tile) or shards.has(tile) or traps.any(func(trap: Dictionary) -> bool: return trap["pos"] == tile)
+
+
+## Hides from this player what they must not know.
+func forget_traps_against(player: int) -> void:
+	traps = traps.filter(func(trap: Dictionary) -> bool: return trap["owner"] == player)
 
 
 ## Tiles hit by a comet, its center first.
@@ -108,6 +115,7 @@ func duplicate_state() -> BoardState:
 	copy.smoke = smoke.duplicate(true)
 	copy.fire = fire.duplicate(true)
 	copy.strikes = strikes.duplicate(true)
+	copy.traps = traps.duplicate(true)
 	copy.shards = shards.duplicate(true)
 	copy.beam = beam.duplicate()
 	copy.first_type_given = first_type_given
@@ -119,6 +127,8 @@ func to_dict() -> Dictionary:
 		"map": String(map.id), "walls": _layer_to_list(walls), "smoke": _layer_to_list(smoke),
 		"props": _layer_to_list(props), "holes": sorted(holes).map(func(tile: Vector2i) -> Array: return [tile.x, tile.y]),
 		"fire": _layer_to_list(fire), "strikes": strikes.map(_strike_to_list),
+		"traps": traps.map(func(trap: Dictionary) -> Array:
+			return [trap["pos"].x, trap["pos"].y, trap["owner"], trap["damage"], trap["move_loss"]]),
 		"shards": _layer_to_list(shards), "first_type_given": first_type_given,
 		"beam": [] if beam.is_empty() else [beam["pos"].x, beam["pos"].y, String(beam["type"])],
 	}
@@ -159,6 +169,8 @@ static func from_dict(source: Dictionary, layout: MapDef) -> BoardState:
 		board.fire[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
 	for entry: Array in source["strikes"]:
 		board.strikes.append({"pos": Vector2i(entry[0], entry[1]), "owner": entry[2], "amount": entry[3], "radius": entry[4]})
+	for entry: Array in source.get("traps", []):
+		board.traps.append({"pos": Vector2i(entry[0], entry[1]), "owner": entry[2], "damage": entry[3], "move_loss": entry[4]})
 	for entry: Array in source["shards"]:
 		board.shards[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
 	var light: Array = source["beam"]

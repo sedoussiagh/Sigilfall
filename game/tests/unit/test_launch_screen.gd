@@ -93,9 +93,32 @@ func test_every_hero_has_its_texts() -> void:
 	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Strings.PATH))
 	for id: StringName in launch.cards_playable():
 		assert_true(table.has("HERO_%s_role" % id) and table.has("HERO_%s_story" % id))
-		for ability: AbilityDef in Fixture.data().classes[id].abilities:
+		var abilities: Array[AbilityDef] = []
+		for style: ClassDef in Fixture.data().styles_of(id):
+			assert_true(table.has("STYLE_%s_%s" % [id, style.style]))
+			abilities.append_array(style.abilities)
+		for ability: AbilityDef in abilities:
 			assert_true(table.has("ABILITY_%s_%s" % [id, ability.id]) and table.has("DETAIL_%s_%s" % [id, ability.id]), ability.id)
 		assert_true(HeroInfo.PROFILE.has(id) and LaunchTheme.ACCENTS.has(id))
+
+
+func test_the_style_is_kept_for_each_hero() -> void:
+	launch._choose(&"pyra")
+	launch.choose_style(&"pyra:explosive")
+	launch._choose(&"kael")
+	assert_eq(GameSettings.hero_key(Fixture.data()), &"kael")
+	launch._choose(&"pyra")
+	assert_eq(GameSettings.hero_key(Fixture.data()), &"pyra:explosive")
+	watch_signals(launch)
+	launch.name_field.text = "Alice"
+	launch._update_name()
+	launch.play_against_computer()
+	var options: MatchOptions = get_signal_parameters(launch, "match_requested")[0]
+	assert_eq(options.class_ids[0], &"pyra:explosive")
+	assert_true(Fixture.data().heroes.has(options.class_ids[1]))
+	GameSettings.styles = {"pyra": "kael:breaker"}
+	assert_eq(GameSettings.hero_key(Fixture.data()), &"pyra", "a wrong file changes nothing")
+	GameSettings.styles = {}
 
 
 func test_every_map_has_its_texts() -> void:

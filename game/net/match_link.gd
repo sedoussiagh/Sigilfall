@@ -30,7 +30,7 @@ const CLOSE_REASONS: Dictionary[int, String] = {4001: "NET_LEFT", 4002: "NET_TOO
 
 var state: State = State.IDLE
 var is_host: bool = false
-## Class and name chosen in this window.
+## Hero (a key of GameData.heroes) and name chosen in this window.
 var hero: StringName
 var player_name: String
 var use_timer: bool = true
@@ -286,7 +286,7 @@ func _on_hello(message: Dictionary) -> bool:
 		_close("NET_OTHER_VERSION")
 		return true
 	_friend_hero = StringName(str(message.get("hero")))
-	if not _data.classes.has(_friend_hero) or not AbilityResolver.supports(_data.classes[_friend_hero]):
+	if not _data.heroes.has(_friend_hero) or not AbilityResolver.supports(_data.heroes[_friend_hero]):
 		return false
 	_friend_name = PlayerName.clean(str(message.get("name")))
 	state = State.READY

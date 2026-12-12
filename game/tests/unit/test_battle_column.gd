@@ -45,8 +45,9 @@ func _open(classes: Array[StringName]) -> void:
 
 
 func test_every_spell_has_its_icon() -> void:
-	for id: StringName in Fixture.data().classes:
-		for ability: AbilityDef in Fixture.data().classes[id].abilities:
+	for hero: ClassDef in Fixture.data().heroes.values():
+		var id: StringName = hero.id
+		for ability: AbilityDef in hero.abilities:
 			assert_true(ResourceLoader.exists(SpellButton.FOLDER % [id, ability.id]), "%s %s" % [id, ability.id])
 
 

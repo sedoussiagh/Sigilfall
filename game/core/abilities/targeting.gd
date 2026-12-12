@@ -38,7 +38,7 @@ static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDe
 				if state.board.walls[tile]["owner"] == unit.player and _in_range(unit, tile, ability):
 					targets.append(tile)
 		"own_shadow":
-			if unit.has_shadow() and state.is_free(unit.shadow):
+			if unit.has_shadow() and (state.is_free(unit.shadow) or ability.targeting.get("occupied", false)):
 				targets.append(unit.shadow)
 		"enemy_within":
 			if _in_range(unit, enemy.pos, ability):

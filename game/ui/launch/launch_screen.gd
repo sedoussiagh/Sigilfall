@@ -37,7 +37,8 @@ func setup(game_data: GameData) -> void:
 	_build_maps()
 	info = HeroInfo.new()
 	info.rules = data.rules
-	info.position = Vector2(size.x - HeroInfo.WIDTH - MARGIN, 88)
+	info.position = Vector2(size.x - HeroInfo.WIDTH - MARGIN, 80)
+	info.style_chosen.connect(choose_style)
 	add_child(info)
 	_build_turn_buttons()
 	_build_start()
@@ -68,8 +69,14 @@ func _choose(id: StringName) -> void:
 		cards[other].set_pressed_no_signal(other == id)
 		cards[other]._frame.visible = other == id
 	stage.show_hero(id, LaunchTheme.ACCENTS[id])
-	info.show_hero(data.classes[id], LaunchTheme.ACCENTS[id])
+	info.show_hero(data.heroes[GameSettings.hero_key(data)], data.styles_of(id), LaunchTheme.ACCENTS[id])
 	LaunchTheme.make_primary(play_button, LaunchTheme.ACCENTS[id])
+
+
+## `key` is one of the two styles of the hero shown.
+func choose_style(key: StringName) -> void:
+	GameSettings.styles[String(GameSettings.hero)] = String(key)
+	_choose(GameSettings.hero)
 
 
 ## Darker sides, so texts stay readable over the scene.
@@ -255,7 +262,7 @@ func play_against_computer() -> void:
 	var options: MatchOptions = MatchOptions.new()
 	options.opponent = MatchOptions.Opponent.COMPUTER
 	options.local_player = 0
-	options.class_ids = [GameSettings.hero, rivals.pick_random()]
+	options.class_ids = [GameSettings.hero_key(data), data.styles_of(rivals.pick_random()).pick_random().key]
 	options.names = [GameSettings.player_name, tr("UI_COMPUTER")]
 	options.map_id = GameSettings.map
 	options.use_timer = GameSettings.use_timer

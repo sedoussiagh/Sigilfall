@@ -27,10 +27,12 @@ func is_beam_turn(round_turn: int) -> bool:
 	return since_first >= 0 and since_first % data.rules.shard_interval_round_turns == 0
 
 
-## A unit has just entered its tile, or ends its turn there: it takes the shard, then the fire burns it.
+## A unit has just entered its tile, or ends its turn there: it takes the shard, then the fire burns it,
+## then the trap of the enemy springs.
 func enter(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
 	collect(state, unit, events)
 	Combat.burn(state, data.rules, unit, events)
+	Combat.spring(state, unit, events)
 
 
 func collect(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:

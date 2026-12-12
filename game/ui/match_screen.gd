@@ -289,7 +289,8 @@ func _open_board() -> void:
 		flat.size = hud.board_rect().size
 		flat.isometric = options.view == MatchOptions.View.ISOMETRIC
 		board = flat
-	board.classes = controller.engine.data.classes
+	board.classes = controller.engine.data.heroes
+	board.viewer = options.local_player
 	add_child(board)
 	move_child(board, 0)
 	player.board = board
@@ -464,6 +465,7 @@ func _refresh_highlights() -> void:
 	elif is_playable() and state.phase != MatchState.Phase.BOON_PICK:
 		if state.phase == MatchState.Phase.SPAWN_PICK:
 			marks.targets = controller.engine.legal_spawns(state, _actor())
+			marks.in_range = marks.targets
 		elif Input.is_key_pressed(KEY_ALT):
 			marks.threat = controller.engine.threat_tiles(state, 1 - state.active_player)
 		elif selected == &"":
@@ -530,6 +532,8 @@ func _mark_ability(marks: BoardHighlights, state: MatchState) -> void:
 		target = legal[0]
 	if ability.targeting_type() == "tile":
 		marks.area = _hit_tiles(state, ability, target)
+	elif ability.has_op("damage_around"):
+		marks.area = state.board.strike_tiles(target, ability.effects.filter(func(effect: Dictionary) -> bool: return effect.has("radius"))[0]["radius"])
 	elif ability.targeting_type() == "own_wall":
 		marks.area = Targeting.cross_tiles(state, target)
 	elif ability.targeting_type() == "direction" and not ability.has_op("slide"):
