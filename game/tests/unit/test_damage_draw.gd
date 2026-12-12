@@ -32,12 +32,12 @@ func test_damage_stays_in_its_range_and_reaches_both_ends() -> void:
 		var event: GameEvent = _hit(&"basic")
 		if event.data["critical"]:
 			critical += 1
-			assert_between(event.data["amount"], 39, 51)
+			assert_between(event.data["amount"], 30, 39)
 		else:
 			seen[event.data["amount"]] = true
 	var amounts: Array = seen.keys()
 	amounts.sort()
-	assert_eq(amounts, range(26, 35))
+	assert_eq(amounts, range(20, 27))
 	assert_between(critical, 240, 360, "about 15 percent of 2000")
 
 
@@ -45,7 +45,7 @@ func test_fixed_bonuses_are_not_multiplied() -> void:
 	state.rng.luck = SigilRng.Luck.CRITICAL
 	state.units[0].sigil_stacks = 2
 	state.board.fire[FAR] = {"owner": 0, "timer": 2}
-	assert_eq(_hit(&"basic").data["amount"], 51 + 20 + 20)
+	assert_eq(_hit(&"basic").data["amount"], 39 + 20 + 20)
 
 
 func test_spells_without_damage_draw_nothing() -> void:
@@ -71,7 +71,7 @@ func test_a_preview_does_not_reveal_the_draw() -> void:
 		for event: GameEvent in engine.preview(state, cmd, luck):
 			if event.type == &"DamageDealt":
 				shown.append(event.data["amount"])
-	assert_eq(shown, [26, 30, 34, 51] as Array[int])
+	assert_eq(shown, [20, 23, 26, 39] as Array[int])
 	assert_eq(state.state_hash(), before)
 
 

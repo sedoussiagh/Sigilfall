@@ -38,7 +38,7 @@ func _light(tiles: Array[Vector2i], owner_player: int = 0) -> void:
 func test_spells_share_the_action_points() -> void:
 	_pyra_attacks(Vector2i(6, 4))
 	_use(&"basic", kael.pos)
-	assert_eq(kael.hp, 270)
+	assert_eq(kael.hp, 277)
 	assert_eq(state.ap, 4)
 	assert_eq(engine.why_unusable(state, 0, &"basic"), "used_up")
 	_use(&"fireball", kael.pos)
@@ -79,7 +79,7 @@ func test_stacks_and_power_add_up_and_power_is_consumed() -> void:
 	pyra.sigil_stacks = 2
 	pyra.power = 40
 	_use(&"fireball", kael.pos)
-	assert_eq(kael.hp, 300 - 40 - 20 - 40)
+	assert_eq(kael.hp, 300 - 35 - 20 - 40)
 	assert_eq(pyra.power, 0)
 
 
@@ -89,7 +89,7 @@ func test_shield_absorbs_after_bonuses() -> void:
 	kael.shield = 40
 	kael.shield_expires_in = 2
 	var events: Array[GameEvent] = _use(&"fireball", kael.pos)
-	assert_eq(kael.hp, 290)
+	assert_eq(kael.hp, 295)
 	assert_eq(kael.shield, 0)
 	assert_true(&"ShieldBroken" in Fixture.types(events))
 
@@ -100,9 +100,9 @@ func test_fireball_lights_a_cross_and_the_fire_bolt_hits_harder() -> void:
 	_pyra_attacks(Vector2i(6, 4))
 	_use(&"fireball", kael.pos)
 	assert_eq(state.board.fire.size(), 5)
-	assert_eq(kael.hp, 260, "fire doesn't hurt when it is lit")
+	assert_eq(kael.hp, 265, "fire doesn't hurt when it is lit")
 	_use(&"basic", kael.pos)
-	assert_eq(kael.hp, 210)
+	assert_eq(kael.hp, 265 - 23 - 20)
 
 
 func test_fireball_on_an_empty_tile_only_lights_it() -> void:
@@ -235,7 +235,7 @@ func test_comet_kills_the_enemy_first() -> void:
 func test_iron_skin_gives_the_bonus_when_an_attack_breaks_it() -> void:
 	_pyra_attacks(Vector2i(6, 4))
 	var events: Array[GameEvent] = []
-	Combat.give_shield(engine.rules, kael, 40, {"on_break_basic_bonus": 30}, events)
+	Combat.give_shield(engine.rules, kael, 35, {"on_break_basic_bonus": 30}, events)
 	_use(&"fireball", kael.pos)
 	assert_eq(kael.hp, 300)
 	assert_eq(kael.next_basic_bonus, 30)

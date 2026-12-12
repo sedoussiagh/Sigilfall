@@ -27,6 +27,6 @@
       "effects": [ { "op": "self_status", "status": "power", "amount": 20 }, { "op": "gain_move", "amount": 1 } ] },
     { "id": "shockwave", "replaces": "chain_hook", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
       "targeting": { "type": "direction", "length": 3 },
-      "effects": [ { "op": "damage_line", "amount": [26, 34] }, { "op": "push", "tiles": 1, "collision_damage": 30 } ] }
+      "effects": [ { "op": "damage_line", "amount": [35, 45] }, { "op": "push", "tiles": 1, "collision_damage": 30 } ] }
   ]
 }

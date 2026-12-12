@@ -1,5 +1,5 @@
 {
-  "id": "shade", "name": "Shade", "hp": 260, "move": 5,
+  "id": "shade", "name": "Shade", "hp": 300, "move": 5,
   "styles": ["assassin", "illusionist"],
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
@@ -24,9 +24,9 @@
   "second_style": [
     { "id": "trap", "replaces": "backstab", "kind": "spell", "cost": 2, "cooldown": 2,
       "targeting": { "type": "free_tile", "range": [1, 3] },
-      "effects": [ { "op": "set_trap", "damage": 40, "move_loss": 2, "max": 2 } ] },
-    { "id": "shadow_burst", "replaces": "smoke_bomb", "kind": "spell", "cost": 2, "cooldown": 3, "crit": 10,
+      "effects": [ { "op": "set_trap", "damage": 60, "move_loss": 2, "max": 2 } ] },
+    { "id": "shadow_burst", "replaces": "smoke_bomb", "kind": "spell", "cost": 2, "cooldown": 2, "crit": 10,
       "targeting": { "type": "own_shadow", "occupied": true },
-      "effects": [ { "op": "damage_around", "amount": [30, 40], "radius": 1 }, { "op": "clear_shadow" } ] }
+      "effects": [ { "op": "damage_around", "amount": [52, 68], "radius": 1 }, { "op": "clear_shadow" } ] }
   ]
 }

@@ -40,7 +40,7 @@ Every class has:
 | 🔥 Pyra | Zone mage | 300 | 4 | Fire on the ground | Playable |
 | 🛡️ Kael | Bruiser (beginner) | 300 | 3 | Pushes, pulls, terrain | Playable |
 | ❄️ Warden | Control | 300 | 4 | Walls to raise and shatter | Playable |
-| 🗡️ Shade | Assassin | 260 | 5 | A shadow to swap with | Playable |
+| 🗡️ Shade | Assassin | 300 | 5 | A shadow to swap with | Playable |
 
 ---
 
@@ -49,8 +49,8 @@ Every class has:
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
-| Fire Bolt (basic) | 2 | 26–34 dmg, range 2–5, LoS. **+20 dmg if the enemy stands in fire** | once per turn |
-| Fireball | 3 | Any tile, range 2–5, LoS: 35–45 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
+| Fire Bolt (basic) | 2 | 20–26 dmg, range 2–4, LoS. **+20 dmg if the enemy stands in fire** | once per turn |
+| Fireball | 3 | Any tile, range 2–5, LoS: 31–39 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
 | Comet | 3 | Any tile, range 1–6, no LoS. **Lands at the start of her next turn** on 3×3 tiles: 52–68 dmg (drawn when cast, shown to both) to everyone, Pyra included | 3 |
 | Ember Shield | 2 | Shield 40; if an attack breaks it, 40 dmg to an adjacent attacker | 3 |
 | Flame Dash | 2 | Dash up to 3 tiles in a line, over the enemy and chasms; **leaves fire on her tile and the tiles crossed** | 2 |
@@ -112,14 +112,14 @@ Chosen on the launch screen. The second style changes two spells; HP, Move and t
 
 | Hero | Styles | Instead of | Spell | AP | Effect | Cooldown |
 |------|--------|------------|-------|----|--------|----------|
-| Pyra | Burning / **Explosive** | Fireball | Detonation | 3 | Range 2–5, LoS: 45–55 dmg, **push 1** (+20 if stopped), no fire | 2 |
+| Pyra | Burning / **Explosive** | Fireball | Detonation | 3 | Range 2–5, LoS: 49–61 dmg, **push 1** (+20 if stopped), no fire | 2 |
 | | | Flame Dash | Blast Jump | 2 | Jump within 3 tiles over anything, 17–23 dmg all around the landing | 3 |
 | Warden | Builder / **Frost** | Frozen Wall | Frost Nova | 3 | 20–26 dmg within 2 tiles, no LoS, **2 Chill** | 3 |
-| | | Shatter | Ice Lance | 3 | Range 1–5, LoS: 35–45 dmg, **+20 at 2 Chill or more** | 2 |
-| Shade | Assassin / **Illusionist** | Backstab | Trap | 2 | Hidden, within 3 tiles: 40 dmg, −2 MP, stops the walk. Two at most | 2 |
-| | | Smoke Bomb | Exploding Shadow | 2 | 30–40 dmg on 3×3 around the shadow, which disappears | 3 |
+| | | Shatter | Ice Lance | 3 | Range 1–5, LoS: 26–34 dmg, **+10 at 2 Chill or more** | 2 |
+| Shade | Assassin / **Illusionist** | Backstab | Trap | 2 | Hidden, within 3 tiles: 60 dmg, −2 MP, stops the walk. Two at most | 2 |
+| | | Smoke Bomb | Exploding Shadow | 2 | 52–68 dmg on 3×3 around the shadow, which disappears | 2 |
 | Kael | Guardian / **Breaker** | Iron Skin | War Cry | 2 | +20 on the next attack, +1 MP this turn | 3 |
-| | | Chain Hook | Shockwave | 3 | Line of 3 tiles through everything: 26–34 dmg, **push 1** (+30 if stopped) | 3 |
+| | | Chain Hook | Shockwave | 3 | Line of 3 tiles through everything: 35–45 dmg, **push 1** (+30 if stopped) | 3 |
 
 The numbers are placeholders too.
 

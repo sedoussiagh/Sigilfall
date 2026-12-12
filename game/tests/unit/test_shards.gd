@@ -74,7 +74,7 @@ func test_the_stack_counts_at_once() -> void:
 	state.board.shards[Vector2i(3, 6)] = {"type": "power", "greater": false}
 	engine.apply(state, Command.move(0, [Vector2i(3, 6)]))
 	engine.apply(state, Command.ability(0, &"basic", Vector2i(7, 6)))
-	assert_eq(state.units[1].hp, 300 - 30 - 10 - 20)
+	assert_eq(state.units[1].hp, 300 - 23 - 10 - 20)
 
 
 func test_a_dash_takes_only_the_shard_it_lands_on() -> void:

@@ -61,11 +61,11 @@ func test_the_style_stays_in_copies_files_and_next_rounds() -> void:
 func test_detonation_hits_and_pushes() -> void:
 	_duel(&"pyra:explosive", Vector2i(5, 4))
 	_use(&"detonation", enemy.pos)
-	assert_eq([enemy.hp, enemy.pos], [250, Vector2i(6, 4)])
+	assert_eq([enemy.hp, enemy.pos], [245, Vector2i(6, 4)])
 	assert_true(state.board.fire.is_empty())
 	_duel(&"pyra:explosive", Vector2i(8, 4))
 	_use(&"detonation", enemy.pos)
-	assert_eq(enemy.hp, 300 - 50 - 20, "against the edge")
+	assert_eq(enemy.hp, 300 - 55 - 20, "against the edge")
 
 
 func test_blast_jump_flies_over_everything_then_hits_around() -> void:
@@ -90,12 +90,12 @@ func test_nova_then_ice_lance() -> void:
 	_use(&"nova", enemy.pos)
 	assert_eq([enemy.hp, enemy.chill], [277, 2])
 	_use(&"ice_lance", enemy.pos)
-	assert_eq(enemy.hp, 277 - 60, "2 Chill: +20")
+	assert_eq(enemy.hp, 277 - 40, "2 Chill: +10")
 	assert_eq(enemy.chill, 2, "the lance doesn't use them")
 	_duel(&"warden:frost", Vector2i(4, 5))
 	enemy.chill = 1
 	_use(&"ice_lance", enemy.pos)
-	assert_eq(enemy.hp, 260)
+	assert_eq(enemy.hp, 270)
 
 
 func test_a_trap_stops_the_walk_and_takes_steps() -> void:
@@ -108,7 +108,7 @@ func test_a_trap_stops_the_walk_and_takes_steps() -> void:
 	assert_false(&"TrapSprung" in Fixture.types(engine.preview(state, cmd)), "the preview tells nothing")
 	var types: Array[StringName] = Fixture.types(engine.apply(state, cmd))
 	assert_true(&"TrapSprung" in types)
-	assert_eq([enemy.pos, enemy.hp, state.move_left], [Vector2i(6, 4), 260, 1])
+	assert_eq([enemy.pos, enemy.hp, state.move_left], [Vector2i(6, 4), 240, 1])
 	assert_true(state.board.traps.is_empty())
 
 
@@ -116,12 +116,12 @@ func test_a_trap_spares_its_owner_and_slows_whoever_is_pushed_on_it() -> void:
 	_duel(&"shade:illusionist", Vector2i(8, 8))
 	_use(&"trap", Vector2i(4, 4))
 	_walk([Vector2i(4, 4), Vector2i(5, 4)])
-	assert_eq([me.hp, me.pos, state.board.traps.size()], [260, Vector2i(5, 4), 1])
+	assert_eq([me.hp, me.pos, state.board.traps.size()], [300, Vector2i(5, 4), 1])
 	me.pos = Vector2i(2, 4)
 	enemy.pos = Vector2i(3, 4)
 	var events: Array[GameEvent] = []
 	Combat.push(state, engine.shards, me, enemy, 1, 0, events)
-	assert_eq([enemy.hp, enemy.slow], [260, 2])
+	assert_eq([enemy.hp, enemy.slow], [240, 2])
 
 
 func test_two_traps_at_most() -> void:
@@ -139,7 +139,7 @@ func test_the_shadow_bursts_even_under_the_enemy() -> void:
 	_use(&"shadow_step", Vector2i(5, 5))
 	enemy.pos = A
 	_use(&"shadow_burst", A)
-	assert_eq(enemy.hp, 265)
+	assert_eq(enemy.hp, 240)
 	assert_false(me.has_shadow())
 
 
@@ -154,7 +154,7 @@ func test_war_cry() -> void:
 func test_shockwave_only_pushes_who_it_hits() -> void:
 	_duel(&"kael:breaker", Vector2i(6, 4))
 	_use(&"shockwave", Vector2i(4, 4))
-	assert_eq([enemy.hp, enemy.pos], [270, Vector2i(7, 4)])
+	assert_eq([enemy.hp, enemy.pos], [260, Vector2i(7, 4)])
 	_duel(&"kael:breaker", Vector2i(6, 5))
 	_use(&"shockwave", Vector2i(4, 4))
 	assert_eq([enemy.hp, enemy.pos], [300, Vector2i(6, 5)])

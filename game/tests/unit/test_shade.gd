@@ -68,7 +68,7 @@ func test_teleports_work_while_rooted_and_burn_on_landing() -> void:
 	shade.root = 1
 	state.board.fire[Vector2i(5, 5)] = {"owner": 1, "timer": 2}
 	_use(&"shadow_step", Vector2i(5, 5))
-	assert_eq(shade.hp, 240)
+	assert_eq(shade.hp, 280)
 
 
 func test_swap_needs_a_free_tile_and_the_shadow_blocks_nothing() -> void:
@@ -103,12 +103,12 @@ func test_smoke_protects_only_its_owner() -> void:
 	assert_eq(enemy.hp, 270, "the enemy is in the smoke too")
 	_end_turn()
 	var events: Array[GameEvent] = _use(&"basic", A)
-	assert_eq(shade.hp, 250)
+	assert_eq(shade.hp, 290)
 	assert_eq(events.back().data["smoke"], 20)
 	state.board.fire[A] = {"owner": 1, "timer": 2}
 	_end_turn()
 	_end_turn()
-	assert_eq(shade.hp, 250, "never below 0")
+	assert_eq(shade.hp, 290, "never below 0")
 
 
 func test_the_preview_counts_the_smoke() -> void:

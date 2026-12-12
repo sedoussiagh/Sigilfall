@@ -8,6 +8,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Changed
+- **Balance** (rules 0.13.0), measured on 672 matches between bots: heroes win 40 to 62% of theirs, against 4 to 88% before. Fire Bolt 20–26 at range 2–4, Fireball 31–39, Detonation 49–61; Shade 300 HP, Trap 60, Exploding Shadow 52–68 with cooldown 2; Shockwave 35–45; Ice Lance 26–34, +10 on Chill.
+
 ### Added
 - **Pyra in detail**: same colors, a softer face with amber eyes, a crown of curved flames, long hair made of many locks, and a coat with gold braid, sewn flames, buckles, straps and a pouch. Her hair and coat follow her moves; while waiting she plays with a flame or spins her staff (not with "reduce motion").
 - **Developer tools**: `tools/shot.sh` (a picture of any screen or spell), `tools/fps.sh` (speed, compared with another commit), `tools/online.sh` (a whole match through the relay), `tools/balance/styles.sh` (the 8 heroes against each other, with a bot that foresees the enemy's answer).

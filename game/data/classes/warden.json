@@ -27,6 +27,6 @@
       "effects": [ { "op": "damage", "amount": [20, 26] }, { "op": "apply_status", "status": "chill", "amount": 2 } ] },
     { "id": "ice_lance", "replaces": "shatter", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10,
       "targeting": { "type": "unit", "range": [1, 5], "los": true },
-      "effects": [ { "op": "damage", "amount": [35, 45], "bonus_on_chill": 20, "chill_needed": 2 } ] }
+      "effects": [ { "op": "damage", "amount": [26, 34], "bonus_on_chill": 10, "chill_needed": 2 } ] }
   ]
 }
