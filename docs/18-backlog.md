@@ -462,6 +462,82 @@ P1 · M · After: M1-20
 **Accept**
 - The two windows agree whatever the order of the two choices
 
+### M1-24 Balance the 8 heroes
+P1 · M · After: M1-21
+
+Asked on 2026-12-12. First measure, 672 matches between bots: Pyra wins 88% of hers, Illusionist Shade 4%.
+
+**Steps**
+- [x] Simulator for the 8 heroes, with a bot that foresees the enemy's answer
+- [ ] What each spell is worth: keep, adjust or replace
+- [ ] New numbers, approved by the owner from a before/after table
+- [ ] Docs 02 and 03 in step with `game/data/`
+
+**Read:** doc 02
+
+**Accept**
+- Every matchup between 40 and 60%, first player between 45 and 55%
+
+### M1-25 New hero: Nyra, the lancer
+P2 · XL · After: M1-24
+
+Idea accepted on 2026-12-12; the name is provisional. Gold and turquoise, fights at middle range.
+Her toy: **the spear stays planted where she throws it**. Without it she hits less hard. Called back, it returns in a straight line
+and hurts whoever is in between. The enemy sees the spear and avoids the line.
+
+Draft of the spells, without numbers:
+- Thrust (basic): range 1–2, weaker without the spear
+- Throw: damage at range, the spear stays planted behind the target
+- Recall: the spear comes back and hurts on the line
+- Vault: jumps to the spear and takes it back
+- High Guard: shield, stronger with the spear in hand
+- Ultimate, Skylance: a giant spear along a whole line, pushes the enemy
+- Second style, Tempest: the planted spear electrifies the tiles around it
+
+**Steps**
+- [ ] Exact rules and numbers of each spell approved by the owner before coding
+- [ ] Rulings in doc 15, numbers in `game/data/`, engine and tests
+- [ ] Playable with a simple model, to judge the fun
+- [ ] Second style
+- [ ] Final model, effects, portrait, place in the hero choice
+- [ ] Balance against the others
+
+**Read:** doc 02 (checklist for every class), doc 15 §5–9
+
+**Accept**
+- A new player understands the spear in one match
+- Standing between Nyra and her spear is a risk both players see
+
+### M1-26 New hero: Sylve, the druid
+P2 · XL · After: M1-25
+
+Idea accepted on 2026-12-12; the name is provisional. Green and wood, prepares the ground several turns ahead.
+Her toy: **seeds that grow**. A seed planted this turn is a bramble next turn. The enemy sees it and can destroy it before.
+Keep her clearly different from Warden: she lures, he blocks.
+
+Draft of the spells, without numbers:
+- Thorn (basic): small damage at range, more near a bramble
+- Seed: plants a seed, a bramble next turn
+- Bloom: a bramble bursts, damage around it
+- Vine: pulls the enemy one or two tiles toward a bramble
+- Bark: shield, stronger near a bramble
+- Ultimate, Living Forest: every seed grows at once and roots the enemy nearby
+- Second style, Venomous: brambles poison instead of bursting
+
+**Steps**
+- [ ] Exact rules and numbers of each spell approved by the owner before coding
+- [ ] Rulings in doc 15, numbers in `game/data/`, engine and tests
+- [ ] Playable with a simple model, to judge the fun
+- [ ] Second style
+- [ ] Final model, effects, portrait, place in the hero choice
+- [ ] Balance against the others
+
+**Read:** doc 02 (checklist for every class), doc 15 §5–9
+
+**Accept**
+- The enemy has a real choice between destroying the seeds and attacking
+- She doesn't play like Warden
+
 ---
 
 ## M2 — 3D vertical slice
