@@ -3,8 +3,9 @@ extends Control
 ## The chosen hero at the center of a moonlit temple. Drag, buttons or arrow keys turn it; a click makes it show off.
 
 const CAMERA: Vector3 = Vector3(0.0, 1.5, 6.4)
-const LOOK_AT: Vector3 = Vector3(0.0, 0.78, 0.0)
-const FOV: float = 27.0
+## Low enough for the feet to stay above the row of heroes.
+const LOOK_AT: Vector3 = Vector3(0.0, 0.56, 0.0)
+const FOV: float = 31.0
 ## Radians per pixel dragged, and per second with the buttons.
 const DRAG: float = 0.011
 const TURN: float = 2.6
@@ -12,6 +13,8 @@ const SLIDE: float = 4.0
 const CLICK_PIXELS: float = 5.0
 const START_YAW: float = -0.28
 const CHANGE: float = 0.28
+const SKY: Color = Color("0e2a35")
+const MIST: Color = Color("15404d")
 const WATER_LEVEL: float = -0.75
 ## Piece, position, scale, turn.
 const SCENERY: Array[Array] = [
@@ -32,6 +35,7 @@ var _spin: float = 0.0
 var _dragging: bool = false
 var _dragged: float = 0.0
 var _rim: OmniLight3D
+var _air: Environment
 var _halo: MeshInstance3D
 var _glow: MeshInstance3D
 var _embers: CPUParticles3D
@@ -86,6 +90,8 @@ func show_off() -> void:
 
 func _set_accent(color: Color) -> void:
 	_rim.light_color = color
+	_air.background_color = SKY.lerp(color, 0.1)
+	_air.fog_light_color = MIST.lerp(color, 0.2)
 	(_halo.material_override as StandardMaterial3D).albedo_color = Color(color, 0.85)
 	(_glow.material_override as StandardMaterial3D).albedo_color = Color(color, 0.5)
 	_embers.color = Color(color, 0.9)
@@ -151,13 +157,14 @@ func _build_world() -> void:
 
 func _build_light() -> void:
 	var settings: Environment = Environment.new()
+	_air = settings
 	settings.background_mode = Environment.BG_COLOR
-	settings.background_color = Color("0e2a35")
+	settings.background_color = SKY
 	settings.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	settings.ambient_light_color = Color("6f9fb8")
 	settings.ambient_light_energy = 0.55
 	settings.fog_enabled = true
-	settings.fog_light_color = Color("15404d")
+	settings.fog_light_color = MIST
 	settings.fog_density = 0.055
 	WorldMap.grade(settings)
 	var world: WorldEnvironment = WorldEnvironment.new()

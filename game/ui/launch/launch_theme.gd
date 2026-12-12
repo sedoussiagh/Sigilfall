@@ -82,6 +82,22 @@ static func label(text: String, font_size: int, color: Color, carved: bool = fal
 	return result
 
 
+## Thin line that fades away, with a diamond at its start.
+static func rule(color: Color, width: float) -> Control:
+	var line: Control = Control.new()
+	line.custom_minimum_size = Vector2(width, 12)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.draw.connect(func() -> void:
+		draw_diamond(line, Vector2(6, 6), 5.0, color)
+		line.draw_polygon([Vector2(16, 5), Vector2(width, 5.6), Vector2(width, 6.4), Vector2(16, 7)],
+			[color, Color(color, 0.0), Color(color, 0.0), color]))
+	return line
+
+
+static func draw_diamond(on: CanvasItem, at: Vector2, radius: float, color: Color) -> void:
+	on.draw_colored_polygon([at + Vector2(0, -radius), at + Vector2(radius, 0), at + Vector2(0, radius), at + Vector2(-radius, 0)], color)
+
+
 static func _focus() -> StyleBoxFlat:
 	var style: StyleBoxFlat = box(Color.TRANSPARENT, Color(IVORY, 0.8))
 	style.draw_center = false

@@ -1,26 +1,38 @@
 class_name LaunchScreen
 extends Control
 ## First screen: choose a hero, see it from every side, give a name, start.
+## Left: who the hero is. Right: its style and spells. Bottom, from left to right: the map, the heroes, the start.
 
 signal match_requested(options: MatchOptions)
 signal link_created(link: MatchLink)
 signal language_changed
 
-const MARGIN: float = 36.0
+const MARGIN: float = 26.0
+## Top of the dark strip with the map, the heroes and the start.
+const DOCK: float = 556.0
+const SIDE: float = 248.0
+## Places in the row, those of the heroes to come included.
+const HERO_SLOTS: int = 8
+const CARD_GAP: float = 5.0
 
 var data: GameData
 var stage: HeroStage
 var info: HeroInfo
+var spells: HeroSpells
 var name_field: LineEdit
 var play_button: Button
 var friend_button: Button
 var cards: Dictionary[StringName, HeroCard] = {}
+var soon_cards: Array[HeroCard] = []
 ## Random first, then every map.
 var map_cards: Dictionary[StringName, MapCard] = {}
 var dialog: LaunchDialog
 
 var _name_hint: Label
 var _map_text: Label
+var _map_name: Label
+var _shown: StringName
+var _slides: Dictionary[Control, Tween] = {}
 
 
 func setup(game_data: GameData) -> void:
@@ -32,14 +44,18 @@ func setup(game_data: GameData) -> void:
 	stage.size = size
 	add_child(stage)
 	_build_shades()
+	_build_dock()
 	_build_title()
-	_build_cards()
 	_build_maps()
+	_build_cards()
 	info = HeroInfo.new()
-	info.rules = data.rules
-	info.position = Vector2(size.x - HeroInfo.WIDTH - MARGIN, 80)
-	info.style_chosen.connect(choose_style)
+	info.position = Vector2(MARGIN + 6.0, 92)
 	add_child(info)
+	spells = HeroSpells.new()
+	spells.rules = data.rules
+	spells.position = Vector2(size.x - HeroSpells.WIDTH - MARGIN, 84)
+	spells.style_chosen.connect(choose_style)
+	add_child(spells)
 	_build_turn_buttons()
 	_build_start()
 	_build_version()
@@ -48,10 +64,8 @@ func setup(game_data: GameData) -> void:
 
 ## Testers need it to say which version they played.
 func _build_version() -> void:
-	var version: Label = LaunchTheme.label("v" + ProjectSettings.get_setting("application/config/version"), 12, LaunchTheme.MIST)
-	version.position = Vector2(size.x - MARGIN - 200.0, size.y - 28.0)
-	version.size = Vector2(200, 20)
-	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var version: Label = LaunchTheme.label("v" + ProjectSettings.get_setting("application/config/version"), 12, Color(LaunchTheme.MIST, 0.7))
+	version.position = Vector2(MARGIN + 202.0, 35)
 	add_child(version)
 
 
@@ -66,11 +80,29 @@ func cards_playable() -> Array[StringName]:
 func _choose(id: StringName) -> void:
 	GameSettings.hero = id
 	for other: StringName in cards:
-		cards[other].set_pressed_no_signal(other == id)
-		cards[other]._frame.visible = other == id
+		cards[other].show_chosen(other == id)
 	stage.show_hero(id, LaunchTheme.ACCENTS[id])
-	info.show_hero(data.heroes[GameSettings.hero_key(data)], data.styles_of(id), LaunchTheme.ACCENTS[id])
+	var def: ClassDef = data.heroes[GameSettings.hero_key(data)]
+	if id != _shown:
+		_shown = id
+		info.show_hero(def, LaunchTheme.ACCENTS[id])
+		_slide_in(info, -24.0)
+		_slide_in(spells, 24.0)
+	spells.show_hero(def, data.styles_of(id), LaunchTheme.ACCENTS[id])
 	LaunchTheme.make_primary(play_button, LaunchTheme.ACCENTS[id])
+
+
+## The texts of the new hero come from the side.
+func _slide_in(panel: Control, from: float) -> void:
+	if _slides.has(panel):
+		_slides[panel].custom_step(1.0)
+	var rest: float = panel.position.x
+	panel.position.x = rest + from
+	panel.modulate.a = 0.0
+	var slide: Tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	slide.tween_property(panel, "position:x", rest, 0.28)
+	slide.tween_property(panel, "modulate:a", 1.0, 0.22)
+	_slides[panel] = slide
 
 
 ## `key` is one of the two styles of the hero shown.
@@ -83,7 +115,7 @@ func choose_style(key: StringName) -> void:
 func _build_shades() -> void:
 	for side: int in 2:
 		var gradient: Gradient = Gradient.new()
-		gradient.set_color(0, Color(0.01, 0.04, 0.06, 0.85))
+		gradient.set_color(0, Color(0.01, 0.04, 0.06, 0.94))
 		gradient.set_color(1, Color(0.01, 0.04, 0.06, 0.0))
 		var texture: GradientTexture2D = GradientTexture2D.new()
 		texture.gradient = gradient
@@ -98,16 +130,30 @@ func _build_shades() -> void:
 		add_child(shade)
 
 
+func _build_dock() -> void:
+	var dock: ColorRect = ColorRect.new()
+	dock.color = Color(0.02, 0.05, 0.07, 0.88)
+	dock.position.y = DOCK
+	dock.size = Vector2(size.x, size.y - DOCK)
+	add_child(dock)
+	dock.draw.connect(func() -> void:
+		var clear: Color = Color(LaunchTheme.GOLD, 0.0)
+		for side: float in [0.0, size.x]:
+			var middle: float = size.x * 0.5
+			dock.draw_polygon([Vector2(side, 0), Vector2(middle, 0), Vector2(middle, 1.5), Vector2(side, 1.5)],
+				[clear, LaunchTheme.GOLD, LaunchTheme.GOLD, clear]))
+
+
 func _build_title() -> void:
-	var title: Label = LaunchTheme.label("SIGILFALL", 50, LaunchTheme.IVORY, true)
-	title.position = Vector2(MARGIN, 14)
+	var title: Label = LaunchTheme.label("SIGILFALL", 36, LaunchTheme.IVORY, true)
+	title.position = Vector2(MARGIN, 12)
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 	title.add_theme_constant_override("shadow_offset_y", 3)
 	add_child(title)
 	var bar: HBoxContainer = HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
 	bar.alignment = BoxContainer.ALIGNMENT_END
-	bar.position = Vector2(size.x - MARGIN - 520.0, 26)
+	bar.position = Vector2(size.x - MARGIN - 520.0, 18)
 	bar.size = Vector2(520, 40)
 	add_child(bar)
 	var last: Replay = ReplayFile.load_last(data.rules.rules_version)
@@ -124,70 +170,83 @@ func _build_title() -> void:
 func _small_button(bar: HBoxContainer, key: String, pressed: Callable) -> void:
 	var button: Button = Button.new()
 	button.text = " %s " % tr(key)
-	button.custom_minimum_size.y = 38
+	button.custom_minimum_size.y = 34
 	button.add_theme_font_size_override("font_size", 14)
 	button.pressed.connect(pressed)
 	bar.add_child(button)
 
 
+## The heroes that can be played, then the places of those to come.
 func _build_cards() -> void:
-	var heading: Label = LaunchTheme.label(tr("LAUNCH_CHOOSE"), 21, LaunchTheme.GOLD, true)
-	heading.position = Vector2(MARGIN, 100)
+	var heading: Label = LaunchTheme.label(tr("LAUNCH_CHOOSE"), 22, LaunchTheme.GOLD, true)
+	heading.position = Vector2(size.x * 0.5 - 200.0, DOCK - 36.0)
+	heading.size = Vector2(400, 30)
+	heading.add_theme_color_override("font_outline_color", LaunchTheme.NIGHT)
+	heading.add_theme_constant_override("outline_size", 8)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(heading)
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
-	grid.position = Vector2(MARGIN, 142)
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	add_child(grid)
-	var playable: Array[StringName] = cards_playable()
-	var ids: Array[StringName] = playable.duplicate()
-	for id: StringName in data.classes:
-		if not id in ids:
-			ids.append(id)
-	for id: StringName in ids:
-		var card: HeroCard = HeroCard.create(data.classes[id], LaunchTheme.ACCENTS[id], id in playable)
+	var step: float = HeroCard.SIZE.x + CARD_GAP
+	var at: Vector2 = Vector2((size.x - step * HERO_SLOTS + CARD_GAP) * 0.5, DOCK + 24.0)
+	for id: StringName in cards_playable():
+		var card: HeroCard = HeroCard.create(data.classes[id], LaunchTheme.ACCENTS[id])
 		card.pressed.connect(_choose.bind(id))
-		grid.add_child(card)
 		cards[id] = card
+	for i: int in maxi(0, HERO_SLOTS - cards.size()):
+		soon_cards.append(HeroCard.create_soon())
+	var row: Array[HeroCard] = cards.values()
+	row.append_array(soon_cards)
+	for card: HeroCard in row:
+		card.position = at
+		at.x += step
+		add_child(card)
 
 
 func _build_maps() -> void:
-	var heading: Label = LaunchTheme.label(tr("LAUNCH_MAP"), 21, LaunchTheme.GOLD, true)
-	heading.position = Vector2(MARGIN, 524)
-	add_child(heading)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.position = Vector2(MARGIN, 562)
-	row.add_theme_constant_override("separation", 12)
-	add_child(row)
+	_dock_heading("LAUNCH_MAP", MARGIN)
 	var group: ButtonGroup = ButtonGroup.new()
+	var at: Vector2 = Vector2(MARGIN, DOCK + 40.0)
 	for id: StringName in [MatchOptions.RANDOM_MAP] + data.maps.keys():
 		var card: MapCard = MapCard.create(data.maps.get(id))
 		card.button_group = group
 		card.tooltip_text = tr("MAP_%s" % id)
 		card.pressed.connect(choose_map.bind(id))
-		row.add_child(card)
+		card.position = at
+		at.x += MapCard.SIZE.x + 2.0
+		add_child(card)
 		map_cards[id] = card
-	_map_text = LaunchTheme.label("", 13, LaunchTheme.IVORY)
-	_map_text.position = Vector2(MARGIN, 622)
-	_map_text.size = Vector2(290, 60)
+	_map_name = LaunchTheme.label("", 14, LaunchTheme.IVORY)
+	_map_name.position = Vector2(MARGIN, DOCK + 97.0)
+	add_child(_map_name)
+	_map_text = LaunchTheme.label("", 12, LaunchTheme.MIST)
+	_map_text.position = Vector2(MARGIN, DOCK + 118.0)
+	_map_text.size = Vector2(SIDE, 40)
 	_map_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_map_text.add_theme_constant_override("line_spacing", 0)
 	add_child(_map_text)
 	choose_map(GameSettings.map if map_cards.has(GameSettings.map) else MatchOptions.RANDOM_MAP)
+
+
+func _dock_heading(key: String, x: float) -> Label:
+	var heading: Label = LaunchTheme.label(tr(key), 15, LaunchTheme.GOLD, true)
+	heading.position = Vector2(x, DOCK + 12.0)
+	heading.size = Vector2(SIDE, 22)
+	add_child(heading)
+	return heading
 
 
 func choose_map(id: StringName) -> void:
 	GameSettings.map = id
 	map_cards[id].button_pressed = true
-	_map_text.text = "%s\n%s" % [tr("MAP_%s" % id), tr("MAP_%s_text" % id)]
+	_map_name.text = tr("MAP_%s" % id)
+	_map_text.text = tr("MAP_%s_text" % id)
 
 
 func _build_turn_buttons() -> void:
 	for side: int in [-1, 1]:
 		var button: Button = Button.new()
 		button.text = "◀" if side < 0 else "▶"
-		button.size = Vector2(46, 46)
-		button.position = Vector2(size.x * 0.5 + side * 190.0 - 23.0, 480)
+		button.size = Vector2(38, 38)
+		button.position = Vector2(size.x * 0.5 + side * 190.0 - 19.0, 468)
 		button.focus_mode = Control.FOCUS_NONE
 		button.tooltip_text = tr("LAUNCH_TURN")
 		button.button_down.connect(func() -> void: stage.turning = side)
@@ -196,32 +255,27 @@ func _build_turn_buttons() -> void:
 
 
 func _build_start() -> void:
-	var left: float = size.x * 0.5 - 190.0
-	_name_hint = LaunchTheme.label(tr("LAUNCH_NAME"), 14, LaunchTheme.MIST)
-	_name_hint.position = Vector2(left, 546)
-	_name_hint.size = Vector2(380, 22)
-	_name_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_hint.add_theme_color_override("font_outline_color", LaunchTheme.NIGHT)
-	_name_hint.add_theme_constant_override("outline_size", 6)
-	add_child(_name_hint)
+	var left: float = size.x - MARGIN - SIDE
+	_name_hint = _dock_heading("LAUNCH_NAME", left)
 	name_field = LineEdit.new()
 	name_field.placeholder_text = tr("LAUNCH_NAME_EXAMPLE")
 	name_field.max_length = PlayerName.MAX
-	name_field.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_field.position = Vector2(left, 570)
-	name_field.size = Vector2(380, 44)
-	name_field.add_theme_font_size_override("font_size", 20)
+	name_field.position = Vector2(left, DOCK + 37.0)
+	name_field.size = Vector2(SIDE, 34)
+	name_field.add_theme_font_size_override("font_size", 16)
 	name_field.text = GameSettings.player_name
 	name_field.text_changed.connect(func(_text: String) -> void: _update_name())
 	name_field.text_submitted.connect(func(_text: String) -> void: play_against_computer())
 	add_child(name_field)
-	play_button = _start_button("LAUNCH_PLAY", Vector2(left, 626), 226.0, play_against_computer)
-	play_button.add_theme_font_size_override("font_size", 24)
-	friend_button = _start_button("LAUNCH_FRIEND", Vector2(left + 236.0, 626), 144.0, open_friend)
-	friend_button.add_theme_font_size_override("font_size", 15)
-	var below: Label = LaunchTheme.label(tr("LAUNCH_AGAINST"), 13, LaunchTheme.MIST)
-	below.position = Vector2(left, 684)
-	below.size = Vector2(226, 20)
+	play_button = _start_button("LAUNCH_PLAY", Vector2(left, DOCK + 82.0), 146.0, play_against_computer)
+	play_button.add_theme_font_size_override("font_size", 25)
+	friend_button = _start_button("LAUNCH_FRIEND", Vector2(left + 152.0, DOCK + 82.0), SIDE - 152.0, open_friend)
+	friend_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	friend_button.add_theme_font_size_override("font_size", 14)
+	friend_button.size = Vector2(SIDE - 152.0, 56)
+	var below: Label = LaunchTheme.label(tr("LAUNCH_AGAINST"), 12, LaunchTheme.MIST)
+	below.position = Vector2(left, DOCK + 140.0)
+	below.size = Vector2(148, 18)
 	below.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(below)
 	_update_name()
@@ -244,7 +298,7 @@ func _update_name() -> void:
 	friend_button.disabled = not valid
 	var wrong: bool = not valid and name_field.text != ""
 	_name_hint.text = tr("LAUNCH_NAME_RULE" if wrong else "LAUNCH_NAME") % ([PlayerName.MIN, PlayerName.MAX] if wrong else [])
-	_name_hint.add_theme_color_override("font_color", Palette.DANGER.lightened(0.3) if wrong else LaunchTheme.IVORY)
+	_name_hint.add_theme_color_override("font_color", Palette.DANGER.lightened(0.3) if wrong else LaunchTheme.GOLD)
 
 
 func _keep_choices() -> bool:

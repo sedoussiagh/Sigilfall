@@ -2,7 +2,7 @@ class_name MapCard
 extends Button
 ## A map to choose, drawn small from its tiles. Without a map: chosen at random.
 
-const SIZE: Vector2 = Vector2(62, 52)
+const SIZE: Vector2 = Vector2(59, 50)
 const FLOOR: Dictionary[StringName, Color] = {
 	&"temple": Color("a79b78"), &"frost": Color("c3d3de"), &"ash": Color("7d675c")}
 
@@ -19,7 +19,7 @@ static func create(layout: MapDef) -> MapCard:
 	card.toggle_mode = true
 	if layout == null:
 		card.text = "?"
-		card.add_theme_font_size_override("font_size", 26)
+		card.add_theme_font_size_override("font_size", 24)
 	return card
 
 

@@ -11,6 +11,8 @@ const NAME_SIZE: int = 12
 var ability: AbilityDef
 var title: String
 var key_text: String
+## Gold edge: a spell that only this style has.
+var golden: bool = false
 ## Turns before the spell is ready.
 var wait: int = 0
 var show_name: bool = false:
@@ -85,7 +87,7 @@ func _text(font: Font, text: String, line: Rect2, font_size: int, color: Color, 
 
 
 func _look() -> Dictionary:
-	var metal: Color = Palette.SIGIL.darkened(0.15) if ability.kind == &"ultimate" else Relief.IRON
+	var metal: Color = Palette.SIGIL.darkened(0.15) if ability.kind == &"ultimate" else Relief.GOLD if golden else Relief.IRON
 	if button_pressed:
 		return {"face": CHOSEN, "metal": Relief.GOLD.lightened(0.35), "depth": -1.0, "glow": Color(CHOSEN, 0.8)}
 	if disabled:

@@ -689,6 +689,22 @@ P1 · M · After: M2-17
 **Accept**
 - Neither can be mistaken for a pause: the player is never blocked more than 4 seconds
 
+### M2-19 Hero choice, redesigned
+P1 · M · After: M1-21
+
+Asked on 2026-12-12: finer, easier to use, with places for eight heroes, four of them to come.
+
+**Steps**
+- [x] One strip at the bottom: map, heroes, name and start
+- [x] Cards that rise and shine; dark figures for the heroes to come
+- [x] Styles with a sentence and the icons of their spells; spells with icons
+- [x] Scene in the color of the hero
+
+**Read:** doc 10 §2
+
+**Accept**
+- A new player chooses a hero and a style and starts without help
+
 ---
 
 ## M3 — Full roster & maps

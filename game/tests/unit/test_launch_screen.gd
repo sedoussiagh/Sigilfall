@@ -51,6 +51,46 @@ func test_choosing_a_hero_shows_it() -> void:
 	assert_eq(GameSettings.hero, &"kael")
 
 
+func test_eight_places_of_which_the_free_ones_are_to_come() -> void:
+	assert_eq(launch.cards.size() + launch.soon_cards.size(), LaunchScreen.HERO_SLOTS)
+	for card: HeroCard in launch.soon_cards:
+		assert_true(card.disabled)
+	var row: Array[HeroCard] = launch.cards.values()
+	row.append_array(launch.soon_cards)
+	for i: int in row.size() - 1:
+		assert_false(row[i].get_rect().intersects(row[i + 1].get_rect()))
+
+
+func test_a_click_on_a_card_or_a_style_is_enough() -> void:
+	# Alone in its window: the panel of GUT covers a corner of the other one.
+	var window: SubViewport = SubViewport.new()
+	window.size = Vector2i(1280, 720)
+	add_child_autofree(window)
+	launch = LaunchScreen.new()
+	launch.size = Vector2(1280, 720)
+	window.add_child(launch)
+	launch.setup(Fixture.data())
+	await wait_process_frames(2)
+	_click(launch.cards[&"shade"])
+	assert_eq(GameSettings.hero, &"shade")
+	await wait_process_frames(2)
+	_click(launch.spells.style_buttons[1])
+	assert_eq(GameSettings.hero_key(Fixture.data()), &"shade:illusionist")
+	_click(launch.soon_cards[0])
+	assert_eq(GameSettings.hero, &"shade", "nothing to choose there yet")
+	GameSettings.styles = {}
+
+
+func _click(button: Button) -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventMouseButton = InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = button.get_global_rect().get_center()
+		event.global_position = event.position
+		button.get_viewport().push_input(event, true)
+
+
 func test_choosing_a_map() -> void:
 	assert_eq(launch.map_cards.size(), Fixture.data().maps.size() + 1)
 	assert_true(launch.map_cards[MatchOptions.RANDOM_MAP].button_pressed)
@@ -95,7 +135,7 @@ func test_every_hero_has_its_texts() -> void:
 		assert_true(table.has("HERO_%s_role" % id) and table.has("HERO_%s_story" % id))
 		var abilities: Array[AbilityDef] = []
 		for style: ClassDef in Fixture.data().styles_of(id):
-			assert_true(table.has("STYLE_%s_%s" % [id, style.style]))
+			assert_true(table.has("STYLE_%s_%s" % [id, style.style]) and table.has("STYLE_TEXT_%s_%s" % [id, style.style]))
 			abilities.append_array(style.abilities)
 		for ability: AbilityDef in abilities:
 			assert_true(table.has("ABILITY_%s_%s" % [id, ability.id]) and table.has("DETAIL_%s_%s" % [id, ability.id]), ability.id)
