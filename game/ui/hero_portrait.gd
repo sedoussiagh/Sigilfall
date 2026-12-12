@@ -5,9 +5,14 @@ extends TextureRect
 ## Side of the face that the weapon leaves free.
 const FACING: Dictionary[StringName, float] = {&"kael": -0.5, &"warden": -0.55}
 
+## Angle of the camera for a square picture. A narrow one sees a little more, to keep the horns and crowns.
+const FOV: float = 24.0
+const NARROW: float = 1.28
+
 var hero: StringName
 var figure: HeroFigure
 var _viewport: SubViewport = SubViewport.new()
+var _camera: Camera3D = Camera3D.new()
 var _holder: Node3D = Node3D.new()
 
 
@@ -29,7 +34,18 @@ func _build(accent: Color, playable: bool) -> void:
 	texture = _viewport.get_texture()
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	resized.connect(func() -> void: _viewport.size = Vector2i((size * 2.0).max(Vector2.ONE * 2.0)))
+	resized.connect(_fit)
+
+
+## A size given before entering the tree doesn't emit `resized`.
+func _ready() -> void:
+	_fit()
+
+
+## Drawn with the proportions shown, or the hero would be stretched.
+func _fit() -> void:
+	_viewport.size = Vector2i((size * 2.0).max(Vector2.ONE * 2.0))
+	_camera.fov = FOV * clampf(1.0 / Vector2(_viewport.size).aspect(), 1.0, NARROW)
 
 
 func _process(_delta: float) -> void:
@@ -50,10 +66,9 @@ func _light(accent: Color, playable: bool) -> void:
 	sun.rotation = Vector3(deg_to_rad(-35.0), deg_to_rad(30.0), 0.0)
 	sun.light_color = Color("fff1d6")
 	_viewport.add_child(sun)
-	var camera: Camera3D = Camera3D.new()
-	camera.fov = 24.0
-	_viewport.add_child(camera)
-	camera.look_at_from_position(Vector3(0.0, 1.5, 3.1), Vector3(0.0, 1.33, 0.0))
+	_camera.fov = FOV
+	_viewport.add_child(_camera)
+	_camera.look_at_from_position(Vector3(0.0, 1.5, 3.1), Vector3(0.0, 1.33, 0.0))
 	# Light disc behind the head.
 	var disc: MeshInstance3D = Toon.instance(Toon.sphere(0.62, 32), Toon.flat(Color(accent, 0.28 if playable else 0.14), true), Vector3(0, 1.35, -1.6))
 	disc.scale.z = 0.02

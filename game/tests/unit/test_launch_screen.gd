@@ -61,6 +61,12 @@ func test_eight_places_of_which_the_free_ones_are_to_come() -> void:
 		assert_false(row[i].get_rect().intersects(row[i + 1].get_rect()))
 
 
+func test_portraits_keep_their_proportions() -> void:
+	for id: StringName in launch.cards:
+		var picture: HeroPortrait = launch.cards[id].find_children("*", "HeroPortrait", true, false)[0]
+		assert_almost_eq(picture.size.aspect(), Vector2(picture._viewport.size).aspect(), 0.01, id)
+
+
 func test_a_click_on_a_card_or_a_style_is_enough() -> void:
 	# Alone in its window: the panel of GUT covers a corner of the other one.
 	var window: SubViewport = SubViewport.new()
