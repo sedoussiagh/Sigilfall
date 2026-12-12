@@ -24,6 +24,10 @@ Order: first what survives a rule change, last what doesn't ([ADR-0014](decision
 - [x] **M2-05 Final models**, with Warden (M3-01) and Shade (M3-02). Body, outfits, weapons, one idle per class.
   - Result: 9.5k to 12.6k triangles per hero. Intel UHD 620 at 1920×1080, medium quality: 66 to 75 fps.
   - Done before the M0 playtest ([ADR-0020](decisions/ADR-0020-final-heroes-early.md)).
+- [x] **M2-16 Light, camera and horizon.** Low warm sun, mist and far rocks, camera framing the duel.
+  - Result: Intel UHD 620 at 1920×1080, medium quality: 60 to 70 fps.
+- [x] **M2-17 Spell effects and ultimates.** One shader for all the effects, four staged ultimates with their own clips.
+  - Result: 52 fps on average during Inferno, 59 to 63 during the three others.
 
 The remaining tasks (M2-06 to M2-08) are in [18](18-backlog.md).
 

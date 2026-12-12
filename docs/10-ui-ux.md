@@ -101,7 +101,7 @@ Boot → Launch screen
 | Cancel | Right-click | `Esc` |
 | End turn, Ready | Button | `Tab` (hold 0.3 s to avoid accidents) |
 | Rotate camera | — | `A` / `D` (90°) |
-| Zoom | Wheel | `+` / `-` |
+| Zoom: whole board, duel (default), near | Wheel | `+` / `-` |
 | Threat view | — | hold `Alt` |
 | Column wide or thin, other side | `»` `⇄` in the column | `C`, `X` |
 | Log, controls | Buttons in the column | `L`, `H` |

@@ -25,6 +25,8 @@ func before_each() -> void:
 	state.units[1].pos = Vector2i(5, 2)
 	screen.board.show_state(state)
 	world = screen.board as BoardWorld
+	# The whole board: the camera doesn't move by itself.
+	world.zoom_camera(-1, false)
 	screen.player.time_scale = 0.3
 
 
@@ -117,3 +119,27 @@ func test_reduced_motion_keeps_the_camera_still() -> void:
 	world.end_close_up(0.1)
 	assert_eq(world._shake, 0.0)
 	assert_eq(world.camera.transform, before)
+
+
+func test_an_ultimate_darkens_the_world_then_everything_is_back() -> void:
+	assert_true(world.is_ultimate(0, &"assassinate"))
+	assert_false(world.is_ultimate(0, &"backstab"))
+	var before: Transform3D = world.camera.transform
+	var light: float = world._map._sun.light_energy
+	world.begin_cast(0, &"assassinate", Vector2i(5, 2), 0.3)
+	assert_eq(world._heroes[0].clips.current_animation, "ult_shade")
+	await wait_seconds(0.2)
+	assert_lt(world._map._sun.light_energy, light * 0.5)
+	assert_lt(world.camera._scale, 0.5, "near the enemy")
+	assert_gt(world._title_weight, 0.9)
+	await wait_until(func() -> bool: return world._title_weight == 0.0 and not world.camera.is_moving(), 3.0)
+	assert_almost_eq(world._map._sun.light_energy, light, 0.001)
+	assert_eq(world._title_weight, 0.0)
+	assert_almost_eq(world.camera.position, before.origin, Vector3.ONE * 0.01)
+
+
+func test_every_ultimate_has_its_own_clip() -> void:
+	for id: StringName in Fixture.data().classes:
+		for ability: AbilityDef in Fixture.data().classes[id].abilities:
+			var clip: StringName = HeroModel.clip_for(id, ability.id, false)
+			assert_eq(clip == StringName("ult_%s" % id), ability.kind == &"ultimate", "%s %s" % [id, ability.id])

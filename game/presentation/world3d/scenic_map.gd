@@ -16,22 +16,26 @@ const PLAIN_CHANCE: Array[int] = [48, 24, 12, 16]
 ## Scenery higher than this is hidden while it is between the board and the camera.
 const TALL: float = 1.8
 ## "sky": surroundings. "ambient": light of the shadows. "water": around the board. "lake": in the holes, which then form one lake.
+## "peaks": shape of the far rocks (Horizon), their color in the mist, on the sides, on the top. "haze": the mist.
 ## "drift": what falls from the sky. "scenery": see the arrays below.
 const THEMES: Dictionary[StringName, Dictionary] = {
 	&"temple": {
-		"kit": KIT, "sky": Color("173d43"), "ambient": Color("a9c4d6"), "sun": Color("fff1d6"),
+		"kit": KIT, "sky": Color("173d43"), "ambient": Color("7f9fc4"), "sun": Color("ffe0ac"),
+		"peaks": [&"mesa", Color("2f666c"), Color("6f7d6c"), Color("6d9150")], "haze": Color("3f7c80"), "foam": 1.0,
 		"water": [Color("1a474f"), Color("337375")],
 		"plain": [&"tile_plain_01", &"tile_plain_02", &"tile_cracked", &"tile_mossy"],
 		"obstacles": [&"obstacle_blocks", &"obstacle_pillar", &"obstacle_obelisk", &"obstacle_idol"],
 		"scenery": TEMPLE_SCENERY},
 	&"frost": {
-		"kit": "res://assets/props/frost/props_frost.glb", "sky": Color("2b4760"), "ambient": Color("b4c8e0"), "sun": Color("fff4e6"),
+		"kit": "res://assets/props/frost/props_frost.glb", "sky": Color("2b4760"), "ambient": Color("8fabd8"), "sun": Color("ffe9cf"),
+		"peaks": [&"peak", Color("7b9dbb"), Color("5d7390"), Color("eef5fb")], "haze": Color("7b9dbb"), "foam": 0.6,
 		"water": [Color("2f506b"), Color("4a7390")], "lake": [Color("0d2c42"), Color("1c4a66")], "drift": Color("f4f8fb"),
 		"plain": [&"tile_plain_01", &"tile_plain_02", &"tile_plain_03", &"tile_plain_04"],
 		"obstacles": [&"obstacle_rock", &"obstacle_pine", &"obstacle_waystone", &"obstacle_logs"],
 		"scenery": FROST_SCENERY},
 	&"ash": {
-		"kit": "res://assets/props/ash/props_ash.glb", "sky": Color("241b1a"), "ambient": Color("c4aca0"), "sun": Color("ffdfc0"),
+		"kit": "res://assets/props/ash/props_ash.glb", "sky": Color("241b1a"), "ambient": Color("8f86a8"), "sun": Color("ffc890"),
+		"peaks": [&"spire", Color("6a4a42"), Color("5a4748"), Color("6b5450")], "haze": Color("6a4a42"), "foam": 0.0,
 		"water": [Color("2b2120"), Color("41201a")], "drift": Color("8d8580"),
 		"plain": [&"tile_plain_01", &"tile_plain_02", &"tile_plain_03", &"tile_plain_04"],
 		"obstacles": [&"obstacle_corner", &"obstacle_wall", &"obstacle_pillar", &"obstacle_beams"],
@@ -88,10 +92,11 @@ func _build() -> void:
 	_build_border()
 	for piece: Array in _colors["scenery"]:
 		_add_scenery(piece[0], piece[1], piece[2], piece[3], piece[4])
+	_build_horizon()
 	_build_water()
 	if _colors.has("drift") and not GameSettings.reduce_motion:
 		_build_drift()
-	_add_light(_colors["sky"], 0.95, _colors["ambient"], 0.7, _colors["sun"])
+	_add_light(_colors["haze"], 1.3, _colors["ambient"], 0.62, _colors["sun"])
 
 
 func _build_floor() -> void:
@@ -172,11 +177,30 @@ func _add_scenery(piece: StringName, side: int, along: float, distance: float, s
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## Far rocks on the four sides. Those between the board and the camera are hidden.
+func _build_horizon() -> void:
+	var half: Vector2 = Vector2(map.size) * 0.5
+	var look: ShaderMaterial = Toon.material(Color.WHITE, 0.0, false)
+	look.set_shader_parameter("rim_strength", 0.0)
+	var peaks: Array = _colors["peaks"]
+	for spot: Array in Horizon.PLACES:
+		var turn: Basis = Basis(Vector3.UP, spot[0] * PI / 2.0)
+		var is_long: bool = spot[0] % 2 == 0
+		var at: Vector3 = Vector3(spot[1] * (half.x if is_long else half.y), WATER_LEVEL, (half.y if is_long else half.x) + spot[2])
+		var rock: MeshInstance3D = Toon.instance(Horizon.mesh(peaks[0], spot[3], spot[4], peaks.slice(1), _random), look, turn * at)
+		rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(rock)
+		_tall.append(rock)
+
+
 ## Four sheets around the board: the holes stay dry.
 func _build_water() -> void:
 	var half: Vector2 = Vector2(map.size) * 0.5 + Vector2.ONE * 0.3
 	var far: float = 60.0
 	var water: ShaderMaterial = _water(_colors["water"])
+	water.set_shader_parameter("haze", _colors["haze"])
+	water.set_shader_parameter("board", half + Vector2.ONE * 0.35)
+	water.set_shader_parameter("foam", _colors["foam"])
 	for side: float in [-1.0, 1.0]:
 		for sheet: Array in [
 			[Vector2(far * 2.0, far), Vector3(0, WATER_LEVEL, side * (half.y + far * 0.5))],

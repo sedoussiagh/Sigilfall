@@ -10,6 +10,8 @@ const TURN_SPEED: float = 14.0
 const BLEND: float = 0.12
 ## Every attack clip hits at this time (IMPACT in build_heroes.py).
 const IMPACT: float = 0.4
+## The same for the clips of the ultimates (ULTIMATE in build_heroes.py).
+const ULTIMATE: float = 0.9
 ## Tiles covered by one loop of the clip.
 const STRIDE: Dictionary[StringName, float] = {&"walk": 2.0, &"dash": 3.0}
 ## A short stop between two tiles isn't the end of the walk.
@@ -23,9 +25,9 @@ const SELF_CLIP: StringName = &"cast_self"
 const ATTACKS: Dictionary[StringName, StringName] = {
 	&"pyra": &"cast_ranged", &"kael": &"melee_light", &"warden": &"cast_ranged", &"shade": &"melee_light"}
 const ABILITIES: Dictionary[StringName, StringName] = {
-	&"shield_bash": &"shield_bash", &"earthbreaker": &"melee_heavy", &"inferno": &"melee_heavy",
+	&"shield_bash": &"shield_bash", &"earthbreaker": &"ult_kael", &"inferno": &"ult_pyra",
 	&"chain_hook": &"cast_ranged", &"comet": &"cast_self",
-	&"frozen_wall": &"cast_self", &"blizzard": &"melee_heavy", &"assassinate": &"melee_heavy",
+	&"frozen_wall": &"cast_self", &"blizzard": &"ult_warden", &"assassinate": &"ult_shade",
 	&"shadow_step": &"cast_self", &"shadow_swap": &"cast_self",
 }
 
@@ -80,6 +82,7 @@ func make_shadow(color: Color) -> void:
 	for part: MeshInstance3D in _parts:
 		# Surface 0 is the body, surface 1 its outline.
 		part.set_surface_override_material(0, dark)
+		Toon.fade(part, _fade)
 
 
 func accent() -> Color:
@@ -106,7 +109,7 @@ func set_fade(value: float) -> void:
 		return
 	_fade = value
 	for part: MeshInstance3D in _parts:
-		part.set_instance_shader_parameter("fade", value)
+		Toon.fade(part, value)
 
 
 static func clip_for(hero: StringName, ability_id: StringName, on_self: bool) -> StringName:
@@ -115,7 +118,8 @@ static func clip_for(hero: StringName, ability_id: StringName, on_self: bool) ->
 
 ## `duration` is the time before the effect.
 func cast(ability_id: StringName, on_self: bool, duration: float) -> void:
-	clips.play(clip_for(class_id, ability_id, on_self), BLEND, IMPACT / duration)
+	var clip: StringName = clip_for(class_id, ability_id, on_self)
+	clips.play(clip, BLEND, (ULTIMATE if clip.begins_with("ult_") else IMPACT) / duration)
 
 
 ## `away` is the direction of the blow on the ground, zero if from nowhere. `power` goes from 0 to about 1.5.

@@ -2,19 +2,24 @@ class_name BoardWorld
 extends BoardDisplay
 ## The board in 3D. Bars and texts are drawn in 2D on top.
 
+const PICTURE: Shader = preload("res://assets/shaders/picture.gdshader")
 const HEAD: float = 2.1
 const CHEST: float = 1.0
 ## Part of a hero that catches the mouse. Low enough to leave the tile behind it clickable.
-const PICK: Vector3 = Vector3(0.56, 0.75, 0.56)
+const PICK: Vector3 = Vector3(0.56, 0.56, 0.56)
 const SHARD_LETTER: float = 1.65
 ## Abilities without anything flying to the target.
 const NO_BOLT: Array[StringName] = [
 	&"comet", &"frozen_wall", &"shatter", &"glide", &"blizzard", &"shadow_step", &"shadow_swap"]
 const GLIDE: StringName = &"glide"
-const CUTS: Array[StringName] = [&"backstab", &"assassinate"]
 const CHAIN: StringName = &"chain_hook"
 ## Tiles the camera moves at strength 1.
 const SHAKE: float = 0.2
+## Longest side of the name of an ultimate on the screen, and how long it stays after the hit (share of the time before).
+const TITLE_SIZE: int = 46
+const TITLE_STAYS: float = 0.55
+## Spells whose camera goes to the enemy, not to the hero.
+const ON_TARGET: Array[StringName] = [&"assassinate"]
 const BAR: Vector2 = Vector2(46.0, 6.0)
 
 ## Part of the view not covered by the HUD. Set before adding to the tree; empty = everything.
@@ -35,11 +40,20 @@ var _shards: Dictionary[Vector2i, MeshInstance3D] = {}
 var _shard_materials: Dictionary[StringName, ShaderMaterial] = {}
 var _beam: MeshInstance3D
 var _bolt: MeshInstance3D
+var _ball: Mesh
 ## Between Kael and what his hook holds.
 var _chain: MeshInstance3D
 var _chain_from: int = -1
 var _time: float
 var _animated: bool = false
+## Whose turn the camera last framed.
+var _framed: int = -1
+var _picture: ShaderMaterial = ShaderMaterial.new()
+## The ultimate being shown: its name, how dark the world is, how visible the name is.
+var _title: String
+var _title_color: Color
+var _title_weight: float = 0.0
+var _staging: Tween
 var _shake: float = 0.0
 var _shake_length: float = 1.0
 
@@ -58,6 +72,8 @@ func _ready() -> void:
 	picture.size = size
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.show_behind_parent = true
+	_picture.shader = PICTURE
+	picture.material = _picture
 	add_child(picture)
 	get_window().size_changed.connect(_fit_resolution)
 	_fit_resolution()
@@ -98,7 +114,8 @@ func _build(state: MatchState) -> void:
 	_beam = Toon.instance(Toon.cylinder(0.32, 0.18, 5.0), null)
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_beam.hide()
-	_bolt = Toon.instance(Toon.sphere(0.16, 12), null)
+	_ball = Toon.sphere(0.16, 12)
+	_bolt = Toon.instance(_ball, null)
 	_bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bolt.hide()
 	for unit: UnitState in state.units:
@@ -106,6 +123,8 @@ func _build(state: MatchState) -> void:
 	for node: Node in [marks, effects, objects, fx, _beam, _bolt, _chain] + _heroes:
 		_viewport.add_child(node)
 	camera.setup(map.size, size, free_area)
+	camera.zoom = 0 if GameSettings.reduce_motion else WorldCamera.DUEL
+	_framed = -1
 
 
 func _build_map(layout: MapDef) -> void:
@@ -151,8 +170,30 @@ func refresh() -> void:
 	_place_shards()
 	if shown.active_unit().is_placed():
 		camera.look(_spot(Vector2(shown.active_unit().pos)), _animated)
+	_frame_duel()
 	_reveal()
 	queue_redraw()
+
+
+## The two heroes and every tile the player can click now. The whole board until they are both on it.
+func _frame_duel() -> void:
+	var tiles: Array[Vector2i] = []
+	if shown.units[0].is_placed() and shown.units[1].is_placed():
+		tiles = [shown.units[0].pos, shown.units[1].pos]
+	else:
+		tiles = [Vector2i.ZERO, shown.board.map.size - Vector2i.ONE]
+	var heroes: Rect2 = _ground_of(tiles)
+	tiles.append_array(highlights.reachable.keys())
+	tiles.append_array(highlights.targets)
+	camera.frame(heroes, _ground_of(tiles), _framed != shown.active_player, _animated)
+	_framed = shown.active_player
+
+
+func _ground_of(tiles: Array[Vector2i]) -> Rect2:
+	var area: Rect2i = Rect2i(tiles[0], Vector2i.ONE)
+	for tile: Vector2i in tiles:
+		area = area.merge(Rect2i(tile, Vector2i.ONE))
+	return Rect2(Vector2(area.position) - Vector2(shown.board.map.size) * 0.5, Vector2(area.size))
 
 
 func center_of(tile: Vector2) -> Vector2:
@@ -187,38 +228,91 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 	var to: Vector3 = _spot(Vector2(target)) + Vector3.UP * CHEST
 	hero.face(to)
 	hero.cast(ability_id, target == shown.units[player].pos, duration)
-	_show_spell(player, ability_id, target, duration)
+	var ultimate: bool = is_ultimate(player, ability_id)
+	if ultimate:
+		_stage(player, ability_id, target, duration)
+	# The effect itself lasts as long as for any spell.
+	_show_spell(player, ability_id, target, duration, duration * (HeroModel.IMPACT / HeroModel.ULTIMATE if ultimate else 1.0))
 	if ability_id == CHAIN:
 		var thrown: Tween = _chain.create_tween()
 		thrown.tween_interval(duration * 0.6)
 		thrown.tween_callback(func() -> void: _chain_from = player)
-	if MapDef.distance(shown.units[player].pos, target) > 1 and not ability_id in NO_BOLT:
+	if not ultimate and MapDef.distance(shown.units[player].pos, target) > 1 and not ability_id in NO_BOLT:
 		var key: StringName = "%s_%s" % [hero.class_id, ability_id]
 		var shape: Array = SpellFx.BOLTS.get(key, [1.0, 0.0, hero.accent()])
 		_bolt.material_override = Toon.flat(hero.accent())
 		_bolt.position = from
+		_bolt.basis = Basis.IDENTITY
+		_bolt.mesh = _ball
+		if SpellFx.POINTED.has(key):
+			var point: Vector3 = SpellFx.POINTED[key]
+			_bolt.mesh = Toon.cylinder(point.x, point.y, point.z, 5)
+			_bolt.basis = Basis(Quaternion(Vector3.UP, (to - from).normalized()))
 		_bolt.scale = Vector3.ONE * shape[0]
 		var tween: Tween = _bolt.create_tween()
 		tween.tween_interval(duration * 0.6)
 		tween.tween_callback(_bolt.show)
-		tween.tween_callback(func() -> void: fx.trail(_bolt, shape[2], shape[0], duration * 0.35))
+		tween.tween_callback(func() -> void: fx.trail(_bolt, shape[2], shape[0], duration * 0.35, shape[3] if shape.size() > 3 else SpellFx.Bit.SPARK))
 		tween.tween_method(_fly.bind(from, to, shape[1]), 0.0, 1.0, duration * 0.35)
 		tween.tween_callback(_bolt.hide)
 
 
 ## What some spells draw on the ground or on their target, when they hit.
-func _show_spell(player: int, ability_id: StringName, target: Vector2i, duration: float) -> void:
+func _show_spell(player: int, ability_id: StringName, target: Vector2i, duration: float, length: float) -> void:
 	var here: Vector2i = shown.units[player].pos
 	var key: StringName = "%s_%s" % [shown.units[player].class_id, ability_id]
 	var path: Array[Vector3] = _path_of(player, ability_id, target)
 	fx.prepare(key, path, _spot(Vector2(target)), duration)
-	_after(duration, fx.hit.bind(key, path, _spot(Vector2(target)), duration))
+	_after(duration, fx.hit.bind(key, path, _spot(Vector2(target)), length))
 	if ability_id == GLIDE:
 		var tiles: Array[Vector2i] = Targeting.slide_tiles(shown, here, target - here)
 		if not tiles.is_empty():
 			_after(duration, objects.trail.bind(Vector2(here), Vector2(tiles.back()), duration))
-	elif ability_id in CUTS:
-		objects.slash(Vector2(target), _heroes[player].accent(), duration * 0.85, duration)
+
+
+## The world gets dark, the camera comes near the hero, the name of the spell appears. All of it goes when it hits.
+func _stage(player: int, ability_id: StringName, target: Vector2i, duration: float) -> void:
+	_title = tr("ABILITY_%s_%s" % [shown.units[player].class_id, ability_id]).to_upper()
+	_title_color = _heroes[player].accent()
+	if _staging != null:
+		_staging.kill()
+	_staging = create_tween()
+	_staging.tween_method(_darken, 0.0, 1.0, duration * 0.35)
+	_staging.tween_interval(duration * 0.6)
+	_staging.tween_method(_darken, 1.0, 0.0, duration * 0.3)
+	_staging.parallel().tween_method(_show_title, 1.0, 0.0, duration * 0.4).set_delay(duration * TITLE_STAYS)
+	if GameSettings.reduce_motion:
+		return
+	camera.close_up(_spot(Vector2(target)) if ability_id in ON_TARGET else _heroes[player].position, duration * 0.6)
+	_after(duration * 0.96, func() -> void: camera.end_close_up(duration * 0.45))
+
+
+func _darken(weight: float) -> void:
+	_map.dim(weight)
+	_picture.set_shader_parameter("gloom", weight)
+	# The name comes with the dark, but leaves later.
+	if weight > _title_weight:
+		_title_weight = weight
+	queue_redraw()
+
+
+func _show_title(weight: float) -> void:
+	_title_weight = weight
+	queue_redraw()
+
+
+func _draw_title() -> void:
+	if _title_weight <= 0.0:
+		return
+	var middle: Vector2 = Vector2(free_area.get_center().x, free_area.end.y - 92.0)
+	var wide: float = LaunchTheme.title_font().get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x
+	var reach: float = (wide * 0.5 + 60.0) * (0.6 + 0.4 * _title_weight)
+	for side: float in [-1.0, 1.0]:
+		var line: PackedVector2Array = [middle + Vector2(0, 16), middle + Vector2(side * reach, 16)]
+		draw_polyline_colors(line, [Color(_title_color, _title_weight), Color(_title_color, 0.0)], 3.0, true)
+	var at: Vector2 = middle - Vector2(wide * 0.5, 0.0)
+	draw_string_outline(LaunchTheme.title_font(), at, _title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, 10, Color(0.02, 0.02, 0.05, 0.85 * _title_weight))
+	draw_string(LaunchTheme.title_font(), at, _title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, Color(_title_color, _title_weight))
 
 
 ## From the hero to the end of the spell: the whole line for Inferno, else the target.
@@ -410,6 +504,7 @@ func _draw() -> void:
 	for tile: Vector2i in shown.board.walls:
 		_draw_wall_state(tile, _pixel(_spot(Vector2(tile)) + Vector3.UP * (TileObjects.WALL_HEIGHT + 0.25)))
 	_draw_turns_left()
+	_draw_title()
 	for player: int in 2:
 		if shown.units[player].is_placed() and unit_alpha[player] > 0.0:
 			_draw_health(player, Rect2(_above(unit_tiles[player]) - BAR * 0.5, BAR))

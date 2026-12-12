@@ -10,7 +10,7 @@ const DRAG: float = 0.011
 const TURN: float = 2.6
 const SLIDE: float = 4.0
 const CLICK_PIXELS: float = 5.0
-const START_YAW: float = 0.35
+const START_YAW: float = -0.28
 const CHANGE: float = 0.28
 const WATER_LEVEL: float = -0.75
 ## Piece, position, scale, turn.
@@ -159,6 +159,7 @@ func _build_light() -> void:
 	settings.fog_enabled = true
 	settings.fog_light_color = Color("15404d")
 	settings.fog_density = 0.055
+	WorldMap.grade(settings)
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = settings
 	_viewport.add_child(world)

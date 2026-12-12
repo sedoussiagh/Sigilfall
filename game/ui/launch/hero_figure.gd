@@ -4,8 +4,8 @@ extends Node3D
 
 ## Clips shown one after the other, per hero.
 const POSES: Dictionary[StringName, Array] = {
-	&"pyra": [&"cast_ranged", &"cast_self", &"melee_heavy"], &"kael": [&"melee_heavy", &"shield_bash", &"melee_light"],
-	&"warden": [&"cast_self", &"cast_ranged", &"melee_heavy"], &"shade": [&"melee_light", &"melee_heavy", &"cast_self"]}
+	&"pyra": [&"cast_ranged", &"cast_self", &"ult_pyra"], &"kael": [&"ult_kael", &"shield_bash", &"melee_light"],
+	&"warden": [&"cast_self", &"cast_ranged", &"ult_warden"], &"shade": [&"melee_light", &"ult_shade", &"cast_self"]}
 const BLEND: float = 0.2
 
 var hero: StringName
@@ -69,4 +69,4 @@ func _fade_to(from: float, to: float, duration: float) -> Tween:
 
 func _set_fade(value: float) -> void:
 	for part: MeshInstance3D in _parts:
-		part.set_instance_shader_parameter("fade", value)
+		Toon.fade(part, value)

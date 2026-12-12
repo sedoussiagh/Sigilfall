@@ -16,6 +16,7 @@ func before_each() -> void:
 
 
 func test_every_tile_can_be_clicked_from_the_four_angles() -> void:
+	board.zoom_camera(-1, false)
 	for angle: int in 4:
 		var wrong: Array[Vector2i] = []
 		for tile: Vector2i in board.shown.board.map.all_tiles():
@@ -34,6 +35,26 @@ func test_zoom_stays_in_its_levels_and_follows_the_active_unit() -> void:
 	for i: int in 5:
 		board.zoom_camera(-1, false)
 	assert_eq(board.camera.zoom, 0)
+
+
+func test_the_usual_framing_shows_the_heroes_and_every_tile_to_click() -> void:
+	assert_eq(board.camera.zoom, WorldCamera.DUEL)
+	board._animated = false
+	var marks: BoardHighlights = BoardHighlights.new()
+	marks.targets = [Vector2i(0, 0), Vector2i(12, 2)]
+	marks.reachable = {Vector2i(7, 12): []}
+	board.set_highlights(marks)
+	for angle: int in 4:
+		for tile: Vector2i in [Vector2i(7, 6), Vector2i(9, 6), Vector2i(0, 0), Vector2i(12, 2), Vector2i(7, 12)]:
+			assert_true(FREE.has_point(board.center_of(tile)), "angle %d: %s" % [angle, tile])
+		board.turn_camera(1, false)
+	# Nothing far to show on the next turn: the camera comes nearer.
+	var far: float = board.camera._scale
+	board.set_highlights(BoardHighlights.new())
+	assert_eq(board.camera._scale, far, "it doesn't move at each change")
+	board.shown.active_player = 1 - board.shown.active_player
+	board.refresh()
+	assert_lt(board.camera._scale, far)
 
 
 func test_clicking_the_body_of_a_hero_picks_its_tile() -> void:

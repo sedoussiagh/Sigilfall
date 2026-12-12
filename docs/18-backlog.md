@@ -640,6 +640,35 @@ Asked on 2026-12-12: testers are in different homes.
 **Accept**
 - Two PCs on two networks finish a match with the same state
 
+### M2-16 Light, camera and horizon
+P0 · M · After: M2-05
+
+Asked on 2026-12-12: make it look like a high-end game.
+
+**Steps**
+- [x] Low warm sun, colder shadows, stronger colors, darker corners
+- [x] Far rocks and mist around the three maps
+- [x] Camera that frames the two heroes and every tile to click
+- [x] Top bar: the turn of the shard is readable. Launch screen: the hammer of Kael no longer hides his face
+
+**Read:** doc 05 §3 and §5
+
+**Accept**
+- 60 fps at 1080p in medium quality; no tile to click is out of the picture
+
+### M2-17 Spell effects and ultimates
+P0 · L · After: M2-16
+
+**Steps**
+- [x] Flames, smoke, sparks, halos, waves, cuts, stains on the ground, in one shader
+- [x] The 24 spells, burning tiles, smoke and the comet use it
+- [x] Ultimates: own clip, dark world, near camera, name of the spell
+
+**Read:** doc 05 §7, doc 06 §5
+
+**Accept**
+- Each ultimate is recognized without reading its name, and takes 2.5 s at most
+
 ---
 
 ## M3 — Full roster & maps

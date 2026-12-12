@@ -9,6 +9,10 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Staged ultimates** (M2-17): the world gets dark, the camera comes near, the name of the spell appears, each hero has its own gesture.
+- **New spell effects** (M2-17): flames, smoke, sparks, blade strokes, shock waves and burnt ground for the 24 spells, the burning tiles, the smoke and the comet.
+- **Light and horizon** (M2-16): low warm sun, long shadows, mist, and far rocks around the three maps.
+- **Camera that frames the duel** (M2-16): the two heroes and every tile to click. The wheel still shows the whole board.
 - **Final models of the four heroes** (M2-05, M3-01, M3-02): a face for Pyra, flames, antlers, scarf, winged helmet, new weapons, and a way of standing for each.
 
 ## [game 0.1.0-alpha.1] — 2026-12-12

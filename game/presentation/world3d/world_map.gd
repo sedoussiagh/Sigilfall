@@ -8,7 +8,16 @@ const DEPTH: float = 1.2
 const OBSTACLE_HEIGHT: float = 0.95
 const SEE_THROUGH: float = 0.3
 
+## Low sun: long shadows.
+const SUN: Vector2 = Vector2(-44.0, -58.0)
+## What is left of the light while an ultimate is prepared.
+const GLOOM: float = 0.3
+
 var map: MapDef
+var _sun: DirectionalLight3D
+var _air: Environment
+var _sun_energy: float
+var _air_energy: float
 var _obstacles: Dictionary[Vector2i, MeshInstance3D] = {}
 
 
@@ -28,7 +37,13 @@ func reveal(points: Array[Vector3], camera: Vector3) -> void:
 		var corner: Vector3 = place(tile, map.size) - Vector3(0.5, 0.0, 0.5)
 		var bounds: AABB = AABB(corner, Vector3(1.0, OBSTACLE_HEIGHT, 1.0))
 		var hides: bool = points.any(func(at: Vector3) -> bool: return bounds.intersects_segment(at, camera) != null)
-		_obstacles[tile].set_instance_shader_parameter("fade", SEE_THROUGH if hides else 1.0)
+		Toon.fade(_obstacles[tile], SEE_THROUGH if hides else 1.0)
+
+
+## 0 = normal light, 1 = dark world: only what shines stays bright.
+func dim(weight: float) -> void:
+	_sun.light_energy = _sun_energy * lerpf(1.0, GLOOM, weight)
+	_air.ambient_light_energy = _air_energy * lerpf(1.0, GLOOM, weight)
 
 
 func _build() -> void:
@@ -43,22 +58,42 @@ func _add_obstacle(tile: Vector2i, node: MeshInstance3D) -> void:
 func _add_light(background: Color, sun_energy: float, ambient: Color, ambient_energy: float,
 		sun_color: Color = Color("fff1d6")) -> void:
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.rotation = Vector3(deg_to_rad(-55.0), deg_to_rad(-20.0), 0.0)
+	sun.rotation = Vector3(deg_to_rad(SUN.x), deg_to_rad(SUN.y), 0.0)
 	sun.light_color = sun_color
 	sun.light_energy = sun_energy
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 70.0
 	add_child(sun)
+	_sun = sun
+	_sun_energy = sun_energy
+	_air_energy = ambient_energy
 	var settings: Environment = Environment.new()
 	settings.background_mode = Environment.BG_COLOR
 	settings.background_color = background
 	settings.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	settings.ambient_light_color = ambient
 	settings.ambient_light_energy = ambient_energy
+	grade(settings)
+	# The match does it in picture.gdshader, with the corners: it costs less.
+	settings.adjustment_enabled = false
+	_air = settings
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = settings
 	add_child(world)
+
+
+## What every 3D scene shares: what shines has a halo, the colors are a bit stronger.
+static func grade(settings: Environment) -> void:
+	settings.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	settings.tonemap_white = 1.5
+	settings.adjustment_enabled = true
+	settings.adjustment_contrast = 1.06
+	settings.adjustment_saturation = 1.14
+	settings.glow_enabled = GameSettings.quality == GameSettings.Quality.HIGH
+	settings.glow_intensity = 0.7
+	settings.glow_hdr_threshold = 1.05
+	settings.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 
 
 ## One draw call for all the copies. Without a material, the mesh keeps its own.

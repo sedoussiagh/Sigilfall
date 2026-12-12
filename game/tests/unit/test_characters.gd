@@ -61,5 +61,7 @@ func test_a_hero_falls_then_gets_up_for_the_next_round() -> void:
 func test_attacks_hit_at_the_same_time() -> void:
 	var hero: HeroModel = HeroModel.create(&"pyra", 0)
 	add_child_autofree(hero)
-	for clip: StringName in [&"cast_ranged", &"cast_self", &"melee_light", &"melee_heavy", &"shield_bash"]:
+	for clip: StringName in [&"cast_ranged", &"cast_self", &"melee_light", &"shield_bash"]:
 		assert_gt(hero.clips.get_animation(clip).length, HeroModel.IMPACT, clip)
+	for id: StringName in HeroModel.ATTACKS:
+		assert_gt(hero.clips.get_animation("ult_%s" % id).length, HeroModel.ULTIMATE, id)

@@ -15,9 +15,9 @@ const CRYSTALS: Array[Array] = [
 	[Vector2(0.0, 0.0), 1.25, 0.3, Vector2(0.0, 0.04)], [Vector2(-0.28, 0.1), 0.95, 0.22, Vector2(-0.12, 0.05)],
 	[Vector2(0.28, -0.08), 1.05, 0.23, Vector2(0.12, -0.06)], [Vector2(-0.12, -0.28), 0.7, 0.18, Vector2(-0.06, -0.16)],
 	[Vector2(0.14, 0.3), 0.75, 0.19, Vector2(0.05, 0.16)]]
-## x, height, z and radius of each puff of a smoke tile.
+## x, height, z and size of each puff of a smoke tile.
 const PUFFS: Array[Vector4] = [
-	Vector4(-0.2, 0.3, 0.12, 0.38), Vector4(0.24, 0.42, -0.14, 0.36), Vector4(0.0, 0.75, 0.05, 0.3)]
+	Vector4(-0.24, 0.32, 0.18, 1.05), Vector4(0.26, 0.42, -0.2, 1.0), Vector4(0.0, 0.85, 0.02, 0.9)]
 
 ## No animation: views opened in the middle of a match, and tests.
 var instant: bool = false
@@ -39,12 +39,14 @@ static func create(size: Vector2i) -> TileObjects:
 	objects._ice = Toon.material(ICE, 0.35, false)
 	objects._smoke = MultiMesh.new()
 	objects._smoke.transform_format = MultiMesh.TRANSFORM_3D
-	objects._smoke.mesh = _puff_mesh()
-	objects._smoke.instance_count = size.x * size.y * 2
+	objects._smoke.mesh = QuadMesh.new()
+	objects._smoke.instance_count = size.x * size.y * 2 * PUFFS.size()
 	objects._smoke.visible_instance_count = 0
 	objects._smoke_node = MultiMeshInstance3D.new()
 	objects._smoke_node.multimesh = objects._smoke
-	objects._smoke_node.material_override = Toon.flat(Color(SMOKE, 0.34))
+	objects._smoke_node.material_override = SpellFx.look(SpellFx.Shape.PUFF)
+	objects._smoke_node.set_instance_shader_parameter("tint", Color(SMOKE, 0.5))
+	objects._smoke_node.set_instance_shader_parameter("life", 0.0)
 	objects._smoke_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	objects._smoke_node.custom_aabb = AABB(Vector3(-size.x, -1.0, -size.y), Vector3(size.x * 2.0, 4.0, size.y * 2.0))
 	objects.add_child(objects._smoke_node)
@@ -58,10 +60,13 @@ func update(shown: MatchState) -> void:
 	for tile: Vector2i in shown.board.walls:
 		_show_wall(tile, shown.board.walls[tile]["hp"])
 	var smoke: Array = shown.board.smoke.keys()
-	_smoke.visible_instance_count = smoke.size()
+	_smoke.visible_instance_count = smoke.size() * PUFFS.size()
 	for i: int in smoke.size():
 		var turn: Basis = Basis(Vector3.UP, PI / 2.0 * posmod(smoke[i].x * 3 + smoke[i].y, 4))
-		_smoke.set_instance_transform(i, Transform3D(turn, WorldMap.place(smoke[i], _size)))
+		for j: int in PUFFS.size():
+			var puff: Vector4 = PUFFS[j]
+			var at: Vector3 = WorldMap.place(smoke[i], _size) + turn * Vector3(puff.x, puff.y, puff.z)
+			_smoke.set_instance_transform(i * PUFFS.size() + j, Transform3D(Basis.from_scale(Vector3.ONE * puff.w), at))
 	for unit: UnitState in shown.units:
 		_show_shadow(unit)
 
@@ -72,7 +77,8 @@ func walls() -> int:
 
 
 func smoke_tiles() -> int:
-	return _smoke.visible_instance_count
+	@warning_ignore("integer_division")
+	return _smoke.visible_instance_count / PUFFS.size()
 
 
 func shadow_of(player: int) -> HeroModel:
@@ -197,16 +203,4 @@ static func _crystal_mesh() -> ArrayMesh:
 					neck + a * 0.9, tip, neck + b * 0.9]:
 				tool.add_vertex(corner)
 	tool.generate_normals()
-	return tool.commit()
-
-
-static func _puff_mesh() -> ArrayMesh:
-	var tool: SurfaceTool = SurfaceTool.new()
-	for puff: Vector4 in PUFFS:
-		var ball: SphereMesh = SphereMesh.new()
-		ball.radius = puff.w
-		ball.height = puff.w * 1.5
-		ball.radial_segments = 10
-		ball.rings = 5
-		tool.append_from(ball, 0, Transform3D(Basis.IDENTITY, Vector3(puff.x, puff.y, puff.z)))
 	return tool.commit()

@@ -25,8 +25,9 @@ so a new kind of tile needs both its temple and its tactical look.
 
 - Perspective camera, **pitch ~45°**, FOV ~30° (near-isometric look, keeps 3D depth).
 - 4 yaw angles, starting at 45° so the map is a diamond (`A`/`D` rotate by 90°, see [10](10-ui-ux.md)) for occlusion; walls between camera and units fade to 30% opacity.
-- Zoom: 3 levels. Default frames the full 17×13 map at 1080p.
-- At 1080p and default zoom, a 17×13 map is ~1050 px wide between the HUD panels: one tile is a diamond ≈ **70 px** wide.
+- Zoom: 3 levels. Whole board, **duel** (default) and near the active hero.
+- **Duel framing:** both heroes, 2.5 tiles around them, and every tile that can be clicked now. The camera moves at the start of a turn, or when one of these leaves the picture; never at each change. With "reduce motion", the default is the whole board.
+- At 1080p with the whole board, a 17×13 map is ~1050 px wide between the HUD panels: one tile is a diamond ≈ **70 px** wide.
 
 ## 4. Color
 
@@ -67,8 +68,9 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 ## 5. Shading & lighting
 
 - Toon shader: **2 light bands + rim light**, dark outline (inverted hull, as a second pass of the toon material).
-- One directional light (sun) with real shadows, + ambient from map palette.
-- Post-processing: mild bloom (VFX only, off until M2-06 because of its cost), tonemapping filmic, vignette only at low HP.
+- One directional light (sun), warm and low (44°), with real long shadows, + colder ambient from map palette. One more light for the spell that strikes (not in low quality).
+- Post-processing: filmic tonemapping; stronger colors and darker corners in `picture.gdshader`, in the same pass as the display of the 3D picture. Halos on what shines: high quality only (they cost about 8 fps).
+- **Around the board:** far rocks made in code for each theme (`Horizon`: mesas, snowy peaks, burnt spires) that melt into the mist. Those on the camera side are hidden.
 
 ## 6. Proportions & budgets
 
@@ -104,7 +106,8 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
   - **Iron Skin:** steel plates snap onto the body, golden glint; they fly off when an attack breaks the shield.
   - **Chain Hook:** steel chain, taut while it pulls.
   - **Earthbreaker:** ground slam, ring of stone shards, golden shield bubble.
-- **In the game:** `SpellFx` holds one line of effects per spell, before and at the hit. A new spell needs its line (tested).
+- **In the game:** `SpellFx` holds one line of effects per spell, before and at the hit. A new spell needs its line (tested). Flames, smoke, sparks, halos, waves, cuts and stains on the ground are shapes of one shader without texture (`fx.gdshader`); burning tiles and smoke use it too.
+- **Ultimates:** 0.9 s before the hit. The world gets dark, the camera comes near the hero (near the enemy for Assassinate), the name of the spell appears, the hero has its own clip (`ult_<class>`). At the hit the light and the camera come back. Inferno: fire runs along the line. Earthbreaker: a jump, a crater, two rings of slabs. Blizzard: turning snow, falling icicles. Assassinate: three cuts, then a last one.
 - **A blow:** white flash, the hero thrown back, everything stops 40 to 120 ms, then the camera shakes from 40 damage on and for every critical hit.
   Fire and the Sigil Burn do none of that. The numbers are in `EventPlayer`.
 - **Final blow:** the camera comes near, the fall is slower (1.4 s).

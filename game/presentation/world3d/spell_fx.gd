@@ -3,18 +3,26 @@ extends Node3D
 ## What each spell draws: while the hero prepares it, then when it hits (docs/05 section 7).
 ## Everything lives a short time and removes itself. The durations follow the speed of the animations.
 
-const EMBER: Color = Color("ff8a2a")
-const YOLK: Color = Color("ffd27a")
-const GOLD: Color = Color("f0c255")
+const FX: Shader = preload("res://assets/shaders/fx.gdshader")
+const EMBER: Color = Color("ff7a1e")
+const YOLK: Color = Color("ffc861")
+const GOLD: Color = Color("f5bd42")
 const STONE: Color = Color("a39a8a")
 const DUST: Color = Color("cdbf9f")
+const SOOT: Color = Color("4a3a38")
 const FROST: Color = Color("dff6ff")
-const ICE: Color = Color("6fc6f2")
+const ICE: Color = Color("5cbcf2")
 const VIOLET: Color = Color("8a5be0")
 const DARK: Color = Color("3a2466")
 const BLOOD: Color = Color("ff2f55")
 
-enum Bit { SPARK, SHARD, PUFF }
+enum Bit { SPARK, SHARD, PUFF, FLAME, FLAKE }
+## Shapes of the shader.
+enum Shape { HALO, PUFF, FLAME, STREAK, STAR, WAVE, CUT, STAIN, COLUMN }
+
+## How much each one hides what is behind: 0 = only adds light, 1 = matter.
+const SOLID: Dictionary[Shape, float] = {Shape.HALO: 0.0, Shape.PUFF: 1.0, Shape.FLAME: 1.0, Shape.STREAK: 0.6, Shape.STAR: 0.3,
+	Shape.WAVE: 0.75, Shape.CUT: 0.75, Shape.STAIN: 1.0, Shape.COLUMN: 0.4}
 
 ## Height of the middle of a hero, where most hits land.
 const CHEST: float = 1.0
@@ -22,46 +30,88 @@ const CHEST: float = 1.0
 ## Per spell ("class_ability"): steps while it is prepared, then when it hits. First the kind of effect, then
 ## where: "self", "target" or "line" (from the hero to the last tile), then its color, size and number of bits.
 const PREPARE: Dictionary[StringName, Array] = {
-	&"pyra_comet": [["rune", "self", EMBER, 1.2]],
-	&"pyra_inferno": [["rune", "self", EMBER, 1.7]],
-	&"kael_earthbreaker": [["rune", "self", GOLD, 1.5]],
+	&"pyra_basic": [["gather", "self", EMBER, 0.5, 8]],
+	&"pyra_fireball": [["gather", "self", EMBER, 0.9, 14]],
+	&"pyra_comet": [["rune", "self", EMBER, 1.2], ["gather", "self", YOLK, 1.0, 14]],
+	&"pyra_inferno": [["rune", "self", EMBER, 1.7], ["gather", "self", EMBER, 2.2, 46], ["flames", "self", EMBER, 1.2, 16]],
+	&"kael_earthbreaker": [["rune", "self", GOLD, 1.5], ["gather", "self", GOLD, 1.8, 30], ["dust", "self", DUST, 1.1, 10]],
 	&"warden_frozen_wall": [["rune", "self", ICE, 0.9]],
-	&"warden_blizzard": [["rune", "self", ICE, 1.7]],
-	&"shade_assassinate": [["rune", "self", BLOOD, 1.2], ["gloom", "target", DARK, 1.6]],
+	&"warden_blizzard": [["rune", "self", ICE, 1.7], ["gather", "self", FROST, 2.6, 46], ["flakes", "self", FROST, 2.2, 40]],
+	&"shade_backstab": [["gather", "self", VIOLET, 0.6, 8]],
+	&"shade_assassinate": [["rune", "self", BLOOD, 1.2], ["gather", "target", DARK, 1.6, 26], ["dust", "self", DARK, 1.2, 14]],
 }
 const HIT: Dictionary[StringName, Array] = {
-	&"pyra_basic": [["flash", "target", EMBER, 0.6], ["sparks", "target", YOLK, 1.0, 16]],
-	&"pyra_fireball": [["flash", "target", EMBER, 1.3], ["sparks", "target", YOLK, 1.5, 28], ["ring", "target", EMBER, 1.6]],
-	&"pyra_comet": [["sparks", "self", EMBER, 1.6, 20], ["pillar", "self", YOLK, 0.5]],
-	&"pyra_ember_shield": [["ring", "self", EMBER, 1.2], ["sparks", "self", YOLK, 0.9, 18]],
-	&"pyra_flame_dash": [["flash", "self", EMBER, 0.8], ["sparks", "self", EMBER, 1.2, 20]],
-	&"pyra_inferno": [["beam", "line", YOLK, 0.5], ["beam", "line", EMBER, 0.95], ["flash", "self", EMBER, 0.9], ["sparks", "line", YOLK, 1.4, 12]],
-	&"kael_basic": [["flash", "target", YOLK, 0.5], ["shards", "target", GOLD, 0.9, 10]],
-	&"kael_shield_bash": [["flash", "target", YOLK, 0.8], ["ring", "target", GOLD, 1.1], ["dust", "target", DUST, 1.0, 10]],
-	&"kael_chain_hook": [["shards", "target", FROST, 0.9, 12], ["dust", "target", DUST, 0.8, 6]],
-	&"kael_iron_skin": [["ring", "self", GOLD, 1.2], ["shards", "self", GOLD, 0.7, 16], ["flash", "self", GOLD, 1.0]],
+	&"pyra_basic": [["flash", "target", EMBER, 0.8], ["flames", "target", EMBER, 0.7, 8], ["sparks", "target", YOLK, 1.0, 14]],
+	&"pyra_fireball": [["flash", "target", EMBER, 1.7], ["flames", "target", EMBER, 1.4, 18], ["sparks", "target", YOLK, 1.7, 26], ["ring", "target", EMBER, 1.8],
+		["smoke", "target", SOOT, 1.1, 8], ["scorch", "target", SOOT, 1.5]],
+	&"pyra_comet": [["sparks", "self", EMBER, 1.6, 20], ["pillar", "self", YOLK, 0.5], ["flames", "self", EMBER, 0.9, 10]],
+	&"pyra_ember_shield": [["ring", "self", EMBER, 1.2], ["flames", "self", EMBER, 1.0, 14], ["sparks", "self", YOLK, 0.9, 16]],
+	&"pyra_flame_dash": [["flash", "self", EMBER, 1.0], ["flames", "self", EMBER, 1.1, 14], ["sparks", "self", EMBER, 1.2, 16], ["scorch", "self", SOOT, 0.9]],
+	&"pyra_inferno": [["inferno", "line", EMBER, 1.0]],
+	&"kael_basic": [["cut", "target", YOLK, 1.0], ["flash", "target", YOLK, 0.7], ["star", "target", YOLK, 0.9], ["sparks", "target", GOLD, 0.9, 10]],
+	&"kael_shield_bash": [["flash", "target", YOLK, 1.0], ["star", "target", YOLK, 1.4], ["ring", "target", GOLD, 1.3], ["dust", "target", DUST, 1.0, 10],
+		["sparks", "target", GOLD, 1.1, 14]],
+	&"kael_chain_hook": [["star", "target", FROST, 1.0], ["sparks", "target", FROST, 1.0, 12], ["dust", "target", DUST, 0.8, 6]],
+	&"kael_iron_skin": [["ring", "self", GOLD, 1.2], ["pillar", "self", GOLD, 0.55], ["sparks", "self", GOLD, 0.9, 16], ["flash", "self", GOLD, 1.2]],
 	&"kael_bull_rush": [["dust", "self", DUST, 1.3, 14], ["cracks", "self", STONE, 0.8]],
-	&"kael_earthbreaker": [["cracks", "self", STONE, 2.4], ["spikes", "self", STONE, 1.7], ["ring", "self", GOLD, 2.6], ["shards", "self", STONE, 1.6, 24], ["dust", "target", DUST, 1.2, 10]],
-	&"warden_basic": [["flash", "target", ICE, 0.5], ["shards", "target", FROST, 0.9, 14]],
-	&"warden_frozen_wall": [["dust", "target", FROST, 1.1, 12], ["shards", "target", ICE, 0.9, 10]],
-	&"warden_shatter": [["flash", "target", FROST, 1.2], ["shards", "target", ICE, 1.9, 34], ["ring", "target", FROST, 1.7]],
-	&"warden_frost_ward": [["ring", "self", ICE, 1.2], ["shards", "self", FROST, 0.7, 16]],
-	&"warden_glide": [["dust", "self", FROST, 1.0, 12]],
-	&"warden_blizzard": [["ring", "self", FROST, 3.5], ["shards", "self", FROST, 2.6, 40], ["spikes", "target", ICE, 0.8], ["flash", "target", FROST, 1.1]],
-	&"shade_basic": [["sparks", "target", BLOOD, 0.8, 10]],
-	&"shade_backstab": [["flash", "target", VIOLET, 0.8], ["sparks", "target", BLOOD, 1.1, 18]],
-	&"shade_shadow_swap": [["dust", "self", DARK, 1.2, 14], ["dust", "target", DARK, 1.2, 14], ["beam", "line", VIOLET, 0.12]],
-	&"shade_smoke_bomb": [["dust", "self", DARK, 2.0, 30], ["ring", "self", VIOLET, 1.9]],
-	&"shade_shadow_step": [["dust", "self", DARK, 1.2, 16], ["dust", "target", DARK, 1.0, 10]],
-	&"shade_assassinate": [["flash", "target", BLOOD, 1.3], ["sparks", "target", BLOOD, 1.8, 30], ["ring", "target", BLOOD, 1.9], ["pillar", "target", BLOOD, 0.35]],
+	&"kael_earthbreaker": [["earthbreaker", "self", GOLD, 1.0]],
+	&"warden_basic": [["flash", "target", ICE, 0.7], ["shards", "target", FROST, 0.9, 12], ["flakes", "target", FROST, 0.7, 8]],
+	&"warden_frozen_wall": [["flakes", "target", FROST, 1.2, 14], ["shards", "target", ICE, 0.9, 10], ["scorch", "target", FROST, 1.1]],
+	&"warden_shatter": [["flash", "target", FROST, 1.5], ["star", "target", FROST, 1.5], ["shards", "target", ICE, 1.9, 34], ["ring", "target", FROST, 1.9],
+		["flakes", "target", FROST, 1.5, 18]],
+	&"warden_frost_ward": [["ring", "self", ICE, 1.2], ["pillar", "self", ICE, 0.5], ["flakes", "self", FROST, 1.0, 18]],
+	&"warden_glide": [["flakes", "self", FROST, 1.1, 14], ["dust", "self", FROST, 0.8, 8]],
+	&"warden_blizzard": [["blizzard", "self", FROST, 1.0]],
+	&"shade_basic": [["cut", "target", BLOOD, 0.9], ["sparks", "target", BLOOD, 0.8, 8]],
+	&"shade_backstab": [["cut", "target", BLOOD, 1.2], ["cut_back", "target", VIOLET, 1.2], ["flash", "target", VIOLET, 0.9], ["sparks", "target", BLOOD, 1.1, 16]],
+	&"shade_shadow_swap": [["dust", "self", DARK, 1.2, 14], ["dust", "target", DARK, 1.2, 14], ["beam", "line", VIOLET, 0.2]],
+	&"shade_smoke_bomb": [["dust", "self", DARK, 2.0, 26], ["ring", "self", VIOLET, 1.9], ["flash", "self", VIOLET, 1.1]],
+	&"shade_shadow_step": [["dust", "self", DARK, 1.2, 16], ["dust", "target", DARK, 1.0, 10], ["sparks", "target", VIOLET, 0.9, 10]],
+	&"shade_assassinate": [["assassinate", "target", BLOOD, 1.0]],
 }
-## Size of what flies to the target, height of its curve, color of its trail. The others fly straight, small.
+## Size of what flies to the target, height of its curve, color of its trail, and what the trail is made of.
+## The others fly straight, small.
+## What flies, when it isn't a ball: radius at the back, at the front, length.
+const POINTED: Dictionary[StringName, Vector3] = {&"warden_basic": Vector3(0.11, 0.0, 0.62), &"shade_basic": Vector3(0.06, 0.0, 0.5)}
 const BOLTS: Dictionary[StringName, Array] = {
-	&"pyra_basic": [1.0, 0.15, EMBER], &"pyra_fireball": [2.1, 1.5, EMBER],
-	&"kael_chain_hook": [1.0, 0.0, STONE], &"warden_basic": [1.0, 0.1, FROST]}
+	&"pyra_basic": [1.1, 0.15, EMBER, Bit.FLAME], &"pyra_fireball": [2.0, 1.5, EMBER, Bit.FLAME],
+	&"kael_chain_hook": [1.0, 0.0, STONE, Bit.SPARK], &"warden_basic": [1.0, 0.1, FROST, Bit.FLAKE]}
+
+static var _looks: Dictionary[Shape, ShaderMaterial] = {}
+static var _quad: QuadMesh
+static var _floor: PlaneMesh
 
 ## Bits still flying. They slow down with the final blow.
 var _bits: Array[CPUParticles3D] = []
+## One light for all the spells: the last one to strike has it.
+var _light: OmniLight3D
+var _fading: Tween
+
+
+func _ready() -> void:
+	if GameSettings.quality == GameSettings.Quality.LOW:
+		return
+	_light = OmniLight3D.new()
+	_light.omni_range = 4.5
+	_light.light_energy = 0.0
+	_light.hide()
+	# Next to this node, not in it: what is in it is an effect that ends.
+	add_sibling.call_deferred(_light)
+	tree_exiting.connect(_light.queue_free)
+
+
+## Material of a shape, shared by everything that uses it.
+static func look(shape: Shape) -> ShaderMaterial:
+	if not _looks.has(shape):
+		var result: ShaderMaterial = ShaderMaterial.new()
+		result.shader = FX
+		result.set_shader_parameter("shape", int(shape))
+		result.set_shader_parameter("solid", SOLID[shape])
+		result.set_shader_parameter("energy", lerpf(1.3, 1.0, SOLID[shape]))
+		# Over the marks of the board, that are see-through too. What lies on the ground comes first.
+		result.render_priority = 1 if shape in [Shape.STAIN, Shape.WAVE] else 2
+		_looks[shape] = result
+	return _looks[shape]
 
 
 ## `path` goes from the hero to the last tile of the spell. `duration` is the time before the hit.
@@ -74,11 +124,16 @@ func hit(key: StringName, path: Array[Vector3], target: Vector3, duration: float
 
 
 func comet_lands(at: Vector3, radius: float, duration: float) -> void:
-	flash(at, EMBER, 2.2, duration * 1.6)
-	burst(at, YOLK, Bit.SPARK, 2.4, 40, duration * 3.0)
-	burst(at, STONE, Bit.SHARD, 1.8, 22, duration * 3.0)
+	flash(at, YOLK, 3.4, duration * 1.6)
+	ring(at, YOLK, radius + 1.6, duration * 1.8)
+	ring(at, EMBER, radius + 0.8, duration * 2.6)
+	stain(at, SOOT, radius + 1.1, duration * 9.0)
 	cracks(at, STONE, radius + 0.4, duration * 5.0)
-	ring(at, EMBER, radius + 1.2, duration * 1.6)
+	pillar(at, YOLK, 1.2, duration * 2.0)
+	burst(at, EMBER, Bit.FLAME, 2.4, 34, duration * 2.6)
+	burst(at, YOLK, Bit.SPARK, 2.8, 40, duration * 3.0)
+	burst(at, STONE, Bit.SHARD, 1.8, 18, duration * 3.0)
+	burst(at, SOOT, Bit.PUFF, 2.0, 16, duration * 4.5)
 
 
 ## Small burst where a hero gets hurt, whatever the cause.
@@ -86,9 +141,20 @@ func blood(at: Vector3, power: float, duration: float) -> void:
 	burst(at + Vector3.UP * CHEST, BLOOD, Bit.SPARK, 0.6 + power * 0.7, 5 + roundi(power * 14.0), duration)
 
 
+## Flames left behind by a comet, for as long as it exists.
+static func burning_tail(color: Color) -> CPUParticles3D:
+	var bits: CPUParticles3D = _make_bits(color, Bit.FLAME, 1.0, 16, 0.6)
+	bits.explosiveness = 0.0
+	bits.spread = 20.0
+	bits.gravity = Vector3.UP * 2.0
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	bits.emission_sphere_radius = 0.16
+	return bits
+
+
 ## Trail behind what flies. Follows `bolt` until it is removed.
-func trail(bolt: Node3D, color: Color, size: float, duration: float) -> void:
-	var bits: CPUParticles3D = _make_bits(color, Bit.SPARK, size * 0.5, 22, duration)
+func trail(bolt: Node3D, color: Color, size: float, duration: float, kind: Bit = Bit.SPARK) -> void:
+	var bits: CPUParticles3D = _make_bits(color, kind, size * 0.55, 20, duration)
 	bits.one_shot = false
 	bits.explosiveness = 0.0
 	bits.initial_velocity_min = 0.1
@@ -96,8 +162,12 @@ func trail(bolt: Node3D, color: Color, size: float, duration: float) -> void:
 	bits.gravity = Vector3.ZERO
 	bolt.add_child(bits)
 	bits.emitting = true
+	var halo: MeshInstance3D = _new_piece(Shape.HALO, color)
+	halo.scale = Vector3.ONE * size * 0.9
+	bolt.add_child(halo)
 	var tween: Tween = bits.create_tween()
 	tween.tween_interval(duration)
+	tween.tween_callback(halo.queue_free)
 	tween.tween_callback(bits.queue_free)
 
 
@@ -113,33 +183,160 @@ func _run(steps: Array, path: Array[Vector3], target: Vector3, duration: float) 
 	for step: Array in steps:
 		var color: Color = step[2]
 		var size: float = step[3]
-		if step[1] == "line":
-			if step[0] == "beam":
-				beam(path[0], path.back(), color, size, duration)
-			else:
-				for at: Vector3 in path.slice(1):
-					burst(at, color, Bit.SPARK, size, step[4], duration * 2.0)
-			continue
 		var at: Vector3 = path[0] if step[1] == "self" else target
+		var middle: Vector3 = at + Vector3.UP * CHEST
 		match step[0]:
-			"flash": flash(at + Vector3.UP * CHEST, color, size, duration)
+			"beam": beam(path[0], path.back(), color, size, duration)
+			"flash": flash(middle, color, size, duration)
+			"star": star(middle, color, size, duration)
+			"cut": cut(middle, color, size, -0.7, duration)
+			"cut_back": _later(duration * 0.22, cut.bind(middle, color, size, 2.3, duration))
 			"ring": ring(at, color, size, duration)
 			"rune": rune(at, color, size, duration)
-			"gloom": flash(at + Vector3.UP * CHEST, color, size, duration, false)
-			"pillar": pillar(at, color, size, duration * 1.5)
+			"pillar": pillar(at, color, size, duration * 1.6)
 			"cracks": cracks(at, color, size, duration * 4.0)
-			"spikes": spikes(at, color, size, duration * 1.6)
-			"sparks": burst(at + Vector3.UP * CHEST, color, Bit.SPARK, size, step[4], duration * 1.6)
-			"shards": burst(at + Vector3.UP * CHEST * 0.8, color, Bit.SHARD, size, step[4], duration * 2.0)
-			"dust": burst(at + Vector3.UP * 0.2, color, Bit.PUFF, size, step[4], duration * 2.0)
+			"scorch": stain(at, color, size, duration * 7.0)
+			"gather": gather(middle, color, size, step[4], duration)
+			"sparks": burst(middle, color, Bit.SPARK, size, step[4], duration * 1.5)
+			"flames": burst(at + Vector3.UP * 0.35, color, Bit.FLAME, size, step[4], duration * 1.6)
+			"flakes": burst(at + Vector3.UP * 0.5, color, Bit.FLAKE, size, step[4], duration * 2.6)
+			"shards": burst(middle + Vector3.DOWN * 0.2, color, Bit.SHARD, size, step[4], duration * 2.0)
+			"dust": burst(at + Vector3.UP * 0.25, color, Bit.PUFF, size, step[4], duration * 2.0)
+			"smoke": burst(at + Vector3.UP * 0.5, color, Bit.PUFF, size, step[4], duration * 3.0)
+			"inferno": _inferno(path, duration)
+			"earthbreaker": _earthbreaker(at, duration)
+			"blizzard": _blizzard(at, target, duration)
+			"assassinate": _assassinate(at, duration)
+
+
+# --- ultimates -------------------------------------------------------------------
+
+## The fire runs along the line: one burst per tile, one after the other.
+func _inferno(path: Array[Vector3], duration: float) -> void:
+	flash(path[0] + Vector3.UP * CHEST, YOLK, 1.8, duration)
+	beam(path[0], path.back(), YOLK, 1.0, duration * 1.6)
+	for i: int in range(1, path.size()):
+		_later(duration * 0.14 * (i - 1), func() -> void:
+			var at: Vector3 = path[i]
+			light_up(at, EMBER, 5.0, duration * 2.5)
+			pillar(at, EMBER, 0.9, duration * 1.6)
+			ring(at, YOLK, 1.1, duration)
+			stain(at, SOOT, 1.0, duration * 9.0)
+			burst(at + Vector3.UP * 0.2, EMBER, Bit.FLAME, 1.9, 9, duration * 2.2)
+			burst(at + Vector3.UP * 0.4, YOLK, Bit.SPARK, 1.9, 8, duration * 2.4)
+			burst(at + Vector3.UP * 0.6, SOOT, Bit.PUFF, 1.1, 4, duration * 3.6))
+
+
+## The ground gives way: a crater, slabs that stand up, a wave of dust.
+func _earthbreaker(at: Vector3, duration: float) -> void:
+	flash(at + Vector3.UP * 0.4, YOLK, 2.8, duration)
+	star(at + Vector3.UP * 0.6, YOLK, 2.6, duration * 0.8)
+	ring(at, GOLD, 3.2, duration * 1.6)
+	_later(duration * 0.2, ring.bind(at, DUST, 2.6, duration * 1.6))
+	stain(at, SOOT, 2.3, duration * 10.0)
+	cracks(at, STONE, 2.7, duration * 6.0)
+	spikes(at, STONE, 1.15, duration * 2.6, 8)
+	_later(duration * 0.12, spikes.bind(at, STONE.darkened(0.15), 2.05, duration * 2.4, 13))
+	burst(at + Vector3.UP * 0.3, STONE, Bit.SHARD, 2.4, 34, duration * 2.6)
+	burst(at + Vector3.UP * 0.3, DUST, Bit.PUFF, 2.8, 30, duration * 3.4)
+	burst(at + Vector3.UP * 0.5, GOLD, Bit.SPARK, 2.4, 22, duration * 2.2)
+
+
+## Snow turns around Warden, icicles fall on the enemy.
+func _blizzard(at: Vector3, target: Vector3, duration: float) -> void:
+	flash(at + Vector3.UP * CHEST, ICE, 3.0, duration)
+	ring(at, FROST, 3.9, duration * 1.8)
+	_later(duration * 0.25, ring.bind(at, ICE, 3.2, duration * 1.8))
+	stain(at, FROST, 3.6, duration * 8.0)
+	for layer: int in 2:
+		var storm: CPUParticles3D = _make_bits(FROST, Bit.FLAKE if layer == 0 else Bit.PUFF, 2.6, 70 if layer == 0 else 14, duration * 3.2)
+		storm.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		storm.emission_ring_axis = Vector3.UP
+		storm.emission_ring_radius = 3.4
+		storm.emission_ring_inner_radius = 0.8
+		storm.emission_ring_height = 1.6
+		storm.gravity = Vector3.ZERO
+		storm.initial_velocity_max = 0.3
+		storm.orbit_velocity_min = 0.0
+		storm.tangential_accel_min = 9.0
+		storm.tangential_accel_max = 14.0
+		storm.radial_accel_min = -9.0
+		storm.radial_accel_max = -6.0
+		storm.explosiveness = 0.5
+		_release(storm, at + Vector3.UP * 0.9)
+	for i: int in 7:
+		var angle: float = i * 2.4
+		var spot: Vector3 = target + Vector3(cos(angle), 0.0, sin(angle)) * (0.16 + 0.1 * i) if i > 0 else target
+		_later(duration * 0.07 * i, icicle.bind(spot, ICE, 0.9 + 0.15 * (i % 3), duration))
+
+
+## Three cuts out of the dark, then one last that opens.
+func _assassinate(at: Vector3, duration: float) -> void:
+	var middle: Vector3 = at + Vector3.UP * CHEST
+	burst(at + Vector3.UP * 0.6, DARK, Bit.PUFF, 2.0, 22, duration * 3.0)
+	for i: int in 3:
+		_later(duration * 0.13 * i, func() -> void:
+			cut(middle, BLOOD if i != 1 else VIOLET, 1.5, [-0.7, 2.3, 0.6][i], duration * 0.9)
+			burst(middle, BLOOD, Bit.SPARK, 1.3, 8, duration * 1.4))
+	_later(duration * 0.45, func() -> void:
+		light_up(middle, BLOOD, 6.0, duration * 2.0)
+		flash(middle, BLOOD, 2.6, duration * 1.2)
+		star(middle, BLOOD, 3.2, duration)
+		cut(middle, BLOOD, 2.2, -1.5, duration * 1.3)
+		ring(at, BLOOD, 2.2, duration * 1.4)
+		stain(at, BLOOD.darkened(0.6), 1.3, duration * 7.0)
+		burst(middle, BLOOD, Bit.SPARK, 2.4, 30, duration * 2.2))
+
+
+# --- pieces ------------------------------------------------------------------------
+
+func _later(delay: float, action: Callable) -> void:
+	if delay <= 0.0:
+		action.call()
+		return
+	var tween: Tween = create_tween()
+	tween.tween_interval(delay)
+	tween.tween_callback(action)
+
+
+## Colors the ground and the heroes around a point for a moment.
+func light_up(at: Vector3, color: Color, strength: float, duration: float) -> void:
+	if _light == null or not _light.is_inside_tree() or _light.light_energy > strength * 1.2:
+		return
+	if _fading != null:
+		_fading.kill()
+	_light.position = at + Vector3.UP * 0.6
+	_light.light_color = color
+	_light.light_energy = strength
+	_light.show()
+	_fading = _light.create_tween()
+	_fading.tween_property(_light, "light_energy", 0.0, duration).set_ease(Tween.EASE_IN)
+	_fading.tween_callback(_light.hide)
 
 
 ## Bits thrown all around, that fall or fade.
 func burst(at: Vector3, color: Color, kind: Bit, size: float, count: int, duration: float) -> void:
-	var bits: CPUParticles3D = _make_bits(color, kind, size, count, duration)
+	_release(_make_bits(color, kind, size, count, duration), at)
+
+
+## Bits that come together towards a point, while a spell is prepared.
+func gather(at: Vector3, color: Color, size: float, count: int, duration: float) -> void:
+	var bits: CPUParticles3D = _make_bits(color, Bit.SPARK, size, count, duration)
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	bits.emission_sphere_radius = size * 1.2
+	bits.gravity = Vector3.ZERO
+	bits.initial_velocity_min = 0.0
+	bits.initial_velocity_max = 0.1
+	var pull: float = size * 1.2 * 2.0 / maxf(0.01, duration * duration)
+	bits.radial_accel_min = -pull * 1.1
+	bits.radial_accel_max = -pull * 0.8
+	bits.explosiveness = 0.35
+	_release(bits, at)
+
+
+func _release(bits: CPUParticles3D, at: Vector3) -> void:
 	bits.position = at
 	bits.one_shot = true
-	bits.explosiveness = 0.95
 	add_child(bits)
 	bits.emitting = true
 	_bits.append(bits)
@@ -148,80 +345,126 @@ func burst(at: Vector3, color: Color, kind: Bit, size: float, count: int, durati
 		bits.queue_free())
 
 
-func _make_bits(color: Color, kind: Bit, size: float, count: int, duration: float) -> CPUParticles3D:
+static func _make_bits(color: Color, kind: Bit, size: float, count: int, duration: float) -> CPUParticles3D:
 	var bits: CPUParticles3D = CPUParticles3D.new()
 	bits.amount = maxi(1, count)
 	bits.lifetime = maxf(0.05, duration)
 	bits.lifetime_randomness = 0.4
+	bits.explosiveness = 0.95
 	bits.direction = Vector3.UP
 	bits.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bits.angle_min = -180.0
 	bits.angle_max = 180.0
+	bits.color = color
+	bits.mesh = _square()
 	var speed: float = size * 1.8 / bits.lifetime
 	bits.initial_velocity_min = speed * 0.4
 	bits.initial_velocity_max = speed * 1.25
-	var shrink: Curve = Curve.new()
-	shrink.add_point(Vector2(0.0, 1.0))
-	shrink.add_point(Vector2(0.5, 0.85))
-	shrink.add_point(Vector2(1.0, 0.0))
-	bits.scale_amount_curve = shrink
+	# Grows or shrinks over its life: start, middle, end.
+	var sizes: Vector3 = Vector3(1.0, 0.85, 0.0)
+	var big: float = 0.2 + size * 0.16
 	match kind:
 		Bit.SPARK:
-			bits.mesh = Toon.box(Vector3.ONE * 0.1)
-			bits.material_override = Toon.flat(color, true)
+			bits.material_override = look(Shape.STREAK)
+			bits.particle_flag_align_y = true
+			bits.angle_min = 0.0
+			bits.angle_max = 0.0
+			bits.mesh = _thin()
 			bits.spread = 85.0
 			bits.gravity = Vector3.DOWN * speed * 1.2
+			big = 0.8 + size * 0.25
 		Bit.SHARD:
 			bits.mesh = Toon.cylinder(0.07, 0.0, 0.3, 4)
 			bits.material_override = Toon.material(color, 0.35, false)
+			bits.color = Color.WHITE
 			bits.spread = 75.0
 			bits.gravity = Vector3.DOWN * speed * 2.4
+			big = 1.0
 		Bit.PUFF:
-			bits.mesh = Toon.sphere(0.2, 8)
-			bits.material_override = Toon.flat(Color(color, 0.6))
+			bits.material_override = look(Shape.PUFF)
+			bits.color = Color(color, 0.85)
 			bits.spread = 88.0
 			bits.gravity = Vector3.UP * speed * 0.2
 			bits.damping_min = speed
 			bits.damping_max = speed * 1.5
-	bits.scale_amount_min = 0.6
-	bits.scale_amount_max = 1.3
+			sizes = Vector3(0.45, 1.0, 1.25)
+			big *= 1.9
+		Bit.FLAME:
+			bits.material_override = look(Shape.FLAME)
+			bits.spread = 60.0
+			bits.gravity = Vector3.UP * speed * 0.5
+			bits.damping_min = speed * 0.8
+			bits.damping_max = speed * 1.3
+			sizes = Vector3(0.45, 1.0, 0.6)
+			big *= 2.5
+		Bit.FLAKE:
+			bits.material_override = look(Shape.STAR)
+			bits.spread = 88.0
+			bits.gravity = Vector3.DOWN * speed * 0.35
+			bits.damping_min = speed * 0.8
+			bits.damping_max = speed * 1.2
+			big *= 0.7
+	var curve: Curve = Curve.new()
+	curve.max_value = 1.5
+	for i: int in 3:
+		curve.add_point(Vector2(i * 0.5, sizes[i]))
+	bits.scale_amount_curve = curve
+	bits.scale_amount_min = big * 0.6
+	bits.scale_amount_max = big * 1.3
 	return bits
 
 
-## Ball of light that swells and fades. Dark instead of bright when not `bright`.
-func flash(at: Vector3, color: Color, radius: float, duration: float, bright: bool = true) -> void:
-	var ball: MeshInstance3D = _piece(Toon.sphere(1.0, 20), Toon.flat(Color(color, 0.6 if bright else 0.5), bright), at)
-	ball.scale = Vector3.ONE * radius * 0.35
-	_swell(ball, Vector3.ONE * radius, duration * 0.6)
+## Light that bursts and fades, on everything around too.
+func flash(at: Vector3, color: Color, radius: float, duration: float) -> void:
+	_grow(_piece(Shape.HALO, color, at), Vector3.ONE * radius * 1.2, Vector3.ONE * radius * 2.4, duration * 0.8)
+	light_up(at, color, 1.0 + radius * 1.6, duration * 1.4)
+
+
+func star(at: Vector3, color: Color, size: float, duration: float) -> void:
+	_grow(_piece(Shape.STAR, color, at), Vector3.ONE * size, Vector3.ONE * size * 2.0, duration * 0.6)
+
+
+## Curved blade stroke. `lean`: where it goes, in radians.
+func cut(at: Vector3, color: Color, size: float, lean: float, duration: float) -> void:
+	var blade: MeshInstance3D = _piece(Shape.CUT, color, at)
+	# The shader faces the camera: it reads the lean in this corner of the matrix.
+	blade.basis = Basis(Vector3(size * 1.7, 0, 0), Vector3(0, size * 1.7, 0), Vector3(0, lean, 1.0))
+	_grow(blade, Vector3.ZERO, Vector3.ZERO, duration * 0.75)
 
 
 func ring(at: Vector3, color: Color, radius: float, duration: float) -> void:
-	var wave: MeshInstance3D = _piece(Toon.ring(0.78, 1.0), Toon.flat(Color(color, 0.95)), at + Vector3.UP * 0.08)
-	wave.scale = Vector3.ONE * 0.2
-	_swell(wave, Vector3.ONE * radius, duration * 1.3)
+	_grow(_piece(Shape.WAVE, color, at + Vector3.UP * 0.08), Vector3.ONE * radius * 0.5, Vector3.ONE * radius * 2.0, duration * 1.3)
+
+
+## Burnt, frozen or stained ground that stays a moment.
+func stain(at: Vector3, color: Color, radius: float, duration: float) -> void:
+	var mark: MeshInstance3D = _piece(Shape.STAIN, Color(color, 0.75), at + Vector3.UP * 0.018)
+	_grow(mark, Vector3.ONE * radius * 2.0, Vector3.ONE * radius * 2.05, duration)
 
 
 ## Column of light.
 func pillar(at: Vector3, color: Color, width: float, duration: float) -> void:
-	var column: MeshInstance3D = _piece(Toon.cylinder(1.0, 0.7, 6.0, 14), Toon.flat(Color(color, 0.7), true), at + Vector3.UP * 3.0)
-	column.scale = Vector3(width, 1.0, width)
-	_swell(column, Vector3(width * 0.1, 1.15, width * 0.1), duration)
+	_grow(_piece(Shape.COLUMN, color, at + Vector3.UP * 2.4), Vector3(width * 2.4, 4.8, 1.0), Vector3(width * 0.7, 5.2, 1.0), duration)
 
 
 func beam(from: Vector3, to: Vector3, color: Color, width: float, duration: float) -> void:
 	var gap: Vector3 = to - from
 	if gap.length() < 0.1:
 		return
-	var ray: MeshInstance3D = _piece(Toon.box(Vector3(1.0, 1.0, gap.length())), Toon.flat(Color(color, 0.75), true), (from + to) * 0.5 + Vector3.UP * 0.7)
-	ray.rotation.y = atan2(gap.x, gap.z)
-	ray.scale = Vector3(width, width, 1.0)
-	_swell(ray, Vector3(width * 0.15, width * 0.15, 1.0), duration * 1.4)
+	var ray: MeshInstance3D = _piece(Shape.STREAK, color, (from + to) * 0.5 + Vector3.UP * 0.7)
+	var turn: Basis = Basis(Quaternion(Vector3.UP, gap.normalized()))
+	var long: float = gap.length() * 1.25
+	var tween: Tween = ray.create_tween()
+	tween.tween_method(func(weight: float) -> void:
+		ray.basis = turn * Basis.from_scale(Vector3(lerpf(width * 1.6, width * 0.3, weight), long, 1.0))
+		ray.set_instance_shader_parameter("life", weight), 0.0, 1.0, duration * 1.2)
+	tween.tween_callback(ray.queue_free)
 
 
 ## Circle that turns and tightens under the hero while the spell is prepared.
 func rune(at: Vector3, color: Color, radius: float, duration: float) -> void:
 	for layer: int in 2:
-		var circle: MeshInstance3D = _piece(Toon.ring(0.84 - layer * 0.3, 0.95 - layer * 0.3, 5 + layer * 3), Toon.flat(Color(color, 0.0)), at + Vector3.UP * 0.07)
+		var circle: MeshInstance3D = _simple(Toon.ring(0.84 - layer * 0.3, 0.95 - layer * 0.3, 5 + layer * 3), Toon.flat(Color(color, 0.0), true), at + Vector3.UP * 0.07)
 		circle.scale = Vector3.ONE * radius * 1.5
 		var tween: Tween = circle.create_tween().set_parallel()
 		tween.tween_property(circle.material_override, "albedo_color:a", 0.95, duration * 0.5)
@@ -231,45 +474,102 @@ func rune(at: Vector3, color: Color, radius: float, duration: float) -> void:
 		tween.chain().tween_callback(circle.queue_free)
 
 
-## Broken ground that stays a moment.
+## Broken ground that stays a moment: lines that turn and get thinner.
 func cracks(at: Vector3, color: Color, radius: float, duration: float) -> void:
 	for i: int in 9:
-		var length: float = radius * (0.6 + 0.4 * absf(sin(i * 2.3)))
 		var angle: float = TAU * i / 9.0 + sin(i * 1.7) * 0.25
-		var way: Vector3 = Vector3(sin(angle), 0.0, cos(angle))
-		var crack: MeshInstance3D = _piece(Toon.box(Vector3(0.09, 0.02, length)), Toon.flat(Color(color.darkened(0.75), 0.9)), at + way * length * 0.5 + Vector3.UP * 0.025)
-		crack.rotation.y = angle
-		var tween: Tween = crack.create_tween()
-		tween.tween_interval(duration * 0.5)
-		tween.tween_property(crack.material_override, "albedo_color:a", 0.0, duration * 0.5)
-		tween.tween_callback(crack.queue_free)
+		var from: Vector3 = at
+		var dark: StandardMaterial3D = Toon.flat(Color(color.darkened(0.8), 0.9))
+		for part: int in 3:
+			var length: float = radius * (0.6 + 0.4 * absf(sin(i * 2.3))) / 3.0
+			var bend: float = angle + sin(i * 3.1 + part * 2.2) * 0.4 * part
+			var way: Vector3 = Vector3(sin(bend), 0.0, cos(bend))
+			var crack: MeshInstance3D = _simple(Toon.box(Vector3(0.11 - part * 0.035, 0.02, length * 1.08)), dark, from + way * length * 0.5 + Vector3.UP * 0.025)
+			crack.rotation.y = bend
+			from += way * length
+			var tween: Tween = crack.create_tween()
+			tween.tween_interval(duration * 0.5)
+			tween.tween_property(dark, "albedo_color:a", 0.0, duration * 0.5)
+			tween.tween_callback(crack.queue_free)
 
 
 ## Spikes that jump out of the ground in a circle, then go back.
-func spikes(at: Vector3, color: Color, radius: float, duration: float) -> void:
-	var look: ShaderMaterial = Toon.material(color, 0.15)
-	for i: int in 8:
-		var angle: float = TAU * i / 8.0 + 0.2
+func spikes(at: Vector3, color: Color, radius: float, duration: float, count: int = 8) -> void:
+	var stone: ShaderMaterial = Toon.material(color, 0.08)
+	for i: int in count:
+		var angle: float = TAU * i / count + 0.2
 		var way: Vector3 = Vector3(sin(angle), 0.0, cos(angle))
-		var height: float = 0.7 + 0.35 * absf(sin(i * 1.9))
-		var spike: MeshInstance3D = _piece(Toon.cylinder(0.18, 0.0, height, 5), look, at + way * radius + Vector3.DOWN * height)
-		spike.basis = Basis(way.cross(Vector3.UP).normalized(), -0.35)
+		var height: float = 0.7 + 0.4 * absf(sin(i * 1.9))
+		var spike: MeshInstance3D = _simple(Toon.cylinder(0.22, 0.03, height, 5), stone, at + way * radius + Vector3.DOWN * height)
+		spike.basis = Basis(way.cross(Vector3.UP).normalized(), -0.45) * Basis(Vector3.UP, i * 1.3)
 		var tween: Tween = spike.create_tween()
-		tween.tween_property(spike, "position:y", at.y + height * 0.42, duration * 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(spike, "position:y", at.y + height * 0.38, duration * 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tween.tween_interval(duration * 0.5)
 		tween.tween_property(spike, "position:y", at.y - height, duration * 0.3)
 		tween.tween_callback(spike.queue_free)
 
 
-func _piece(mesh: Mesh, look: Material, at: Vector3) -> MeshInstance3D:
-	var piece: MeshInstance3D = Toon.instance(mesh, look, at)
+## Spear of ice that falls from the sky and breaks.
+func icicle(at: Vector3, color: Color, height: float, duration: float) -> void:
+	var spear: MeshInstance3D = _simple(Toon.cylinder(0.0, 0.16, height, 5), Toon.material(color, 0.5), at + Vector3.UP * 5.0)
+	var tween: Tween = spear.create_tween()
+	tween.tween_property(spear, "position:y", at.y + height * 0.45, duration * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(burst.bind(at + Vector3.UP * 0.2, color, Bit.SHARD, 0.9, 5, duration * 1.4))
+	tween.tween_callback(burst.bind(at + Vector3.UP * 0.2, FROST, Bit.FLAKE, 0.9, 4, duration * 1.6))
+	tween.tween_interval(duration * 1.1)
+	tween.tween_property(spear, "scale", Vector3(1.0, 0.02, 1.0), duration * 0.4)
+	tween.tween_callback(spear.queue_free)
+
+
+func _simple(mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
+	var piece: MeshInstance3D = Toon.instance(mesh, material, at)
 	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(piece)
 	return piece
 
 
-func _swell(piece: MeshInstance3D, to: Vector3, duration: float) -> void:
+func _piece(shape: Shape, color: Color, at: Vector3) -> MeshInstance3D:
+	var piece: MeshInstance3D = _new_piece(shape, color)
+	piece.position = at
+	add_child(piece)
+	return piece
+
+
+static func _new_piece(shape: Shape, color: Color) -> MeshInstance3D:
+	var on_ground: bool = shape == Shape.WAVE or shape == Shape.STAIN
+	var piece: MeshInstance3D = Toon.instance(_ground() if on_ground else _square(), look(shape))
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	piece.set_instance_shader_parameter("tint", color)
+	piece.set_instance_shader_parameter("life", 0.0)
+	# The shader turns it towards the camera.
+	piece.extra_cull_margin = 2.0
+	return piece
+
+
+## Ages from 0 to 1, then goes. Without sizes, it keeps its own.
+func _grow(piece: MeshInstance3D, from: Vector3, to: Vector3, duration: float) -> void:
 	var tween: Tween = piece.create_tween().set_parallel()
-	tween.tween_property(piece, "scale", to, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(piece.material_override, "albedo_color:a", 0.0, duration).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_method(func(life: float) -> void: piece.set_instance_shader_parameter("life", life), 0.0, 1.0, duration)
+	if to != Vector3.ZERO:
+		piece.scale = from
+		tween.tween_property(piece, "scale", to, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.chain().tween_callback(piece.queue_free)
+
+
+static func _square() -> QuadMesh:
+	if _quad == null:
+		_quad = QuadMesh.new()
+	return _quad
+
+
+static func _ground() -> PlaneMesh:
+	if _floor == null:
+		_floor = PlaneMesh.new()
+		_floor.size = Vector2.ONE
+	return _floor
+
+
+static func _thin() -> QuadMesh:
+	var mesh: QuadMesh = QuadMesh.new()
+	mesh.size = Vector2(0.05, 0.42)
+	return mesh

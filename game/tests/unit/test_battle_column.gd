@@ -63,6 +63,8 @@ func test_everything_fits_in_both_sizes_and_the_board_never_goes_under() -> void
 				assert_true(part == other or not part.get_rect().intersects(other.get_rect()), "%d %s %s" % [i, part.get_rect(), other.get_rect()])
 		for view: MatchOptions.View in [MatchOptions.View.WORLD, MatchOptions.View.ISOMETRIC, MatchOptions.View.TOP]:
 			screen.set_view(view)
+			if screen.board is BoardWorld:
+				(screen.board as BoardWorld).zoom_camera(-1, false)
 			for tile: Vector2i in screen.board.shown.board.map.all_tiles():
 				var pixel: Vector2 = screen.board.position + screen.board.center_of(tile)
 				if column.get_rect().has_point(pixel) or not Rect2(Vector2.ZERO, screen.size).has_point(pixel):

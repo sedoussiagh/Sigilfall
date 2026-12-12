@@ -7,7 +7,7 @@ const HEIGHT: float = 100.0
 const RADIUS: float = 45.0
 const CENTER_Y: float = 49.0
 const PLATE: Vector2 = Vector2(270.0, 42.0)
-const RIBBON: Vector2 = Vector2(286.0, 24.0)
+const RIBBON: Vector2 = Vector2(316.0, 24.0)
 
 ## Rounds to win the match.
 var rounds_to_win: int = 2

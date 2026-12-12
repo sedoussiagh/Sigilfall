@@ -73,18 +73,19 @@ Made by `tools/blender/build_heroes.py` (poses in the `CLIPS` table; the models 
 | `walk` | ✅ | 2 tiles per loop; the game sets the speed (1 tile = 0.24 s) |
 | `dash` | ✅ | 3 tiles per loop |
 | `cast_ranged`, `cast_self` | ❌ | Pyra's and Warden's attacks; every ability used on oneself, the teleports of Shade, Frozen Wall |
-| `melee_light`, `melee_heavy`, `shield_bash` | ❌ | Kael; Shade's daggers, Assassinate and Blizzard use the first two |
+| `melee_light`, `shield_bash` | ❌ | Kael; Shade's daggers use the first one |
+| `ult_pyra`, `ult_kael`, `ult_warden`, `ult_shade` | ❌ | The ultimate of each class |
 | `hit_light`, `death` | ❌ | Then the hero dissolves |
 
-Still to make: `idle_calm`, `idle_proud`, `run`, `hit_heavy`, `victory`, `defeat`, `blink_out`, `blink_in`, `ult_<class>`.
+Still to make: `idle_calm`, `idle_proud`, `run`, `hit_heavy`, `victory`, `defeat`, `blink_out`, `blink_in`.
 
-- **Every attack hits at 0.4 s** (`IMPACT` in the script, `HeroModel.IMPACT` in the game). The game changes the speed of the clip, never this moment.
+- **Every attack hits at 0.4 s** (`IMPACT` in the script, `HeroModel.IMPACT` in the game). The game changes the speed of the clip, never this moment. The ultimates hit at **0.9 s** (`ULTIMATE` in both).
 - `HeroModel` chooses the clip of an ability (`ATTACKS`, `ABILITIES`).
 - Export clips as actions in the `.glb`.
 
 ## 6. Materials
 
-- **No Blender materials are used in-game**: `PropKit` replaces them with the shared toon shader (`game/assets/shaders/toon.gdshader`).
+- **No Blender materials are used in-game**: `PropKit` replaces them with the shared toon shader (`game/assets/shaders/toon.gdshader`). What fades uses `toon_fade.gdshader` for that time (`Toon.fade`): its `discard` costs 3 ms per picture.
 - Scripted models have no texture: the color is on the vertices (attribute `Color`), alpha below 1 = the part glows.
 - Slot `M_Outline`: a copy of the mesh, 2–3 cm larger and inside out, which gives the dark outline. `kit.py` adds it. Not on floor tiles or grass.
 - In Blender, assign material **slots by name** that the importer maps: `M_Skin`, `M_Hair`, `M_Eyes`, `M_Outfit_Main`, `M_Outfit_Trim`, `M_Metal`, `M_Prop`.

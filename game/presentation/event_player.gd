@@ -15,6 +15,9 @@ const DASH_TILES: float = 4.0
 const VANISH: float = 0.2
 ## Time before the effect: attack clips hit then.
 const CAST: float = HeroModel.IMPACT
+## An ultimate takes its time: before the effect, then while it goes on.
+const ULTIMATE: float = HeroModel.ULTIMATE
+const ULTIMATE_AFTER: float = 0.3
 const DEATH: float = 0.8
 const HIT: float = 0.35
 const FLOAT: float = 0.9
@@ -128,8 +131,13 @@ func _show(event: GameEvent) -> void:
 		&"AbilityCast":
 			board.shown.ap = data["ap"]
 			_caster = unit.player
-			board.begin_cast(unit.player, data["ability"], data["target"], CAST * time_scale)
-			await _wait(CAST)
+			var ultimate: bool = board.is_ultimate(unit.player, data["ability"])
+			var before: float = ULTIMATE if ultimate else CAST
+			board.begin_cast(unit.player, data["ability"], data["target"], before * time_scale)
+			await _wait(before)
+			if ultimate:
+				board.shake(1.1, SHAKE_TIME * 1.6 * time_scale)
+				await _wait(ULTIMATE_AFTER)
 			board.end_cast()
 		&"DamageDealt", &"SigilBurned":
 			unit.hp = data["hp"]

@@ -130,7 +130,10 @@ func react(event: GameEvent) -> void:
 	if _unit == null or event.data.get("player", -1) != _unit.player:
 		return
 	match event.type:
-		&"AbilityCast": portrait.figure.play(HeroModel.clip_for(hero, event.data["ability"], event.data["target"] == _unit.pos))
+		&"AbilityCast":
+			var clip: StringName = HeroModel.clip_for(hero, event.data["ability"], event.data["target"] == _unit.pos)
+			# The ultimates jump out of this small picture.
+			portrait.figure.play(HeroModel.SELF_CLIP if clip.begins_with("ult_") else clip)
 		&"DamageDealt", &"SigilBurned": portrait.figure.play(&"hit_light")
 		&"UnitEliminated": portrait.figure.play(&"death")
 

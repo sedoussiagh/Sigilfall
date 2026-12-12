@@ -2,13 +2,11 @@ class_name TileEffects
 extends Node3D
 ## Burning tiles, and comets waiting in the sky over the tiles they will hit.
 
-const FIRE: Shader = preload("res://assets/shaders/fire.gdshader")
-## x, z and height of each flame of a tile.
+## x, z and size of each flame of a tile.
 const FLAMES: Array[Vector3] = [
-	Vector3(-0.24, -0.2, 0.42), Vector3(0.22, -0.26, 0.34), Vector3(0.02, 0.04, 0.6), Vector3(-0.28, 0.24, 0.32),
-	Vector3(0.26, 0.2, 0.46),
+	Vector3(-0.26, -0.22, 0.62), Vector3(0.24, -0.27, 0.5), Vector3(0.02, 0.02, 0.86), Vector3(-0.29, 0.26, 0.52),
+	Vector3(0.28, 0.22, 0.66),
 ]
-const SIDES: int = 6
 const SKY: float = 4.2
 const GLOW: Color = Color("ff7a2a")
 
@@ -23,17 +21,17 @@ var _comet_material: ShaderMaterial
 static func create(size: Vector2i) -> TileEffects:
 	var effects: TileEffects = TileEffects.new()
 	effects._size = size
-	var flames: ShaderMaterial = ShaderMaterial.new()
-	flames.shader = FIRE
-	effects._fire = effects._add(_flame_mesh(), flames, 0.0)
-	effects._ground = effects._add(Toon.square(0.47), Toon.flat(Color(GLOW, 0.5)), 0.01)
+	effects._fire = effects._add(QuadMesh.new(), SpellFx.look(SpellFx.Shape.FLAME), 0.0, GLOW, FLAMES.size())
+	var coals: PlaneMesh = PlaneMesh.new()
+	coals.size = Vector2.ONE * 1.5
+	effects._ground = effects._add(coals, SpellFx.look(SpellFx.Shape.STAIN), 0.012, Color(GLOW, 0.8))
 	effects._danger = effects._add(Toon.frame(0.47, 0.1), Toon.flat(Color("ff4d3a")), 0.02)
 	effects._comet_material = Toon.material(GLOW, 1.2)
 	return effects
 
 
 func update(board: BoardState) -> void:
-	_fill(_fire, board.fire.keys())
+	_light_flames(board.fire.keys())
 	_fill(_ground, board.fire.keys())
 	var hit: Dictionary[Vector2i, bool] = {}
 	for strike: Dictionary in board.strikes:
@@ -42,6 +40,7 @@ func update(board: BoardState) -> void:
 	_fill(_danger, hit.keys())
 	while _comets.size() < board.strikes.size():
 		var comet: MeshInstance3D = Toon.instance(Toon.sphere(0.34, 10), _comet_material)
+		comet.add_child(SpellFx.burning_tail(GLOW))
 		_comets.append(comet)
 		add_child(comet)
 	for i: int in _comets.size():
@@ -62,20 +61,34 @@ func fall(tile: Vector2i, duration: float) -> void:
 
 ## Number of tiles drawn on fire.
 func burning() -> int:
-	return _fire.visible_instance_count
+	return _ground.visible_instance_count
 
 
-func _add(mesh: Mesh, material: Material, height: float) -> MultiMesh:
+func _light_flames(tiles: Array) -> void:
+	_fire.visible_instance_count = tiles.size() * FLAMES.size()
+	for i: int in tiles.size():
+		var turn: Basis = Basis(Vector3.UP, PI / 2.0 * posmod(tiles[i].x * 3 + tiles[i].y, 4))
+		for j: int in FLAMES.size():
+			var flame: Vector3 = FLAMES[j]
+			var at: Vector3 = WorldMap.place(tiles[i], _size) + turn * Vector3(flame.x, 0.0, flame.y) + Vector3.UP * flame.z * 0.42
+			_fire.set_instance_transform(i * FLAMES.size() + j, Transform3D(Basis.from_scale(Vector3(flame.z, flame.z * 1.15, 1.0)), at))
+
+
+## `tint` is for the materials of SpellFx. `each`: pieces per tile.
+func _add(mesh: Mesh, material: Material, height: float, tint: Color = Color.WHITE, each: int = 1) -> MultiMesh:
 	var many: MultiMesh = MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = mesh
-	many.instance_count = _size.x * _size.y
+	many.instance_count = _size.x * _size.y * each
 	many.visible_instance_count = 0
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = many
 	node.material_override = material
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.position.y = height
+	if material is ShaderMaterial:
+		node.set_instance_shader_parameter("tint", tint)
+		node.set_instance_shader_parameter("life", 0.0)
 	node.custom_aabb = AABB(Vector3(-_size.x, -1.0, -_size.y), Vector3(_size.x * 2.0, 3.0, _size.y * 2.0))
 	add_child(node)
 	return many
@@ -86,20 +99,3 @@ func _fill(many: MultiMesh, tiles: Array) -> void:
 	for i: int in tiles.size():
 		var turn: Basis = Basis(Vector3.UP, PI / 2.0 * posmod(tiles[i].x * 3 + tiles[i].y, 4))
 		many.set_instance_transform(i, Transform3D(turn, WorldMap.place(tiles[i], _size)))
-
-
-## Pointed flames. UV.y is the height: the shader colors and bends them with it.
-static func _flame_mesh() -> ArrayMesh:
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for flame: Vector3 in FLAMES:
-		var root: Vector3 = Vector3(flame.x, 0.0, flame.y)
-		var belly: float = flame.z * 0.28
-		var middle: Vector3 = root + Vector3.UP * flame.z * 0.3
-		for i: int in SIDES:
-			var a: Vector3 = middle + Vector3.RIGHT.rotated(Vector3.UP, TAU * i / SIDES) * belly
-			var b: Vector3 = middle + Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / SIDES) * belly
-			for corner: Array in [[root, 0.0], [a, 0.3], [b, 0.3], [a, 0.3], [root + Vector3.UP * flame.z, 1.0], [b, 0.3]]:
-				tool.set_uv(Vector2(0.0, corner[1]))
-				tool.add_vertex(corner[0])
-	return tool.commit()

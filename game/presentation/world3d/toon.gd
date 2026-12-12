@@ -5,10 +5,15 @@ extends RefCounted
 const SHADER: Shader = preload("res://assets/shaders/toon.gdshader")
 const OUTLINE: Shader = preload("res://assets/shaders/outline.gdshader")
 const SHELL: Shader = preload("res://assets/shaders/shell.gdshader")
+## The same ones, for what is partly see-through.
+const FADING: Dictionary[Shader, Shader] = {
+	SHADER: preload("res://assets/shaders/toon_fade.gdshader"), SHELL: preload("res://assets/shaders/shell_fade.gdshader")}
 const ARC_STEPS: int = 48
 
 static var _outline: ShaderMaterial
 static var _shell: ShaderMaterial
+## Solid material to fading one, and back.
+static var _twins: Dictionary[ShaderMaterial, ShaderMaterial] = {}
 
 
 static func material(color: Color, glow: float = 0.0, outlined: bool = true) -> ShaderMaterial:
@@ -44,6 +49,29 @@ static func flat(color: Color, additive: bool = false) -> StandardMaterial3D:
 	if additive:
 		result.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	return result
+
+
+## 1 = solid. Below, part of the pixels are left out.
+static func fade(part: MeshInstance3D, value: float) -> void:
+	part.set_instance_shader_parameter("fade", value)
+	if part.material_override is ShaderMaterial:
+		part.material_override = _twin(part.material_override, value < 1.0)
+		return
+	for i: int in part.get_surface_override_material_count():
+		var now: ShaderMaterial = part.get_active_material(i) as ShaderMaterial
+		if now != null and _twin(now, value < 1.0) != now:
+			part.set_surface_override_material(i, _twin(now, value < 1.0))
+
+
+static func _twin(now: ShaderMaterial, fading: bool) -> ShaderMaterial:
+	if FADING.has(now.shader) != fading:
+		return now
+	if not _twins.has(now):
+		var twin: ShaderMaterial = now.duplicate()
+		twin.shader = FADING[now.shader]
+		_twins[now] = twin
+		_twins[twin] = now
+	return _twins[now]
 
 
 static func instance(mesh: Mesh, mesh_material: Material, at: Vector3 = Vector3.ZERO) -> MeshInstance3D:

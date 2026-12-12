@@ -57,6 +57,12 @@ func refresh() -> void:
 	queue_redraw()
 
 
+func is_ultimate(player: int, ability_id: StringName) -> bool:
+	var hero: ClassDef = classes.get(shown.units[player].class_id)
+	var ability: AbilityDef = hero.ability(ability_id) if hero != null else null
+	return ability != null and ability.kind == &"ultimate"
+
+
 ## A unit is about to act. `duration` is the time before the effect; 0 = no animation.
 func begin_cast(_player: int, _ability_id: StringName, _target: Vector2i, _duration: float) -> void:
 	pass

@@ -58,6 +58,9 @@ FPS = 30
 IMPACT = 12  # Every attack hits at this frame: 0.4 s, see HeroModel.IMPACT
 
 
+ULTIMATE = 27  # The same for the ultimates: 0.9 s, see HeroModel.ULTIMATE
+
+
 def arm(side, drop, swing=0.0, elbow=0.0, hand=0.0):
     """drop: 90 = along the body, 0 = T-pose, -60 = raised. swing: negative = forward."""
     way = 1 if side == "Left" else -1
@@ -160,17 +163,62 @@ CLIPS = {
         (16, mix(torso(32, 40), arm("Right", 80, -48, 12, 22), arm("Left", 58, 26, 70), leg("Left", -44, 54, 8), leg("Right", 38, 8, 8),
                  move=(0, -0.2, -0.15))),
         (26, stance())],
-    "melee_heavy": [
+    # Rises while the fire gathers, then throws it forward with both arms.
+    "ult_pyra": [
         (0, stance()),
-        (4, mix(torso(24), arm("Right", 70, -20, 60), arm("Left", 70, -20, 60), leg("Left", -46, 78, 10), leg("Right", -40, 74, 10),
-                move=(0, 0, -0.22))),
-        (9, mix(torso(-20, 0, 8), arm("Right", 70, -172, 40), arm("Left", 70, -160, 50), leg("Left", -30, 60, 10), leg("Right", 4, 50, 10),
-                move=(0, 0, 0.34))),
-        (IMPACT, mix(torso(44), arm("Right", 80, -52, 8, 16), arm("Left", 72, -56, 24), leg("Left", -70, 92, 14), leg("Right", -10, 80, 12, foot=20),
-                     move=(0, -0.14, -0.3))),
-        (19, mix(torso(42), arm("Right", 80, -48, 10, 16), arm("Left", 72, -52, 28), leg("Left", -70, 92, 14), leg("Right", -10, 80, 12, foot=20),
-                 move=(0, -0.14, -0.3))),
-        (32, stance())],
+        (8, mix(torso(26, 0, 8), arm("Right", 72, -30, 100), arm("Left", 72, -30, 100), leg("Left", -44, 74, 12), leg("Right", -32, 70, 12),
+                move=(0, 0.05, -0.24))),
+        (16, mix(torso(-20, -10, -14), arm("Right", -50, -10, 20), arm("Left", -46, -10, 24), leg("Left", -8, 14, 8), leg("Right", 14, 20, 8, foot=24),
+                 move=(0, 0.04, 0.42))),
+        (23, mix(torso(-24, -24, -10), arm("Right", -42, 30, 46), arm("Left", -40, 26, 40), leg("Left", -22, 28, 8), leg("Right", 20, 26, 8, foot=24),
+                 move=(0, 0.1, 0.46))),
+        (ULTIMATE, mix(torso(32, 22), arm("Right", 78, -84, 4, 30), arm("Left", 74, -84, 6), leg("Left", -52, 56, 10), leg("Right", 40, 8, 10),
+                       move=(0, -0.2, -0.16))),
+        (42, mix(torso(28, 18), arm("Right", 78, -80, 8, 28), arm("Left", 74, -78, 10), leg("Left", -50, 54, 10), leg("Right", 38, 8, 10),
+                 move=(0, -0.18, -0.15))),
+        (54, stance())],
+    # Takes the hammer high, jumps, comes down on one knee.
+    "ult_kael": [
+        (0, stance()),
+        (8, mix(torso(34, 30, 8), arm("Right", 66, 46, 50), arm("Left", 66, -40, 60), leg("Left", -56, 88, 12), leg("Right", -46, 86, 12),
+                move=(0, 0.06, -0.3))),
+        (15, mix(torso(-22, 10, -10), arm("Right", 66, -176, 24), arm("Left", 64, -166, 44), leg("Left", -16, 30, 10), leg("Right", 12, 34, 10, foot=24),
+                 move=(0, 0.0, 0.7))),
+        (22, mix(torso(-34, 6, -4), arm("Right", 66, -196, 40), arm("Left", 64, -184, 56), leg("Left", -44, 76, 12), leg("Right", -10, 84, 12, foot=24),
+                 move=(0, -0.05, 1.0))),
+        (ULTIMATE, mix(torso(52, -6, -8), arm("Right", 82, -56, 4, 18), arm("Left", 76, -56, 16), leg("Left", -84, 104, 16), leg("Right", -6, 92, 14, foot=24),
+                       move=(0, -0.16, -0.38))),
+        (43, mix(torso(48, -4, -4), arm("Right", 82, -52, 6, 18), arm("Left", 76, -52, 20), leg("Left", -84, 104, 16), leg("Right", -6, 92, 14, foot=24),
+                 move=(0, -0.16, -0.37))),
+        (56, stance())],
+    # Draws the storm to him, then opens both arms to the sky.
+    "ult_warden": [
+        (0, stance()),
+        (10, mix(torso(34, 0, 14), arm("Right", 70, -62, 120), arm("Left", 70, -62, 120), leg("Left", -36, 60, 12), leg("Right", -30, 60, 12),
+                 move=(0, 0, -0.2))),
+        (20, mix(torso(30, 0, 18), arm("Right", 64, -72, 126), arm("Left", 64, -72, 126), leg("Left", -38, 64, 12), leg("Right", -32, 64, 12),
+                 move=(0, 0, -0.22))),
+        (ULTIMATE, mix(torso(-26, 0, -22), arm("Right", -38, 8, 12), arm("Left", -38, 8, 12), leg("Left", -12, 6, 16), leg("Right", 12, 4, 16),
+                       move=(0, 0, 0.1))),
+        (44, mix(torso(-22, 0, -20), arm("Right", -32, 8, 16), arm("Left", -32, 8, 16), leg("Left", -12, 8, 16), leg("Right", 12, 6, 16),
+                 move=(0, 0, 0.0))),
+        (56, stance())],
+    # Crouches out of sight, spins, and cuts with both blades.
+    "ult_shade": [
+        (0, stance()),
+        (9, mix(torso(46, 34, -14), arm("Right", 58, 60, 40), arm("Left", 52, 50, 50), leg("Left", -70, 100, 14), leg("Right", -8, 96, 16, foot=20),
+                move=(0, 0.14, -0.4))),
+        (19, mix(torso(48, 40, -16), arm("Right", 56, 70, 34), arm("Left", 50, 58, 44), leg("Left", -72, 104, 14), leg("Right", -10, 100, 16, foot=20),
+                 move=(0, 0.18, -0.43))),
+        (24, mix(torso(-6, -46, 6), arm("Right", 10, -30, 40), arm("Left", 8, -30, 40), leg("Left", -50, 60, 10), leg("Right", 30, 60, 10, foot=24),
+                 move=(0, -0.2, 0.36))),
+        (ULTIMATE, mix(torso(38, 46), arm("Right", 74, -74, 6, 20), arm("Left", 24, 50, 20), leg("Left", -58, 62, 10), leg("Right", 46, 10, 10),
+                       move=(0, -0.34, -0.18))),
+        (33, mix(torso(34, -46), arm("Right", 24, 50, 20), arm("Left", 74, -74, 6), leg("Left", -58, 62, 10), leg("Right", 46, 10, 10),
+                 move=(0, -0.36, -0.18))),
+        (43, mix(torso(30, -40), arm("Right", 30, 46, 24), arm("Left", 74, -66, 10), leg("Left", -56, 62, 10), leg("Right", 44, 10, 10),
+                 move=(0, -0.32, -0.17))),
+        (54, stance())],
     "shield_bash": [
         (0, stance()),
         (8, mix(torso(8, 36, 4), arm("Right", 62, 10, 70), arm("Left", 70, 14, 96), leg("Left", -10, 26, 8), leg("Right", 4, 30, 10),
