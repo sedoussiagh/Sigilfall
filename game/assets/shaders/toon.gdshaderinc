@@ -7,10 +7,11 @@ uniform float glow_energy = 0.0;
 uniform float rim_strength = 0.35;
 // Grass bends with the wind: 0 = rigid.
 uniform float sway = 0.0;
+// All the materials of one mesh share these numbered places: the same name must keep the same one everywhere.
 #ifdef FADES
-instance uniform float fade : hint_range(0.0, 1.0) = 1.0;
+instance uniform float fade : hint_range(0.0, 1.0), instance_index(0) = 1.0;
 #endif
-instance uniform float flash : hint_range(0.0, 1.0) = 0.0;
+instance uniform float flash : hint_range(0.0, 1.0), instance_index(1) = 0.0;
 
 const float BAYER[16] = { 0.03, 0.53, 0.16, 0.66, 0.78, 0.28, 0.91, 0.41, 0.22, 0.72, 0.09, 0.59, 0.97, 0.47, 0.84, 0.34 };
 

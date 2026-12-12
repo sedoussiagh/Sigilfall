@@ -5,7 +5,7 @@ render_mode cull_front, unshaded, shadows_disabled;
 
 uniform vec4 color : source_color = vec4(0.07, 0.06, 0.1, 1.0);
 uniform float width = 0.022;
-instance uniform float fade : hint_range(0.0, 1.0) = 1.0;
+instance uniform float fade : hint_range(0.0, 1.0), instance_index(0) = 1.0;
 
 void vertex() {
 	VERTEX += normalize(VERTEX + vec3(0.0001)) * width;

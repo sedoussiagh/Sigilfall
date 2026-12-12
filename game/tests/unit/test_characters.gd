@@ -65,3 +65,14 @@ func test_attacks_hit_at_the_same_time() -> void:
 		assert_gt(hero.clips.get_animation(clip).length, HeroModel.IMPACT, clip)
 	for id: StringName in HeroModel.ATTACKS:
 		assert_gt(hero.clips.get_animation("ult_%s" % id).length, HeroModel.ULTIMATE, id)
+
+
+## The materials of a mesh share numbered places: "fade" of the outline once made the models white.
+func test_the_shaders_agree_on_the_place_of_their_instance_values() -> void:
+	var places: RegEx = RegEx.create_from_string("instance uniform \\w+ (fade|flash) .*instance_index\\((\\d)\\)")
+	var found: int = 0
+	for path: String in ["toon.gdshaderinc", "outline.gdshader", "shell_fade.gdshader"]:
+		for place: RegExMatch in places.search_all(load("res://assets/shaders/" + path).code):
+			assert_eq(place.get_string(2), "0" if place.get_string(1) == "fade" else "1", path)
+			found += 1
+	assert_eq(found, 4)
