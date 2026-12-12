@@ -20,6 +20,8 @@ var _heroes: Array[HeroModel] = []
 ## Landing place of a push or a dash. Built at the first use.
 var _ghosts: Array[HeroModel] = [null, null]
 var _shards: Dictionary[Vector2i, MeshInstance3D] = {}
+## One per shard type, shared by its shards.
+var _shard_materials: Dictionary[StringName, ShaderMaterial] = {}
 var _beam: MeshInstance3D
 var _bolt: MeshInstance3D
 var _time: float
@@ -66,7 +68,7 @@ func _build(state: MatchState) -> void:
 		_shards.clear()
 		_ghosts = [null, null]
 	var map: MapDef = state.board.map
-	_map = WorldMap.create(map)
+	_build_map(map)
 	marks = TileMarks.create(map.size)
 	_beam = Toon.instance(Toon.cylinder(0.32, 0.18, 5.0), null)
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -76,9 +78,22 @@ func _build(state: MatchState) -> void:
 	_bolt.hide()
 	for unit: UnitState in state.units:
 		_heroes.append(HeroModel.create(unit.class_id, unit.player))
-	for node: Node in [_map, marks, _beam, _bolt] + _heroes:
+	for node: Node in [marks, _beam, _bolt] + _heroes:
 		_viewport.add_child(node)
 	camera.setup(map.size, size, free_area)
+
+
+func _build_map(layout: MapDef) -> void:
+	_map = TacticalMap.new() if ViewSettings.tactical else TempleMap.new()
+	_map.setup(layout)
+	_viewport.add_child(_map)
+
+
+## Tactical mode on or off, from ViewSettings. The heroes and the marks stay.
+func rebuild_map() -> void:
+	_map.queue_free()
+	_build_map(shown.board.map)
+	refresh()
 
 
 func turn_camera(steps: int, animated: bool = true) -> void:
@@ -193,14 +208,21 @@ func _place_shards() -> void:
 			_shards.erase(tile)
 	for tile: Vector2i in board.shards:
 		if not _shards.has(tile):
-			var radius: float = 0.46 if board.shards[tile]["greater"] else 0.36
-			var color: Color = Palette.SHARDS[StringName(board.shards[tile]["type"])]
-			_shards[tile] = Toon.instance(Toon.crystal(radius, radius * 3.0), Toon.material(color, 0.45), _spot(Vector2(tile)))
+			var piece: StringName = &"shard_greater" if board.shards[tile]["greater"] else &"shard"
+			_shards[tile] = Toon.instance(PropKit.load_kit(TempleMap.KIT)[piece], null, _spot(Vector2(tile)))
+			# Surface 0 is the crystal, surface 1 its outline.
+			_shards[tile].set_surface_override_material(0, _shard_material(StringName(board.shards[tile]["type"])))
 			_viewport.add_child(_shards[tile])
 	_beam.visible = not board.beam.is_empty()
 	if _beam.visible:
 		_beam.position = _spot(Vector2(board.beam["pos"])) + Vector3.UP * 2.5
 		_beam.material_override = Toon.flat(Color(Palette.SHARDS[StringName(board.beam["type"])], 0.4), true)
+
+
+func _shard_material(type: StringName) -> ShaderMaterial:
+	if not _shard_materials.has(type):
+		_shard_materials[type] = Toon.material(Palette.SHARDS[type], 0.45, false)
+	return _shard_materials[type]
 
 
 func _reveal() -> void:

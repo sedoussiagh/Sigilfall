@@ -12,8 +12,9 @@ Order: first what survives a rule change, last what doesn't ([ADR-0014](decision
   - Result on Intel UHD 620, Mobile renderer ([ADR-0015](decisions/ADR-0015-mobile-renderer.md)): 1920×1080 = 135 / **67** / 36 fps in low / medium / high quality, 1280×720 = 305 / 147 / 60. It was 26 fps at 1080p. Shadows cost the most, then smoothing. Measure again after each art task.
   - Read: 05 §6, 07 §13
   - Accept: the targets of 05 §6 are met, or the missing part is written down.
-- [ ] **M2-03 Sunken Temple.** Props made in Blender: pillars, blocks, floor tiles, grass, borders.
+- [x] **M2-03 Sunken Temple.** Props made in Blender: pillars, blocks, floor tiles, grass, borders. Tactical mode (`T`): the board without decoration, as in Dofus.
   - Read: 05 §4 and §6, 06 §1–3 and §6–9
+  - Result: 23 pieces, ≤ 1.6k triangles each, 89 fps at 1080p in medium quality (tactical mode 120).
   - Accept: no primitive left on the map; triangle budgets respected.
 - [ ] **M2-04 Humanoid rig and animations.** Shared rig, placeholder body, walk, idle, cast, hit, death; `CharacterAssembler`.
   - Read: 06 §3–5 and §7–8

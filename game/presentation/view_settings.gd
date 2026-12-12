@@ -4,7 +4,6 @@ extends RefCounted
 
 enum Quality { LOW, MEDIUM, HIGH }
 
-const PATH: String = "user://settings.cfg"
 const SECTION: String = "view"
 ## Per quality. Costs measured in docs/17, M2-02: shadows first, then resolution.
 const SHADOW_SIZE: Array[int] = [1024, 2048, 4096]
@@ -13,18 +12,24 @@ const SHADOW_FILTER: Array[RenderingServer.ShadowQuality] = [
 const SMOOTHING: Array[Viewport.MSAA] = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X]
 const RESOLUTION: Array[float] = [0.75, 1.0, 1.0]
 
+## Tests use another file.
+static var path: String = "user://settings.cfg"
 static var quality: Quality = Quality.MEDIUM
+## 3D board without decoration.
+static var tactical: bool = false
 
 
-static func read(path: String = PATH) -> void:
+static func read() -> void:
 	var file: ConfigFile = ConfigFile.new()
 	if file.load(path) == OK:
 		quality = clampi(int(file.get_value(SECTION, "quality", quality)), 0, Quality.size() - 1) as Quality
+		tactical = bool(file.get_value(SECTION, "tactical", tactical))
 
 
-static func write(path: String = PATH) -> void:
+static func write() -> void:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(SECTION, "quality", quality)
+	file.set_value(SECTION, "tactical", tactical)
 	var error: Error = file.save(path)
 	if error != OK:
 		push_error("Can't write %s: %s" % [path, error_string(error)])

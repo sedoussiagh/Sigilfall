@@ -1,5 +1,6 @@
 shader_type spatial;
-// Two light bands and a rim (docs/05 section 5). Instance color comes from COLOR (MultiMesh).
+// Two light bands and a rim (docs/05 section 5). COLOR = color painted on the model x color of
+// the copy (MultiMesh). Alpha of COLOR below 1 = the part glows.
 
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform vec4 glow : source_color = vec4(0.0, 0.0, 0.0, 1.0);
@@ -29,7 +30,7 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float rim = smoothstep(0.62, 0.72, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
-	EMISSION = glow.rgb * glow_energy + ALBEDO * rim * rim_strength + vec3(flash * 0.6);
+	EMISSION = glow.rgb * glow_energy + ALBEDO * rim * rim_strength + ALBEDO * (1.0 - COLOR.a) * 0.9 + vec3(flash * 0.6);
 }
 
 void light() {

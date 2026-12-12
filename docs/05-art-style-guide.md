@@ -17,6 +17,10 @@ Hades (VFX punch), Into the Breach (tactical readability), Tunic (toon 3D).
 5. No decorative object on a walkable tile may be taller than knee height.
 6. Grid lines: subtle at rest, highlighted on hover/targeting.
 
+**Tactical mode** (`T`, kept between sessions): the same board with two plain floor tones, plain blocks for obstacles,
+black holes, translucent green blocks for tall grass, no scenery. Everything that matters for the rules must be readable there,
+so a new kind of tile needs both its temple and its tactical look.
+
 ## 3. Camera
 
 - Perspective camera, **pitch ~45°**, FOV ~30° (near-isometric look, keeps 3D depth).

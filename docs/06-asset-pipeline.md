@@ -25,6 +25,10 @@ game/assets/                 # exported, imported by Godot (Git LFS for .glb/.pn
 └── shaders/
 ```
 
+Models are built by scripts in `tools/blender/` (`build.sh temple [preview.png]`), so a change is a change of code and the result can be
+rebuilt. `kit.py` has the shared shapes. A `.blend` edited by hand replaces its script: delete the script then.
+Small props of one map share one file (`props_temple.glb`), loaded by `PropKit`.
+
 Rule: **only `game/` is loaded by Godot**. Blender files never live inside `game/`.
 
 ## 2. Naming conventions
@@ -80,10 +84,11 @@ Animation list (per body type, shared across classes unless marked):
 
 ## 6. Materials
 
-- **No Blender materials are used in-game**: on import, materials are replaced by the shared toon shader (`game/assets/shaders/toon.gdshader`).
+- **No Blender materials are used in-game**: `PropKit` replaces them with the shared toon shader (`game/assets/shaders/toon.gdshader`).
+- Scripted models have no texture: the color is on the vertices (attribute `Color`), alpha below 1 = the part glows.
+- Slot `M_Outline`: a copy of the mesh, 2–3 cm larger and inside out, which gives the dark outline. `kit.py` adds it. Not on floor tiles or grass.
 - In Blender, assign material **slots by name** that the importer maps: `M_Skin`, `M_Hair`, `M_Eyes`, `M_Outfit_Main`, `M_Outfit_Trim`, `M_Metal`, `M_Prop`.
 - Textures: base color as **grayscale value + palette tint** for recolorable parts, full color for props.
-- Use an `EditorScenePostImport` script (`game/tools/import/character_post_import.gd`) to swap materials automatically.
 
 ## 7. Export settings (glTF 2.0)
 

@@ -10,6 +10,8 @@ description: Conventions for Sigilfall views, HUD and input. Use when working in
 - Block input while `EventPlayer` is playing. "Fast animations" scales durations in one place.
 - Undo: keep a `duplicate_state()` taken before the first uncommitted move.
 - Three views, changed with `V`: `BoardWorld` (3D, default), `BoardView` isometric and from above (graybox, for debugging). Screens talk only to `BoardDisplay`. A new highlight or event must show in all of them.
+- Tactical mode (`T`): a new kind of tile or obstacle needs its look in `TempleMap` and in `TacticalMap`.
+- Models come from `tools/blender/build.sh`: change the script, rebuild, look at the preview, then at the game.
 - 3D: materials and simple meshes come from `Toon`, repeated things go in a `MultiMesh`. Class-specific models and effects wait for the M0 playtest (ADR-0014).
 - Every state has a shape or icon as well as a color (colorblind safe).
 - UI text goes through `tr("UI_...")` from the start; languages are English and French.

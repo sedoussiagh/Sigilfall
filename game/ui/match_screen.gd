@@ -397,6 +397,8 @@ func _press_key(key: Key) -> void:
 			toggle_debug()
 		KEY_V:
 			set_view(wrapi(options.view + 1, 0, MatchOptions.View.size()) as MatchOptions.View)
+		KEY_T:
+			toggle_tactical()
 		KEY_A:
 			_turn_camera(-1)
 		KEY_D:
@@ -415,6 +417,17 @@ func _press_key(key: Key) -> void:
 			var ability: StringName = hud.ability_for_key(key)
 			if ability != &"":
 				select(ability)
+
+
+## From a graybox view, goes back to the 3D view in tactical mode.
+func toggle_tactical() -> void:
+	var world: BoardWorld = board as BoardWorld
+	ViewSettings.tactical = world == null or not ViewSettings.tactical
+	ViewSettings.write()
+	if world != null:
+		world.rebuild_map()
+	else:
+		set_view(MatchOptions.View.WORLD)
 
 
 func _turn_camera(steps: int) -> void:

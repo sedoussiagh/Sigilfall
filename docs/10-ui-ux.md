@@ -70,6 +70,7 @@ Boot → Title → Main menu
 | Threat view | — | hold `Alt` |
 | Fast animations | Settings | `F` toggle |
 | 3D quality (low, medium, high) | Main menu | — |
+| Tactical mode: board without decoration | — | `T` |
 | Change view: 3D, isometric graybox, graybox from above | — | `V` |
 | Debug panel (graybox) | — | `F3` |
 

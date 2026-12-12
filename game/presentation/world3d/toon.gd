@@ -4,9 +4,11 @@ extends RefCounted
 
 const SHADER: Shader = preload("res://assets/shaders/toon.gdshader")
 const OUTLINE: Shader = preload("res://assets/shaders/outline.gdshader")
+const SHELL: Shader = preload("res://assets/shaders/shell.gdshader")
 const ARC_STEPS: int = 48
 
 static var _outline: ShaderMaterial
+static var _shell: ShaderMaterial
 
 
 static func material(color: Color, glow: float = 0.0, outlined: bool = true) -> ShaderMaterial:
@@ -21,6 +23,14 @@ static func material(color: Color, glow: float = 0.0, outlined: bool = true) -> 
 			_outline.shader = OUTLINE
 		result.next_pass = _outline
 	return result
+
+
+## Outline already in the mesh (material M_Outline of the Blender models).
+static func shell() -> ShaderMaterial:
+	if _shell == null:
+		_shell = ShaderMaterial.new()
+		_shell.shader = SHELL
+	return _shell
 
 
 ## Flat color, not affected by light.
@@ -66,16 +76,6 @@ static func sphere(radius: float, sides: int = 16) -> SphereMesh:
 	mesh.height = radius * 2.0
 	mesh.radial_segments = sides
 	mesh.rings = maxi(1, sides / 2)
-	return mesh
-
-
-## Four-sided double pyramid.
-static func crystal(radius: float, height: float) -> SphereMesh:
-	var mesh: SphereMesh = SphereMesh.new()
-	mesh.radius = radius
-	mesh.height = height
-	mesh.radial_segments = 4
-	mesh.rings = 1
 	return mesh
 
 
