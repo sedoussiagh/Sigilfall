@@ -21,7 +21,9 @@ func _show_launch() -> void:
 	theme = null
 	_replace(launch)
 	launch.setup(Data.game)
-	launch.match_requested.connect(func(options: MatchOptions) -> void: _start_match(options, randi()))
+	launch.match_requested.connect(func(options: MatchOptions) -> void:
+		options.entrance = true
+		_start_match(options, randi()))
 	launch.link_created.connect(_keep_link)
 	launch.language_changed.connect(func() -> void:
 		_show_launch()

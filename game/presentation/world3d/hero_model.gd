@@ -31,6 +31,8 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 	&"shadow_step": &"cast_self", &"shadow_swap": &"cast_self",
 }
 
+const CHEERS: Dictionary[StringName, StringName] = {&"shade": &"victory_shade"}
+
 var class_id: StringName
 var clips: AnimationPlayer
 var _parts: Array[MeshInstance3D] = []
@@ -120,6 +122,11 @@ static func clip_for(hero: StringName, ability_id: StringName, on_self: bool) ->
 func cast(ability_id: StringName, on_self: bool, duration: float) -> void:
 	var clip: StringName = clip_for(class_id, ability_id, on_self)
 	clips.play(clip, BLEND, (ULTIMATE if clip.begins_with("ult_") else IMPACT) / duration)
+
+
+## Raises the weapon, stays like that a few seconds.
+func cheer() -> void:
+	clips.play(CHEERS.get(class_id, &"victory"), BLEND)
 
 
 ## `away` is the direction of the blow on the ground, zero if from nowhere. `power` goes from 0 to about 1.5.

@@ -90,6 +90,35 @@ func _play_with_clicks(played: MatchOptions) -> void:
 	assert_eq(screen.controller.state.board.map.id, played.map_id)
 
 
+func test_the_entrance_ends_with_any_key_and_comes_once() -> void:
+	var options: MatchOptions = _options()
+	options.view = MatchOptions.View.WORLD
+	options.entrance = true
+	_open(options)
+	assert_true(screen.is_entering())
+	assert_false(screen.is_playable())
+	assert_false(options.entrance)
+	var key: InputEventKey = InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	screen._input(key)
+	assert_false(screen.is_entering())
+	assert_true(screen.hud.visible and screen.is_playable())
+
+
+func test_the_last_screen_counts_what_happened() -> void:
+	var stats: MatchStats = MatchStats.new()
+	for event: GameEvent in [
+			GameEvent.new(&"TurnStarted", {"player": 0, "round_turn": 1}),
+			GameEvent.new(&"DamageDealt", {"player": 1, "amount": 30, "critical": true, "source": &"basic"}),
+			GameEvent.new(&"DamageDealt", {"player": 1, "amount": 40, "critical": false, "source": &"explosion"}),
+			GameEvent.new(&"DamageDealt", {"player": 0, "amount": 40, "critical": false, "source": &"explosion"}),
+			GameEvent.new(&"ShardCollected", {"player": 0})]:
+		stats.read(event)
+	assert_eq(stats.players[0], {"taken": 40, "best": 40, "criticals": 1, "shards": 1, "scenery": 40})
+	assert_eq(stats.players[1], {"taken": 70, "best": 0, "criticals": 0, "shards": 0, "scenery": 0})
+
+
 ## What the events show must be what the rules did, before the board takes the final state.
 func test_events_show_what_happened() -> void:
 	for classes: Array in [[&"warden", &"pyra"], [&"shade", &"kael"], [&"shade", &"warden"]]:

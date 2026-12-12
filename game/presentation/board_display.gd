@@ -106,6 +106,20 @@ func begin_strike(_tile: Vector2i, _duration: float) -> void:
 	pass
 
 
+## The hero is presented before the match. Stays until the next one, or end_entrance().
+func begin_entrance(_player: int, _duration: float) -> void:
+	pass
+
+
+func end_entrance(_duration: float) -> void:
+	pass
+
+
+## The camera goes to the winner of the match, and stays there.
+func begin_victory(_player: int, _duration: float) -> void:
+	pass
+
+
 ## A barrel is gone.
 func begin_explosion(_tile: Vector2i, _duration: float) -> void:
 	pass

@@ -147,6 +147,13 @@ func barrel_blows(at: Vector3, duration: float) -> void:
 	burst(at + Vector3.UP * 0.5, SOOT, Bit.PUFF, 1.8, 14, duration * 4.5)
 
 
+## Sparks around the winner.
+func celebrate(at: Vector3, color: Color, duration: float) -> void:
+	ring(at, color, 1.5, duration * 0.6)
+	burst(at + Vector3.UP * 0.2, color, Bit.SPARK, 1.8, 26, duration)
+	burst(at + Vector3.UP * 1.2, GOLD, Bit.SPARK, 1.5, 18, duration)
+
+
 ## Stones and dust where a pillar lands.
 func rubble(at: Vector3, duration: float) -> void:
 	ring(at, DUST, 1.1, duration)

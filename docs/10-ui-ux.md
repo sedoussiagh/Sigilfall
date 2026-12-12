@@ -127,8 +127,10 @@ Skippable; each step unlocks a cosmetic accessory color (no gameplay reward).
 
 ## 7. Results screen
 
-Winner pose with the full avatar, match stats (damage, shards taken, ults used, turns), replay
-button, rematch, back to menu. No currency popups, no "come back tomorrow".
+The camera goes to the winner, who raises their weapon. On the right: victory or defeat, the score, and for each player damage taken, hardest blow,
+critical hits, shards taken, damage done by the scenery; then rematch and menu. "Reduce motion": no camera move.
+
+Before the first turn, each hero is presented for 2 seconds. Any key or click skips it, and a rematch doesn't show it again. No currency popups, no "come back tomorrow".
 
 ## 8. Accessibility
 

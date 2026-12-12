@@ -662,6 +662,19 @@ P0 · L · After: M2-16
 **Accept**
 - Each ultimate is recognized without reading its name, and takes 2.5 s at most
 
+### M2-18 Entrance and victory
+P1 · M · After: M2-17
+
+**Steps**
+- [x] Each hero is presented before the first turn; any key skips it
+- [x] Last screen: pose of the winner, what both players did, rematch
+- [x] Two clips
+
+**Read:** doc 10 §7
+
+**Accept**
+- Neither can be mistaken for a pause: the player is never blocked more than 4 seconds
+
 ---
 
 ## M3 — Full roster & maps

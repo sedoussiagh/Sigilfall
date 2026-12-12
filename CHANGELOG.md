@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Entrance and victory** (M2-18): each hero is presented before the first turn (any key skips it); at the end, the winner raises their weapon next to a table of what both players did.
 - **Living scenery** (M1-20): barrels that blow up, cracked pillars that fall on whoever is behind, cracked slabs and thin ice that give way. They set each other off, and the board shows who will be hit before the click. Rules 0.10.0.
 - **Staged ultimates** (M2-17): the world gets dark, the camera comes near, the name of the spell appears, each hero has its own gesture.
 - **New spell effects** (M2-17): flames, smoke, sparks, blade strokes, shock waves and burnt ground for the 24 spells, the burning tiles, the smoke and the comet.

@@ -20,6 +20,8 @@ const TITLE_SIZE: int = 46
 const TITLE_STAYS: float = 0.55
 ## Spells whose camera goes to the enemy, not to the hero.
 const ON_TARGET: Array[StringName] = [&"assassinate"]
+## The winner stands on the left of the last screen: this far from the middle, in tiles.
+const ASIDE: float = 2.1
 const BAR: Vector2 = Vector2(46.0, 6.0)
 
 ## Part of the view not covered by the HUD. Set before adding to the tree; empty = everything.
@@ -53,6 +55,10 @@ var _picture: ShaderMaterial = ShaderMaterial.new()
 ## The ultimate being shown: its name, how dark the world is, how visible the name is.
 var _title: String
 var _title_color: Color
+## Smaller, under the name of a hero who comes in.
+var _title_player: String
+## Nothing but the world on the screen: no bar, no name over the heads.
+var _bare: bool = false
 var _title_weight: float = 0.0
 var _staging: Tween
 var _shake: float = 0.0
@@ -276,6 +282,7 @@ func _show_spell(player: int, ability_id: StringName, target: Vector2i, duration
 
 ## The world gets dark, the camera comes near the hero, the name of the spell appears. All of it goes when it hits.
 func _stage(player: int, ability_id: StringName, target: Vector2i, duration: float) -> void:
+	_title_player = ""
 	_title = tr("ABILITY_%s_%s" % [shown.units[player].class_id, ability_id]).to_upper()
 	_title_color = _heroes[player].accent()
 	if _staging != null:
@@ -315,6 +322,7 @@ func _draw_title() -> void:
 		var line: PackedVector2Array = [middle + Vector2(0, 16), middle + Vector2(side * reach, 16)]
 		draw_polyline_colors(line, [Color(_title_color, _title_weight), Color(_title_color, 0.0)], 3.0, true)
 	var at: Vector2 = middle - Vector2(wide * 0.5, 0.0)
+	_text(middle + Vector2(0, 34), _title_player, 20, Color(Palette.TEXT, _title_weight))
 	draw_string_outline(LaunchTheme.title_font(), at, _title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, 10, Color(0.02, 0.02, 0.05, 0.85 * _title_weight))
 	draw_string(LaunchTheme.title_font(), at, _title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, Color(_title_color, _title_weight))
 
@@ -351,6 +359,47 @@ func begin_strike(tile: Vector2i, duration: float) -> void:
 	if duration > 0.0:
 		effects.fall(tile, duration)
 		_after(duration, fx.comet_lands.bind(_spot(Vector2(tile)), 1.0, duration))
+
+
+func begin_entrance(player: int, duration: float) -> void:
+	var hero: HeroModel = _heroes[player]
+	_bare = true
+	_title = classes[hero.class_id].display_name.to_upper()
+	_title_player = EventText.player_name(player)
+	_title_color = hero.accent()
+	# Mostly towards us, a little towards the enemy.
+	var to_us: Vector3 = (camera.basis.z * Vector3(1.0, 0.0, 1.0)).normalized()
+	hero.face(hero.position + to_us * 1.5 + hero.position.direction_to(_heroes[1 - player].position))
+	_heroes[1 - player].face(hero.position)
+	if _staging != null:
+		_staging.kill()
+	_staging = create_tween()
+	_staging.tween_method(_show_title, 0.0, 1.0, duration * 0.25).set_delay(duration * 0.15)
+	_staging.tween_interval(duration * 0.4)
+	_staging.tween_method(_show_title, 1.0, 0.0, duration * 0.2)
+	camera.close_up(hero.position, duration * 0.4)
+	_after(duration * 0.12, hero.cheer)
+
+
+func end_entrance(duration: float) -> void:
+	_bare = false
+	if _staging != null:
+		_staging.kill()
+	_show_title(0.0)
+	for player: int in 2:
+		_heroes[player].face(_heroes[1 - player].position)
+	camera.end_close_up(duration)
+
+
+func begin_victory(player: int, duration: float) -> void:
+	var hero: HeroModel = _heroes[player]
+	_bare = true
+	fit(Rect2(Vector2.ZERO, size))
+	camera.close_up(hero.position + camera.basis.x * ASIDE, duration)
+	hero.face(hero.position + camera.basis.z)
+	hero.cheer()
+	for i: int in 4:
+		_after(duration * (0.4 + i * 0.9), fx.celebrate.bind(hero.position, hero.accent(), duration * 1.6))
 
 
 func begin_explosion(tile: Vector2i, duration: float) -> void:
@@ -516,6 +565,9 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	if shown == null:
+		return
+	if _bare:
+		_draw_title()
 		return
 	for tile: Vector2i in shown.board.shards:
 		_text(_pixel(_spot(Vector2(tile)) + Vector3.UP * SHARD_LETTER), _shard_letter(shown.board.shards[tile]["type"]), 15, Palette.TEXT)

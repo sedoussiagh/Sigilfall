@@ -25,7 +25,7 @@ game/assets/                 # exported, imported by Godot (Git LFS for .glb/.pn
 └── shaders/
 ```
 
-Models are built by scripts in `tools/blender/` (`build.sh <temple|frost|ash|heroes> [preview.png]`), so a change is a change of code and the result can be
+Models are built by scripts in `tools/blender/` (`build.sh <temple|frost|ash|living|heroes> [preview.png]`), so a change is a change of code and the result can be
 rebuilt. `kit.py` has the simple solids, `terrain.py` the shapes every map needs. A `.blend` edited by hand replaces its script: delete the script then.
 Small props of one map share one file (`props_temple.glb`, `props_frost.glb`, `props_ash.glb`), loaded by `PropKit`. `ScenicMap.THEMES` says which pieces, colors and scenery each theme uses.
 
@@ -75,9 +75,10 @@ Made by `tools/blender/build_heroes.py` (poses in the `CLIPS` table; the models 
 | `cast_ranged`, `cast_self` | ❌ | Pyra's and Warden's attacks; every ability used on oneself, the teleports of Shade, Frozen Wall |
 | `melee_light`, `shield_bash` | ❌ | Kael; Shade's daggers use the first one |
 | `ult_pyra`, `ult_kael`, `ult_warden`, `ult_shade` | ❌ | The ultimate of each class |
+| `victory`, `victory_shade` | ❌ | Presentation before the match, and the last screen |
 | `hit_light`, `death` | ❌ | Then the hero dissolves |
 
-Still to make: `idle_calm`, `idle_proud`, `run`, `hit_heavy`, `victory`, `defeat`, `blink_out`, `blink_in`.
+Still to make: `idle_calm`, `idle_proud`, `run`, `hit_heavy`, `defeat`, `blink_out`, `blink_in`.
 
 - **Every attack hits at 0.4 s** (`IMPACT` in the script, `HeroModel.IMPACT` in the game). The game changes the speed of the clip, never this moment. The ultimates hit at **0.9 s** (`ULTIMATE` in both).
 - `HeroModel` chooses the clip of an ability (`ATTACKS`, `ABILITIES`).

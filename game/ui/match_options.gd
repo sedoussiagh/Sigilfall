@@ -22,6 +22,8 @@ var link: MatchLink
 var use_timer: bool = true
 var view: View = View.WORLD
 var save_replay: bool = true
+## Presents the two heroes before the first turn.
+var entrance: bool = false
 ## Set to watch a match instead of playing.
 var replay: Replay
 

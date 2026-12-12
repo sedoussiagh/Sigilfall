@@ -219,6 +219,26 @@ CLIPS = {
         (43, mix(torso(30, -40), arm("Right", 30, 46, 24), arm("Left", 74, -66, 10), leg("Left", -56, 62, 10), leg("Right", 44, 10, 10),
                  move=(0, -0.32, -0.17))),
         (54, stance())],
+    # The weapon goes up to the sky and stays there.
+    "victory": [
+        (0, stance()),
+        (8, mix(torso(16, -14, 6), arm("Right", 70, 10, 60), arm("Left", 62, -10, 40), leg("Left", -30, 40, 10), leg("Right", -14, 38, 10),
+                move=(0, 0, -0.1))),
+        (17, mix(torso(-15, 12, -16), arm("Right", 62, -178, 8), arm("Left", 48, 18, 96), leg("Left", -10, 4, 13), leg("Right", 10, 2, 13),
+                 move=(0, 0, 0.05))),
+        *[(frame, mix(torso(-11 - breath, 10, -12), arm("Right", 62, -172 + breath, 12), arm("Left", 50, 18, 94), leg("Left", -9, 4, 13),
+                       leg("Right", 9, 3, 13), move=(0, 0, 0.0)))
+           for frame, breath in ((24, 0), (48, 4), (72, 0), (96, 4), (120, 0))],
+        (134, stance())],
+    # Opens both blades and bows the head: no noise.
+    "victory_shade": [
+        (0, stance_shade()),
+        (9, mix(torso(34, 0, 10), arm("Right", 60, -50, 110), arm("Left", 60, -50, 110), leg("Left", -40, 66, 12), leg("Right", -10, 60, 14),
+                move=(0, 0, -0.22))),
+        *[(frame, mix(torso(12 + breath, 14, 16), arm("Right", 22, 24, 16), arm("Left", 22, 24, 16), leg("Left", -30, 34, 12),
+                       leg("Right", 16, 22, 14), move=(0, 0, -0.08)))
+           for frame, breath in ((20, 0), (44, 4), (68, 0), (92, 4), (116, 0))],
+        (130, stance_shade())],
     "shield_bash": [
         (0, stance()),
         (8, mix(torso(8, 36, 4), arm("Right", 62, 10, 70), arm("Left", 70, 14, 96), leg("Left", -10, 26, 8), leg("Right", 4, 30, 10),

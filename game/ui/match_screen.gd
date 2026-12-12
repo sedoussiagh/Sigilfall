@@ -14,6 +14,9 @@ const ANNOUNCE: Array[float] = [0.12, 0.75, 0.3]
 ## Seconds before the first command of the computer's turn, then between two commands.
 const BOT_THINKS: float = 0.8
 const BOT_PAUSE: float = 0.25
+## Seconds for each hero at the start of the match, then for the camera to go back.
+const ENTRANCE: float = 1.9
+const CAMERA_BACK: float = 0.8
 
 var options: MatchOptions
 var controller: MatchController
@@ -27,13 +30,15 @@ var selected: StringName = &""
 var first_tile: Vector2i = BoardDisplay.NO_TILE
 ## "Your turn" message. Never blocks anything: the player can already act.
 var announcement: Label
-var result: VBoxContainer
+var result: ResultPanel
 ## Choice of a bonus between two rounds.
 var boon_panel: BoonPanel
 ## F3. Null until it is opened.
 var debug: DebugPanel
 
-var _result_label: Label
+var _stats: MatchStats = MatchStats.new()
+## The heroes are presented: nobody plays yet. Any key or click ends it.
+var _entrance: Tween
 var _announce_tween: Tween
 var _tab_held: float = -1.0
 var _round_shown: int = 1
@@ -49,7 +54,6 @@ var _bot_choice: Command
 var _bot_wait: float = BOT_THINKS
 ## Commands of the friend not shown yet: [command, hash of the state after it].
 var _from_friend: Array[Array] = []
-var _rematch: Button
 
 
 func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void:
@@ -74,12 +78,43 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 	_refresh()
 	if options.replay != null:
 		_run_replay(options.replay.commands)
+	elif options.entrance:
+		# Not again for a rematch.
+		options.entrance = false
+		_play_entrance()
+
+
+## Each hero in turn, then the board.
+func _play_entrance() -> void:
+	if GameSettings.reduce_motion or player.time_scale <= 0.0 or options.view != MatchOptions.View.WORLD:
+		return
+	hud.hide()
+	_entrance = create_tween()
+	for index: int in 2:
+		_entrance.tween_callback(func() -> void: board.begin_entrance(index, ENTRANCE * player.time_scale))
+		_entrance.tween_interval(ENTRANCE * player.time_scale)
+	_entrance.tween_callback(end_entrance)
+	_refresh()
+
+
+func end_entrance() -> void:
+	if not is_entering():
+		return
+	_entrance.kill()
+	_entrance = null
+	board.end_entrance(CAMERA_BACK * player.time_scale)
+	hud.show()
+	_refresh()
+
+
+func is_entering() -> bool:
+	return _entrance != null
 
 
 ## True when the player can act.
 func is_playable() -> bool:
 	return options.controls(controller.state.active_player) and not player.is_playing \
-		and controller.state.phase != MatchState.Phase.MATCH_END and not result.visible
+		and controller.state.phase != MatchState.Phase.MATCH_END and not result.visible and not is_entering()
 
 
 ## Aims an ability, or stops aiming if it was already selected.
@@ -213,6 +248,7 @@ func _build() -> void:
 	player.shown_changed.connect(_refresh)
 	player.logged.connect(hud.add_log)
 	player.event_started.connect(hud.column.react)
+	player.event_started.connect(_stats.read)
 	hud.layout_changed.connect(_fit_board)
 	hud.ability_pressed.connect(select)
 	hud.end_turn_pressed.connect(end_turn)
@@ -268,49 +304,34 @@ func set_view(view: MatchOptions.View) -> void:
 
 
 func _build_result() -> void:
-	result = VBoxContainer.new()
-	result.position = Vector2(size.x * 0.5 - 260.0, size.y * 0.5 - 110.0)
-	result.size = Vector2(520, 200)
-	result.add_theme_constant_override("separation", 14)
-	_result_label = _big_label(40)
-	result.add_child(_result_label)
-	if options.replay == null:
-		_rematch = _result_button("UI_REMATCH", _ask_rematch)
-	_result_button("UI_MENU", func() -> void: menu_requested.emit())
-	result.hide()
+	result = ResultPanel.new()
 	add_child(result)
+	result.setup(options.replay == null)
+	result.rematch_pressed.connect(_ask_rematch)
+	result.menu_pressed.connect(func() -> void: menu_requested.emit())
 
 
 func _ask_rematch() -> void:
 	if options.opponent == MatchOptions.Opponent.FRIEND:
-		_rematch.disabled = true
-		_rematch.text = tr("NET_WAITING_FOR") % EventText.player_name(1 - options.local_player)
+		result.rematch.disabled = true
+		result.rematch.text = tr("NET_WAITING_FOR") % EventText.player_name(1 - options.local_player)
 	rematch_requested.emit()
 
 
 func _on_rematch_asked() -> void:
-	if not _rematch.disabled:
-		_rematch.text = tr("NET_WANTS_REMATCH") % EventText.player_name(1 - options.local_player)
+	if not result.rematch.disabled:
+		result.rematch.text = tr("NET_WANTS_REMATCH") % EventText.player_name(1 - options.local_player)
 
 
 ## The friend left, or the two windows no longer agree. The match stops here.
 func _on_friend_lost(reason: String) -> void:
 	_from_friend.clear()
-	if _rematch != null:
-		_rematch.hide()
+	end_entrance()
 	if controller.state.phase != MatchState.Phase.MATCH_END:
-		_result_label.text = tr(reason)
-	result.show()
+		result.show_reason(tr(reason))
+	elif result.rematch != null:
+		result.rematch.hide()
 	_refresh()
-
-
-func _result_button(key: String, pressed: Callable) -> Button:
-	var button: Button = Button.new()
-	button.text = tr(key)
-	button.custom_minimum_size = Vector2(0, 48)
-	button.pressed.connect(pressed)
-	result.add_child(button)
-	return button
 
 
 func _big_label(font_size: int) -> Label:
@@ -375,8 +396,11 @@ func _announce(text: String, color: Color) -> void:
 func _show_result() -> void:
 	if options.replay == null and options.save_replay and not _from_scenario:
 		ReplayFile.save(controller.replay)
-	_result_label.text = tr("UI_MATCH_WON") % EventText.player_name(controller.state.winner)
-	result.show()
+	var viewer: int = options.local_player if options.replay == null else -1
+	if not GameSettings.reduce_motion and player.time_scale > 0.0:
+		hud.hide()
+		board.begin_victory(controller.state.winner, CAMERA_BACK)
+	result.show_winner(controller.state, _stats, viewer)
 
 
 func _run_replay(commands: Array[Command]) -> void:
@@ -609,7 +633,7 @@ func _process(delta: float) -> void:
 		if _tab_held >= END_TURN_HOLD:
 			_tab_held = -1.0
 			end_turn()
-	if not result.visible and not player.is_playing:
+	if not result.visible and not player.is_playing and not is_entering():
 		_play_opponent(delta)
 	# The other player's clock runs for display: their own window ends their turn.
 	if clock != null and not player.is_playing and not result.visible and controller.state.phase == MatchState.Phase.TURN:
@@ -654,6 +678,11 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if is_entering():
+		if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:
+			end_entrance()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		cancel()
 	elif event is InputEventKey and not event.echo:

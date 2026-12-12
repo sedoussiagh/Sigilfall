@@ -28,6 +28,7 @@ Order: first what survives a rule change, last what doesn't ([ADR-0014](decision
   - Result: Intel UHD 620 at 1920×1080, medium quality: 60 to 70 fps.
 - [x] **M2-17 Spell effects and ultimates.** One shader for all the effects, four staged ultimates with their own clips.
   - Result: 52 fps on average during Inferno, 59 to 63 during the three others.
+- [x] **M2-18 Entrance and victory.** Two new clips, names of the heroes over the picture, last screen with five figures per player.
 
 The remaining tasks (M2-06 to M2-08) are in [18](18-backlog.md).
 
