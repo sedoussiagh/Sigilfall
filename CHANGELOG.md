@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Pyra in detail**: same colors, a softer face with amber eyes, a crown of curved flames, long hair made of many locks, and a coat with gold braid, sewn flames, buckles, straps and a pouch. Her hair and coat follow her moves; while waiting she plays with a flame or spins her staff (not with "reduce motion").
 - **Developer tools**: `tools/shot.sh` (a picture of any screen or spell), `tools/fps.sh` (speed, compared with another commit), `tools/online.sh` (a whole match through the relay), `tools/balance/styles.sh` (the 8 heroes against each other, with a bot that foresees the enemy's answer).
 
 ## [game 0.1.0-alpha.2] — 2026-12-12

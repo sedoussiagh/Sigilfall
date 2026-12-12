@@ -143,8 +143,8 @@ class Model:
             spot = lambda angle, r: (math.cos(angle) * r, math.sin(angle) * r, z)
             self.flat([spot(a, inner), spot(a, outer), spot(b, outer), spot(b, inner)], color, **more)
 
-    def _add(self, part, at, turn, color, jitter, shade=0.0, vary=0.04, shell=True, weights=None, smooth=False):
-        """`shade`: how much darker the bottom is. `weights`: {bone: share} or a function of the position. `color` too can be a function."""
+    def _add(self, part, at, turn, color, jitter, shade=0.0, vary=0.04, shell=True, weights=None, smooth=False, soft=False):
+        """`soft`: a color function gives one color per corner, not per face. `shade`: how much darker the bottom is. `weights`: {bone: share} or a function of the position. `color` too can be a function."""
         place = Matrix.Translation(Vector(at)) @ Matrix.Rotation(turn[2], 4, "Z") @ Matrix.Rotation(turn[1], 4, "Y") \
             @ Matrix.Rotation(turn[0], 4, "X")
         if jitter:
@@ -172,6 +172,8 @@ class Model:
             paint = color(f.calc_center_median()) if callable(color) else color
             for old, loop in zip(f.loops, face.loops):
                 deep = 1.0 - shade * (1.0 - (old.vert.co.z - low) / span)
+                if soft:
+                    paint = color(old.vert.co)
                 loop[self.color] = (*[c * tint * deep for c in paint[:3]], paint[3])
         part.free()
 

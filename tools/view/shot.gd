@@ -17,6 +17,8 @@ func _run() -> void:
 	var data: GameData = GameData.load_all()
 	if _given.has("launch"):
 		await _launch(data)
+	elif _given.has("figure"):
+		await _figure()
 	else:
 		await _match(data)
 	await RenderingServer.frame_post_draw
@@ -40,6 +42,45 @@ func _launch(data: GameData) -> void:
 	screen._choose(data.heroes[hero].id)
 	screen.choose_style(hero)
 	await create_timer(float(_text("wait", "1.5"))).timeout
+
+
+## The hero alone, from several sides in one picture.
+func _figure() -> void:
+	var views: Dictionary[String, Vector3] = {"front": Vector3(0.9, 1.5, 4.6), "back": Vector3(-1.2, 1.6, -4.5), "side": Vector3(4.6, 1.5, 0.5), "bust": Vector3(0.6, 1.7, 2.5)}
+	var row: HBoxContainer = HBoxContainer.new()
+	row.size = Vector2(1280, 720)
+	row.add_theme_constant_override("separation", 0)
+	root.add_child(row)
+	for view: String in _text("views", "front,bust,back").split(","):
+		var holder: SubViewportContainer = SubViewportContainer.new()
+		holder.stretch = true
+		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(holder)
+		var port: SubViewport = SubViewport.new()
+		port.own_world_3d = true
+		port.msaa_3d = Viewport.MSAA_4X
+		holder.add_child(port)
+		var air: WorldEnvironment = WorldEnvironment.new()
+		air.environment = Environment.new()
+		air.environment.background_mode = Environment.BG_COLOR
+		air.environment.background_color = Color("3b5a5a")
+		air.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		air.environment.ambient_light_color = Color("6f9fb8")
+		air.environment.ambient_light_energy = 0.55
+		port.add_child(air)
+		var sun: DirectionalLight3D = DirectionalLight3D.new()
+		sun.rotation = Vector3(deg_to_rad(-38.0), deg_to_rad(24.0), 0.0)
+		sun.light_color = Color("fff0d8")
+		port.add_child(sun)
+		var figure: HeroFigure = HeroFigure.create(StringName(_text("hero", "pyra")))
+		port.add_child(figure)
+		if _given.has("clip"):
+			figure.play(StringName(_given["clip"]))
+		var camera: Camera3D = Camera3D.new()
+		camera.fov = 28.0
+		port.add_child(camera)
+		camera.look_at_from_position(views[view], Vector3(0, 1.45 if view == "bust" else 1.0, 0))
+	await create_timer(float(_text("wait", "1.0"))).timeout
 
 
 func _match(data: GameData) -> void:

@@ -2,7 +2,7 @@ extends GutTest
 ## Every class stands on the same skeleton and has the same clips.
 
 const CLASSES: Array[StringName] = [&"pyra", &"kael", &"warden", &"shade"]
-const MAX_TRIANGLES: int = 15000
+const MAX_TRIANGLES: int = 30000
 
 
 func test_classes_share_the_rig_and_the_animations() -> void:
@@ -35,6 +35,18 @@ func test_each_class_has_its_parts_within_the_budget() -> void:
 		assert_eq(names.size(), body + 1 + CharacterAssembler.ACCESSORIES[id].size(), id)
 		assert_true(CharacterAssembler.OUTFITS[id] in names)
 		assert_lt(triangles, MAX_TRIANGLES, id)
+
+
+func test_loose_hair_and_cloth_have_their_bones_and_gestures_their_clips() -> void:
+	for id: StringName in HeroLife.CHAINS:
+		var character: Node3D = CharacterAssembler.build(id)
+		add_child_autofree(character)
+		var skeleton: Skeleton3D = character.find_children("*", "Skeleton3D", true, false)[0]
+		for chain: Array in HeroLife.CHAINS[id]:
+			for bone: String in [chain[0], chain[1]]:
+				assert_gt(skeleton.find_bone(bone), -1, bone)
+		for clip: StringName in HeroLife.FIDGETS[id]:
+			assert_true(CharacterAssembler.animations_of(character).has_animation(clip), clip)
 
 
 func test_every_ability_has_a_clip() -> void:

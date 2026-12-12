@@ -36,6 +36,19 @@ for side, way in (("Left", 1), ("Right", -1)):
         side + "LowerLeg": (side + "UpperLeg", (0.12 * way, 0, 0.4), (0.12 * way, 0, 0.08)),
         side + "Foot": (side + "LowerLeg", (0.12 * way, 0, 0.08), (0.12 * way, -0.16, 0.03)),
     })
+# What the clips move. The bones added below swing by themselves in the game (HeroLife).
+BODY = [name for name in BONES if not name.startswith("socket")]
+BONES.update({
+    "hair_up": ("Head", (0, 0.08, 1.72), (0, 0.2, 2.0)),
+    "hair_1": ("Head", (0, 0.2, 1.44), (0, 0.25, 1.22)),
+    "hair_2": ("hair_1", (0, 0.25, 1.22), (0, 0.38, 0.98)),
+})
+for side, way in (("l", 1), ("r", -1)):
+    BONES["hair_" + side] = ("Head", (0.2 * way, -0.08, 1.54), (0.21 * way, -0.11, 1.3))
+    for place, y in (("f", -1), ("b", 1)):
+        name = "cloth_%s%s_" % (place, side)
+        BONES[name + "1"] = ("Hips", (0.16 * way, 0.12 * y, 0.72), (0.2 * way, 0.18 * y, 0.48))
+        BONES[name + "2"] = (name + "1", (0.2 * way, 0.18 * y, 0.48), (0.23 * way, 0.22 * y, 0.26))
 
 
 def skeleton():
@@ -130,6 +143,22 @@ CLIPS = {
     "idle_kael": [(0, stance_kael()), (36, stance_kael(1.0)), (72, stance_kael())],
     "idle_warden": [(0, stance_warden()), (45, stance_warden(1.0)), (90, stance_warden())],
     "idle_shade": [(0, stance_shade()), (22, stance_shade(1.0)), (44, stance_shade())],
+    # Pyra waits: a flame grows in her free hand, she looks at it and blows it away.
+    "fidget_pyra_1": [
+        (0, stance()),
+        (14, mix(torso(2, -6, 4), arm("Right", 70, 0, 72), arm("Left", 52, -14, 78, -60), leg("Left", -14, 20, 8), leg("Right", 8, 14, 8), move=(0, 0, -0.035))),
+        (44, mix(torso(0, -12, 6), arm("Right", 70, 0, 72), arm("Left", 34, -22, 66, -74), leg("Left", -14, 20, 8), leg("Right", 8, 14, 8), move=(0, 0, -0.03))),
+        (56, mix(torso(-7, -14, 0), arm("Right", 68, 2, 72), arm("Left", 30, -22, 72, -74), leg("Left", -14, 20, 8), leg("Right", 8, 14, 8), move=(0, 0.02, -0.015))),
+        (64, mix(torso(12, -18, 6), arm("Right", 72, -2, 72), arm("Left", 24, -18, 30, -50), leg("Left", -18, 24, 8), leg("Right", 10, 16, 8), move=(0, -0.03, -0.05))),
+        (86, stance())],
+    # She spins her staff, then plants her feet again.
+    "fidget_pyra_2": [
+        (0, stance()),
+        (8, mix(torso(2, 16), arm("Right", 34, -34, 34, HOLD), arm("Left", 58, 10, 60, HOLD), leg("Left", -18, 20, 10), leg("Right", 10, 12, 10), move=(0, 0, -0.03))),
+        *[(8 + i * 4, mix(torso(2, 16), arm("Right", 34 - i % 2 * 3, -34, 34, HOLD + i * 90), arm("Left", 58, 10, 60, HOLD), leg("Left", -18, 20, 10), leg("Right", 10, 12, 10),
+                          move=(0, 0, -0.03 + i % 2 * 0.012))) for i in range(1, 9)],
+        (48, mix(torso(8, 6), arm("Right", 70, -14, 80, HOLD), arm("Left", 64, -16, 74, HOLD), leg("Left", -20, 30, 9), leg("Right", 8, 22, 9), move=(0, 0, -0.07))),
+        (60, stance())],
     "walk": [(0, stride("Left", "Right", 9, -0.05, 24)), (4, passing("Left", "Right", 9, 0.02)),
              (8, stride("Right", "Left", 9, -0.05, 24)), (12, passing("Right", "Left", 9, 0.02)),
              (16, stride("Left", "Right", 9, -0.05, 24))],
@@ -279,7 +308,7 @@ def animate(armature):
         last = {}
         for frame, pose in keys:
             for bone in armature.pose.bones:
-                if bone.name.startswith("socket"):
+                if bone.name not in BODY:
                     continue
                 x, y, z = (math.radians(v) for v in pose.get(bone.name, (0, 0, 0)))
                 turn = Matrix.Rotation(z, 3, "Z") @ Matrix.Rotation(x, 3, "X") @ Matrix.Rotation(y, 3, "Y")

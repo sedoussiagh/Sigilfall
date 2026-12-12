@@ -15,7 +15,7 @@ const IDLES: Dictionary[StringName, StringName] = {&"kael": &"idle_kael", &"ward
 const OUTFITS: Dictionary[StringName, StringName] = {
 	&"pyra": &"outfit_pyra", &"kael": &"outfit_kael", &"warden": &"outfit_warden", &"shade": &"outfit_shade"}
 const ACCESSORIES: Dictionary[StringName, Dictionary] = {
-	&"pyra": {&"hair_flame": &"socket_head", &"acc_staff": &"socket_hand_r"},
+	&"pyra": {&"acc_staff": &"socket_hand_r"},
 	&"kael": {&"acc_helmet": &"socket_head", &"acc_hammer": &"socket_hand_r", &"acc_shield": &"socket_hand_l"},
 	&"warden": {&"acc_ice_hood": &"socket_head", &"acc_ice_staff": &"socket_hand_r"},
 	&"shade": {&"acc_hood": &"socket_head", &"acc_dagger_r": &"socket_hand_r", &"acc_dagger_l": &"socket_hand_l"},
@@ -47,6 +47,9 @@ static func build(class_id: StringName) -> Node3D:
 		player.add_animation_library(&"", library)
 	for clip: StringName in LOOPS:
 		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	var life: HeroLife = HeroLife.create(class_id, character)
+	if life != null:
+		character.add_child(life)
 	return character
 
 

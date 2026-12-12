@@ -469,9 +469,16 @@ Asked on 2026-12-12. First measure, 672 matches between bots: Pyra wins 88% of h
 
 **Steps**
 - [x] Simulator for the 8 heroes, with a bot that foresees the enemy's answer
-- [ ] What each spell is worth: keep, adjust or replace
+- [x] What each spell is worth: keep, adjust or replace
 - [ ] New numbers, approved by the owner from a before/after table
 - [ ] Docs 02 and 03 in step with `game/data/`
+
+**Proposed numbers, not approved yet** (third trial: every hero between 40 and 62%, first player 48%)
+- Pyra: basic 20–26 at range 2–4, Fireball 31–39, Detonation 49–61
+- Shade: 300 HP, Trap 60, Shadow Burst 52–68 with cooldown 2
+- Kael: Shockwave 35–45. Warden: Ice Lance 26–34, +10 on chill
+- Still uneven, 83% each: Pyra and Frost Warden beat Breaker Kael, Kael beats Illusionist Shade
+- Comet is worth nothing to the bots (Pyra wins as much without it), Chain Hook is the weakest of Kael, Blast Jump does 5 damage a round
 
 **Read:** doc 02
 
