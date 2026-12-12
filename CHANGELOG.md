@@ -13,7 +13,11 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - **New spell effects** (M2-17): flames, smoke, sparks, blade strokes, shock waves and burnt ground for the 24 spells, the burning tiles, the smoke and the comet.
 - **Light and horizon** (M2-16): low warm sun, long shadows, mist, and far rocks around the three maps.
 - **Camera that frames the duel** (M2-16): the two heroes and every tile to click. The wheel still shows the whole board.
+- The mouse over the enemy shows on the board where it can walk.
 - **Final models of the four heroes** (M2-05, M3-01, M3-02): a face for Pyra, flames, antlers, scarf, winged helmet, new weapons, and a way of standing for each.
+
+### Changed
+- The tiles a hero can walk to are green, like the MP.
 
 ## [game 0.1.0-alpha.1] — 2026-12-12
 

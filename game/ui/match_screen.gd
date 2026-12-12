@@ -413,6 +413,8 @@ func _refresh_highlights() -> void:
 		debug.show_tile(state, board.hovered)
 	if _is_debugging() and debug.show_sight and board.hovered != BoardDisplay.NO_TILE:
 		_mark_sight(marks, state)
+	elif _is_enemy_hovered(state):
+		marks.enemy_moves = controller.engine.move_range(state, 1 - hud.shown_player(state))
 	elif is_playable() and state.phase != MatchState.Phase.BOON_PICK:
 		if state.phase == MatchState.Phase.SPAWN_PICK:
 			marks.targets = controller.engine.legal_spawns(state, state.active_player)
@@ -424,6 +426,13 @@ func _refresh_highlights() -> void:
 			_mark_ability(marks, state)
 	board.set_highlights(marks)
 	hud.show_enemy(board)
+
+
+## Also during the enemy's turn. Not while aiming: the marks of the spell matter more.
+func _is_enemy_hovered(state: MatchState) -> bool:
+	var enemy: UnitState = state.units[1 - hud.shown_player(state)]
+	return state.phase == MatchState.Phase.TURN and not player.is_playing and not result.visible and selected == &"" \
+		and not Input.is_key_pressed(KEY_ALT) and enemy.is_placed() and board.hovered == enemy.pos
 
 
 func _mark_moves(marks: BoardHighlights, state: MatchState) -> void:

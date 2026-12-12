@@ -365,6 +365,15 @@ func _start_round(state: MatchState, events: Array[GameEvent]) -> void:
 			unit.shield_expires_in += int(unit.player == state.first_player)
 
 
+## Tiles this player can walk to: now during their turn, else on their next one. For display.
+func move_range(state: MatchState, player: int) -> Array[Vector2i]:
+	var unit: UnitState = state.units[player]
+	var steps: int = state.move_left if state.active_player == player else move_next_turn(unit)
+	var tiles: Array[Vector2i] = Pathfinding.reachable(state, unit.pos, steps).keys()
+	tiles.erase(unit.pos)
+	return tiles
+
+
 ## Tiles where this player could deal damage on their next turn, walking first. For display.
 func threat_tiles(state: MatchState, player: int) -> Array[Vector2i]:
 	var clone: MatchState = state.duplicate_state()

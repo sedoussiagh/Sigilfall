@@ -11,7 +11,9 @@ var _kinds: Dictionary[StringName, MultiMeshInstance3D] = {}
 static func create(size: Vector2i) -> TileMarks:
 	var marks: TileMarks = TileMarks.new()
 	marks._size = size
-	marks._add(&"reachable", Toon.square(0.46), Color(Palette.REACH, 0.5))
+	marks._add(&"reachable", Toon.square(0.46), Color(Palette.REACH, 0.62))
+	marks._add(&"enemy_moves", Toon.square(0.46), Color(Palette.REACH, 0.5))
+	marks._add(&"enemy_moves_frame", Toon.frame(0.46, 0.05), Palette.REACH)
 	marks._add(&"in_range", Toon.square(0.46), Color(Palette.RANGE, 0.45))
 	marks._add(&"area", Toon.square(0.46), Color(Palette.DANGER, 0.6))
 	marks._add(&"seen", Toon.square(0.4), Color(Palette.HEAL, 0.5))
@@ -26,6 +28,8 @@ static func create(size: Vector2i) -> TileMarks:
 
 func update(highlights: BoardHighlights, hovered: Vector2i) -> void:
 	_fill(&"reachable", highlights.reachable.keys())
+	_fill(&"enemy_moves", highlights.enemy_moves)
+	_fill(&"enemy_moves_frame", highlights.enemy_moves)
 	_fill(&"in_range", highlights.in_range)
 	_fill(&"area", highlights.area)
 	_fill(&"seen", highlights.seen)

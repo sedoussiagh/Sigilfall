@@ -148,6 +148,27 @@ func test_a_wall_takes_two_clicks() -> void:
 	assert_true(state.board.walls.has(first) and state.board.walls.has(second))
 
 
+func test_the_mouse_over_the_enemy_shows_where_it_can_walk() -> void:
+	_open(_options())
+	_pick_spawns()
+	var state: MatchState = screen.controller.state
+	var enemy: UnitState = state.units[1 - state.active_player]
+	assert_gt(screen.board.highlights.reachable.size(), 0)
+	assert_eq(screen.board.highlights.enemy_moves.size(), 0)
+	screen.board._set_hovered(enemy.pos)
+	var steps: int = screen.controller.engine.move_next_turn(enemy)
+	var shown: Array[Vector2i] = screen.board.highlights.enemy_moves
+	assert_gt(shown.size(), 0)
+	assert_does_not_have(shown, enemy.pos)
+	assert_true(shown.all(func(tile: Vector2i) -> bool: return MapDef.distance(tile, enemy.pos) <= steps))
+	assert_eq(screen.board.highlights.reachable.size(), 0, "one range at a time")
+	enemy.root = 1
+	screen._refresh_highlights()
+	assert_eq(screen.board.highlights.enemy_moves.size(), 0, "it can't walk")
+	screen.board._set_hovered(BoardDisplay.NO_TILE)
+	assert_gt(screen.board.highlights.reachable.size(), 0)
+
+
 func test_timeout_ends_the_turn() -> void:
 	var options: MatchOptions = _options()
 	options.use_timer = true

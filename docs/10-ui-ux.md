@@ -74,7 +74,8 @@ Boot → Launch screen
 
 | State | Visual |
 |-------|--------|
-| Reachable tiles | Blue fill; number of tiles left on hover |
+| Reachable tiles | Green fill, the color of MP; number of tiles left on hover |
+| Mouse over the enemy | Green fill with a frame on the tiles it can walk to (on its next turn if it isn't its turn), in place of yours. Not while aiming a spell |
 | Path preview | Dotted line + footprints, fire damage and shards on the way |
 | Heroes | Player name in the team color, above the health bar |
 | Ability range | Orange fill; tiles without LoS hatched grey |
