@@ -42,9 +42,20 @@
   "UI_LETHAL": {"en": "KO!", "fr": "KO !"},
   "UI_CONFIRM_SELF": {"en": "Click to confirm", "fr": "Clique pour valider"},
   "UI_HELP": {
-    "en": "Click: move or target\nRight-click / Esc: cancel\nEnter: confirm the only target\nHold Tab: end turn\nHold Alt: tiles the enemy can hit\nV: top or isometric view\nL: hide the log",
-    "fr": "Clic : bouger ou viser\nClic droit / Échap : annuler\nEntrée : valider la seule cible\nMaintenir Tab : fin du tour\nMaintenir Alt : cases menacées\nV : vue de dessus ou isométrique\nL : cacher le journal"
+    "en": "Click: move or target\nRight-click / Esc: cancel\nEnter: confirm the only target\nHold Tab: end turn\nHold Alt: tiles the enemy can hit\nV: top or isometric view\nL: hide the log, F3: debug",
+    "fr": "Clic : bouger ou viser\nClic droit / Échap : annuler\nEntrée : valider la seule cible\nMaintenir Tab : fin du tour\nMaintenir Alt : cases menacées\nV : vue de dessus ou isométrique\nL : cacher le journal, F3 : débogage"
   },
+  "DEBUG_INFO": {"en": "DEBUG (F3)\nSeed %d\n%d commands, hash %s", "fr": "DÉBOGAGE (F3)\nSeed %d\n%d commandes, empreinte %s"},
+  "DEBUG_TILE": {"en": "Tile (%d, %d): %s", "fr": "Case (%d, %d) : %s"},
+  "DEBUG_NO_TILE": {"en": "No tile under the mouse", "fr": "Aucune case sous la souris"},
+  "DEBUG_SIGHT": {"en": "Line of sight from the mouse", "fr": "Ligne de vue depuis la souris"},
+  "DEBUG_SAVE": {"en": "Save this situation", "fr": "Sauvegarder la situation"},
+  "DEBUG_LOAD": {"en": "Load the selected situation", "fr": "Charger la situation choisie"},
+  "DEBUG_COPY": {"en": "Copy the state", "fr": "Copier l'état"},
+  "DEBUG_SAVED": {"en": "Saved: %s", "fr": "Sauvegardé : %s"},
+  "DEBUG_SAVE_FAILED": {"en": "The file can't be written", "fr": "Impossible d'écrire le fichier"},
+  "DEBUG_LOADED": {"en": "Loaded: %s", "fr": "Chargé : %s"},
+  "DEBUG_CHANGED": {"en": "Loaded: %s. The rules have changed since: the situation is the saved one, its history is not replayed.", "fr": "Chargé : %s. Les règles ont changé depuis : la situation est celle sauvegardée, sans son historique."},
   "UI_SPACE": {"en": "Space", "fr": "Espace"},
   "STATUS_slow": {"en": "Slowed %d", "fr": "Ralenti %d"},
   "STATUS_root": {"en": "Rooted %d", "fr": "Immobilisé %d"},

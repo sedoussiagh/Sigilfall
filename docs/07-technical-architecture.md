@@ -195,7 +195,8 @@ Gameplay state is **never** in an autoload.
 ## 10. Testing strategy
 
 - **Unit tests** for every rule area: pathfinding, LoS (with ASCII-map fixtures), damage calc, shields expiry, cooldowns, ult charge, each effect primitive, shard spawn timeline.
-- **Scenario tests:** `tests/scenarios/*.json` = small map + setup + commands + expected events/state. Write one for every bug found.
+- **Scenario tests:** `tests/scenarios/*.json` = start state + commands + expected state (`core/scenario.gd`). Every file there is replayed by the tests. Write one for every bug found.
+- **Bug reports:** in a match, `F3` opens the debug panel, which saves the situation to `bug_reports/` (not in Git) and loads it back. To turn one into a test: fix the bug, correct `expected` in the file, move it to `tests/scenarios/`.
 - **Property test (cheap):** AI vs AI for 200 seeded matches — no crash, every match ends, no illegal command accepted.
 - **Balance sim:** headless AI vs AI matrix → CSV of win-rates per matchup (M1). Replaces `tools/balance/DuelSim.java`.
 - CI must be green before merge.

@@ -8,6 +8,9 @@ var targets: Array[Vector2i] = []
 var path: Array[Vector2i] = []
 var area: Array[Vector2i] = []
 var threat: Array[Vector2i] = []
+## Debug: tiles seen, and not seen, from the tile under the mouse.
+var seen: Array[Vector2i] = []
+var unseen: Array[Vector2i] = []
 ## Where a unit would end up after a push or a dash. UnitState.NO_POS = none.
 var ghost: Vector2i = UnitState.NO_POS
 var ghost_player: int

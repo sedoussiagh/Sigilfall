@@ -25,4 +25,5 @@ Shape: command in → `validate` → `apply` mutates `MatchState` → returns `A
 ## Tests
 - GUT, one file per rule area: `game/tests/unit/test_<area>.gd`.
 - Build small states from ASCII maps with a shared helper, not full matches.
+- Bug report from the user: read the file in `bug_reports/` (start, commands, expected), reproduce it with `Scenario.run`, then follow docs/07 §10.
 - Assert state **and** event order. Use the values of doc 15 §12.

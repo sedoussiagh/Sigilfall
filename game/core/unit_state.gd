@@ -77,3 +77,16 @@ func to_dict() -> Dictionary:
 		"slow": slow, "root": root, "power": power, "haste": haste, "next_basic_bonus": next_basic_bonus,
 		"cooldowns": cooldown_dict,
 	}
+
+
+## Reverse of to_dict().
+static func from_dict(source: Dictionary) -> UnitState:
+	var unit: UnitState = UnitState.new()
+	for key: String in source:
+		if key not in ["class_id", "pos", "cooldowns"]:
+			unit.set(key, source[key])
+	unit.class_id = StringName(source["class_id"])
+	unit.pos = Vector2i(source["pos"][0], source["pos"][1])
+	for id: String in source["cooldowns"]:
+		unit.cooldowns[StringName(id)] = source["cooldowns"][id]
+	return unit

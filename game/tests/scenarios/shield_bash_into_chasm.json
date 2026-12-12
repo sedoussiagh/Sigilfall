@@ -1,0 +1,185 @@
+{
+	"commands": [
+		{
+			"ability": "shield_bash",
+			"player": 1,
+			"target": [
+				8,
+				7
+			],
+			"type": "ability"
+		}
+	],
+	"expected": {
+		"action_used": true,
+		"active_player": 1,
+		"board": {
+			"beam": [],
+			"beam_count": 0,
+			"first_type_given": false,
+			"map": "graybox_01",
+			"shards": [],
+			"smoke": [],
+			"walls": []
+		},
+		"damage_charge_gained": true,
+		"first_player": 1,
+		"match_seed": 1,
+		"move_left": 4,
+		"phase": 1,
+		"rng": 270369,
+		"round_index": 1,
+		"round_turn": 1,
+		"score": [
+			0,
+			0
+		],
+		"swift_used": false,
+		"units": [
+			{
+				"class_id": "pyra",
+				"cooldowns": {
+					"basic": 0,
+					"ember_shield": 0,
+					"fireball": 0,
+					"flame_dash": 0,
+					"inferno": 0
+				},
+				"haste": 0,
+				"hp": 11,
+				"max_hp": 18,
+				"move": 4,
+				"next_basic_bonus": 0,
+				"player": 0,
+				"pos": [
+					7,
+					7
+				],
+				"power": 0,
+				"root": 0,
+				"shield": 0,
+				"shield_break_damage": 0,
+				"shield_expires_in": 0,
+				"sigil_stacks": 0,
+				"slow": 0,
+				"ult_charge": 0
+			},
+			{
+				"class_id": "kael",
+				"cooldowns": {
+					"basic": 0,
+					"bull_rush": 0,
+					"earthbreaker": 0,
+					"iron_skin": 0,
+					"shield_bash": 2
+				},
+				"haste": 0,
+				"hp": 22,
+				"max_hp": 22,
+				"move": 4,
+				"next_basic_bonus": 0,
+				"player": 1,
+				"pos": [
+					9,
+					7
+				],
+				"power": 0,
+				"root": 0,
+				"shield": 0,
+				"shield_break_damage": 0,
+				"shield_expires_in": 0,
+				"sigil_stacks": 0,
+				"slow": 0,
+				"ult_charge": 1
+			}
+		],
+		"winner": -1
+	},
+	"format": 1,
+	"rules_version": "0.4.0",
+	"start": {
+		"action_used": false,
+		"active_player": 1,
+		"board": {
+			"beam": [],
+			"beam_count": 0,
+			"first_type_given": false,
+			"map": "graybox_01",
+			"shards": [],
+			"smoke": [],
+			"walls": []
+		},
+		"damage_charge_gained": false,
+		"first_player": 1,
+		"match_seed": 1,
+		"move_left": 4,
+		"phase": 1,
+		"rng": 270369,
+		"round_index": 1,
+		"round_turn": 1,
+		"score": [
+			0,
+			0
+		],
+		"swift_used": false,
+		"units": [
+			{
+				"class_id": "pyra",
+				"cooldowns": {
+					"basic": 0,
+					"ember_shield": 0,
+					"fireball": 0,
+					"flame_dash": 0,
+					"inferno": 0
+				},
+				"haste": 0,
+				"hp": 18,
+				"max_hp": 18,
+				"move": 4,
+				"next_basic_bonus": 0,
+				"player": 0,
+				"pos": [
+					8,
+					7
+				],
+				"power": 0,
+				"root": 0,
+				"shield": 0,
+				"shield_break_damage": 0,
+				"shield_expires_in": 0,
+				"sigil_stacks": 0,
+				"slow": 0,
+				"ult_charge": 0
+			},
+			{
+				"class_id": "kael",
+				"cooldowns": {
+					"basic": 0,
+					"bull_rush": 0,
+					"earthbreaker": 0,
+					"iron_skin": 0,
+					"shield_bash": 0
+				},
+				"haste": 0,
+				"hp": 22,
+				"max_hp": 22,
+				"move": 4,
+				"next_basic_bonus": 0,
+				"player": 1,
+				"pos": [
+					9,
+					7
+				],
+				"power": 0,
+				"root": 0,
+				"shield": 0,
+				"shield_break_damage": 0,
+				"shield_expires_in": 0,
+				"sigil_stacks": 0,
+				"slow": 0,
+				"ult_charge": 0
+			}
+		],
+		"winner": -1
+	}
+}

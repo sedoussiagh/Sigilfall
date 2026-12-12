@@ -204,6 +204,12 @@ func _draw_highlights() -> void:
 		var corners: PackedVector2Array = projection.tile_outline(tile, 0.08)
 		_outline(corners, Palette.DANGER, 1.5)
 		draw_line(corners[0], corners[2], Color(Palette.DANGER, 0.6), 1.0)
+	for tile: Vector2i in highlights.seen:
+		draw_colored_polygon(projection.tile_outline(tile, 0.1), Color(Palette.HEAL, 0.35))
+	for tile: Vector2i in highlights.unseen:
+		var cross: PackedVector2Array = projection.tile_outline(tile, 0.3)
+		draw_line(cross[0], cross[2], Palette.DANGER, 1.5)
+		draw_line(cross[1], cross[3], Palette.DANGER, 1.5)
 	if hovered != NO_TILE:
 		_outline(projection.tile_outline(hovered, 0.03), Color(1, 1, 1, 0.6), 1.5)
 

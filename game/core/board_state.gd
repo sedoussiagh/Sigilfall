@@ -75,3 +75,20 @@ static func _sorted(layer: Dictionary) -> Array[Vector2i]:
 	tiles.assign(layer.keys())
 	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x if a.y == b.y else a.y < b.y)
 	return tiles
+
+
+## Reverse of to_dict().
+static func from_dict(source: Dictionary, layout: MapDef) -> BoardState:
+	var board: BoardState = BoardState.create(layout)
+	for entry: Array in source["walls"]:
+		board.walls[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
+	for entry: Array in source["smoke"]:
+		board.smoke[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
+	for entry: Array in source["shards"]:
+		board.shards[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
+	var light: Array = source["beam"]
+	if not light.is_empty():
+		board.beam = {"pos": Vector2i(light[0], light[1]), "type": StringName(light[2])}
+	board.beam_count = source["beam_count"]
+	board.first_type_given = source["first_type_given"]
+	return board

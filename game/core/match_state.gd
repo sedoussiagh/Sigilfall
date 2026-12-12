@@ -88,3 +88,17 @@ func state_hash() -> int:
 	for byte: int in JSON.stringify(to_dict(), "", true).to_utf8_buffer():
 		result = ((result ^ byte) * FNV_PRIME) & SigilRng.MASK
 	return result
+
+
+## Reverse of to_dict(). Numbers must already be int (see JsonReader).
+static func from_dict(source: Dictionary, layout: MapDef) -> MatchState:
+	var state: MatchState = MatchState.new()
+	for key: String in source:
+		if key not in ["rng", "board", "units", "score"]:
+			state.set(key, source[key])
+	state.rng = SigilRng.new(source["rng"])
+	state.board = BoardState.from_dict(source["board"], layout)
+	for unit: Dictionary in source["units"]:
+		state.units.append(UnitState.from_dict(unit))
+	state.score.assign(source["score"])
+	return state

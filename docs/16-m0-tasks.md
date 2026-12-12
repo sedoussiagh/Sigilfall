@@ -67,7 +67,7 @@ and its commit says `Closes #5`. This file stays the reference for what a task m
 - [x] **M0-18 Isometric view.** Graybox board drawn in isometric with simple volumes, top view kept on a key. (Issue #26, added after the first playable build.)
   - Read: 05 §3, 07 §8
   - Accept: every tile can be clicked in both views; a full match can be played in isometric.
-- [ ] **M0-16 Debug panel.** LoS overlay, state dump, seed display, load scenario.
+- [x] **M0-16 Debug panel.** LoS overlay, state dump, seed display, load scenario.
   - Read: 07 §8, §10
   - Accept: a bug can be reproduced from a saved scenario file.
 

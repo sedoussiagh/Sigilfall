@@ -39,3 +39,6 @@ __pycache__/
 
 # Claude Code (personal settings)
 .claude/settings.local.json
+
+# Situations saved from the debug panel
+/bug_reports/

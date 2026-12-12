@@ -8,6 +8,8 @@ signal move_undone
 var engine: GameEngine
 var state: MatchState
 var replay: Replay
+## State before the first command of `replay`.
+var start_state: MatchState
 ## States taken before each move of this turn, while nothing else has happened.
 var _undo: Array[MatchState] = []
 
@@ -21,6 +23,7 @@ func watch(data: GameData, source: Replay) -> void:
 	engine = GameEngine.new(data)
 	replay = Replay.create(source.map_id, source.rules_version, source.match_seed, source.class_ids.duplicate())
 	state = replay.start(engine)
+	start_state = state.duplicate_state()
 	_undo.clear()
 
 
@@ -46,3 +49,23 @@ func undo_move() -> void:
 		state = _undo.pop_back()
 		replay.commands.pop_back()
 		move_undone.emit()
+
+
+func to_scenario() -> Scenario:
+	return Scenario.create(start_state, replay.commands, state, engine.rules.rules_version)
+
+
+## Goes to the saved situation. False if the commands no longer lead to it: the rules have changed
+## since, so the situation is restored as it was saved, without its history.
+func load_scenario(scenario: Scenario) -> bool:
+	var played: MatchState = scenario.run(engine)
+	var expected: MatchState = scenario.expected_state()
+	var same: bool = played.state_hash() == expected.state_hash()
+	state = expected
+	start_state = scenario.start if same else expected.duplicate_state()
+	var class_ids: Array[StringName] = [state.units[0].class_id, state.units[1].class_id]
+	replay = Replay.create(state.board.map.id, scenario.rules_version, state.match_seed, class_ids)
+	if same:
+		replay.commands.assign(scenario.commands)
+	_undo.clear()
+	return same

@@ -62,6 +62,11 @@ func board_rect() -> Rect2:
 	return Rect2(left, TOP, size.x - left * 2.0, size.y - TOP - BOTTOM)
 
 
+## Player 1 and the log. The debug panel covers it.
+func left_column() -> Rect2:
+	return Rect2(MARGIN, TOP, SIDE_WIDTH, size.y - TOP - BOTTOM)
+
+
 func add_log(text: String) -> void:
 	_log_lines.append(text)
 	if _log_lines.size() > LOG_LINES:

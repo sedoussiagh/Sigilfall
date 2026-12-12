@@ -107,3 +107,16 @@ func test_every_text_has_both_languages() -> void:
 	for id: StringName in [&"pyra", &"kael"]:
 		for ability: AbilityDef in Fixture.data().classes[id].abilities:
 			assert_true(table.has("ABILITY_%s_%s" % [id, ability.id]), ability.id)
+
+
+func test_debug_panel_loads_a_situation() -> void:
+	_open(_options())
+	_pick_spawns()
+	screen.toggle_debug()
+	screen._load_scenario("res://tests/scenarios/shield_bash_into_chasm.json")
+	assert_eq(screen.controller.state.units[0].hp, 11)
+	assert_eq(screen.board.shown.state_hash(), screen.controller.state.state_hash())
+	screen.end_turn()
+	assert_eq(screen.controller.state.active_player, 0)
+	screen.toggle_debug()
+	assert_false(screen.debug.visible)

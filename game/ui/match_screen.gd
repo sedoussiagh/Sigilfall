@@ -22,11 +22,15 @@ var selected: StringName = &""
 ## "Your turn" screen. Blocks the match until it is clicked.
 var overlay: Button
 var result: VBoxContainer
+## F3. Null until it is opened.
+var debug: DebugPanel
 
 var _result_label: Label
 var _tab_held: float = -1.0
 var _round_shown: int = 1
 var _turn_owner: int = -1
+## The match no longer starts from its seed, so it can't be saved as a replay.
+var _from_scenario: bool = false
 
 
 func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void:
@@ -90,6 +94,20 @@ func undo() -> void:
 	if is_playable():
 		selected = &""
 		controller.undo_move()
+
+
+func toggle_debug() -> void:
+	if debug == null:
+		debug = DebugPanel.new()
+		debug.position = hud.left_column().position
+		debug.size = hud.left_column().size
+		add_child(debug)
+		debug.save_requested.connect(_save_scenario)
+		debug.load_requested.connect(_load_scenario)
+		debug.sight_toggled.connect(_refresh_highlights)
+	else:
+		debug.visible = not debug.visible
+	_refresh()
 
 
 func _build() -> void:
@@ -205,7 +223,7 @@ func _close_overlay() -> void:
 
 
 func _show_result() -> void:
-	if options.replay == null and options.save_replay:
+	if options.replay == null and options.save_replay and not _from_scenario:
 		ReplayFile.save(controller.replay)
 	_result_label.text = tr("UI_MATCH_WON") % EventText.player_name(controller.state.winner)
 	result.show()
@@ -222,13 +240,19 @@ func _refresh() -> void:
 	hud.update(board.shown, is_playable(), selected, controller.can_undo())
 	if clock != null:
 		hud.show_clock(clock, board.shown.active_player)
+	if _is_debugging():
+		debug.show_state(controller.state, controller.replay.commands.size())
 	_refresh_highlights()
 
 
 func _refresh_highlights() -> void:
 	var marks: BoardHighlights = BoardHighlights.new()
 	var state: MatchState = controller.state
-	if is_playable():
+	if _is_debugging():
+		debug.show_tile(state, board.hovered)
+	if _is_debugging() and debug.show_sight and board.hovered != BoardView.NO_TILE:
+		_mark_sight(marks, state)
+	elif is_playable():
 		if state.phase == MatchState.Phase.SPAWN_PICK:
 			marks.targets = controller.engine.legal_spawns(state, state.active_player)
 		elif Input.is_key_pressed(KEY_ALT):
@@ -335,7 +359,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _press_key(key: Key) -> void:
-	if overlay.visible:
+	if overlay.visible and key != KEY_F3:
 		if key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 			_close_overlay()
 		return
@@ -344,6 +368,8 @@ func _press_key(key: Key) -> void:
 			cancel()
 		Hud.UNDO_KEY:
 			undo()
+		KEY_F3:
+			toggle_debug()
 		KEY_V:
 			options.top_view = not options.top_view
 			board.set_isometric(not options.top_view)
@@ -366,3 +392,48 @@ func _confirm_only_target() -> void:
 	var targets: Array[Vector2i] = controller.engine.legal_targets(state, state.active_player, selected)
 	if targets.size() == 1:
 		click_tile(targets[0])
+
+
+func _is_debugging() -> bool:
+	return debug != null and debug.visible
+
+
+func _mark_sight(marks: BoardHighlights, state: MatchState) -> void:
+	for tile: Vector2i in state.board.map.all_tiles():
+		if tile == board.hovered or not state.board.is_walkable(tile):
+			continue
+		if LineOfSight.is_clear(state.board, board.hovered, tile):
+			marks.seen.append(tile)
+		else:
+			marks.unseen.append(tile)
+
+
+func _save_scenario() -> void:
+	var path: String = ScenarioFolder.save(controller.to_scenario())
+	debug.refresh_files()
+	debug.message.text = tr("DEBUG_SAVE_FAILED") if path == "" else tr("DEBUG_SAVED") % path
+
+
+func _load_scenario(path: String) -> void:
+	if player.is_playing or options.replay != null:
+		return
+	var errors: Array[String] = []
+	var scenario: Scenario = ScenarioFolder.read(path, controller.engine.data, errors)
+	if scenario == null:
+		debug.message.text = "\n".join(errors)
+		return
+	var same: bool = controller.load_scenario(scenario)
+	debug.message.text = tr("DEBUG_LOADED" if same else "DEBUG_CHANGED") % path.get_file()
+	_from_scenario = true
+	selected = &""
+	overlay.hide()
+	result.hide()
+	_round_shown = controller.state.round_index
+	_turn_owner = controller.state.active_player if controller.state.phase == MatchState.Phase.TURN else -1
+	if clock != null:
+		clock.start_round()
+	board.show_state(controller.state)
+	board.set_isometric(board.isometric)
+	if controller.state.phase == MatchState.Phase.MATCH_END:
+		_show_result()
+	_refresh()
