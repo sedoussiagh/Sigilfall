@@ -51,8 +51,8 @@ Every class has:
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
-| Fire Bolt (basic) | 2 | 20–26 dmg, range 2–4, LoS. **+10 dmg if the enemy stands in fire** | once per turn |
-| Fireball | 3 | Any tile, range 2–5, LoS: 26–32 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
+| Fire Bolt (basic) | 2 | 20–26 dmg, range 2–4, LoS. **+10–20 dmg if the enemy stands in fire** | once per turn |
+| Fireball | 3 | Any tile, range 2–5, LoS: 28–36 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
 | Comet | 3 | Any tile, range 1–6, no LoS. **Lands at the start of her next turn** on 3×3 tiles: 52–68 dmg (drawn when cast, shown to both) to everyone, Pyra included | 3 |
 | Ember Shield | 2 | Shield 40; if an attack breaks it, 40 dmg to an adjacent attacker | 3 |
 | Flame Dash | 2 | Dash up to 3 tiles in a line, over the enemy and chasms; **leaves fire on her tile and the tiles crossed** | 2 |
@@ -99,11 +99,11 @@ Every class has:
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
-| Dagger (basic) | 2 | 26–34 dmg, range 1 | once per turn |
+| Dagger (basic) | 2 | Range 1–3, LoS: 26–34 dmg next to him, **18–26 further** | once per turn |
 | Backstab | 3 | 40–50 dmg, range 1; **+30 if the enemy is also next to Shade's shadow** | 1 |
 | Shadow Swap | 1 | Changes place with the shadow | 1 |
 | Smoke Bomb | 2 | 3×3 smoke for 2 turns; blocks LoS; Shade takes −20 dmg inside | 4 |
-| Shadow Step | 2 | Teleport to any free tile within 3 (no LoS needed); **leaves a shadow** for 2 turns | 2 |
+| Shadow Step | 2 | Teleport to any free tile within 3 (no LoS needed); **leaves a shadow** for 3 turns | 2 |
 | **Assassinate (Ult)** | 6 | Range 1: 62–78 dmg, or **106–134 dmg** if the target is at 40% HP or less | 4, ready on turn 3 |
 
 ### 🔱 Nyra — Lancer
@@ -146,7 +146,7 @@ Nyra has only her first style, Skylancer, for now. Chosen on the launch screen. 
 | | | Flame Dash | Blast Jump | 2 | Jump within 3 tiles over anything, 17–23 dmg all around the landing | 3 |
 | Warden | Builder / **Frost** | Frozen Wall | Frost Nova | 3 | 20–26 dmg within 2 tiles, no LoS, **2 Chill** | 3 |
 | | | Shatter | Ice Lance | 3 | Range 1–5, LoS: 26–34 dmg, **+10 at 2 Chill or more** | 2 |
-| Shade | Assassin / **Illusionist** | Backstab | Trap | 2 | Hidden, within 3 tiles: 60 dmg, −2 MP, stops the walk. Two at most | 2 |
+| Shade | Assassin / **Illusionist** | Backstab | Trap | 2 | Hidden, within 4 tiles: 60 dmg, −2 MP, stops the walk. Two at most | 2 |
 | | | Smoke Bomb | Exploding Shadow | 2 | 60–76 dmg on 3×3 around the shadow, which disappears | 2 |
 | Kael | Guardian / **Breaker** | Iron Skin | War Cry | 2 | +30 on the next attack, +1 MP this turn | 3 |
 | | | Chain Hook | Shockwave | 3 | Line of 3 tiles through everything: 40–50 dmg, **push 1** (+30 if stopped) | 3 |

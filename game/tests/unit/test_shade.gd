@@ -39,18 +39,32 @@ func test_shadow_step_then_swap_comes_back() -> void:
 	assert_eq([shade.pos, shade.shadow], [A, Vector2i(5, 5)])
 
 
-func test_the_shadow_lasts_two_enemy_turns() -> void:
+func test_the_shadow_lasts_three_enemy_turns() -> void:
 	_duel(&"pyra", Vector2i(8, 8))
 	_use(&"shadow_step", Vector2i(5, 5))
 	_end_turn()
 	_end_turn()
-	assert_eq(shade.shadow_timer, 1)
+	assert_eq(shade.shadow_timer, 2)
 	_use(&"shadow_swap", A)
-	assert_eq(shade.shadow_timer, 1, "swapping doesn't make it last longer")
+	assert_eq(shade.shadow_timer, 2, "swapping doesn't make it last longer")
+	_end_turn()
+	_end_turn()
+	assert_eq(shade.shadow_timer, 1)
 	_end_turn()
 	assert_true(shade.has_shadow())
 	assert_has(Fixture.types(_end_turn()), &"ShadowFaded")
 	assert_false(shade.has_shadow())
+
+
+func test_the_dagger_reaches_three_tiles_and_hurts_less_from_afar() -> void:
+	_duel(&"kael", Vector2i(4, 4))
+	_use(&"basic", enemy.pos)
+	assert_eq(enemy.hp, 270, "next to her: 26 to 34")
+	_duel(&"kael", Vector2i(6, 4))
+	_use(&"basic", enemy.pos)
+	assert_eq(enemy.hp, 278, "3 tiles away: 18 to 26")
+	_duel(&"kael", Vector2i(7, 4))
+	assert_eq(engine.legal_targets(state, 0, &"basic"), [] as Array[Vector2i], "4 tiles: too far")
 
 
 func test_shadow_step_crosses_everything_but_lands_on_free_floor() -> void:

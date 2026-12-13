@@ -97,7 +97,7 @@ func test_the_text_of_each_spell_gives_its_damage() -> void:
 	for def: ClassDef in Fixture.data().heroes.values():
 		for ability: AbilityDef in def.abilities:
 			for effect: Dictionary in ability.effects:
-				for key: String in ["amount", "execute_amount", "amount_without_spear", "damage"]:
+				for key: String in ["amount", "execute_amount", "amount_without_spear", "amount_at_range", "damage"]:
 					if not effect.get(key) is Array and key != "damage":
 						continue
 					for number: Variant in effect[key] if effect.get(key) is Array else [effect.get(key)]:

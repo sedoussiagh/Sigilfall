@@ -3,8 +3,8 @@
   "styles": ["assassin", "illusionist"],
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
-      "targeting": { "type": "unit", "range": [1, 1], "los": true },
-      "effects": [ { "op": "damage", "amount": [26, 34] } ] },
+      "targeting": { "type": "unit", "range": [1, 3], "los": true },
+      "effects": [ { "op": "damage", "amount": [26, 34], "amount_at_range": [18, 26] } ] },
     { "id": "backstab", "kind": "spell", "cost": 3, "cooldown": 1, "crit": 10,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
       "effects": [ { "op": "damage", "amount": [40, 50], "bonus_near_shadow": 30 } ] },
@@ -16,14 +16,14 @@
       "effects": [ { "op": "create_smoke", "radius": 1, "duration": 2, "owner_damage_reduction": 20 } ] },
     { "id": "shadow_step", "kind": "spell", "cost": 2, "cooldown": 2,
       "targeting": { "type": "free_tile", "range": [1, 3] },
-      "effects": [ { "op": "teleport", "leave_shadow": 2 } ] },
+      "effects": [ { "op": "teleport", "leave_shadow": 3 } ] },
     { "id": "assassinate", "kind": "ultimate", "cost": 6, "cooldown": 4, "crit": 5, "start_cooldown": 3,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
       "effects": [ { "op": "damage", "amount": [62, 78], "execute_amount": [106, 134], "execute_below_pct": 40 } ] }
   ],
   "second_style": [
     { "id": "trap", "replaces": "backstab", "kind": "spell", "cost": 2, "cooldown": 2,
-      "targeting": { "type": "free_tile", "range": [1, 3] },
+      "targeting": { "type": "free_tile", "range": [1, 4] },
       "effects": [ { "op": "set_trap", "damage": 60, "move_loss": 2, "max": 2 } ] },
     { "id": "shadow_burst", "replaces": "smoke_bomb", "kind": "spell", "cost": 2, "cooldown": 2, "crit": 10,
       "targeting": { "type": "own_shadow", "occupied": true },

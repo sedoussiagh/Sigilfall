@@ -97,6 +97,7 @@ For each `damage` / `damage_line` op of an ability:
 - **No stacks and no Power** on: fire, comets, collision, chasm, explosion, falling pillar, trap, Ember Shield reflect. Steps 4–5 still apply.
 - With several damaging abilities in a turn, stacks count on each; Power only on the first.
 - Conditional bonuses are checked when the op runs: Fire Bolt looks at the fire under the enemy at that moment.
+  Its fire bonus (10–20) is drawn right after the damage, only when the enemy stands in fire, and a critical hit doesn't double it.
 - **Frozen Wall target** (`unit` and `tile`, whoever raised the wall): it loses `amount` (critical included) + stacks × 10 + Power HP. Nothing else applies to it: no conditional or next basic bonus (kept),
   no Chill, push, pull or slow. Fire is still lit, after the damage: a wall destroyed by Fireball leaves a burning tile.
 - **Smoke:** step 4 counts for every hit, fire, comet and collision included. A hit brought down to 0 does nothing, and doesn't break a shield.
@@ -142,7 +143,8 @@ A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tith
 - **Frozen Wall:** timer 3, 30 HP per tile, each tile on its own. Removed at the start of Warden's 3rd next turn. Raising one puts out the fire of its tiles.
   A comet still lands there, without hurting the wall.
 - **Smoke:** 3×3 around Shade (clipped to the map, obstacles and chasms included), timer 2. A new cast replaces the old one. A tile holds one smoke: the last one.
-- **Shadow:** appears on the tile Shade leaves with Shadow Step. One at a time, a new one replaces it. Timer 2, so it covers exactly 2 enemy turns.
+- **Shadow:** appears on the tile Shade leaves with Shadow Step. One at a time, a new one replaces it. Timer 3, so it covers exactly 3 enemy turns.
+- **Dagger** (Shade's basic): range 1–3 with LoS. 26–34 next to her, 18–26 at 2 or 3 tiles. Critical hits and bonuses apply to the amount of that distance.
   It blocks nothing, can't be targeted, and both players see it.
 
 - **Spear (Nyra):** in her hand, or planted on a tile. She has it in hand at the start of each round. Planted, it blocks neither passage nor sight, can't be targeted,
@@ -308,7 +310,7 @@ After every round except the last, each player takes one bonus out of three and 
 | Long Chain | Chain Hook: range 2–5 |
 | Thick Ice | Each wall tile raised has 50 HP |
 | Biting Cold | Ice Dart gives 2 Chill. Walls still take none |
-| Lasting Shadow | Shadow Step leaves a shadow with timer 3 |
+| Lasting Shadow | Shadow Step leaves a shadow with timer 4 |
 | Dense Smoke | −30 instead of −20 in their own smoke |
 
 ## 15. Living scenery

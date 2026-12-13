@@ -203,7 +203,7 @@ func test_thick_ice_and_biting_cold() -> void:
 func test_lasting_shadow_and_dense_smoke() -> void:
 	_with(&"lasting_shadow", [&"shade", &"pyra"], Vector2i(0, 4), Vector2i(8, 8))
 	_cast(&"shadow_step", Vector2i(2, 4))
-	assert_eq(state.units[0].shadow_timer, 3)
+	assert_eq(state.units[0].shadow_timer, 4)
 	_with(&"dense_smoke", [&"shade", &"pyra"], Vector2i(0, 4), Vector2i(8, 8))
 	_cast(&"smoke_bomb", Vector2i(0, 4))
 	assert_eq(state.board.smoke[Vector2i(0, 4)]["reduction"], 30)

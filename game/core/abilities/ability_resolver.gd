@@ -82,8 +82,10 @@ func _op_damage(effect: Dictionary) -> void:
 	if effect.has("execute_amount") and enemy.hp * 100 <= enemy.max_hp * int(effect["execute_below_pct"]):
 		drawn = effect["execute_amount"]
 	var amount: int = _draw(drawn)
-	if state.board.fire.has(enemy.pos):
-		amount += effect.get("bonus_on_fire", 0)
+	if state.board.fire.has(enemy.pos) and effect.has("bonus_on_fire"):
+		# Drawn after the damage, only in fire; a critical hit doesn't double it.
+		var fire: Array = effect["bonus_on_fire"]
+		amount += state.rng.between(fire[0], fire[1])
 	if effect.has("bonus_on_chill") and enemy.chill >= effect["chill_needed"]:
 		amount += effect["bonus_on_chill"]
 	if caster.has_shadow() and MapDef.distance(enemy.pos, caster.shadow) <= 1:
@@ -360,8 +362,10 @@ func _line() -> Array[Vector2i]:
 	return Targeting.line_tiles(state, caster.pos, target - caster.pos, ability.targeting["length"])
 
 
-## The amount of an effect that changes when the spear isn't in hand.
+## The amount of an effect that changes when the spear isn't in hand, or when the target isn't next to the caster.
 func _by_spear(effect: Dictionary) -> Variant:
+	if effect.has("amount_at_range") and MapDef.distance(caster.pos, target) > 1:
+		return effect["amount_at_range"]
 	return effect["amount_without_spear"] if caster.is_spear_planted() and effect.has("amount_without_spear") else effect["amount"]
 
 

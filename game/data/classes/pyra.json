@@ -4,10 +4,10 @@
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
       "targeting": { "type": "unit", "range": [2, 4], "los": true },
-      "effects": [ { "op": "damage", "amount": [20, 26], "bonus_on_fire": 10 } ] },
+      "effects": [ { "op": "damage", "amount": [20, 26], "bonus_on_fire": [10, 20] } ] },
     { "id": "fireball", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10,
       "targeting": { "type": "tile", "range": [2, 5], "los": true },
-      "effects": [ { "op": "damage", "amount": [26, 32] }, { "op": "ignite", "shape": "cross" } ] },
+      "effects": [ { "op": "damage", "amount": [28, 36] }, { "op": "ignite", "shape": "cross" } ] },
     { "id": "comet", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
       "targeting": { "type": "tile", "range": [1, 6] },
       "effects": [ { "op": "mark_strike", "amount": [52, 68], "radius": 1 } ] },
