@@ -93,7 +93,7 @@ Every class has:
 ---
 
 ### 🗡️ Shade — Assassin
-*Lowest HP, best burst. Leaves a shadow behind and strikes from two sides.*
+*Fast, best burst. Leaves a shadow behind and strikes from two sides.*
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|

@@ -141,7 +141,7 @@ For each `damage` / `damage_line` op of an ability:
   It blocks nothing, can't be targeted, and both players see it.
 
 - **Trap:** hidden: only its owner sees it. The enemy knows that a trap was set, not where, and neither previews nor bots use it against them.
-  Springs when the enemy of its owner enters the tile in any way, after the shard and the fire: 40 damage, then −2 MP at once (min 0) during that unit's own turn, or slow 2 during the other one.
+  Springs when the enemy of its owner enters the tile in any way, after the shard and the fire: 60 damage, then −2 MP at once (min 0) during that unit's own turn, or slow 2 during the other one.
   A walk stops there; a push goes on. Never springs for its owner. No time limit, gone at the end of the round. Two per player: a third one removes the oldest.
 
 ## 9. Ability rulings

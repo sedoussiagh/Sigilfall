@@ -38,6 +38,7 @@ func test_each_class_has_its_parts_within_the_budget() -> void:
 
 
 func test_loose_hair_and_cloth_have_their_bones_and_gestures_their_clips() -> void:
+	assert_eq(HeroLife.CHAINS.size(), CharacterAssembler.OUTFITS.size())
 	for id: StringName in HeroLife.CHAINS:
 		var character: Node3D = CharacterAssembler.build(id)
 		add_child_autofree(character)

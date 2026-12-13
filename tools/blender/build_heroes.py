@@ -51,6 +51,19 @@ for side, way in (("l", 1), ("r", -1)):
         BONES[name + "2"] = (name + "1", (0.2 * way, 0.18 * y, 0.48), (0.23 * way, 0.22 * y, 0.26))
 
 
+def hang(name, parent, points):
+    """A chain of bones: name1, name2…"""
+    for i in range(len(points) - 1):
+        BONES["%s%d" % (name, i + 1)] = (parent if i == 0 else "%s%d" % (name, i), points[i], points[i + 1])
+
+
+for side, way in (("l", 1), ("r", -1)):
+    hang("cape_" + side, "Chest", [(0.12 * way, 0.21, 1.12), (0.13 * way, 0.26, 0.85), (0.14 * way, 0.31, 0.6), (0.15 * way, 0.35, 0.36)])
+hang("scarf_l", "Chest", [(0.06, 0.2, 1.28), (0.1, 0.4, 1.2), (0.14, 0.58, 1.07), (0.18, 0.79, 0.86)])
+hang("scarf_r", "Chest", [(-0.04, 0.2, 1.28), (-0.07, 0.4, 1.17), (-0.1, 0.58, 0.97), (-0.13, 0.79, 0.72)])
+hang("beard_", "Head", [(0, -0.21, 1.36), (0, -0.25, 1.2), (0, -0.28, 1.04)])
+
+
 def skeleton():
     armature = bpy.data.objects.new("Skeleton", bpy.data.armatures.new("Skeleton"))
     bpy.context.scene.collection.objects.link(armature)
@@ -151,6 +164,51 @@ CLIPS = {
         (56, mix(torso(-7, -14, 0), arm("Right", 68, 2, 72), arm("Left", 30, -22, 72, -74), leg("Left", -14, 20, 8), leg("Right", 8, 14, 8), move=(0, 0.02, -0.015))),
         (64, mix(torso(12, -18, 6), arm("Right", 72, -2, 72), arm("Left", 24, -18, 30, -50), leg("Left", -18, 24, 8), leg("Right", 10, 16, 8), move=(0, -0.03, -0.05))),
         (86, stance())],
+    # Kael: strikes his shield twice with his hammer.
+    "fidget_kael_1": [
+        (0, stance_kael()),
+        (12, mix(torso(-4, -6, 2), arm("Right", 30, 14, 74, -20), arm("Left", 64, -14, 84, 4), leg("Left", -18, 20, 12), leg("Right", 10, 14, 12), move=(0, 0, -0.02))),
+        (18, mix(torso(6, 26, 0), arm("Right", 56, -44, 92, -10), arm("Left", 60, -18, 88, 4), leg("Left", -20, 26, 12), leg("Right", 10, 18, 12), move=(0, 0, -0.05))),
+        (26, mix(torso(-2, 4, 2), arm("Right", 34, 4, 78, -20), arm("Left", 64, -14, 84, 4), leg("Left", -18, 20, 12), leg("Right", 10, 14, 12), move=(0, 0, -0.02))),
+        (32, mix(torso(7, 28, 0), arm("Right", 56, -44, 92, -10), arm("Left", 60, -20, 88, 4), leg("Left", -20, 28, 12), leg("Right", 10, 20, 12), move=(0, 0, -0.06))),
+        (40, mix(torso(6, 26, -4), arm("Right", 56, -42, 90, -10), arm("Left", 60, -18, 88, 4), leg("Left", -20, 26, 12), leg("Right", 10, 18, 12), move=(0, 0, -0.05))),
+        (56, stance_kael())],
+    # He puts the hammer on his shoulder and looks around.
+    "fidget_kael_2": [
+        (0, stance_kael()),
+        (16, mix(torso(-4, 4, 0), arm("Right", 64, 12, 134, -44), arm("Left", 70, 6, 60, 4), leg("Left", -12, 12, 12), leg("Right", 8, 10, 12), move=(0, 0, -0.01)) | {"Head": (2, 0, 26)}),
+        (36, mix(torso(-5, 2, 0), arm("Right", 64, 12, 134, -44), arm("Left", 71, 6, 58, 4), leg("Left", -12, 12, 12), leg("Right", 8, 10, 12), move=(0, 0, -0.005)) | {"Head": (2, 0, 28)}),
+        (50, mix(torso(-4, 6, 0), arm("Right", 64, 12, 134, -44), arm("Left", 70, 6, 60, 4), leg("Left", -12, 12, 12), leg("Right", 8, 10, 12), move=(0, 0, -0.01)) | {"Head": (2, 0, -30)}),
+        (68, mix(torso(-4, 6, 0), arm("Right", 65, 12, 132, -44), arm("Left", 70, 6, 60, 4), leg("Left", -12, 12, 12), leg("Right", 8, 10, 12), move=(0, 0, -0.01)) | {"Head": (2, 0, -28)}),
+        (84, stance_kael())],
+    # Warden: snow turns in his open hand, then he lets it go.
+    "fidget_warden_1": [
+        (0, stance_warden()),
+        (16, mix(torso(10, -6, 4), arm("Right", 54, -14, 82, -36), arm("Left", 40, -24, 66, -74), leg("Left", -10, 16, 13), leg("Right", 6, 12, 13), move=(0, 0, -0.035))),
+        (52, mix(torso(8, -10, 8), arm("Right", 54, -14, 82, -36), arm("Left", 34, -26, 70, -78), leg("Left", -10, 16, 13), leg("Right", 6, 12, 13), move=(0, 0, -0.025))),
+        (62, mix(torso(14, -14, 4), arm("Right", 56, -14, 82, -36), arm("Left", 16, -20, 30, -40), leg("Left", -12, 18, 13), leg("Right", 6, 14, 13), move=(0, 0, -0.04))),
+        (86, stance_warden())],
+    # He strokes his beard.
+    "fidget_warden_2": [
+        (0, stance_warden()),
+        (14, mix(torso(8, 2, -6), arm("Right", 54, -14, 82, -36), arm("Left", 66, -62, 92, -30) | {"LeftUpperArm": (-62, 66, -40)}, leg("Left", -10, 16, 13), leg("Right", 6, 12, 13), move=(0, 0, -0.03))),
+        (26, mix(torso(10, 2, 2), arm("Right", 54, -14, 82, -36), arm("Left", 76, -58, 84, -30) | {"LeftUpperArm": (-46, 80, -42)}, leg("Left", -10, 16, 13), leg("Right", 6, 12, 13), move=(0, 0, -0.035))),
+        (38, mix(torso(8, 2, -6), arm("Right", 54, -14, 82, -36), arm("Left", 66, -62, 92, -30) | {"LeftUpperArm": (-62, 66, -40)}, leg("Left", -10, 16, 13), leg("Right", 6, 12, 13), move=(0, 0, -0.03))),
+        (50, mix(torso(10, 2, 4), arm("Right", 54, -14, 82, -36), arm("Left", 76, -58, 84, -30) | {"LeftUpperArm": (-46, 80, -42)}, leg("Left", -10, 16, 13), leg("Right", 6, 12, 13), move=(0, 0, -0.035))),
+        (68, stance_warden())],
+    # Shade: turns a dagger around the fingers.
+    "fidget_shade_1": [
+        (0, stance_shade()),
+        *[(6 + i * 3, mix(torso(20, 14, -4), arm("Right", 46, -16, 84, -18 - i * 90), arm("Left", 48, -30, 66, 2), leg("Left", -46, 58, 10), leg("Right", 16, 40, 12), move=(0, 0.02, -0.13 - i % 2 * 0.008))) for i in range(9)],
+        (44, stance_shade())],
+    # Looks behind on both sides, lower on the knees.
+    "fidget_shade_2": [
+        (0, stance_shade()),
+        (10, mix(torso(30, 4, -10), arm("Right", 50, 14, 78, -18), arm("Left", 44, -22, 74, 2), leg("Left", -54, 72, 12), leg("Right", 14, 52, 14), move=(0, 0.02, -0.2)) | {"Head": (-12, 0, 52)}),
+        (28, mix(torso(30, 6, -10), arm("Right", 50, 14, 78, -18), arm("Left", 44, -22, 74, 2), leg("Left", -54, 72, 12), leg("Right", 14, 52, 14), move=(0, 0.02, -0.205)) | {"Head": (-12, 0, 54)}),
+        (36, mix(torso(30, 30, -10), arm("Right", 50, 14, 78, -18), arm("Left", 44, -22, 74, 2), leg("Left", -54, 72, 12), leg("Right", 14, 52, 14), move=(0, 0.02, -0.2)) | {"Head": (-12, 0, -56)}),
+        (54, mix(torso(30, 30, -10), arm("Right", 50, 14, 78, -18), arm("Left", 44, -22, 74, 2), leg("Left", -54, 72, 12), leg("Right", 14, 52, 14), move=(0, 0.02, -0.205)) | {"Head": (-12, 0, -54)}),
+        (66, stance_shade())],
     # She spins her staff, then plants her feet again.
     "fidget_pyra_2": [
         (0, stance()),

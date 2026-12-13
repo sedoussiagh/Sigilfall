@@ -195,6 +195,23 @@ static func burning_tail(color: Color) -> CPUParticles3D:
 	return bits
 
 
+## What a hero plays with while waiting: a small flame, or snow. It rises whatever way the hand turns.
+static func in_hand(snow: bool) -> CPUParticles3D:
+	var bits: CPUParticles3D = _make_bits(FROST, Bit.FLAKE, 1.0, 14, 1.0) if snow else burning_tail(YOLK)
+	bits.emitting = false
+	bits.top_level = true
+	bits.local_coords = false
+	bits.explosiveness = 0.0
+	bits.scale_amount_min = 0.12 if snow else 0.25
+	bits.scale_amount_max = 0.24 if snow else 0.42
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	bits.emission_sphere_radius = 0.12 if snow else 0.03
+	bits.initial_velocity_min = 0.1
+	bits.initial_velocity_max = 0.3
+	bits.gravity = Vector3.UP * (0.1 if snow else 0.6)
+	return bits
+
+
 ## Trail behind what flies. Follows `bolt` until it is removed.
 func trail(bolt: Node3D, color: Color, size: float, duration: float, kind: Bit = Bit.SPARK) -> void:
 	var bits: CPUParticles3D = _make_bits(color, kind, size * 0.55, 20, duration)

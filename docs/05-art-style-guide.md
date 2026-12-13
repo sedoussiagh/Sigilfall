@@ -88,8 +88,8 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 | Asset | Triangle budget | Textures |
 |-------|-----------------|----------|
 | Character (all parts) | ≤ 30k | 1× 1024² atlas + palette ramp |
-| Outfit (with hair that bends) | ≤ 24k | colors on the vertices |
-| Hair / accessory part | ≤ 3k each | colors on the vertices |
+| Outfit (with hair and cloth that bend) | ≤ 25k | colors on the vertices |
+| Accessory part | ≤ 6k each | colors on the vertices |
 | Environment prop | ≤ 2k | 512² or trim sheet |
 | Full map | ≤ 300k | — |
 
