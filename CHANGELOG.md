@@ -8,6 +8,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+## [game 0.1.0-alpha.3] — 2026-12-13
+
 ### Changed
 - **Balance of the 6 heroes, second pass**: Nyra hits harder (Thrust 30–38, 20–26 without the spear; Throw 44–56; Recall 48–60 and allowed in the turn of the Throw; Vault 1 AP; High Guard 50, 40 without the spear). Pyra: Fireball 26–32, +10 in fire. Kael: Shockwave 40–50, War Cry +30. Shade: Backstab 40–50, Exploding Shadow 60–76. Morgrave: 350 HP, Steel Bite 34–42, Red Waltz 40–50, Quench 30–38 +18 per Thirst, Crimson Harvest 30–38 healing 15 per Thirst, Sentence 74–92.
 - **Balance** (rules 0.13.0), measured on 672 matches between bots: heroes win 40 to 62% of theirs, against 4 to 88% before. Fire Bolt 20–26 at range 2–4, Fireball 31–39, Detonation 49–61; Shade 300 HP, Trap 60, Exploding Shadow 52–68 with cooldown 2; Shockwave 35–45; Ice Lance 26–34, +10 on Chill.
