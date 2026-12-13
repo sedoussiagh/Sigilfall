@@ -35,11 +35,22 @@ static func numbers(low: int, high: int) -> String:
 ## What the ability does, and its critical hits.
 ## `more_crit` is what the bonuses of the hero add.
 static func ability_detail(class_id: StringName, ability: AbilityDef, rules: RulesDef, more_crit: int = 0) -> String:
-	var text: String = translate("DETAIL_%s_%s" % [class_id, ability.id])
+	var text: String = ability_text(class_id, ability)
+	var crit: String = ability_crit(ability, rules, more_crit)
+	return text if crit == "" else text + " " + crit
+
+
+## What the spell does, without its critical chance.
+static func ability_text(class_id: StringName, ability: AbilityDef) -> String:
+	return translate("DETAIL_%s_%s" % [class_id, ability.id])
+
+
+## Chance and damage of a critical hit, or nothing for a spell that can't have one.
+static func ability_crit(ability: AbilityDef, rules: RulesDef, more_crit: int = 0) -> String:
 	if ability.crit == 0:
-		return text
+		return ""
 	var limits: Array = ability.damage_range().map(func(amount: int) -> int: return amount * rules.critical_damage_pct / 100)
-	return text + " " + translate("DETAIL_CRIT") % [ability.crit + more_crit, numbers(limits[0], limits[1])]
+	return translate("DETAIL_CRIT") % [ability.crit + more_crit, numbers(limits[0], limits[1])]
 
 
 static func boon(id: StringName) -> String:

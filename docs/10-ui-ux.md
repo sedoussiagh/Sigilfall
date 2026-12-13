@@ -66,7 +66,7 @@ Both players choose their start tile at the same time. Each sees only their own 
 - **One column for my hero**: animated portrait, HP, shield, AP, MP, 6 spells, end turn. Thin by default; `C` or `»` makes it wide
   (name, HP out of the maximum, names of the spells). `X` or `⇄` puts it on the other side. Both choices are kept, also in the settings.
 - **Colors:** HP blood red, AP yellow, MP green, shield blue. The same on the board. Each number has its unit written next to it.
-- **Spells:** one icon each, with key, cost, and turns to wait over a grey icon. Under the mouse: name, cost, range, effect, and the AP it costs blink.
+- **Spells:** one icon each, with cost and turns to wait over a grey icon; no key on the icon. Under the mouse, or while the spell is aimed: a card with the name and its key, tags for cost, range and wait, the effect with damage numbers in red, shield in blue and healing in green, then the critical chance; the AP it costs blink. While aiming, a line under the board gives the key, the name and how to cancel (right click or Esc).
   The aimed spell turns gold with a dark icon and a shadow.
 - **Portrait:** plays the spells, hits and falls of the hero; flashes red at 30% HP or less.
 - **Enemy:** HP bar over the hero at all times. The mouse over the enemy shows HP, shield, AP and MP (those of their next turn if it isn't their turn).

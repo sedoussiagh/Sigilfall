@@ -109,6 +109,23 @@ func test_points_of_the_spell_blink_only_if_it_can_be_cast() -> void:
 	assert_eq(column.cost, 2)
 
 
+func test_the_aimed_spell_keeps_its_card_and_a_line_under_the_board() -> void:
+	screen.select(&"fireball")
+	assert_true(screen.hud.detail.visible, "chosen with a key, the mouse elsewhere")
+	assert_true(screen.hud._aim.visible)
+	assert_string_contains(screen.hud._aim.text, screen.hud.ability_buttons[&"fireball"].key_text)
+	screen.select(&"fireball")
+	assert_false(screen.hud.detail.visible)
+	assert_false(screen.hud._aim.visible)
+
+
+func test_numbers_of_a_spell_text_get_their_color() -> void:
+	var text: String = SpellCard.colored("Shield 25 to 45, then 26 to 34 damage and push 2.")
+	assert_string_contains(text, "#%s]25 to 45" % Palette.SHIELD.to_html(false))
+	assert_string_contains(text, "#%s]26 to 34" % Palette.DANGER.to_html(false))
+	assert_string_contains(text, "#%s]2[" % Palette.TEXT.to_html(false))
+
+
 func test_keys_and_numbers_choose_the_spells() -> void:
 	assert_eq(screen.hud.ability_for_key(KEY_Q), &"basic")
 	assert_eq(screen.hud.ability_for_key(KEY_R), &"inferno")

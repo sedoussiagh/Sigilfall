@@ -1,6 +1,6 @@
 class_name SpellButton
 extends Button
-## One spell of the column: icon, key, cost in AP, turns to wait, and its name when there is room.
+## One spell of the column: icon, cost in AP, turns to wait, and its name when there is room.
 ## Being aimed, it turns gold with a dark icon and a shadow.
 
 const FOLDER: String = "res://assets/icons/spells/%s_%s.svg"
@@ -10,6 +10,7 @@ const NAME_SIZE: int = 12
 
 var ability: AbilityDef
 var title: String
+## Shown in the spell card, not on the icon.
 var key_text: String
 ## Gold edge: a spell that only this style has.
 var golden: bool = false
@@ -72,7 +73,6 @@ func _draw() -> void:
 	var font: Font = get_theme_default_font()
 	if wait > 0:
 		_text(font, str(wait), Rect2(square.position + Vector2(0, _side * 0.5 + 9.0), Vector2(_side, 0)), 26, Palette.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
-	_text(font, key_text, Rect2(square.position + Vector2(6, 15), Vector2(_side - 8.0, 0)), 11, Palette.TEXT if not disabled else Palette.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	var gem: Vector2 = square.end - Vector2(10.0, 10.0)
 	Relief.draw_gem(self, gem, 8.5, Palette.AP if not disabled else Color("5a5f6e"), true, false)
 	draw_string(font, gem + Vector2(-8.5, 4.6), str(ability.cost), HORIZONTAL_ALIGNMENT_CENTER, 17.0, 13, DARK if not disabled else Color("b4bac8"))

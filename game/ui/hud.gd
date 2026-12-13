@@ -15,7 +15,6 @@ const MARGIN: float = 10.0
 const TOP: float = 80.0
 ## Under the board: the nearest corner of the map stays visible.
 const BOTTOM: float = 34.0
-const DETAIL_WIDTH: float = 270.0
 const LOW_TIME: float = 5.0
 ## Physical keys, so the layout is the same on QWERTY and AZERTY.
 ## One per ability, in the order of the class file: basic, three spells, mobility, ultimate.
@@ -28,16 +27,15 @@ var column: BattleColumn
 var enemy_card: EnemyCard
 var top: TopBar
 var end_button: Button
-## What the spell under the mouse does.
-var detail: PanelContainer
+## What the spell under the mouse, or else the aimed one, does.
+var detail: SpellCard
 var ability_buttons: Dictionary[StringName, SpellButton]:
 	get:
 		return column.buttons
 
-var _detail_text: Label
-var _detail_title: Label
-var _detail_facts: Label
 var _hint: Label
+## Under the board while a spell is aimed: its key, its name and how to cancel.
+var _aim: Label
 var _selected: StringName
 var _hovered: StringName
 ## The player can act, and the shown hero is the active one.
@@ -63,6 +61,9 @@ func setup(game_engine: GameEngine, mine: int = -1) -> void:
 	_hint = _label(15)
 	_hint.text = tr("UI_SPAWN_HELP")
 	_hint.add_theme_stylebox_override("normal", _hint_box())
+	_aim = _label(15)
+	_aim.add_theme_stylebox_override("normal", _hint_box())
+	_aim.hide()
 	_build_log()
 	_build_help()
 	column = BattleColumn.new()
@@ -141,6 +142,8 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 	_selected = selected
 	_spends = playable and active and not picking and not choosing
 	_update_cost()
+	_show_detail()
+	_show_aim()
 	_hint.visible = picking and playable
 	end_button.text = tr("UI_READY" if picking else "UI_END_TURN")
 	end_button.disabled = not playable or choosing
@@ -222,35 +225,53 @@ func _next_beam_turn(shown: MatchState) -> int:
 func _hover_ability(ability_id: StringName) -> void:
 	_hovered = ability_id
 	_update_cost()
-	detail.visible = ability_id != &""
+	_show_detail()
+
+
+## The spell under the mouse, or else the one being aimed: the card stays while the player looks for a target.
+func _show_detail() -> void:
+	var looked: StringName = _hovered if _hovered != &"" else _selected
+	detail.visible = ability_buttons.has(looked)
 	if not detail.visible:
 		return
-	var button: SpellButton = ability_buttons[ability_id]
-	_detail_title.text = button.title
-	_detail_facts.text = _facts(button)
-	_detail_text.text = EventText.ability_detail(column.hero, button.ability, engine.rules, column.boost(&"crit"))
-	detail.reset_size()
-	_place_detail.call_deferred(button)
+	var button: SpellButton = ability_buttons[looked]
+	detail.show_spell(button.title, button.key_text, _tags(button),
+		EventText.ability_text(column.hero, button.ability), EventText.ability_crit(button.ability, engine.rules, column.boost(&"crit")))
+	_place_detail.call_deferred(looked)
 
 
-## Beside the column, at the height of the spell.
-func _place_detail(button: SpellButton) -> void:
+func _show_aim() -> void:
+	_aim.visible = _spends and ability_buttons.has(_selected)
+	if not _aim.visible:
+		return
+	var button: SpellButton = ability_buttons[_selected]
+	_aim.text = tr("UI_AIM_HELP") % [button.key_text, button.title]
+	_under_board(_aim)
+
+
+## Beside the column, at the height of the spell. By its id: the button may be gone by then.
+func _place_detail(looked: StringName) -> void:
+	if not is_instance_valid(ability_buttons.get(looked)):
+		return
+	var button: SpellButton = ability_buttons[looked]
 	detail.reset_size()
-	var x: float = column.position.x - DETAIL_WIDTH - MARGIN if GameSettings.column_right else column.position.x + column.size.x + MARGIN
+	var x: float = column.position.x - SpellCard.WIDTH - MARGIN if GameSettings.column_right else column.position.x + column.size.x + MARGIN
 	detail.position = Vector2(x, clampf(column.position.y + button.position.y, TOP, size.y - detail.size.y - MARGIN))
 
 
-## Cost, range and turns to wait.
-func _facts(button: SpellButton) -> String:
-	var parts: Array[String] = [tr("UI_COST") % button.ability.cost]
+## Cost, range and turns to wait, each with its color.
+func _tags(button: SpellButton) -> Array[Array]:
+	var tags: Array[Array] = [[tr("UI_COST") % button.ability.cost, Palette.AP]]
 	match button.ability.targeting_type():
 		"unit", "tile", "enemy_within", "tile_pair", "own_wall", "free_tile":
-			parts.append(tr("EFFECT_range") % [button.ability.min_range(), button.ability.max_range() + column.boost(button.ability.range_boost)])
+			tags.append([tr("EFFECT_range") % [button.ability.min_range(), button.ability.max_range() + column.boost(button.ability.range_boost)], Palette.RANGE])
 	if button.wait > 0:
-		parts.append(tr("UI_WAIT") % button.wait)
-	elif button.ability.cooldown > 0:
-		parts.append(tr("UI_EVERY") % button.ability.cooldown)
-	return " · ".join(parts)
+		tags.append([tr("UI_WAIT") % button.wait, Palette.DANGER])
+	elif button.ability.cooldown == 1:
+		tags.append([tr("UI_ONCE_A_TURN"), Palette.TEXT_DIM])
+	elif button.ability.cooldown > 1:
+		tags.append([tr("UI_EVERY") % button.ability.cooldown, Palette.TEXT_DIM])
+	return tags
 
 
 func _update_cost() -> void:
@@ -265,13 +286,19 @@ func _arrange() -> void:
 	detail.hide()
 	var area: Rect2 = board_rect()
 	top.arrange(area)
-	_hint.reset_size()
-	_hint.position = Vector2(area.get_center().x - _hint.size.x * 0.5, area.end.y - 14.0)
+	_under_board(_hint)
+	_under_board(_aim)
 	var side: Rect2 = side_panel()
 	_place(_log_panel, Rect2(side.position.x, side.end.y - LOG_HEIGHT, side.size.x, LOG_HEIGHT))
 	_help_panel.position = side.position
 	_help_panel.reset_size()
 	layout_changed.emit()
+
+
+func _under_board(line: Label) -> void:
+	var area: Rect2 = board_rect()
+	line.reset_size()
+	line.position = Vector2(area.get_center().x - line.size.x * 0.5, area.end.y - 14.0)
 
 
 func _place(panel: Control, area: Rect2) -> void:
@@ -312,22 +339,9 @@ func _build_help() -> void:
 
 
 func _build_detail() -> void:
-	detail = PanelContainer.new()
-	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	detail.custom_minimum_size.x = DETAIL_WIDTH
-	detail.add_theme_stylebox_override("panel", LaunchTheme.box(Color(Palette.PANEL, 0.97), Color(LaunchTheme.GOLD, 0.7), 12.0))
+	detail = SpellCard.new()
 	detail.hide()
 	add_child(detail)
-	var lines: VBoxContainer = VBoxContainer.new()
-	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	detail.add_child(lines)
-	_detail_title = LaunchTheme.label("", 18, LaunchTheme.GOLD, true)
-	_detail_facts = LaunchTheme.label("", 14, Palette.AP)
-	_detail_text = LaunchTheme.label("", 14, Palette.TEXT)
-	for line: Label in [_detail_title, _detail_facts, _detail_text]:
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		line.custom_minimum_size.x = DETAIL_WIDTH - 24.0
-		lines.add_child(line)
 
 
 func _hint_box() -> StyleBoxFlat:

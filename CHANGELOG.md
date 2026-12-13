@@ -8,6 +8,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Changed
+- **Spell card in combat**: the key moves from the icon to the card, which stays while the spell is aimed (chosen with a key too); cost, range and wait as tags, numbers in color (damage red, shield blue, healing green), the critical chance on its own line. A line under the board recalls the spell and how to cancel.
+
 ## [game 0.1.0-alpha.4] — 2026-12-13
 
 ### Changed
