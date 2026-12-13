@@ -122,25 +122,25 @@ func test_the_preview_counts_the_smoke() -> void:
 func test_backstab_hits_harder_near_the_shadow() -> void:
 	_duel(&"kael", Vector2i(4, 4))
 	_use(&"backstab", enemy.pos)
-	assert_eq(enemy.hp, 260, "no shadow")
+	assert_eq(enemy.hp, 255, "no shadow")
 	shade.cooldowns[&"backstab"] = 0
 	shade.shadow = Vector2i(5, 5)
 	_use(&"backstab", enemy.pos)
-	assert_eq(enemy.hp, 220, "a diagonal isn't next to it")
+	assert_eq(enemy.hp, 210, "a diagonal isn't next to it")
 	state.ap = 6
 	for tile: Vector2i in [Vector2i(5, 4), Vector2i(4, 4)]:
 		enemy.hp = 300
 		shade.cooldowns[&"backstab"] = 0
 		shade.shadow = tile
 		_use(&"backstab", enemy.pos)
-		assert_eq(enemy.hp, 230)
+		assert_eq(enemy.hp, 225)
 
 
 func test_step_behind_and_backstab_in_one_turn() -> void:
 	_duel(&"pyra", Vector2i(4, 4))
 	_use(&"shadow_step", Vector2i(5, 4))
 	_use(&"backstab", enemy.pos)
-	assert_eq(enemy.hp, 230)
+	assert_eq(enemy.hp, 225)
 
 
 func test_assassinate_finishes_below_forty_percent() -> void:

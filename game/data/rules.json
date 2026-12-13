@@ -1,5 +1,5 @@
 {
-  "rules_version": "0.13.0",
+  "rules_version": "0.15.0",
   "eliminations_to_win": 2,
   "ap_per_turn": 6,
   "ap_saved_max": 2,
@@ -9,6 +9,7 @@
   "shield_duration_enemy_turns": 2,
   "critical_damage_pct": 150,
   "chill_to_root": 3,
+  "thirst_max": 3,
   "chasm_push_damage": 30,
   "fire_damage": 20,
   "fire_duration_enemy_turns": 2,

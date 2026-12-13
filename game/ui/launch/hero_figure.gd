@@ -5,7 +5,9 @@ extends Node3D
 ## Clips shown one after the other, per hero.
 const POSES: Dictionary[StringName, Array] = {
 	&"pyra": [&"cast_ranged", &"cast_self", &"ult_pyra"], &"kael": [&"ult_kael", &"shield_bash", &"melee_light"],
-	&"warden": [&"cast_self", &"cast_ranged", &"ult_warden"], &"shade": [&"melee_light", &"ult_shade", &"cast_self"]}
+	&"warden": [&"cast_self", &"cast_ranged", &"ult_warden"], &"shade": [&"melee_light", &"ult_shade", &"cast_self"],
+	&"nyra": [&"cast_ranged", &"ult_nyra", &"cast_self"],
+	&"morgrave": [&"cleave", &"ult_morgrave", &"waltz"]}
 const BLEND: float = 0.2
 
 var hero: StringName

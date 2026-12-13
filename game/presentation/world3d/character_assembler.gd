@@ -5,20 +5,26 @@ extends RefCounted
 
 const PARTS: String = "res://assets/characters/heroes.glb"
 const BODY: StringName = &"body_a"
+## Heroes with a face of their own.
+const BODIES: Dictionary[StringName, StringName] = {&"nyra": &"body_nyra"}
 ## Their clothes hide everything: the body would only come through.
-const COVERED: Array[StringName] = [&"kael", &"warden", &"shade"]
+const COVERED: Array[StringName] = [&"kael", &"warden", &"shade", &"morgrave"]
 const IDLE: StringName = &"idle_ready"
 const LOOPS: Array[StringName] = [IDLE, &"walk", &"dash"]
 ## Classes that stand in their own way: this clip takes the place of IDLE.
-const IDLES: Dictionary[StringName, StringName] = {&"kael": &"idle_kael", &"warden": &"idle_warden", &"shade": &"idle_shade"}
+const IDLES: Dictionary[StringName, StringName] = {&"kael": &"idle_kael", &"warden": &"idle_warden", &"shade": &"idle_shade",
+	&"morgrave": &"idle_morgrave"}
 ## Per class: the clothes that bend with the body, and the rigid parts with their socket bone.
 const OUTFITS: Dictionary[StringName, StringName] = {
-	&"pyra": &"outfit_pyra", &"kael": &"outfit_kael", &"warden": &"outfit_warden", &"shade": &"outfit_shade"}
+	&"pyra": &"outfit_pyra", &"kael": &"outfit_kael", &"warden": &"outfit_warden", &"shade": &"outfit_shade", &"nyra": &"outfit_nyra",
+	&"morgrave": &"outfit_morgrave"}
 const ACCESSORIES: Dictionary[StringName, Dictionary] = {
 	&"pyra": {&"acc_staff": &"socket_hand_r"},
 	&"kael": {&"acc_helmet": &"socket_head", &"acc_hammer": &"socket_hand_r", &"acc_shield": &"socket_hand_l"},
 	&"warden": {&"acc_ice_hood": &"socket_head", &"acc_ice_staff": &"socket_hand_r"},
 	&"shade": {&"acc_hood": &"socket_head", &"acc_dagger_r": &"socket_hand_r", &"acc_dagger_l": &"socket_hand_l"},
+	&"nyra": {&"acc_spear": &"socket_hand_r"},
+	&"morgrave": {&"acc_greathelm": &"socket_head", &"acc_greatsword": &"socket_hand_r"},
 }
 
 
@@ -33,7 +39,7 @@ static func build(class_id: StringName) -> Node3D:
 		if accessories.has(id):
 			PropKit.use_game_materials(part.mesh)
 			_attach(part, skeleton, accessories[id])
-		elif (id == BODY and class_id not in COVERED) or id == OUTFITS.get(class_id, &""):
+		elif (id == BODIES.get(class_id, BODY) and class_id not in COVERED) or id == OUTFITS.get(class_id, &""):
 			PropKit.use_game_materials(part.mesh)
 		else:
 			part.free()
@@ -51,6 +57,17 @@ static func build(class_id: StringName) -> Node3D:
 	if life != null:
 		character.add_child(life)
 	return character
+
+
+## The mesh of one part alone, with the materials of the game.
+static func part(id: StringName) -> Mesh:
+	var all: Node3D = (load(PARTS) as PackedScene).instantiate()
+	var mesh: Mesh = null
+	for found: MeshInstance3D in all.find_children(String(id), "MeshInstance3D", true, false):
+		mesh = found.mesh
+	all.free()
+	PropKit.use_game_materials(mesh)
+	return mesh
 
 
 static func animations_of(character: Node3D) -> AnimationPlayer:

@@ -63,6 +63,17 @@ static func heal(unit: UnitState, amount: int, events: Array[GameEvent]) -> void
 	events.append(GameEvent.new(&"Healed", {"player": unit.player, "amount": healed, "hp": unit.hp}))
 
 
+## The sword has hit the enemy, or its owner has fed it.
+static func feed(rules: RulesDef, unit: UnitState, amount: int, events: Array[GameEvent]) -> void:
+	set_thirst(unit, mini(rules.thirst_max, unit.thirst + amount), events)
+
+
+static func set_thirst(unit: UnitState, value: int, events: Array[GameEvent]) -> void:
+	if value != unit.thirst:
+		unit.thirst = value
+		events.append(GameEvent.new(&"ThirstChanged", {"player": unit.player, "thirst": value}))
+
+
 static func apply_status(unit: UnitState, status: String, amount: int, events: Array[GameEvent]) -> void:
 	match status:
 		"slow": unit.slow = maxi(unit.slow, amount)

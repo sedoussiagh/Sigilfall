@@ -16,6 +16,8 @@ var class_ids: Array[StringName] = [&"pyra", &"kael"]
 var map_id: StringName = &"graybox_01"
 var names: Array[String] = ["", ""]
 var opponent: Opponent = Opponent.NOBODY
+## Only against the computer.
+var bot_level: int = BotLevel.DUELIST
 ## The only player this window obeys. -1 = both.
 var local_player: int = -1
 ## Only against a friend.

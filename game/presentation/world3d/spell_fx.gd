@@ -15,6 +15,8 @@ const ICE: Color = Color("5cbcf2")
 const VIOLET: Color = Color("8a5be0")
 const DARK: Color = Color("3a2466")
 const BLOOD: Color = Color("ff2f55")
+const SEA: Color = Color("35d0c0")
+const FOAM: Color = Color("c9fff5")
 
 enum Bit { SPARK, SHARD, PUFF, FLAME, FLAKE }
 ## Shapes of the shader.
@@ -39,6 +41,14 @@ const PREPARE: Dictionary[StringName, Array] = {
 	&"warden_blizzard": [["rune", "self", ICE, 1.7], ["gather", "self", FROST, 2.6, 46], ["flakes", "self", FROST, 2.2, 40]],
 	&"shade_backstab": [["gather", "self", VIOLET, 0.6, 8]],
 	&"shade_assassinate": [["rune", "self", BLOOD, 1.2], ["gather", "target", DARK, 1.6, 26], ["dust", "self", DARK, 1.2, 14]],
+	&"nyra_spear_throw": [["gather", "self", SEA, 0.7, 10]],
+	&"nyra_lightning_rod": [["gather", "target", YOLK, 1.0, 14]],
+	&"nyra_arc": [["gather", "self", YOLK, 0.8, 12]],
+	&"morgrave_red_waltz": [["gather", "self", BLOOD, 0.9, 12]],
+	&"morgrave_quench": [["gather", "self", BLOOD, 1.1, 18]],
+	&"morgrave_sentence": [["rune", "self", BLOOD, 1.0]],
+	&"morgrave_tyrants_fall": [["rune", "self", BLOOD, 1.6], ["gather", "self", BLOOD, 2.2, 40], ["dust", "self", DARK, 1.2, 12]],
+	&"nyra_skylance": [["rune", "self", GOLD, 1.6], ["gather", "self", SEA, 2.2, 40], ["pillar", "self", FOAM, 0.6]],
 }
 const HIT: Dictionary[StringName, Array] = {
 	&"pyra_basic": [["flash", "target", EMBER, 0.8], ["flames", "target", EMBER, 0.7, 8], ["sparks", "target", YOLK, 1.0, 14]],
@@ -79,15 +89,35 @@ const HIT: Dictionary[StringName, Array] = {
 		["scorch", "target", DARK, 1.6]],
 	&"kael_war_cry": [["ring", "self", GOLD, 1.9], ["ring", "self", YOLK, 1.2], ["pillar", "self", GOLD, 0.5], ["sparks", "self", YOLK, 1.4, 24]],
 	&"kael_shockwave": [["shockwave", "line", GOLD, 1.0]],
+	&"morgrave_basic": [["cut", "target", BLOOD, 1.4], ["flash", "target", BLOOD, 0.9], ["sparks", "target", FROST, 1.0, 14]],
+	&"morgrave_red_waltz": [["ring", "self", BLOOD, 2.1], ["ring", "self", FROST, 1.6], ["sparks", "self", BLOOD, 2.0, 34], ["dust", "self", DUST, 1.5, 14]],
+	&"morgrave_black_rush": [["dust", "self", DARK, 1.3, 16], ["sparks", "target", BLOOD, 0.9, 10]],
+	&"morgrave_blood_tithe": [["pillar", "self", BLOOD, 0.5], ["ring", "self", BLOOD, 1.1], ["sparks", "self", BLOOD, 1.1, 22]],
+	&"morgrave_quench": [["shockwave", "line", BLOOD, 1.0], ["flash", "target", BLOOD, 1.6], ["cut", "target", FROST, 1.7]],
+	&"morgrave_sentence": [["pillar", "self", BLOOD, 0.4], ["sparks", "self", BLOOD, 1.0, 14]],
+	&"morgrave_crimson_harvest": [["cut", "target", BLOOD, 1.4], ["cut_back", "target", BLOOD, 1.4], ["sparks", "target", BLOOD, 1.2, 18], ["ring", "self", BLOOD, 1.1]],
+	&"morgrave_tyrants_fall": [["dust", "self", DARK, 1.5, 18], ["flash", "target", BLOOD, 2.4], ["star", "target", FROST, 2.0], ["ring", "target", BLOOD, 2.6], ["cracks", "target", STONE, 1.6],
+		["sparks", "target", BLOOD, 2.2, 40], ["dust", "target", DUST, 1.8, 20]],
+	&"sentence_lands": [["shockwave", "line", BLOOD, 1.0], ["flash", "target", BLOOD, 2.0], ["star", "target", FROST, 1.8], ["cracks", "target", STONE, 1.2], ["dust", "target", DUST, 1.4, 14]],
+	&"nyra_basic": [["star", "target", FOAM, 1.0], ["flash", "target", SEA, 0.7], ["sparks", "target", GOLD, 0.9, 10]],
+	&"nyra_spear_throw": [["flash", "target", SEA, 1.2], ["star", "target", FOAM, 1.5], ["sparks", "target", GOLD, 1.4, 20], ["ring", "target", SEA, 1.2], ["dust", "target", DUST, 0.8, 8]],
+	&"nyra_recall": [["ring", "self", SEA, 1.0], ["sparks", "self", FOAM, 0.9, 12], ["sparks", "target", SEA, 0.9, 10]],
+	&"nyra_vault": [["dust", "self", DUST, 1.1, 10], ["ring", "target", SEA, 1.3], ["sparks", "target", FOAM, 1.0, 14]],
+	&"nyra_lightning_rod": [["pillar", "target", YOLK, 0.5], ["flash", "target", FOAM, 2.0], ["ring", "target", YOLK, 2.4], ["star", "target", FOAM, 1.6], ["sparks", "target", YOLK, 2.0, 34]],
+	&"nyra_arc": [["beam", "line", YOLK, 0.5], ["beam", "line", FOAM, 0.9], ["sparks", "target", YOLK, 1.2, 18], ["flash", "self", FOAM, 1.0]],
+	&"nyra_high_guard": [["ring", "self", SEA, 1.2], ["pillar", "self", GOLD, 0.5], ["sparks", "self", FOAM, 0.9, 16]],
+	&"nyra_skylance": [["beam", "line", FOAM, 0.6], ["beam", "line", SEA, 1.1], ["shockwave", "line", GOLD, 1.0], ["flash", "self", FOAM, 1.8]],
 }
 ## Size of what flies to the target, height of its curve, color of its trail, and what the trail is made of.
 ## The others fly straight, small.
 ## What flies, when it isn't a ball: radius at the back, at the front, length.
-const POINTED: Dictionary[StringName, Vector3] = {&"warden_ice_lance": Vector3(0.2, 0.0, 1.5), &"warden_basic": Vector3(0.11, 0.0, 0.62), &"shade_basic": Vector3(0.06, 0.0, 0.5)}
+const POINTED: Dictionary[StringName, Vector3] = {&"warden_ice_lance": Vector3(0.2, 0.0, 1.5), &"warden_basic": Vector3(0.11, 0.0, 0.62), &"shade_basic": Vector3(0.06, 0.0, 0.5),
+	&"nyra_spear_throw": Vector3(0.07, 0.0, 1.7), &"nyra_basic": Vector3(0.06, 0.0, 1.2)}
 const BOLTS: Dictionary[StringName, Array] = {
 	&"pyra_basic": [1.1, 0.15, EMBER, Bit.FLAME], &"pyra_fireball": [2.0, 1.5, EMBER, Bit.FLAME],
 	&"pyra_detonation": [1.6, 0.4, YOLK, Bit.FLAME], &"warden_ice_lance": [1.0, 0.0, FROST, Bit.SHARD],
-	&"kael_chain_hook": [1.0, 0.0, STONE, Bit.SPARK], &"warden_basic": [1.0, 0.1, FROST, Bit.FLAKE]}
+	&"kael_chain_hook": [1.0, 0.0, STONE, Bit.SPARK], &"warden_basic": [1.0, 0.1, FROST, Bit.FLAKE],
+	&"nyra_spear_throw": [1.0, 0.25, SEA, Bit.SPARK], &"nyra_basic": [1.0, 0.0, SEA, Bit.SPARK]}
 
 static var _looks: Dictionary[Shape, ShaderMaterial] = {}
 static var _quad: QuadMesh

@@ -4,7 +4,7 @@
 Dofus-inspired maps, with 3D movement, spells and effects. Learn it in one minute,
 **15–25 minute** matches, desktop-first and mobile-later.
 
-> **Status:** Playable in 3D against the computer or a friend (one window each), with four heroes and three maps (placeholder shapes, unbalanced numbers).
+> **Status:** Playable in 3D against the computer or a friend (one window each), with six heroes and three maps (placeholder shapes, unbalanced numbers).
 > Next: playtest (see [`docs/16-m0-tasks.md`](docs/16-m0-tasks.md)).
 
 ## Play it

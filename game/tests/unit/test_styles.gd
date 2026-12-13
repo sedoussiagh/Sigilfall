@@ -37,7 +37,7 @@ func _walk(path: Array[Vector2i]) -> Array[GameEvent]:
 
 func test_a_style_changes_two_spells_in_their_place() -> void:
 	var data: GameData = Fixture.data()
-	assert_eq(data.heroes.size(), 8)
+	assert_eq(data.heroes.size(), 12)
 	for first: ClassDef in data.classes.values():
 		var styles: Array[ClassDef] = data.styles_of(first.id)
 		assert_eq(styles.size(), 2)
@@ -139,22 +139,22 @@ func test_the_shadow_bursts_even_under_the_enemy() -> void:
 	_use(&"shadow_step", Vector2i(5, 5))
 	enemy.pos = A
 	_use(&"shadow_burst", A)
-	assert_eq(enemy.hp, 240)
+	assert_eq(enemy.hp, 232)
 	assert_false(me.has_shadow())
 
 
 func test_war_cry() -> void:
 	_duel(&"kael:breaker", Vector2i(4, 4))
 	_use(&"war_cry", A)
-	assert_eq([me.power, state.move_left], [20, 4])
+	assert_eq([me.power, state.move_left], [30, 4])
 	_use(&"basic", enemy.pos)
-	assert_eq([enemy.hp, me.power], [250, 0])
+	assert_eq([enemy.hp, me.power], [240, 0])
 
 
 func test_shockwave_only_pushes_who_it_hits() -> void:
 	_duel(&"kael:breaker", Vector2i(6, 4))
 	_use(&"shockwave", Vector2i(4, 4))
-	assert_eq([enemy.hp, enemy.pos], [260, Vector2i(7, 4)])
+	assert_eq([enemy.hp, enemy.pos], [255, Vector2i(7, 4)])
 	_duel(&"kael:breaker", Vector2i(6, 5))
 	_use(&"shockwave", Vector2i(4, 4))
 	assert_eq([enemy.hp, enemy.pos], [300, Vector2i(6, 5)])

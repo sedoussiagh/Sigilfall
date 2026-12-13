@@ -65,6 +65,8 @@ Personality is picked randomly per match (or set in custom games). Weights live 
 | Sim (headless) | on, deeper threat calc | 0 | 0, deterministic |
 
 Apprentice never uses its ultimate on turns where it would overkill by more than 5.
+Apprentice is GreedyBot (its own turn only); Duelist and Master are CarefulBot. Noise applies to what a plan gains
+or loses; a mistake never replaces a kill. Code: `game/ai/bot_level.gd`. Chosen under PLAY on the launch screen.
 
 ## 6. Pathfinding
 

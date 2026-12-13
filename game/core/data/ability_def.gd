@@ -4,14 +4,15 @@ extends RefCounted
 
 const KINDS: Array[String] = ["spell", "ultimate"]
 const TARGETINGS: Array[String] = [
-	"unit", "self", "tile", "line_tile", "direction", "enemy_within", "free_tile", "tile_pair", "own_wall", "own_shadow",
+	"unit", "self", "tile", "line_tile", "direction", "enemy_within", "free_tile", "tile_pair", "own_wall", "own_shadow", "own_spear",
 ]
 ## Ops whose damage is drawn between two numbers.
-const DAMAGE_OPS: Array[String] = ["damage", "damage_line", "mark_strike", "shatter_wall", "damage_around"]
+const DAMAGE_OPS: Array[String] = ["damage", "damage_line", "mark_strike", "shatter_wall", "damage_around", "recall_spear", "mark_line"]
 const OPS: Array[String] = [
 	"damage", "damage_line", "shield", "heal", "push", "pull", "dash_to_target", "apply_status",
 	"ignite", "mark_strike", "teleport", "swap_shadow", "slide", "raise_wall", "shatter_wall", "create_smoke",
 	"jump", "damage_around", "set_trap", "clear_shadow", "self_status", "gain_move",
+	"plant_spear", "recall_spear", "mark_line", "gain_thirst", "spend_thirst",
 ]
 
 var id: StringName
@@ -25,6 +26,14 @@ var start_cooldown: int
 var per_turn: int
 ## Chance of a critical hit, in percent.
 var crit: int
+## Only with the spear in hand.
+var needs_spear: bool
+## Not in the turn this other ability was used.
+var not_after: StringName
+## Gives 1 Thirst when it hurts the enemy.
+var feeds: bool
+## HP it costs, whatever the shield.
+var life: int
 var targeting: Dictionary
 var effects: Array[Dictionary] = []
 ## Boost that makes it reach farther (see BoonDef).
@@ -43,6 +52,10 @@ static func from_dict(source: Dictionary, label: String, errors: Array[String]) 
 	def.start_cooldown = source.get("start_cooldown", 0)
 	def.per_turn = source.get("per_turn", 0)
 	def.crit = source.get("crit", 0)
+	def.needs_spear = source.get("needs_spear", false)
+	def.not_after = StringName(source.get("not_after", ""))
+	def.feeds = source.get("feeds", false)
+	def.life = source.get("life", 0)
 	def.targeting = source["targeting"]
 	var name: String = "%s.%s" % [label, def.id]
 	if not String(def.kind) in KINDS:
@@ -52,7 +65,7 @@ static func from_dict(source: Dictionary, label: String, errors: Array[String]) 
 	for effect: Dictionary in source["effects"]:
 		if not effect.get("op", "") in OPS:
 			errors.append("%s: unknown op \"%s\"" % [name, effect.get("op", "")])
-		for key: String in ["amount", "execute_amount"]:
+		for key: String in ["amount", "execute_amount", "amount_without_spear"]:
 			if effect.get("op", "") in DAMAGE_OPS and (key == "amount" or effect.has(key)) and not _is_range(effect.get(key)):
 				errors.append("%s: \"%s\" must be [lowest, highest]" % [name, key])
 		def.effects.append(effect)

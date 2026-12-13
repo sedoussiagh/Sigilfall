@@ -81,6 +81,12 @@ func why_unusable(state: MatchState, player: int, ability_id: StringName) -> Str
 		return "used_up"
 	if ability.cost > state.ap:
 		return "not_enough_ap"
+	if ability.life > 0 and unit.hp <= ability.life:
+		return "not_enough_hp"
+	if ability.needs_spear and unit.is_spear_planted():
+		return "no_spear"
+	if ability.not_after != &"" and unit.uses[ability.not_after] > 0:
+		return "just_thrown"
 	if unit.root > 0 and ["dash_to_target", "slide", "jump"].any(ability.has_op):
 		return "rooted"
 	return OK
@@ -199,7 +205,7 @@ func _move(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
 		unit.pos = tile
 		state.move_left -= 1
 		walked.append(tile)
-		if tile != cmd.path.back() and not state.board.is_special(tile) and not state.board.is_slab(left):
+		if tile != cmd.path.back() and not state.board.is_special(tile) and not state.board.is_slab(left) and tile != unit.spear:
 			continue
 		events.append(GameEvent.new(&"UnitMoved", {"player": cmd.player, "from": from, "path": walked, "dash": false}))
 		from = tile
@@ -223,6 +229,9 @@ func _use_ability(state: MatchState, cmd: Command, events: Array[GameEvent]) -> 
 	unit.cooldowns[ability.id] = ability.cooldown
 	events.append(GameEvent.new(&"AbilityCast", {
 		"player": cmd.player, "ability": ability.id, "target": cmd.target, "from": unit.pos, "ap": state.ap}))
+	if ability.life > 0:
+		unit.hp -= ability.life
+		events.append(GameEvent.new(&"LifePaid", {"player": cmd.player, "amount": ability.life, "hp": unit.hp}))
 	AbilityResolver.new(state, shards, unit, ability, cmd, events).run()
 	if state.has_dead_unit():
 		_end_round(state, events)
@@ -296,17 +305,23 @@ func move_next_turn(unit: UnitState) -> int:
 	return maxi(0, unit.move + unit.haste - unit.slow)
 
 
-## The comets of this unit land. The enemy is hit first.
+## The comets and the swords of this unit land. The enemy is hit first. A sword spares its owner.
 func _land_strikes(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
 	for strike: Dictionary in state.board.strikes.duplicate():
 		if strike["owner"] != unit.player:
 			continue
 		state.board.strikes.erase(strike)
-		events.append(GameEvent.new(&"StrikeLanded", {"player": unit.player, "tile": strike["pos"], "radius": strike["radius"]}))
-		var tiles: Array[Vector2i] = state.board.strike_tiles(strike["pos"], strike["radius"])
-		for target: UnitState in [state.enemy_of(unit.player), unit]:
+		var is_sword: bool = strike.has("way")
+		events.append(GameEvent.new(&"StrikeLanded", {
+			"player": unit.player, "tile": strike["pos"], "radius": strike["radius"], "sword": is_sword}))
+		var tiles: Array[Vector2i] = state.board.tiles_under(strike)
+		var enemy: UnitState = state.enemy_of(unit.player)
+		for target: UnitState in [enemy] if is_sword else [enemy, unit]:
 			if target.pos in tiles and not state.has_dead_unit():
-				Combat.deal(state, unit, target, strike["amount"], &"strike", events, false)
+				Combat.deal(state, unit, target, strike["amount"], &"sentence" if is_sword else &"strike", events, false)
+				if is_sword:
+					unit.has_fed = true
+					Combat.feed(rules, unit, 1, events)
 		for tile: Vector2i in tiles:
 			if state.board.is_solid(tile) and not state.has_dead_unit():
 				Scenery.strike(state, rules, unit.player, tile, strike["amount"], strike["pos"], events)
@@ -333,6 +348,9 @@ func _end_turn(state: MatchState, events: Array[GameEvent]) -> void:
 	if unit.hp <= 0:
 		_end_round(state, events)
 		return
+	if not unit.has_fed:
+		Combat.set_thirst(unit, maxi(0, unit.thirst - 1), events)
+	unit.has_fed = false
 	unit.slow = 0
 	unit.root = 0
 	unit.saved_ap = mini(state.ap, ap_saved_max(unit))
@@ -429,4 +447,4 @@ func _blast(state: MatchState, ability: AbilityDef, at: Vector2i) -> Array[Vecto
 
 func _is_attack_ready_next_turn(unit: UnitState, ability: AbilityDef) -> bool:
 	return unit.cooldowns[ability.id] <= 1 and ability.cost <= ap_next_turn(unit) \
-		and ["damage", "damage_line", "shatter_wall", "damage_around"].any(ability.has_op)
+		and ["damage", "damage_line", "shatter_wall", "damage_around", "recall_spear"].any(ability.has_op)

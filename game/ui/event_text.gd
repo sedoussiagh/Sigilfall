@@ -5,7 +5,7 @@ extends RefCounted
 
 ## What hurts without being a spell.
 const SOURCES: Dictionary[StringName, String] = {
-	&"fire": "LOG_FIRE", &"strike": "LOG_COMET", &"explosion": "LOG_EXPLOSION", &"pillar": "LOG_PILLAR", &"trap": "LOG_TRAP"}
+	&"fire": "LOG_FIRE", &"strike": "LOG_COMET", &"sentence": "LOG_SENTENCE", &"explosion": "LOG_EXPLOSION", &"pillar": "LOG_PILLAR", &"trap": "LOG_TRAP"}
 
 ## Chosen names of the two players. Empty = "Player 1".
 static var names: Array[String] = ["", ""]
@@ -98,6 +98,12 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			return translate("LOG_PILLAR_FELL")
 		&"SlabFell":
 			return translate("LOG_SLAB")
+		&"SpearPlanted":
+			return translate("LOG_SPEAR") % who
+		&"SpearBack":
+			return translate("LOG_SPEAR_BACK") % who
+		&"LifePaid":
+			return translate("LOG_LIFE_PAID") % [who, data["amount"]]
 		&"ShadowPlaced":
 			return translate("LOG_SHADOW") % who
 		&"ShadowFaded":
@@ -109,7 +115,7 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 		&"TrapSprung":
 			return translate("LOG_TRAP_SPRUNG") % who
 		&"StrikeMarked":
-			return translate("LOG_STRIKE") % who + (translate("LOG_CRITICAL") if data["critical"] else "")
+			return translate("LOG_SWORD_RAISED" if data.has("way") else "LOG_STRIKE") % who + (translate("LOG_CRITICAL") if data["critical"] else "")
 		&"ShardBeam":
 			return translate("LOG_BEAM") % translate("SHARD_%s" % data["type"])
 		&"ShardSpawned":

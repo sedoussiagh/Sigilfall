@@ -1,7 +1,8 @@
-"""The four heroes: body, outfits and what they hold. Used by build_heroes.py.
+"""The heroes: body, outfits and what they hold. Used by build_heroes.py.
 
 T-pose, facing -Y, left hand towards +X. Held things point to -Y, which is up once the elbow bends.
-One idea per silhouette: Pyra = flames, Warden = antlers and fur, Shade = long scarf, Kael = shield and wide shoulders.
+One idea per silhouette: Pyra = flames, Warden = antlers and fur, Shade = long scarf, Kael = shield and wide shoulders, Nyra = long spear and wings of gold,
+Morgrave = a sword taller than him, black plates, crimson plume.
 """
 import math
 
@@ -21,6 +22,12 @@ ICE, ICE_DEEP, ICE_DARK, FROST = linear("4fb3e8"), linear("1d4e7a"), linear("143
 CRYSTAL, CRYSTAL_TIP = linear("8fdcff", alpha=0.4), linear("e2f8ff", alpha=0.2)
 VIOLET, NIGHT, VEIL, BLADE = linear("7b4fd6"), linear("241a3a"), linear("3a2a62"), linear("cfc6e6")
 GLINT, SCARF, SCARF_DARK = linear("ff3d6e", alpha=0.2), linear("c9254f"), linear("8d1838")
+
+SEA, SEA_DEEP, SEA_LIGHT = linear("2fb5a8"), linear("12474f"), linear("a5f2e6", alpha=0.3)
+HAIR, HAIR_LIGHT = linear("1b2a44"), linear("2f4a72")
+IRON, IRON_LIGHT, IRON_DARK = linear("343a48"), linear("5d6679"), linear("1b1e27")
+CRIMSON, CRIMSON_DEEP, RED_HOT = linear("b3202f"), linear("5c0f1c"), linear("ff4a4a", alpha=0.15)
+EDGE = linear("c3c9d6")
 
 
 # --- how the parts follow the bones -------------------------------------------
@@ -119,52 +126,70 @@ def on_face(x, z, out=0.0):
     return (x, 0, z)
 
 
-def face(m):
-    """Amber eyes under a long lash, thin brows of the color of the hair, small nose and lips. Everything follows the curve of the head."""
+# Pyra: round amber eyes, soft brows, a smile, red cheeks.
+PYRA_FACE = dict(brow="7a2c18", iris="e07a1c", rim="6b2410", sun="ffc04a", lip="b04a3e", lip_light="d4705c", lash="2a1618", skin="e0a078", cheek="eaa582",
+                 tall=1.0, tilt=0.0, brow_rise=0.0, brow_size=1.0, smile=1.0, paint=None)
+# Nyra: narrow sea-green eyes that rise at the corner, straight dark brows, a firm mouth, two marks of gold under each eye.
+NYRA_FACE = dict(brow="16203a", iris="1fae9c", rim="0b4a4c", sun="8ff7e4", lip="9c4a44", lip_light="bd6758", lash="111827", skin="d39a72", cheek=None,
+                 tall=0.74, tilt=0.018, brow_rise=-0.012, brow_size=1.35, smile=0.0, paint="e9b949")
+
+
+def face(m, look=PYRA_FACE):
+    """Eyes under a long lash, brows of the color of the hair, small nose and lips. Everything follows the curve of the head."""
     plain = dict(weights={"Head": 1}, shell=False, vary=0)
-    brow, iris, rim, sun = linear("7a2c18"), linear("e07a1c"), linear("6b2410"), linear("ffc04a")
-    lip, lip_light, lash = linear("b04a3e"), linear("d4705c"), linear("2a1618")
+    brow, iris, rim, sun = (linear(look[k]) for k in ("brow", "iris", "rim", "sun"))
+    lip, lip_light, lash, skin_warm = (linear(look[k]) for k in ("lip", "lip_light", "lash", "skin"))
+    tall, tilt, rise, bold, smile = look["tall"], look["tilt"], look["brow_rise"], look["brow_size"], look["smile"]
 
     def line(points, radii, color, out=0.004, rows=8, sides=5):
         path, thick = strand([on_face(x, z, out) for x, z in points], radii, rows)
         m.tendril(path, thick, color, sides=sides, **plain)
     for way in (-1, 1):
-        m.ball((0.197 * way, 0.012, 1.475), (0.026, 0.042, 0.056), SKIN_WARM, rows=6, sides=8, weights={"Head": 1}, smooth=True, vary=0)
+        m.ball((0.197 * way, 0.012, 1.475), (0.026, 0.042, 0.056), skin_warm, rows=6, sides=8, weights={"Head": 1}, smooth=True, vary=0)
         disc = lambda x, z, out, size, color, sides=12: m.ball(on_face(x * way, z, out), size, color, rows=6, sides=sides, turn=(0, 0, math.asin(x / 0.2) * way), smooth=True, **plain)
-        disc(0.083, 1.482, -0.006, (0.045, 0.014, 0.043), WHITE)
-        disc(0.08, 1.482, 0.004, (0.0325, 0.008, 0.041), rim)
-        disc(0.08, 1.478, 0.0075, (0.027, 0.007, 0.034), iris)
-        disc(0.08, 1.464, 0.0105, (0.0185, 0.005, 0.0155), sun)
-        disc(0.08, 1.484, 0.0125, (0.0135, 0.0045, 0.019), lash)
-        disc(0.07, 1.5, 0.0165, (0.0095, 0.003, 0.0115), WHITE, 8)
-        disc(0.091, 1.467, 0.0155, (0.005, 0.003, 0.006), WHITE, 7)
+        # Heights of the eye are squeezed around its middle; the outer corner rises by tilt.
+        h = lambda z, x=0.08: 1.482 + (z - 1.482) * tall + tilt * (x - 0.08) / 0.06
+        disc(0.083, h(1.482), -0.006, (0.045, 0.014, 0.043 * tall), WHITE)
+        disc(0.08, h(1.482), 0.004, (0.0325, 0.008, 0.041 * tall), rim)
+        disc(0.08, h(1.478), 0.0075, (0.027, 0.007, 0.034 * tall), iris)
+        disc(0.08, h(1.464), 0.0105, (0.0185, 0.005, 0.0155 * tall), sun)
+        disc(0.08, h(1.484), 0.0125, (0.0135, 0.0045, 0.019 * tall), lash)
+        disc(0.07, h(1.5, 0.07), 0.0165, (0.0095, 0.003, 0.0115), WHITE, 8)
+        disc(0.091, h(1.467, 0.091), 0.0155, (0.005, 0.003, 0.006), WHITE, 7)
         # Upper lid with its wing, two lashes, the fold above, a thin line below.
-        line([(0.034 * way, 1.488), (0.053 * way, 1.519), (0.085 * way, 1.53), (0.115 * way, 1.517), (0.143 * way, 1.522)], (0.003, 0.0075, 0.009, 0.0085, 0.0), lash, 0.009, 10)
-        line([(0.118 * way, 1.509), (0.134 * way, 1.505), (0.147 * way, 1.507)], (0.006, 0.004, 0.0), lash, 0.007, 4)
-        line([(0.05 * way, 1.539), (0.085 * way, 1.548), (0.122 * way, 1.536)], (0.0, 0.0032, 0.0), SKIN_WARM, 0.001, 6)
-        line([(0.06 * way, 1.443), (0.085 * way, 1.438), (0.116 * way, 1.452)], (0.0, 0.003, 0.002), rim, 0.004, 6)
-        line([(0.032 * way, 1.556), (0.062 * way, 1.569), (0.1 * way, 1.574), (0.145 * way, 1.556)], (0.006, 0.0088, 0.0075, 0.0), brow, 0.004, 9)
-        # A hint of red on the cheeks.
-        disc(0.112, 1.42, -0.004, (0.026, 0.0075, 0.013), linear("eaa582"), 12)
+        line([(x * way, h(z, x)) for x, z in ((0.034, 1.488), (0.053, 1.519), (0.085, 1.53), (0.115, 1.517), (0.143, 1.522))], (0.003, 0.0075, 0.009, 0.0085, 0.0), lash, 0.009, 10)
+        line([(x * way, h(z, x)) for x, z in ((0.118, 1.509), (0.134, 1.505), (0.147, 1.507))], (0.006, 0.004, 0.0), lash, 0.007, 4)
+        line([(x * way, h(z, x)) for x, z in ((0.05, 1.539), (0.085, 1.548), (0.122, 1.536))], (0.0, 0.0032, 0.0), skin_warm, 0.001, 6)
+        line([(x * way, h(z, x)) for x, z in ((0.06, 1.443), (0.085, 1.438), (0.116, 1.452))], (0.0, 0.003, 0.002), rim, 0.004, 6)
+        # The brow: arched for Pyra; for Nyra lower at the nose, straight, thicker.
+        arch = [(0.032, 1.556 + rise), (0.062, 1.569 + rise * 0.3), (0.1, 1.574), (0.145, 1.556 + (0.012 if rise else 0.0))]
+        line([(x * way, z) for x, z in arch], tuple(r * bold for r in (0.006, 0.0088, 0.0075, 0.0)), brow, 0.004, 9)
+        if look["cheek"]:
+            # A hint of red on the cheeks.
+            disc(0.112, 1.42, -0.004, (0.026, 0.0075, 0.013), linear(look["cheek"]), 12)
+        if look["paint"]:
+            # Two short strokes of gold below the outer corner of the eye.
+            for k in range(2):
+                line([((0.1 + 0.022 * k) * way, 1.432 - 0.004 * k), ((0.112 + 0.022 * k) * way, 1.408 - 0.004 * k)], (0.0062, 0.005, 0.0), linear(look["paint"]), 0.006, 5)
     # Nose: only its tip and the shadow under it.
     m.ball(on_face(0, 1.437, 0.002), (0.0125, 0.0125, 0.011), linear("eeb98f"), rows=6, sides=9, smooth=True, **plain)
     line([(-0.01, 1.426), (0.0, 1.4225), (0.01, 1.426)], (0.0, 0.0034, 0.0), linear("c88058"), 0.007, 5)
-    # Lips: a slight smile, one corner higher.
-    line([(-0.034, 1.387), (-0.012, 1.3865), (0.0, 1.384), (0.014, 1.387), (0.039, 1.394)], (0.0, 0.0055, 0.0045, 0.0058, 0.0), lip, 0.003, 10)
+    # Lips: a slight smile, one corner higher; without smile, a firm straight mouth.
+    line([(-0.034, 1.387 + 0.002 * (1 - smile)), (-0.012, 1.3865), (0.0, 1.384 + 0.002 * (1 - smile)), (0.014, 1.387), (0.039, 1.394 - 0.006 * (1 - smile))], (0.0, 0.0055, 0.0045, 0.0058, 0.0), lip, 0.003, 10)
     line([(-0.02, 1.3775), (0.002, 1.3735), (0.024, 1.379)], (0.0, 0.0065, 0.0), lip_light, 0.002, 6)
 
 
-def body():
-    m = Model("body_a", 1, outline=0.013)
-    m.loft([(z, a, b, 0, shift) for z, a, b, shift in HEAD], SKIN, sides=20, weights={"Head": 1}, vary=0.0)
-    face(m)
-    m.loft([(1.2, 0.075, 0.07), (1.3, 0.062, 0.06)], SKIN_WARM, sides=10, weights=trunk)
+def body(name="body_a", number=1, look=PYRA_FACE, skin=SKIN):
+    m = Model(name, number, outline=0.013)
+    m.loft([(z, a, b, 0, shift) for z, a, b, shift in HEAD], skin, sides=20, weights={"Head": 1}, vary=0.0)
+    face(m, look)
+    m.loft([(1.2, 0.075, 0.07), (1.3, 0.062, 0.06)], linear(look["skin"]), sides=10, weights=trunk)
     m.loft([(0.68, 0.14, 0.12), (0.78, 0.165, 0.135), (0.9, 0.14, 0.115), (1.02, 0.165, 0.13), (1.15, 0.185, 0.135), (1.24, 0.13, 0.1), (1.26, 0.07, 0.06)],
            CLOTH, weights=trunk)
     for side, way in SIDES:
         m.loft(way_x([(0.12, 0.07, 0.07), (0.2, 0.078, 0.078), (0.32, 0.066, 0.064), (0.43, 0.055, 0.055), (0.52, 0.06, 0.058), (0.66, 0.044, 0.044)], way),
-               SKIN, sides=10, axis="x", at=(0, 0, 1.2), weights=arm(side), vary=0)
-        hand(m, side, way, SKIN)
+               skin, sides=10, axis="x", at=(0, 0, 1.2), weights=arm(side), vary=0)
+        hand(m, side, way, skin)
         m.loft([(0.1, 0.055, 0.06, 0.12 * way, 0), (0.26, 0.068, 0.072, 0.12 * way, 0.01), (0.4, 0.062, 0.066, 0.12 * way, 0), (0.56, 0.088, 0.092, 0.115 * way, 0),
                 (0.74, 0.095, 0.11, 0.095 * way, 0)], CLOTH, sides=10, weights=leg(side))
     return m.build()
@@ -1033,10 +1058,188 @@ def shield():
     m.build()
 
 
+
+# --- Nyra ----------------------------------------------------------------------------
+def outfit_nyra():
+    """First version, simple: turquoise tunic, plates of gold, long cloths that fly, dark hair tied high."""
+    m = Model("outfit_nyra", 30, outline=0.015)
+    trim = dict(sides=5, shell=False, vary=0)
+    boots(m, SEA_DEEP, GOLD, 0.42)
+    for side, way in SIDES:
+        x = 0.12 * way
+        # Greave with a small wing.
+        m.tendril([(x, -0.085, 0.14), (x, -0.112, 0.3), (x, -0.118, 0.46)], (0.03, 0.05, 0.0), GOLD, sides=6, flat=0.6, weights={side + "LowerLeg": 1})
+        for k in range(2):
+            m.tendril([(x + 0.09 * way, 0.0, 0.36 - k * 0.06), (x + 0.14 * way, 0.04, 0.4 - k * 0.06), (x + 0.17 * way, 0.1, 0.47 - k * 0.07)], (0.026, 0.024, 0.0), HOT, sides=5, flat=0.5, weights={side + "LowerLeg": 1})
+    m.loft([(0.8, 0.17, 0.148), (0.88, 0.138, 0.123), (1.0, 0.158, 0.138), (1.12, 0.188, 0.157), (1.22, 0.155, 0.122), (1.27, 0.085, 0.08)], SEA, weights=trunk)
+    # Breastplate: two plates of gold under a stone.
+    m.loft([(1.0, 0.166, 0.148), (1.1, 0.196, 0.172), (1.17, 0.188, 0.158), (1.2, 0.168, 0.135)], GOLD, sides=14, weights=trunk, smooth=False)
+    for way in (-1, 1):
+        m.tendril([(0.0, -0.178, 1.02), (0.07 * way, -0.172, 1.09), (0.15 * way, -0.125, 1.18)], (0.01, 0.014, 0.0), HOT, weights=trunk, **trim)
+    m.ball((0, -0.178, 1.12), (0.034, 0.02, 0.044), SEA_LIGHT, rows=6, sides=8, weights={"Chest": 1})
+    belt(m, 0.85, 0.163, 0.143, LEATHER, HOT)
+    m.loft([(0.5, 0.225, 0.205), (0.62, 0.215, 0.195), (0.74, 0.188, 0.166), (0.85, 0.153, 0.133)], SEA_DEEP, sides=16, weights=skirt, shade=0.2)
+    sea = lambda at: HOT if at.z < 0.33 else SEA
+    for angle, wide, long in ((0.5, 0.62, 0.26), (1.35, 0.6, 0.4), (2.5, 0.8, 0.2)):
+        for way in (1, -1):
+            tail(m, angle * way, wide, ((0.84, 0.17), (0.66, 0.235), (0.48, 0.27), (long, 0.33)), sea, weights=coat_tail(("f" if angle < 1.6 else "b") + ("l" if way > 0 else "r")))
+    m.loft([(1.2, 0.13, 0.11), (1.28, 0.1, 0.095, 0, 0.005), (1.31, 0.104, 0.1, 0, 0.01)], SEA_DEEP, weights={"Chest": 1})
+    for side, way in SIDES:
+        m.loft(way_x([(0.06, 0.07, 0.075), (0.11, 0.098, 0.1), (0.2, 0.104, 0.102), (0.34, 0.084, 0.084), (0.46, 0.072, 0.072), (0.5, 0.068, 0.068)], way), SEA, axis="x", at=(0, 0, 1.2), weights=arm(side))
+        m.loft(way_x([(0.48, 0.07, 0.07), (0.54, 0.078, 0.078), (0.64, 0.066, 0.066), (0.66, 0.06, 0.06)], way), GOLD, axis="x", at=(0, 0, 1.2), weights={side + "LowerArm": 1}, smooth=False)
+        # Three feathers of gold on each shoulder.
+        for i, (x, size) in enumerate(((0.16, 1.0), (0.21, 0.82), (0.26, 0.64))):
+            m.tendril([(x * way, 0.0, 1.265), ((x + 0.06) * way, 0.02, 1.265 + 0.07 * size), ((x + 0.15) * way, 0.06, 1.265 + 0.15 * size)], (0.06 * size, 0.045 * size, 0.0), GOLD if i else HOT,
+                      sides=7, flat=0.5, weights={side + "UpperArm": 1})
+    # Hair: a cap, a fringe swept to both sides, a long tail tied high, two locks in front of the ears.
+    neck = 1.32
+    m.loft([(0.1, 0.17, 0.1, 0, 0.1), (0.2, 0.215, 0.15, 0, 0.07), (0.29, 0.218, 0.19, 0, 0.022), (0.37, 0.175, 0.16, 0, 0.02), (0.42, 0.05, 0.05, 0, 0.02)], HAIR, sides=14, at=(0, 0, neck), weights={"Head": 1})
+    for x0, x1, low, r in ((0.03, -0.18, 0.2, 0.056), (0.02, -0.11, 0.25, 0.05), (0.02, -0.03, 0.285, 0.044), (0.04, 0.09, 0.265, 0.048), (0.05, 0.18, 0.2, 0.056)):
+        path = [(x0 + (x1 - x0) * u, -0.2 * math.sqrt(max(0.0, 1 - ((x0 + (x1 - x0) * u) / 0.235) ** 2)) * (0.72 + 0.28 * min(1.0, u * 2.5)), neck + 0.385 - (0.385 - low) * u ** 1.6) for u in (0.0, 0.35, 0.7, 1.0)]
+        m.tendril(*strand(path, (r * 0.5, r, r * 0.8, 0.0)), HAIR_LIGHT if x1 in (-0.11, 0.09) else HAIR, sides=6, flat=0.6, weights={"Head": 1})
+
+    def falling(at):
+        t = blend(neck + 0.3 - at.z, 0.0, 0.65) * 2.4
+        return {"Head": max(0.0, 1 - t), "hair_1": max(0.0, 1 - abs(t - 1)), "hair_2": max(0.0, min(1.0, t - 1))}
+    for x, r, low, color in ((0.0, 0.085, -0.5, HAIR), (0.06, 0.055, -0.36, HAIR_LIGHT), (-0.065, 0.055, -0.42, HAIR_LIGHT)):
+        path = [(x * 0.4, 0.14, neck + 0.36), (x * 0.8, 0.27, neck + 0.36), (x, 0.34, neck + 0.16), (x * 1.5, 0.35, neck - 0.14), (x * 2.0, 0.44, neck + low)]
+        m.tendril(*strand(path, (r * 0.6, r, r * 1.1, r * 0.8, 0.0), 9), color, sides=7, weights=falling)
+    m.ball((0, 0.2, neck + 0.365), (0.06, 0.035, 0.06), HOT, rows=6, sides=9, weights={"Head": 1})
+    for way in (-1, 1):
+        hang = lambda at: {"Head": 1 - blend(neck + 0.2 - at.z, 0.0, 0.2), "hair_l" if at.x > 0 else "hair_r": blend(neck + 0.2 - at.z, 0.0, 0.2)}
+        m.tendril([(0.185 * way, -0.07, neck + 0.27), (0.215 * way, -0.1, neck + 0.14), (0.2 * way, -0.12, neck - 0.04)], (0.045, 0.036, 0.0), HAIR, sides=6, weights=hang)
+        # Wings of the diadem.
+        for k in range(3):
+            m.tendril([(0.19 * way, -0.06 + k * 0.03, neck + 0.25 + k * 0.025), (0.25 * way, 0.0 + k * 0.03, neck + 0.31 + k * 0.035), (0.3 * way, 0.1 + k * 0.03, neck + 0.42 + k * 0.05)], (0.026, 0.028, 0.0), GOLD if k == 1 else HOT,
+                      sides=6, flat=0.5, weights={"Head": 1})
+    m.tendril(*strand([(math.sin(a) * 0.212, -math.cos(a) * 0.202 + 0.005, neck + 0.262 + 0.03 * math.cos(a)) for a in (-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5)], (0.01, 0.013, 0.01), 14), HOT, weights={"Head": 1}, **trim)
+    m.ball((0, -0.212, neck + 0.295), (0.022, 0.014, 0.03), SEA_LIGHT, rows=6, sides=7, weights={"Head": 1})
+    return m.build()
+
+
+def spear():
+    """Longer than her. Also the one planted on the board: the point is at y = -1.3."""
+    m = Model("acc_spear", 31, outline=0.013)
+    m.tendril([(0, 0.62, 0), (0, 0.0, 0), (0, -0.8, 0)], (0.02, 0.025, 0.025), SEA_DEEP, sides=7)
+    m.loft([(0.6, 0.026, 0.026), (0.66, 0.034, 0.034), (0.76, 0.0, 0.0)], GOLD, sides=7, axis="y", smooth=False)
+    for y in (0.12, -0.12, -0.74):
+        m.loft([(y - 0.025, 0.036, 0.036), (y + 0.025, 0.036, 0.036)], HOT, sides=8, axis="y", smooth=False)
+    # Long blade with a heart of light, two wings of gold at its foot.
+    m.plate([(0.0, 0.78), (0.085, 0.9), (0.06, 1.1), (0.0, 1.3), (-0.06, 1.1), (-0.085, 0.9)], 0.04, GOLD, turn=(QUARTER, 0, 0), bevel=0.014)
+    m.plate([(0.0, 0.86), (0.04, 0.93), (0.0, 1.18), (-0.04, 0.93)], 0.052, SEA_LIGHT, turn=(QUARTER, 0, 0), shell=False)
+    for way in (-1, 1):
+        m.tendril([(0.01 * way, -0.77, 0), (0.1 * way, -0.8, 0), (0.17 * way, -0.92, 0)], (0.026, 0.03, 0.0), HOT, sides=6)
+        m.tendril([(0.0, -0.72, 0.012 * way), (0.06 * way, -0.6, 0.03), (0.04 * way, -0.45, 0.04)], (0.016, 0.02, 0.0), SEA, sides=5, flat=0.4)
+    m.build()
+
+
+
+# --- Morgrave ------------------------------------------------------------------------
+def outfit_morgrave():
+    """First version: black plates with sharp edges, crimson tabard, torn half cape. Leaner than Kael, all in points."""
+    m = Model("outfit_morgrave", 40, outline=0.016)
+    for side, way in SIDES:
+        x = 0.13 * way
+        shin, upper, lower = {side + "LowerLeg": 1}, {side + "UpperArm": 1}, {side + "LowerArm": 1}
+        m.loft([(0.08, 0.08, 0.09, x, 0), (0.2, 0.092, 0.102, x, 0), (0.34, 0.108, 0.115, x, 0), (0.38, 0.095, 0.105, x, 0)], IRON, sides=10, power=2.4, weights=leg(side), smooth=False)
+        m.tendril([(x, -0.095, 0.1), (x, -0.125, 0.28), (x, -0.16, 0.5)], (0.02, 0.05, 0.0), IRON_LIGHT, sides=6, flat=0.7, weights=shin)
+        m.loft([(0.4, 0.082, 0.088, x, 0), (0.58, 0.11, 0.115, x, 0), (0.74, 0.108, 0.122, 0.1 * way, 0)], IRON_DARK, sides=10, weights=leg(side))
+        m.loft([(0.0, 0.1, 0.18, x, -0.06), (0.06, 0.105, 0.185, x, -0.06), (0.12, 0.088, 0.12, x, -0.03), (0.16, 0.068, 0.078, x, 0)], IRON_DARK, sides=10, power=2.6, weights={side + "Foot": 1})
+        m.tendril([(x, -0.2, 0.08), (x, -0.26, 0.06), (x, -0.32, 0.03)], (0.05, 0.035, 0.0), IRON_LIGHT, sides=6, weights={side + "Foot": 1})
+        # Thigh: one long pointed plate.
+        m.plate([(-0.085, 0.13), (0.085, 0.13), (0.095, 0.0), (0.0, -0.15), (-0.095, 0.0)], 0.035, IRON, at=(0.165 * way, -0.14, 0.64), turn=(0.12, 0, 0.35 * way), bevel=0.012, weights=skirt)
+        # Arm, bracer with a fin, gauntlet.
+        m.loft(way_x([(0.12, 0.09, 0.09), (0.24, 0.1, 0.1), (0.42, 0.078, 0.078)], way), IRON_DARK, sides=10, axis="x", at=(0, 0, 1.2), weights=arm(side))
+        m.loft(way_x([(0.44, 0.085, 0.085), (0.54, 0.105, 0.105), (0.65, 0.1, 0.1), (0.67, 0.085, 0.085)], way), IRON, sides=8, axis="x", at=(0, 0, 1.2), weights=lower, smooth=False)
+        m.tendril([(0.62 * way, 0.07, 1.2), (0.5 * way, 0.15, 1.2), (0.38 * way, 0.2, 1.2)], (0.03, 0.04, 0.0), IRON_LIGHT, sides=5, flat=0.5, weights=lower)
+        m.loft(way_x([(0.625, 0.108, 0.108), (0.65, 0.108, 0.108)], way), CRIMSON, sides=8, axis="x", at=(0, 0, 1.2), weights=lower, smooth=False)
+        hand(m, side, way, IRON_DARK, 1.25)
+        # Shoulder: three plates, each ends in a point. The right one, on the side of the sword, is larger.
+        big = 1.18 if side == "Right" else 0.92
+        for i, (q, z, size) in enumerate(((0.35, 1.2, 0.13), (0.28, 1.235, 0.155), (0.2, 1.265, 0.17))):
+            size *= big
+            m.loft(way_x([(q + size * 0.55, size * 0.6, size * 0.5), (q + size * 0.4, size * 0.98, size * 0.86), (q, size * 1.06, size * 0.95), (q - size * 0.5, size * 0.8, size * 0.65)], way),
+                   IRON if i % 2 == 0 else IRON_LIGHT, sides=9, axis="x", at=(0, 0, z), weights=upper, smooth=False)
+        for i, (q, long) in enumerate(((0.2, 0.2), (0.29, 0.15), (0.36, 0.1))):
+            m.tendril([(q * way, 0.0, 1.37 - i * 0.04), ((q + 0.06) * way, 0.01, 1.4 - i * 0.04 + long * 0.5 * big), ((q + 0.15) * way, 0.04, 1.4 - i * 0.04 + long * big)], (0.045 * big, 0.032 * big, 0.0), EDGE if i == 0 else IRON_LIGHT,
+                      sides=6, weights=upper)
+    m.loft([(0.74, 0.185, 0.16), (0.84, 0.185, 0.16), (0.92, 0.165, 0.145), (0.97, 0.18, 0.155)], IRON_DARK, sides=12, weights=trunk)
+    for k, z in enumerate((0.89, 0.95)):
+        m.loft([(z - 0.03, 0.18 + k * 0.01, 0.158 + k * 0.008), (z + 0.025, 0.188 + k * 0.012, 0.165 + k * 0.01)], IRON, sides=12, weights=trunk, smooth=False)
+    m.loft([(0.97, 0.19, 0.165), (1.06, 0.232, 0.195, 0, -0.01), (1.16, 0.25, 0.2, 0, -0.01), (1.24, 0.205, 0.16), (1.3, 0.125, 0.115)], IRON, sides=12, power=2.4, weights={"Chest": 1}, smooth=False)
+    # Breastplate: a keel in the middle, and a wound of light in it.
+    m.tendril([(0, -0.17, 0.97), (0, -0.225, 1.1), (0, -0.18, 1.24)], (0.03, 0.05, 0.02), IRON_LIGHT, sides=6, weights={"Chest": 1})
+    m.tendril([(0.0, -0.252, 1.03), (0.012, -0.274, 1.1), (0.0, -0.245, 1.18)], (0.0, 0.017, 0.0), RED_HOT, sides=5, weights={"Chest": 1}, shell=False)
+    for way in (-1, 1):
+        for k in range(3):
+            m.tendril([(0.05 * way, -0.205, 1.03 + k * 0.06), (0.13 * way, -0.195, 1.05 + k * 0.06), (0.2 * way, -0.13, 1.1 + k * 0.05)], (0.0, 0.011, 0.0), EDGE, sides=5, weights={"Chest": 1}, shell=False)
+    belt(m, 0.83, 0.195, 0.172, LEATHER, EDGE, 0.06)
+    m.ball((0, -0.205, 0.83), (0.02, 0.012, 0.028), RED_HOT, rows=5, sides=8, weights={"Hips": 1}, shell=False)
+    # Tabard in two points, crimson with a dark hem.
+    for way in (-1, 1):
+        place = lambda u, v, way=way: ((0.055 + (u - 0.5) * (0.12 + 0.02 * v)) * way, -0.185 - 0.05 * v, 0.81 - v * (0.5 - 0.16 * (u if way > 0 else u)))
+        m.cloth(place, 3, 6, (0, 0.024, 0), lambda at: CRIMSON_DEEP if at.z < 0.4 else CRIMSON, weights=front_cloth)
+    # Torn half cape.
+    back = lambda u, v: ((u - 0.5) * (0.36 + 0.2 * v), 0.19 + 0.15 * v + (0.01 + 0.022 * v) * math.cos(u * 15.7), 1.22 - v * (0.74 + 0.16 * abs(math.sin(u * 12.6 + 0.6))))
+    m.cloth(back, 20, 8, (0, 0.022, 0), lambda at: CRIMSON_DEEP if at.z < 0.5 else CRIMSON, weights=hanging_cape)
+    m.loft([(1.22, 0.175, 0.15), (1.3, 0.15, 0.14), (1.36, 0.175, 0.165), (1.37, 0.16, 0.15), (1.3, 0.11, 0.105)], IRON_DARK, sides=12, weights={"Chest": 1})
+    # Plume: crimson locks that leave the top of the helmet and fly behind him.
+    neck = 1.32
+
+    def falling(at):
+        t = blend(neck + 0.32 - at.z, 0.0, 0.6) * 2.4
+        return {"Head": max(0.0, 1 - t), "hair_1": max(0.0, 1 - abs(t - 1)), "hair_2": max(0.0, min(1.0, t - 1))}
+    for x, r, low, color in ((0.0, 0.075, -0.32, CRIMSON), (0.05, 0.05, -0.2, CRIMSON_DEEP), (-0.055, 0.052, -0.25, CRIMSON), (0.02, 0.045, -0.1, CRIMSON_DEEP)):
+        path = [(x * 0.3, 0.02, neck + 0.42), (x * 0.6, 0.12, neck + 0.56), (x, 0.28, neck + 0.5), (x * 1.5, 0.36, neck + 0.2), (x * 2.2, 0.46, neck + low)]
+        m.tendril(*strand(path, (r * 0.5, r, r * 1.1, r * 0.8, 0.0), 9), color, sides=7, weights=falling)
+    return m.build()
+
+
+def greathelm():
+    """Closed, narrow, a cross of shadow with two red lights."""
+    m = Model("acc_greathelm", 41, outline=0.015)
+    m.loft([(0.0, 0.165, 0.17, 0, 0.0), (0.08, 0.205, 0.21), (0.22, 0.215, 0.218), (0.33, 0.185, 0.19), (0.41, 0.1, 0.11), (0.44, 0.02, 0.03)], IRON, sides=12, smooth=False)
+    # Face: two plates that meet on a sharp edge.
+    m.loft([(0.0, 0.13, 0.1, 0, -0.11), (0.1, 0.17, 0.15, 0, -0.1), (0.24, 0.175, 0.14, 0, -0.095), (0.3, 0.15, 0.11, 0, -0.09)], IRON_LIGHT, sides=8, smooth=False)
+    m.tendril([(0, -0.22, 0.01), (0, -0.262, 0.12), (0, -0.25, 0.27), (0, -0.17, 0.4), (0, 0.0, 0.47), (0, 0.14, 0.42)], (0.012, 0.018, 0.02, 0.024, 0.028, 0.0), EDGE, sides=6)
+    for way in (-1, 1):
+        m.tendril([(0.02 * way, -0.256, 0.185), (0.09 * way, -0.232, 0.2), (0.16 * way, -0.16, 0.225)], (0.014, 0.024, 0.0), linear("07070a"), sides=6, shell=False)
+        m.tendril([(0.04 * way, -0.268, 0.19), (0.08 * way, -0.252, 0.2), (0.12 * way, -0.22, 0.21)], (0.0, 0.0145, 0.0), linear("ff5a50", alpha=0.0), sides=6, shell=False)
+        for k in range(3):
+            m.box(((0.045 + k * 0.035) * way, -0.246 + k * 0.016, 0.09), (0.012, 0.03, 0.06), linear("07070a"), bevel=0.0, shell=False, turn=(0, 0, 0.3 * way))
+        # Two horns of iron that lie back.
+        m.tendril([(0.19 * way, -0.02, 0.28), (0.27 * way, 0.03, 0.36), (0.29 * way, 0.14, 0.47), (0.25 * way, 0.25, 0.56)], (0.04, 0.036, 0.024, 0.0), IRON_DARK, sides=7)
+    m.ball((0, 0.02, 0.43), (0.05, 0.06, 0.035), EDGE, rows=5, sides=8)
+    m.build()
+
+
+def greatsword():
+    """Redmaw. Also the one that falls from the sky: the point is at y = -1.95."""
+    m = Model("acc_greatsword", 42, outline=0.015)
+    m.tendril([(0, 0.4, 0), (0, 0.1, 0), (0, -0.2, 0)], (0.027, 0.03, 0.03), LEATHER, sides=8)
+    for y in (0.3, 0.18, 0.06, -0.08):
+        m.loft([(y - 0.012, 0.036, 0.036), (y + 0.012, 0.036, 0.036)], CRIMSON, sides=8, axis="y", smooth=False)
+    m.ball((0, 0.44, 0), (0.055, 0.055, 0.045), IRON_LIGHT, rows=5, sides=7)
+    m.ball((0, 0.44, 0), (0.03, 0.03, 0.055), RED_HOT, rows=5, sides=7, shell=False)
+    # Guard like an open jaw.
+    for way in (-1, 1):
+        m.tendril([(0.0, -0.22, 0), (0.14 * way, -0.23, 0), (0.25 * way, -0.3, 0), (0.27 * way, -0.44, 0)], (0.05, 0.048, 0.036, 0.0), IRON_LIGHT, sides=7)
+        for k in range(2):
+            m.tendril([((0.1 + k * 0.07) * way, -0.25, 0), ((0.11 + k * 0.07) * way, -0.36, 0)], (0.022, 0.0), EDGE, sides=5)
+    m.ball((0, -0.24, 0), (0.06, 0.05, 0.055), RED_HOT, rows=6, sides=8)
+    # Blade: wide, with two teeth near the guard and a groove of red light.
+    half = [(0.1, 0.26), (0.115, 0.5), (0.165, 0.56), (0.125, 0.66), (0.135, 1.5), (0.0, 1.95)]
+    m.plate([(0.0, 0.24)] + half + [(-x, z) for x, z in reversed(half[:-1])], 0.06, EDGE, turn=(QUARTER, 0, 0), bevel=0.018)
+    inner = [(0.065, 0.3), (0.08, 1.46), (0.0, 1.72)]
+    m.plate([(0.0, 0.28)] + inner + [(-x, z) for x, z in reversed(inner[:-1])], 0.07, IRON, turn=(QUARTER, 0, 0), shell=False)
+    m.plate([(0.0, 0.32), (0.026, 0.42), (0.018, 1.2), (0.0, 1.5), (-0.018, 1.2), (-0.026, 0.42)], 0.08, RED_HOT, turn=(QUARTER, 0, 0), shell=False)
+    m.build()
+
+
 def accessories():
-    for make in (staff, ice_hood, ice_staff, hood, daggers, helmet, hammer, shield):
+    for make in (staff, ice_hood, ice_staff, hood, daggers, helmet, hammer, shield, spear, greathelm, greatsword):
         make()
 
 
 def clothes():
-    return body(), outfit_pyra(), outfit_kael(), outfit_warden(), outfit_shade()
+    return body(), body("body_nyra", 43, NYRA_FACE, linear("dcab85")), outfit_pyra(), outfit_kael(), outfit_warden(), outfit_shade(), outfit_nyra(), outfit_morgrave()

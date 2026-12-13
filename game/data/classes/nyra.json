@@ -1,0 +1,32 @@
+{
+  "id": "nyra", "name": "Nyra", "hp": 300, "move": 4,
+  "styles": ["skylancer", "tempest"],
+  "abilities": [
+    { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
+      "targeting": { "type": "unit", "range": [1, 2], "range_without_spear": [1, 1], "los": true },
+      "effects": [ { "op": "damage", "amount": [30, 38], "amount_without_spear": [20, 26] } ] },
+    { "id": "spear_throw", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10, "needs_spear": true,
+      "targeting": { "type": "tile", "range": [2, 4], "los": true, "line": true },
+      "effects": [ { "op": "damage", "amount": [44, 56] }, { "op": "plant_spear" } ] },
+    { "id": "recall", "kind": "spell", "cost": 2, "cooldown": 2, "crit": 10,
+      "targeting": { "type": "own_spear" },
+      "effects": [ { "op": "recall_spear", "amount": [48, 60] } ] },
+    { "id": "vault", "kind": "spell", "cost": 1, "cooldown": 3,
+      "targeting": { "type": "own_spear", "range": [1, 4], "free": true },
+      "effects": [ { "op": "jump" } ] },
+    { "id": "high_guard", "kind": "spell", "cost": 2, "cooldown": 3,
+      "targeting": { "type": "self" },
+      "effects": [ { "op": "shield", "amount": 50, "amount_without_spear": 40 } ] },
+    { "id": "skylance", "kind": "ultimate", "cost": 6, "cooldown": 4, "crit": 5, "start_cooldown": 3,
+      "targeting": { "type": "direction", "length": 5 },
+      "effects": [ { "op": "damage_line", "amount": [62, 78] }, { "op": "push", "tiles": 2, "collision_damage": 30 } ] }
+  ],
+  "second_style": [
+    { "id": "lightning_rod", "replaces": "high_guard", "kind": "spell", "cost": 2, "cooldown": 1, "crit": 10,
+      "targeting": { "type": "own_spear" },
+      "effects": [ { "op": "damage_around", "amount": [46, 58], "radius": 1 } ] },
+    { "id": "arc", "replaces": "recall", "kind": "spell", "cost": 1, "cooldown": 2, "crit": 10,
+      "targeting": { "type": "own_spear" },
+      "effects": [ { "op": "recall_spear", "amount": [44, 56], "keep": true } ] }
+  ]
+}

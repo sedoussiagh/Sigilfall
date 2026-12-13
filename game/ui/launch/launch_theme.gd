@@ -11,7 +11,7 @@ const LOCKED: Color = Color("5c6873")
 
 ## Color of each hero on this screen.
 const ACCENTS: Dictionary[StringName, Color] = {
-	&"pyra": Color("ff8a3c"), &"kael": Color("e6bd5c"), &"warden": Color("79c9f2"), &"shade": Color("a98bea")}
+	&"pyra": Color("ff8a3c"), &"kael": Color("e6bd5c"), &"warden": Color("79c9f2"), &"shade": Color("a98bea"), &"nyra": Color("4fd6c6"), &"morgrave": Color("e0404f")}
 
 static var _title_font: SystemFont
 

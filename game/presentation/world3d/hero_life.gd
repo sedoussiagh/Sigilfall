@@ -5,7 +5,8 @@ extends Node
 const IDLE: StringName = &"idle_ready"
 const FIDGETS: Dictionary[StringName, Array] = {
 	&"pyra": [&"fidget_pyra_1", &"fidget_pyra_2"], &"kael": [&"fidget_kael_1", &"fidget_kael_2"],
-	&"warden": [&"fidget_warden_1", &"fidget_warden_2"], &"shade": [&"fidget_shade_1", &"fidget_shade_2"]}
+	&"warden": [&"fidget_warden_1", &"fidget_warden_2"], &"shade": [&"fidget_shade_1", &"fidget_shade_2"],
+	&"nyra": [&"fidget_pyra_2"], &"morgrave": [&"fidget_morgrave_1"]}
 ## First bone, last bone, stiffness, drag, weight.
 const CHAINS: Dictionary[StringName, Array] = {
 &"pyra": [
@@ -20,7 +21,14 @@ const CHAINS: Dictionary[StringName, Array] = {
 	["cape_l1", "cape_l3", 1.1, 0.5, 0.5], ["cape_r1", "cape_r3", 1.1, 0.5, 0.5], ["beard_1", "beard_2", 1.6, 0.4, 0.2]],
 &"shade": [
 	["cape_l1", "cape_l3", 0.8, 0.4, 0.3], ["cape_r1", "cape_r3", 0.8, 0.4, 0.3],
-	["scarf_l1", "scarf_l3", 0.7, 0.3, 0.12], ["scarf_r1", "scarf_r3", 0.6, 0.3, 0.12]]}
+	["scarf_l1", "scarf_l3", 0.7, 0.3, 0.12], ["scarf_r1", "scarf_r3", 0.6, 0.3, 0.12]],
+&"nyra": [
+	["hair_1", "hair_2", 1.0, 0.35, 0.3], ["hair_l", "hair_l", 1.5, 0.4, 0.2], ["hair_r", "hair_r", 1.5, 0.4, 0.2],
+	["cloth_fl_1", "cloth_fl_2", 1.0, 0.4, 0.5], ["cloth_fr_1", "cloth_fr_2", 1.0, 0.4, 0.5],
+	["cloth_bl_1", "cloth_bl_2", 1.0, 0.4, 0.5], ["cloth_br_1", "cloth_br_2", 1.0, 0.4, 0.5]],
+&"morgrave": [
+	["cape_l1", "cape_l3", 0.8, 0.4, 0.4], ["cape_r1", "cape_r3", 0.8, 0.4, 0.4], ["hair_1", "hair_2", 1.0, 0.35, 0.3],
+	["cloth_fl_1", "cloth_fl_2", 1.1, 0.4, 0.4], ["cloth_fr_1", "cloth_fr_2", 1.1, 0.4, 0.4]]}
 ## Gestures with something in the left hand: the clip, its first and last moment.
 const IN_HAND: Dictionary[StringName, Array] = {&"pyra": [&"fidget_pyra_1", 0.4, 2.05], &"warden": [&"fidget_warden_1", 0.4, 2.2]}
 const ABOVE_HAND: float = 0.18

@@ -1,6 +1,6 @@
 class_name ClassDef
 extends RefCounted
-## One hero in one of their two styles. The second style changes two spells, nothing else.
+## One hero in one of their styles. The second style changes two spells, nothing else. A new hero may have only one.
 
 ## Between the class and the style in `key`.
 const STYLE_MARK: String = ":"
@@ -17,7 +17,9 @@ var abilities: Array[AbilityDef] = []
 
 static func from_dict(source: Dictionary, label: String, errors: Array[String]) -> ClassDef:
 	var def: ClassDef = ClassDef.new()
-	if not JsonReader.require(source, ["id", "name", "hp", "move", "styles", "abilities", "second_style"], label, errors):
+	if not JsonReader.require(source, ["id", "name", "hp", "move", "styles", "abilities"], label, errors):
+		return def
+	if source["styles"].size() > 1 and not JsonReader.require(source, ["second_style"], label, errors):
 		return def
 	def.id = StringName(source["id"])
 	def.key = def.id

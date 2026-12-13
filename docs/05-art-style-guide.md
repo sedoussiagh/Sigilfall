@@ -37,6 +37,8 @@ so a new kind of tile needs both its temple and its tactical look.
 | 🔥 Pyra | `#E8572A` ember orange | `#7A1F12` deep red | `#FFD27A` hot yellow |
 | ❄️ Warden | `#4FB3E8` ice blue | `#1D4E7A` deep blue | `#DFF6FF` frost white |
 | 🗡️ Shade | `#7B4FD6` violet | `#1E1530` near-black | `#FF3D6E` red glint |
+| 🔱 Nyra | `#2FB5A8` turquoise | `#12474F` deep teal | `#FFD27A` gold |
+| 🩸 Morgrave | `#B3202F` crimson | `#343A48` black steel | `#FF4A4A` red glow |
 | 🛡️ Kael | `#D9A441` gold | `#4A5560` steel | `#FFF1C9` warm white |
 
 Each character's outfit gets a **class trim** in its primary color so the class is readable whatever outfit the player picks.
@@ -84,6 +86,8 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 | Kael | Wide plates, winged helmet, cream cape, sun, chain on the hip | Hammer and shield | Upright behind the shield |
 | Warden | Antlers of ice, beard of frost, white fur on the shoulders | Staff with a blade of ice | Bent, leaning on the staff |
 | Shade | Pointed hood, long red scarf, torn cape | Two curved daggers | Low on the knees |
+| Nyra | Wings of gold on the head, long dark tail of hair, flying cloths (first version); her own face: narrow sea-green eyes, straight dark brows, two strokes of gold under each eye, sun-tanned skin | Spear longer than her | Upright |
+| Morgrave | Black plates all in points, closed helmet with red eyes, crimson plume and torn cape (first version) | Sword taller than him | Sword on the shoulder |
 
 | Asset | Triangle budget | Textures |
 |-------|-----------------|----------|

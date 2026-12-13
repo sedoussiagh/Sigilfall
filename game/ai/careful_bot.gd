@@ -1,7 +1,7 @@
 class_name CarefulBot
 extends GreedyBot
-## Compares its best turns by playing the enemy's answer to each. Slower than GreedyBot: only for measuring the
-## balance (tools/balance), where traps, shields, walls and comets are worth nothing to a bot that stops at its own turn.
+## Compares its best turns by playing the enemy's answer to each: traps, shields, walls and comets are worth nothing to a
+## bot that stops at its own turn. The Duelist and Master levels of the computer (BotLevel), and the balance tools.
 
 ## Turns compared: the best one for each set of spells cast.
 const PLANS: int = 6
@@ -28,13 +28,17 @@ func _search(state: MatchState) -> Array[Command]:
 		return _close_turn(nodes[0], state, me)
 	var best: Dictionary = nodes[0]
 	var best_score: int = -10 * KILL
+	var base: int = _score(state, me)
+	var others: Array[Dictionary] = []
 	for node: Dictionary in nodes:
 		if node["score"] < nodes[0]["score"] - FAR_BEHIND:
 			break
-		var score: int = _after_answer(node["state"], me)
-		if score > best_score:
-			best_score = score
-			best = node
+		var entry: Dictionary = {"plan": node["plan"], "state": node["state"], "score": _noisy(_after_answer(node["state"], me), base)}
+		others.append(entry)
+		if entry["score"] > best_score:
+			best_score = entry["score"]
+			best = entry
+	best = _maybe_wrong(best, others)
 	return _close_turn(best, state, me)
 
 
@@ -42,18 +46,20 @@ func _search(state: MatchState) -> Array[Command]:
 func _explore(state: MatchState, width: int, depth: int) -> Array[Dictionary]:
 	var me: int = state.active_player
 	var start: Dictionary = {"state": state, "plan": [] as Array[Command], "score": _score(state, me), "spells": ""}
+	var base: int = start["score"]
 	var edge: Array[Dictionary] = [start]
 	var per_set: Dictionary[String, Dictionary] = {"": start}
 	for i: int in depth:
 		var found: Array[Dictionary] = []
 		for node: Dictionary in edge:
 			for cmd: Command in _options(node["state"], me, node["plan"]):
-				var next: MatchState = node["state"].duplicate_state()
-				engine.perform(next, cmd)
+				var next: MatchState = _after(node["state"], cmd, me)
+				if next == null:
+					continue
 				var plan: Array[Command] = node["plan"].duplicate()
 				plan.append(cmd)
 				var spells: String = node["spells"] + ("%s " % cmd.ability_id if cmd.type == Command.ABILITY else "")
-				found.append({"state": next, "plan": plan, "score": _score(next, me) + rng.roll(3), "spells": spells})
+				found.append({"state": next, "plan": plan, "score": _noisy(_score(next, me), base) + rng.roll(3), "spells": spells})
 		if found.is_empty():
 			break
 		found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] > b["score"])

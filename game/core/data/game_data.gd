@@ -2,13 +2,13 @@ class_name GameData
 extends RefCounted
 ## Every definition the engine needs. Check `errors` after loading.
 
-const CLASS_IDS: Array[String] = ["pyra", "warden", "shade", "kael"]
+const CLASS_IDS: Array[String] = ["pyra", "warden", "shade", "kael", "nyra", "morgrave"]
 const MAP_IDS: Array[String] = ["graybox_01", "frozen_pass", "ashen_ruins"]
 
 var rules: RulesDef
-## The four classes, in their first style.
+## Every class, in its first style.
 var classes: Dictionary[StringName, ClassDef] = {}
-## Both styles of every class, by ClassDef.key.
+## Every style of every class, by ClassDef.key.
 var heroes: Dictionary[StringName, ClassDef] = {}
 var maps: Dictionary[StringName, MapDef] = {}
 var shards: Array[ShardDef] = []
@@ -30,8 +30,9 @@ static func load_all(root: String = "res://data") -> GameData:
 		data.classes[StringName(class_id)] = def
 		if def.key != &"":
 			data.heroes[def.key] = def
-			var second: ClassDef = ClassDef.second_style(def, source, data.errors)
-			data.heroes[second.key] = second
+			if source["styles"].size() > 1:
+				var second: ClassDef = ClassDef.second_style(def, source, data.errors)
+				data.heroes[second.key] = second
 	for map_id: String in MAP_IDS:
 		var source: Dictionary = data._read("%s/maps/%s.map.json" % [root, map_id])
 		data.maps[StringName(map_id)] = MapDef.from_dict(source, data.rules, data.errors)
@@ -53,7 +54,7 @@ static func load_all(root: String = "res://data") -> GameData:
 	return data
 
 
-## The two styles of a class, the first one first.
+## The styles of a class, the first one first.
 func styles_of(class_id: StringName) -> Array[ClassDef]:
 	var found: Array[ClassDef] = []
 	for def: ClassDef in heroes.values():

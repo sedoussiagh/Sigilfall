@@ -94,6 +94,23 @@ func strike_tiles(center: Vector2i, radius: int) -> Array[Vector2i]:
 	return tiles
 
 
+## Tiles hit by something that falls later: around a comet, or along the line of a sword.
+func tiles_under(strike: Dictionary) -> Array[Vector2i]:
+	if not strike.has("way"):
+		return strike_tiles(strike["pos"], strike["radius"])
+	var tiles: Array[Vector2i] = []
+	for i: int in strike["length"]:
+		if map.contains(strike["pos"] + strike["way"] * i):
+			tiles.append(strike["pos"] + strike["way"] * i)
+	return tiles
+
+
+## Where to show a strike: in the middle of its line, or at its center.
+func middle_of(strike: Dictionary) -> Vector2i:
+	var tiles: Array[Vector2i] = tiles_under(strike)
+	return tiles[tiles.size() / 2] if strike.has("way") else strike["pos"]
+
+
 ## Walls, smoke and fire of this player lose 1 turn. Returns the tiles where one of them ended.
 func tick(player: int) -> Array[Vector2i]:
 	var removed: Array[Vector2i] = []
@@ -136,7 +153,10 @@ func to_dict() -> Dictionary:
 
 
 static func _strike_to_list(strike: Dictionary) -> Array:
-	return [strike["pos"].x, strike["pos"].y, strike["owner"], strike["amount"], strike["radius"]]
+	var list: Array = [strike["pos"].x, strike["pos"].y, strike["owner"], strike["amount"], strike["radius"]]
+	if strike.has("way"):
+		list.append_array([strike["way"].x, strike["way"].y, strike["length"]])
+	return list
 
 
 static func _layer_to_list(layer: Dictionary) -> Array:
@@ -170,6 +190,8 @@ static func from_dict(source: Dictionary, layout: MapDef) -> BoardState:
 		board.fire[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
 	for entry: Array in source["strikes"]:
 		board.strikes.append({"pos": Vector2i(entry[0], entry[1]), "owner": entry[2], "amount": entry[3], "radius": entry[4]})
+		if entry.size() > 5:
+			board.strikes.back().merge({"way": Vector2i(entry[5], entry[6]), "length": entry[7]})
 	for entry: Array in source.get("traps", []):
 		board.traps.append({"pos": Vector2i(entry[0], entry[1]), "owner": entry[2], "damage": entry[3], "move_loss": entry[4]})
 	for entry: Array in source["shards"]:

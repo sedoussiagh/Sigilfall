@@ -20,17 +20,19 @@ const PAUSE: float = 0.08
 ## Tiles a hero is thrown back by the hardest blow, before coming back.
 const RECOIL: float = 0.34
 const ACCENT: Dictionary[StringName, Color] = {&"pyra": Color("ffd27a"), &"kael": Color("fff1c9"),
-	&"warden": Color("dff6ff"), &"shade": Color("ff3d6e")}
+	&"warden": Color("dff6ff"), &"shade": Color("ff3d6e"), &"nyra": Color("5fe6d6"), &"morgrave": Color("ff4a55")}
 const SELF_CLIP: StringName = &"cast_self"
 ## Clip per class, then per ability when it isn't the usual one.
 const ATTACKS: Dictionary[StringName, StringName] = {
-	&"pyra": &"cast_ranged", &"kael": &"melee_light", &"warden": &"cast_ranged", &"shade": &"melee_light"}
+	&"pyra": &"cast_ranged", &"kael": &"melee_light", &"warden": &"cast_ranged", &"shade": &"melee_light", &"nyra": &"cast_ranged", &"morgrave": &"cleave"}
 const ABILITIES: Dictionary[StringName, StringName] = {
 	&"shield_bash": &"shield_bash", &"earthbreaker": &"ult_kael", &"inferno": &"ult_pyra",
 	&"chain_hook": &"cast_ranged", &"comet": &"cast_self",
 	&"frozen_wall": &"cast_self", &"blizzard": &"ult_warden", &"assassinate": &"ult_shade",
 	&"shadow_step": &"cast_self", &"shadow_swap": &"cast_self",
 	&"blast_jump": &"cast_self", &"nova": &"cast_self", &"trap": &"cast_self", &"shadow_burst": &"cast_self", &"shockwave": &"shield_bash",
+	&"recall": &"cast_self", &"lightning_rod": &"cast_self", &"arc": &"cast_self", &"vault": &"cast_self", &"skylance": &"ult_nyra",
+	&"red_waltz": &"waltz", &"sentence": &"cast_self", &"blood_tithe": &"cast_self", &"tyrants_fall": &"ult_morgrave",
 }
 
 const CHEERS: Dictionary[StringName, StringName] = {&"shade": &"victory_shade"}
@@ -87,6 +89,13 @@ func make_shadow(color: Color) -> void:
 		# Surface 0 is the body, surface 1 its outline.
 		part.set_surface_override_material(0, dark)
 		Toon.fade(part, _fade)
+
+
+## Without it, the spear is planted somewhere on the board.
+func set_armed(value: bool) -> void:
+	for part: MeshInstance3D in _parts:
+		if part.name == &"acc_spear":
+			part.visible = value
 
 
 func accent() -> Color:

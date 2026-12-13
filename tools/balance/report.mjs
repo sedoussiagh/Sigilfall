@@ -1,7 +1,22 @@
-// Reads the matches written by styles.sh. Usage: node tools/balance/report.mjs <file.jsonl> [more files]
+// Reads the matches written by styles.sh. Usage: node tools/balance/report.mjs [--html page.html] <file.jsonl> [more files]
+// The console shows the matches where both bots have the same level; the page shows everything (page.mjs).
 import fs from 'node:fs';
+import { duels, offDuels, writePage } from './page.mjs';
 
-const games = process.argv.slice(2).flatMap((f) => fs.readFileSync(f, 'utf8').trim().split('\n').map(JSON.parse)).filter((g) => g.winner >= 0);
+const args = process.argv.slice(2);
+const at = args.indexOf('--html');
+const html = at >= 0 ? args.splice(at, 2)[1] : null;
+const read = args.flatMap((f) => fs.readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse)).filter((g) => g.winner >= 0);
+if (html) {
+  writePage(read, args, html);
+  const pairs = duels(read), off = offDuels(pairs);
+  console.log(!pairs.length ? 'No duel at the same level.' : off.length ? `${off.length} duels of ${pairs.length} out of 40-60%:` : `All ${pairs.length} duels are between 40 and 60%.`);
+  for (const x of off) console.log(`  ${x.a} - ${x.b}: ${x.rate}% for ${x.a} (${x.n} matches; ${x.byLevel.join(', ')})`);
+  console.log(`Report: ${html}\n`);
+}
+const games = read.filter((g) => !g.levels || g.levels[0] === g.levels[1]);
+if (games.length < read.length) console.log(`${read.length - games.length} matches between two levels: only in the page.`);
+if (!games.length) process.exit(0);
 const heroes = [...new Set(games.flatMap((g) => [g.a, g.b]))].sort();
 const pct = (w, n) => (n ? Math.round((100 * w) / n) : 0);
 const error = (w, n) => (n ? Math.round(100 * Math.sqrt(0.25 / n)) : 0);

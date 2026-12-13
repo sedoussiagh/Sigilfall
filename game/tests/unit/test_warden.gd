@@ -141,6 +141,7 @@ func test_the_enemy_can_break_a_wall() -> void:
 func test_fireball_breaks_a_wall_and_lights_the_tile() -> void:
 	_duel(&"pyra", Vector2i(7, 4))
 	_wall([Vector2i(5, 4), Vector2i(5, 5)])
+	state.board.walls[Vector2i(5, 4)]["hp"] = 20
 	_end_turn()
 	_use(&"fireball", Vector2i(5, 4))
 	assert_false(state.board.walls.has(Vector2i(5, 4)))

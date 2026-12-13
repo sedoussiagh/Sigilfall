@@ -1,0 +1,32 @@
+{
+  "id": "morgrave", "name": "Morgrave", "hp": 350, "move": 4,
+  "styles": ["bloodbound", "headsman"],
+  "abilities": [
+    { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1, "feeds": true,
+      "targeting": { "type": "unit", "range": [1, 1], "los": true },
+      "effects": [ { "op": "damage", "amount": [34, 42] } ] },
+    { "id": "red_waltz", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10, "feeds": true,
+      "targeting": { "type": "self" },
+      "effects": [ { "op": "damage_around", "amount": [40, 50], "radius": 1 } ] },
+    { "id": "black_rush", "kind": "spell", "cost": 2, "cooldown": 2,
+      "targeting": { "type": "line_tile", "range": [1, 3], "crosses": [] },
+      "effects": [ { "op": "dash_to_target", "thirst_if_adjacent": 1 } ] },
+    { "id": "blood_tithe", "kind": "spell", "cost": 1, "cooldown": 3, "life": 20,
+      "targeting": { "type": "self" },
+      "effects": [ { "op": "gain_thirst", "amount": 2 } ] },
+    { "id": "quench", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10,
+      "targeting": { "type": "direction", "length": 2 },
+      "effects": [ { "op": "damage_line", "amount": [30, 38], "bonus_per_thirst": 18 }, { "op": "spend_thirst" } ] },
+    { "id": "tyrants_fall", "kind": "ultimate", "cost": 6, "cooldown": 4, "crit": 5, "start_cooldown": 3, "feeds": true,
+      "targeting": { "type": "free_tile", "range": [1, 3] },
+      "effects": [ { "op": "jump" }, { "op": "damage_around", "amount": [70, 90], "radius": 1 } ] }
+  ],
+  "second_style": [
+    { "id": "sentence", "replaces": "blood_tithe", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
+      "targeting": { "type": "direction", "length": 3 },
+      "effects": [ { "op": "mark_line", "amount": [74, 92] } ] },
+    { "id": "crimson_harvest", "replaces": "quench", "kind": "spell", "cost": 2, "cooldown": 2, "crit": 10,
+      "targeting": { "type": "unit", "range": [1, 1], "los": true },
+      "effects": [ { "op": "damage", "amount": [30, 38] }, { "op": "spend_thirst", "heal": 15 } ] }
+  ]
+}

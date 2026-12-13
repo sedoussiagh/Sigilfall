@@ -32,6 +32,11 @@ var next_basic_bonus: int
 ## What Shade leaves behind, or NO_POS. Blocks nothing.
 var shadow: Vector2i = NO_POS
 var shadow_timer: int
+## Where the spear of Nyra is planted, or NO_POS: in her hand. Blocks nothing.
+var spear: Vector2i = NO_POS
+## What the sword of Morgrave has drunk, and whether it has hit since the start of the turn.
+var thirst: int
+var has_fed: bool
 var cooldowns: Dictionary[StringName, int] = {}
 ## Uses of each ability this turn.
 var uses: Dictionary[StringName, int] = {}
@@ -65,6 +70,10 @@ func is_placed() -> bool:
 
 func has_shadow() -> bool:
 	return shadow != NO_POS
+
+
+func is_spear_planted() -> bool:
+	return spear != NO_POS
 
 
 func clear_shadow() -> void:
@@ -105,6 +114,9 @@ func duplicate_state() -> UnitState:
 	copy.next_basic_bonus = next_basic_bonus
 	copy.shadow = shadow
 	copy.shadow_timer = shadow_timer
+	copy.spear = spear
+	copy.thirst = thirst
+	copy.has_fed = has_fed
 	copy.cooldowns = cooldowns.duplicate()
 	copy.uses = uses.duplicate()
 	copy.boosts = boosts.duplicate()
@@ -126,7 +138,8 @@ func to_dict() -> Dictionary:
 		"move": move, "shield": shield, "shield_expires_in": shield_expires_in,
 		"shield_break_damage": shield_break_damage, "shield_break_bonus": shield_break_bonus,
 		"shield_break_chill": shield_break_chill, "chill": chill,
-		"shadow": [shadow.x, shadow.y], "shadow_timer": shadow_timer,
+		"shadow": [shadow.x, shadow.y], "shadow_timer": shadow_timer, "spear": [spear.x, spear.y],
+		"thirst": thirst, "has_fed": has_fed,
 		"saved_ap": saved_ap, "sigil_stacks": sigil_stacks,
 		"slow": slow, "root": root, "power": power, "haste": haste, "energy": energy,
 		"next_basic_bonus": next_basic_bonus,
@@ -139,12 +152,14 @@ func to_dict() -> Dictionary:
 static func from_dict(source: Dictionary) -> UnitState:
 	var unit: UnitState = UnitState.new()
 	for key: String in source:
-		if key not in ["class_id", "hero", "pos", "shadow", "cooldowns", "uses", "boosts"]:
+		if key not in ["class_id", "hero", "pos", "shadow", "spear", "cooldowns", "uses", "boosts"]:
 			unit.set(key, source[key])
 	unit.class_id = StringName(source["class_id"])
 	unit.hero = StringName(source.get("hero", source["class_id"]))
 	unit.pos = Vector2i(source["pos"][0], source["pos"][1])
 	unit.shadow = Vector2i(source["shadow"][0], source["shadow"][1])
+	var planted: Array = source.get("spear", [NO_POS.x, NO_POS.y])
+	unit.spear = Vector2i(planted[0], planted[1])
 	for id: String in source["cooldowns"]:
 		unit.cooldowns[StringName(id)] = source["cooldowns"][id]
 		unit.uses[StringName(id)] = source["uses"][id]

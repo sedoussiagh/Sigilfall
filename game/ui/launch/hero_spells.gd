@@ -20,7 +20,7 @@ var _detail: Label
 var _accent: Color
 
 
-## `styles`: the two styles of this hero, `def` is the one chosen.
+## `styles`: the styles of this hero, `def` is the one chosen.
 func show_hero(def: ClassDef, styles: Array[ClassDef], accent: Color) -> void:
 	var focused: bool = style_buttons.any(func(button: Button) -> bool: return button.has_focus())
 	for child: Node in get_children():
@@ -50,7 +50,7 @@ func show_hero(def: ClassDef, styles: Array[ClassDef], accent: Color) -> void:
 		button.pressed.connect(_show_detail.bind(def, ability))
 		spell_buttons.append(button)
 	_build_detail(top + 32.0 + ICON + 12.0)
-	_show_detail(def, own[0])
+	_show_detail(def, own[0] if not own.is_empty() else def.abilities[1])
 
 
 ## Spells that only this style has.

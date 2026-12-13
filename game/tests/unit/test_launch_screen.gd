@@ -173,6 +173,26 @@ func test_every_map_has_its_texts() -> void:
 		assert_true(table.has("MAP_%s" % id) and table.has("MAP_%s_text" % id), id)
 
 
+func test_the_level_of_the_computer_is_chosen_and_kept() -> void:
+	GameSettings.bot_level = BotLevel.DUELIST
+	launch.change_level(-1)
+	assert_eq(GameSettings.bot_level, BotLevel.APPRENTICE)
+	launch.change_level(-1)
+	assert_eq(GameSettings.bot_level, BotLevel.MASTER, "goes round")
+	assert_eq(launch.level_label.text, tr("LAUNCH_LEVEL") % tr("UI_LEVEL_master"))
+	launch.name_field.text = "Alice"
+	launch.name_field.text_changed.emit("Alice")
+	watch_signals(launch)
+	launch.play_against_computer()
+	var options: MatchOptions = get_signal_parameters(launch, "match_requested")[0]
+	assert_eq(options.bot_level, BotLevel.MASTER)
+	assert_eq(options.names[1], tr("UI_COMPUTER_LEVEL") % tr("UI_LEVEL_master"))
+	GameSettings.bot_level = BotLevel.DUELIST
+	GameSettings.read()
+	assert_eq(GameSettings.bot_level, BotLevel.MASTER, "kept for the next time")
+	GameSettings.bot_level = BotLevel.DUELIST
+
+
 func test_settings_are_saved() -> void:
 	launch.open_settings()
 	var speed: int = GameSettings.speed

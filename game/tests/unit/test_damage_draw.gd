@@ -45,7 +45,7 @@ func test_fixed_bonuses_are_not_multiplied() -> void:
 	state.rng.luck = SigilRng.Luck.CRITICAL
 	state.units[0].sigil_stacks = 2
 	state.board.fire[FAR] = {"owner": 0, "timer": 2}
-	assert_eq(_hit(&"basic").data["amount"], 39 + 20 + 20)
+	assert_eq(_hit(&"basic").data["amount"], 39 + 20 + 10)
 
 
 func test_spells_without_damage_draw_nothing() -> void:

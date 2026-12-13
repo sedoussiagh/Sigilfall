@@ -22,6 +22,7 @@ var spells: HeroSpells
 var name_field: LineEdit
 var play_button: Button
 var friend_button: Button
+var level_label: Label
 var cards: Dictionary[StringName, HeroCard] = {}
 var soon_cards: Array[HeroCard] = []
 ## Random first, then every map.
@@ -273,11 +274,24 @@ func _build_start() -> void:
 	friend_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	friend_button.add_theme_font_size_override("font_size", 14)
 	friend_button.size = Vector2(SIDE - 152.0, 56)
-	var below: Label = LaunchTheme.label(tr("LAUNCH_AGAINST"), 12, LaunchTheme.MIST)
-	below.position = Vector2(left, DOCK + 140.0)
-	below.size = Vector2(148, 18)
-	below.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(below)
+	level_label = LaunchTheme.label("", 11, LaunchTheme.MIST)
+	level_label.position = Vector2(left + 14.0, DOCK + 140.0)
+	level_label.size = Vector2(120, 18)
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(level_label)
+	for side: int in [-1, 1]:
+		var arrow: Button = Button.new()
+		arrow.text = "◀" if side < 0 else "▶"
+		arrow.flat = true
+		arrow.focus_mode = Control.FOCUS_NONE
+		arrow.add_theme_font_size_override("font_size", 11)
+		arrow.position = Vector2(left + (-4.0 if side < 0 else 132.0), DOCK + 132.0)
+		arrow.size = Vector2(18, 18)
+		arrow.tooltip_text = tr("LAUNCH_LEVEL_CHANGE")
+		arrow.pressed.connect(func() -> void: change_level(side))
+		add_child(arrow)
+	change_level(0)
 	_update_name()
 
 
@@ -309,6 +323,16 @@ func _keep_choices() -> bool:
 	return true
 
 
+## The computer's level, saved at once. `step`: -1, 0 or 1, wrapping around.
+func change_level(step: int) -> void:
+	GameSettings.bot_level = posmod(GameSettings.bot_level + step, BotLevel.NAMES.size())
+	var level: String = BotLevel.NAMES[GameSettings.bot_level]
+	level_label.text = tr("LAUNCH_LEVEL") % tr("UI_LEVEL_" + level)
+	level_label.tooltip_text = tr("UI_LEVEL_%s_text" % level)
+	if step != 0:
+		GameSettings.write()
+
+
 func play_against_computer() -> void:
 	if not _keep_choices():
 		return
@@ -317,7 +341,8 @@ func play_against_computer() -> void:
 	options.opponent = MatchOptions.Opponent.COMPUTER
 	options.local_player = 0
 	options.class_ids = [GameSettings.hero_key(data), data.styles_of(rivals.pick_random()).pick_random().key]
-	options.names = [GameSettings.player_name, tr("UI_COMPUTER")]
+	options.bot_level = GameSettings.bot_level
+	options.names = [GameSettings.player_name, tr("UI_COMPUTER_LEVEL") % tr("UI_LEVEL_" + BotLevel.NAMES[GameSettings.bot_level])]
 	options.map_id = GameSettings.map
 	options.use_timer = GameSettings.use_timer
 	match_requested.emit(options)

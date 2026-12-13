@@ -9,6 +9,9 @@ signal tile_hovered(tile: Vector2i)
 const NO_TILE: Vector2i = UnitState.NO_POS
 const FLOAT_RISE: float = 32.0
 const NAME_SIZE: int = 15
+## Same as "thirst_max" in rules.json: a test checks it.
+const THIRST_MAX: int = 3
+const THIRST: Color = Color("ff3b4f")
 
 var shown: MatchState
 ## The classes of the match, to know the shape of a spell. Optional.
@@ -138,6 +141,10 @@ func begin_crumble(_tile: Vector2i, _duration: float) -> void:
 
 
 ## The trap on this tile goes off.
+func begin_spear_back(_player: int, _from: Vector2i, _duration: float) -> void:
+	pass
+
+
 func begin_trap(_tile: Vector2i, _duration: float) -> void:
 	pass
 
@@ -206,6 +213,16 @@ func _draw_health(player: int, bar: Rect2) -> void:
 	var alpha: float = unit_alpha[player]
 	draw_rect(bar.grow(1.0), Color(Color.BLACK, alpha))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, bar.size.y)), Color(Palette.HP, alpha))
+	if unit.class_id == &"morgrave":
+		_draw_thirst(unit.thirst, Vector2(bar.end.x + 9.0, bar.get_center().y), alpha)
+
+
+## What his sword has drunk: both players read it beside his HP.
+func _draw_thirst(thirst: int, at: Vector2, alpha: float) -> void:
+	for i: int in THIRST_MAX:
+		var drop: Vector2 = at + Vector2(i * 11.0, 0)
+		draw_circle(drop, 5.0, Color(Color.BLACK, alpha))
+		draw_circle(drop, 3.6, Color(THIRST if i < thirst else Color("4a3038"), alpha))
 
 
 func _draw_name(player: int, at: Vector2) -> void:

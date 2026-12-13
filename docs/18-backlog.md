@@ -246,17 +246,22 @@ A solo mode: also the easiest way to test the game alone.
 
 **Steps**
 - [x] Play button on the launch screen, against the simple bot (M2-09)
-- [ ] Level choice: Apprentice, Duelist, Master
-- [ ] Mistakes and noise by level (doc 08 §5)
+- [x] Level choice: Apprentice, Duelist, Master (under PLAY, kept for next time)
+- [x] Mistakes and noise by level (doc 08 §5, `game/ai/bot_level.gd`)
 - [x] Waiting time before each action
 - [x] Player input blocked during the computer's turn
-- [ ] Texts in English and French
+- [x] Texts in English and French
+- [x] Measured with `tools/balance/tournament.sh -l apprentice:master`
 
 **Read:** doc 08 §5 and §7, doc 10 §2–3
 
 **Accept**
 - A full match against each level can be played, then a rematch
 - Master beats Apprentice in at least 80% of 50 matches
+
+**Measured (2026-12-13), not reached yet:** Master beats Apprentice in 65% of 792 matches (all duels), 69% of 144
+with the same hero on both sides; 74% with a weaker Apprentice (±50%, 30% mistakes). The owner decides: weaker
+Apprentice, or a lower target.
 
 ### M1-11 Balance report for the 4 classes
 P2 · S · After: M1-03, M1-07
@@ -493,20 +498,21 @@ Idea accepted on 2026-12-12; the name is provisional. Gold and turquoise, fights
 Her toy: **the spear stays planted where she throws it**. Without it she hits less hard. Called back, it returns in a straight line
 and hurts whoever is in between. The enemy sees the spear and avoids the line.
 
-Draft of the spells, without numbers:
-- Thrust (basic): range 1–2, weaker without the spear
-- Throw: damage at range, the spear stays planted behind the target
-- Recall: the spear comes back and hurts on the line
-- Vault: jumps to the spear and takes it back
-- High Guard: shield, stronger with the spear in hand
-- Ultimate, Skylance: a giant spear along a whole line, pushes the enemy
-- Second style, Tempest: the planted spear electrifies the tiles around it
+Spells and numbers: doc 02; rulings: doc 15 §8 and §9. Second style, **Tempest** (approved 2026-12-13): Lightning Rod replaces High Guard (lightning on the planted spear, 46–58 around it, cooldown 1), Arc replaces Recall (44–56 on the way for 1 AP, the spear stays).
+  Bots: with the first numbers (30–38 and 28–34) Tempest won 7%. With these, and Crimson Harvest 30–38 healing 15 (approved 2026-12-13), 528 matches: Tempest 50%, Headsman 49%. Still uneven: Kael 70%, Pyra 39%.
 
 **Steps**
-- [ ] Exact rules and numbers of each spell approved by the owner before coding
-- [ ] Rulings in doc 15, numbers in `game/data/`, engine and tests
-- [ ] Playable with a simple model, to judge the fun
-- [ ] Second style
+- [x] Exact rules and numbers of each spell approved by the owner before coding
+- [x] Rulings in doc 15, numbers in `game/data/`, engine and tests
+- [x] Playable with a simple model
+- [ ] The owner has played her and finds her fun
+
+  First measure (CarefulBot, 24 matches against each hero): she wins 11% ±4. Throw and Recall at 44–56, Recall for 1 AP, stronger without the spear: 12%.
+  Recall allowed in the turn of the Throw, first numbers: 21%. So the rule matters more than the numbers; the owner chooses.
+
+  Second pass on the 9 heroes, waiting for the owner's approval: `tools/balance/proposal.json` (measure it with `tools/balance/try.sh`). Wins: Kael 59%, Breaker 52, Nyra 44, Pyra 51, Explosive 47, Shade 49, Illusionist 44, Warden 53, Frost 51 (±4).
+  Duels still uneven: Shade beats Illusionist 92%, Kael beats Nyra and both Shades about 80%.
+- [ ] Second style, approved before coding
 - [ ] Final model, effects, portrait, place in the hero choice
 - [ ] Balance against the others
 
@@ -547,6 +553,38 @@ Draft of the spells, without numbers:
 - She doesn't play like Warden
 
 ---
+
+### M1-27 New hero: Morgrave, the cursed knight
+P2 · XL · After: M1-25
+
+Asked on 2026-12-13: a knight with a big sword who bets on damage, with two styles. Black steel and crimson. His sword is called Redmaw.
+His toy: **Thirst**, from 0 to 3, shown to both players. A blow that hits gives 1; a turn without a hit takes 1 away. One spell spends it all.
+Clearly different from Kael: Kael moves the enemy and has shields, Morgrave has no shield at all.
+
+300 HP, 4 Move. Numbers are provisional.
+- Steel Bite (basic, 2 AP, once per turn): range 1, 28–36
+- Red Waltz (3 AP, cooldown 2): 33–43 on the 8 tiles around him, barrels and pillars too
+- Black Rush (2 AP, cooldown 2): straight dash of 3 tiles; 1 Thirst if he ends next to the enemy
+- Ultimate, Tyrant's Fall (6 AP, cooldown 4, ready on turn 3): leaps within 3 tiles, 70–90 on the 3×3 tiles
+- First style, Bloodbound: Blood Tithe (1 AP, cooldown 3): loses 20 HP, gains 2 Thirst. Quench (3 AP, cooldown 2): line of 2 tiles, 24–30, +15 per Thirst, spends it all
+- Second style, Headsman: Sentence (3 AP, cooldown 3): marks a line of 3 tiles, the sword falls at the start of his next turn, 60–76. Crimson Harvest (2 AP, cooldown 2): range 1, 24–30, heals 15 per Thirst, spends it all
+
+Between bots he wins 22% of his matches in both styles with these numbers (456 matches). With 350 HP and about 6 to 16 more damage per spell, on top of the rest of `tools/balance/proposal.json`:
+Bloodbound 53%, Headsman 64% (304 matches). Not applied: waiting for the owner. The bots hardly use Blood Tithe, and Sentence almost never hits them.
+
+**Steps**
+- [x] Name, kit and go-ahead of the owner
+- [x] Rulings in doc 15, numbers in `game/data/`, engine and tests
+- [x] Playable with a simple model, in both styles
+- [ ] The owner has played him and finds him fun
+- [ ] Final model, effects, portrait
+- [ ] Balance against the others
+
+**Read:** doc 02 (checklist for every class), doc 15 §5–9
+
+**Accept**
+- The enemy can read his Thirst and knows when to stay away
+- The two styles are played differently
 
 ## M2 — 3D vertical slice
 

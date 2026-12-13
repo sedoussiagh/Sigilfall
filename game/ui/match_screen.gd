@@ -72,7 +72,7 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 	_build()
 	controller.events_applied.connect(_on_events)
 	if options.opponent == MatchOptions.Opponent.COMPUTER:
-		_bot = GreedyBot.new(controller.engine, match_seed)
+		_bot = BotLevel.make(options.bot_level, controller.engine, match_seed)
 	elif options.opponent == MatchOptions.Opponent.FRIEND:
 		options.link.command_received.connect(func(cmd: Command, state_hash: int) -> void: _from_friend.append([cmd, state_hash]))
 		options.link.closed.connect(_on_friend_lost)
@@ -561,6 +561,8 @@ func _hit_tiles(state: MatchState, ability: AbilityDef, target: Vector2i) -> Arr
 	for effect: Dictionary in ability.effects:
 		if effect["op"] == "mark_strike":
 			return state.board.strike_tiles(target, effect["radius"])
+		if effect["op"] == "plant_spear":
+			return [target]
 	return Targeting.cross_tiles(state, target)
 
 
@@ -569,8 +571,11 @@ func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> v
 	var low: Array[GameEvent] = controller.engine.preview(state, cmd, SigilRng.Luck.LOW)
 	var high: Array[GameEvent] = controller.engine.preview(state, cmd, SigilRng.Luck.HIGH)
 	var critical: Array[GameEvent] = controller.engine.preview(state, cmd, SigilRng.Luck.CRITICAL)
+	var planted: Vector2i = BoardDisplay.NO_TILE
 	for event: GameEvent in low:
 		match event.type:
+			&"SpearPlanted":
+				planted = event.data["tile"]
 			&"UnitPushed":
 				marks.ghost = event.data["to"]
 				marks.ghost_player = event.data["player"]
@@ -604,6 +609,8 @@ func _mark_preview(marks: BoardHighlights, state: MatchState, cmd: Command) -> v
 			elif _kills(high, index) or _kills(critical, index):
 				suffix = " " + tr("UI_MAYBE_LETHAL")
 			marks.labels[state.units[index].pos] = "-%s%s" % [EventText.numbers(least, most), suffix]
+	if planted != BoardDisplay.NO_TILE:
+		marks.labels[planted] = (marks.labels[planted] + " · " if marks.labels.has(planted) else "") + tr("UI_SPEAR_HERE")
 
 
 static func _without_twins(tiles: Array[Vector2i]) -> Array[Vector2i]:
@@ -693,7 +700,7 @@ func _play_opponent(delta: float) -> void:
 			_bot_wait = BOT_PAUSE if _bot_choice.type != Command.END_TURN else BOT_THINKS
 			if not controller.submit(_bot_choice):
 				# Its plan no longer fits, for example after loading a situation.
-				_bot = GreedyBot.new(controller.engine, controller.state.match_seed)
+				_bot = BotLevel.make(options.bot_level, controller.engine, controller.state.match_seed)
 
 
 func _is_bot_turn() -> bool:

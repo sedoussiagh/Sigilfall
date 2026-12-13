@@ -17,7 +17,7 @@ func _errors_of(source: Dictionary) -> String:
 func test_all_files_load_without_error() -> void:
 	var data: GameData = GameData.load_all()
 	assert_eq(data.errors, [] as Array[String])
-	assert_eq(data.classes.size(), 4)
+	assert_eq(data.classes.size(), 6)
 	assert_eq(data.classes[&"pyra"].hp, 300)
 	assert_eq(data.shards.size(), 5)
 	assert_eq(data.rules.spawn_distance_max, 20)
@@ -89,3 +89,17 @@ func _has_float(value: Variant) -> bool:
 	if value is Dictionary:
 		return value.values().any(_has_float)
 	return value is float
+
+
+## The balance of rules 0.13.0 had left old numbers in the help of seven spells.
+func test_the_text_of_each_spell_gives_its_damage() -> void:
+	var texts: Dictionary = JsonReader.read("res://ui/strings.json", [] as Array[String])
+	for def: ClassDef in Fixture.data().heroes.values():
+		for ability: AbilityDef in def.abilities:
+			for effect: Dictionary in ability.effects:
+				for key: String in ["amount", "execute_amount", "amount_without_spear", "damage"]:
+					if not effect.get(key) is Array and key != "damage":
+						continue
+					for number: Variant in effect[key] if effect.get(key) is Array else [effect.get(key)]:
+						for text: String in texts["DETAIL_%s_%s" % [def.id, ability.id]].values():
+							assert_true(number == null or text.contains(str(int(number))), "%s %s" % [ability.id, text])

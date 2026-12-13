@@ -6,6 +6,7 @@ const SUPPORTED_OPS: Array[String] = [
 	"damage", "damage_line", "shield", "heal", "push", "pull", "dash_to_target", "apply_status",
 	"ignite", "mark_strike", "raise_wall", "shatter_wall", "slide", "teleport", "swap_shadow", "create_smoke",
 	"jump", "damage_around", "set_trap", "clear_shadow", "self_status", "gain_move",
+	"plant_spear", "recall_spear", "mark_line", "gain_thirst", "spend_thirst",
 ]
 ## Ops that act on the enemy: skipped once it is eliminated.
 const ENEMY_OPS: Array[String] = ["damage", "damage_line", "push", "pull", "apply_status"]
@@ -22,6 +23,8 @@ var second: Vector2i
 var events: Array[GameEvent]
 ## Drawn once per cast, for all its damage.
 var critical: bool = false
+## Place in `events` of the first event of this cast.
+var _start: int
 
 
 func _init(match_state: MatchState, shard_system: ShardSystem, unit: UnitState, def: AbilityDef, cmd: Command,
@@ -35,6 +38,7 @@ func _init(match_state: MatchState, shard_system: ShardSystem, unit: UnitState, 
 	target = cmd.target
 	second = cmd.second
 	events = out_events
+	_start = out_events.size()
 
 
 ## True if every effect of the class is available in this version.
@@ -60,12 +64,21 @@ func run() -> void:
 		if enemy.hp <= 0 and effect["op"] in ENEMY_OPS:
 			continue
 		call("_op_%s" % effect["op"], effect)
+	if ability.feeds and _has_hurt():
+		caster.has_fed = true
+		Combat.feed(rules, caster, 1, events)
+
+
+## True once this ability itself has hurt the enemy, shield included.
+func _has_hurt() -> bool:
+	return events.slice(_start).any(func(event: GameEvent) -> bool:
+		return event.type == &"DamageDealt" and event.data["player"] == enemy.player and event.data["source"] == ability.id)
 
 
 func _op_damage(effect: Dictionary) -> void:
 	if ability.targeting_type() == "tile" and enemy.pos != target:
 		return
-	var drawn: Array = effect["amount"]
+	var drawn: Array = _by_spear(effect)
 	if effect.has("execute_amount") and enemy.hp * 100 <= enemy.max_hp * int(effect["execute_below_pct"]):
 		drawn = effect["execute_amount"]
 	var amount: int = _draw(drawn)
@@ -90,7 +103,7 @@ func _op_damage_line(effect: Dictionary) -> void:
 	var objects: Array[Vector2i] = tiles.filter(state.board.is_solid)
 	if not enemy.pos in tiles and objects.is_empty():
 		return
-	var amount: int = _with_bonuses(_draw(effect["amount"]))
+	var amount: int = _with_bonuses(_draw(effect["amount"]) + effect.get("bonus_per_thirst", 0) * caster.thirst)
 	if enemy.pos in tiles:
 		Combat.deal(state, caster, enemy, amount, ability.id, events, true, critical)
 	for tile: Vector2i in objects:
@@ -100,7 +113,7 @@ func _op_damage_line(effect: Dictionary) -> void:
 
 
 func _op_shield(effect: Dictionary) -> void:
-	Combat.give_shield(rules, caster, effect["amount"], effect, events)
+	Combat.give_shield(rules, caster, _by_spear(effect), effect, events)
 
 
 func _op_heal(effect: Dictionary) -> void:
@@ -139,6 +152,30 @@ func _op_mark_strike(effect: Dictionary) -> void:
 		"player": caster.player, "tile": target, "amount": amount, "radius": effect["radius"], "critical": critical}))
 
 
+## The sword of Morgrave falls at the start of his next turn on these tiles. Docs/15 section 9.
+func _op_mark_line(effect: Dictionary) -> void:
+	var strike: Dictionary = {"pos": target, "owner": caster.player, "amount": _draw(effect["amount"]), "radius": 0,
+		"way": target - caster.pos, "length": ability.targeting["length"]}
+	state.board.strikes.append(strike)
+	events.append(GameEvent.new(&"StrikeMarked", {
+		"player": caster.player, "tile": target, "amount": strike["amount"], "radius": 0, "critical": critical,
+		"way": strike["way"], "length": strike["length"]}))
+
+
+func _op_gain_thirst(effect: Dictionary) -> void:
+	Combat.feed(rules, caster, effect["amount"], events)
+
+
+## Nothing is spent if the enemy wasn't hurt.
+func _op_spend_thirst(effect: Dictionary) -> void:
+	if not _has_hurt():
+		return
+	caster.has_fed = true
+	if effect.has("heal") and caster.thirst > 0:
+		Combat.heal(caster, effect["heal"] * caster.thirst, events)
+	Combat.set_thirst(caster, 0, events)
+
+
 func _op_dash_to_target(effect: Dictionary) -> void:
 	var from: Vector2i = _dash_to(target)
 	if effect.get("fire_trail", false):
@@ -150,6 +187,8 @@ func _op_dash_to_target(effect: Dictionary) -> void:
 	shards.enter(state, caster, events)
 	if caster.hp > 0 and effect.has("slow_if_adjacent") and MapDef.distance(caster.pos, enemy.pos) == 1:
 		Combat.apply_status(enemy, "slow", effect["slow_if_adjacent"], events)
+	if caster.hp > 0 and effect.has("thirst_if_adjacent") and MapDef.distance(caster.pos, enemy.pos) == 1:
+		Combat.feed(rules, caster, effect["thirst_if_adjacent"], events)
 	_shield_after_dash()
 
 
@@ -200,6 +239,35 @@ func _op_clear_shadow(_effect: Dictionary) -> void:
 
 func _op_self_status(effect: Dictionary) -> void:
 	Combat.apply_status(caster, effect["status"], effect["amount"], events)
+
+
+## Docs/15 section 8: behind the enemy it has hit, or under them when nothing can be planted there.
+func _op_plant_spear(_effect: Dictionary) -> void:
+	var way: Vector2i = (target - caster.pos).sign()
+	var tile: Vector2i = target
+	if enemy.pos == target and state.board.is_walkable(target + way):
+		tile = target + way
+	# It has hit a wall, a barrel or a pillar still standing: it falls in front.
+	while not state.board.is_walkable(tile) and tile != caster.pos:
+		tile -= way
+	if tile == caster.pos:
+		return
+	caster.spear = tile
+	events.append(GameEvent.new(&"SpearPlanted", {"player": caster.player, "tile": tile}))
+
+
+## Through everything: only the enemy is hurt.
+func _op_recall_spear(effect: Dictionary) -> void:
+	var path: Array[Vector2i] = Targeting.spear_path(caster)
+	# Arc: only the lightning goes along the way, the spear stays planted.
+	if effect.get("keep", false):
+		if enemy.pos in path:
+			_hit(_draw(effect["amount"]))
+		return
+	events.append(GameEvent.new(&"SpearBack", {"player": caster.player, "from": caster.spear, "flies": true}))
+	caster.spear = UnitState.NO_POS
+	if enemy.pos in path:
+		_hit(_draw(effect["amount"]))
 
 
 ## Nothing for a rooted unit: it can't walk this turn.
@@ -290,6 +358,11 @@ func _remove_wall(tile: Vector2i) -> void:
 
 func _line() -> Array[Vector2i]:
 	return Targeting.line_tiles(state, caster.pos, target - caster.pos, ability.targeting["length"])
+
+
+## The amount of an effect that changes when the spear isn't in hand.
+func _by_spear(effect: Dictionary) -> Variant:
+	return effect["amount_without_spear"] if caster.is_spear_planted() and effect.has("amount_without_spear") else effect["amount"]
 
 
 ## A number between the two, higher for a critical hit. Fixed bonuses come after.

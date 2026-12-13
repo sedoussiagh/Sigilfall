@@ -1,6 +1,6 @@
 class_name TileEffects
 extends Node3D
-## Burning tiles, and comets waiting in the sky over the tiles they will hit.
+## Burning tiles, and what waits in the sky over the tiles it will hit: comets, and the sword of Morgrave.
 
 ## x, z and size of each flame of a tile.
 const FLAMES: Array[Vector3] = [
@@ -9,12 +9,15 @@ const FLAMES: Array[Vector3] = [
 ]
 const SKY: float = 4.2
 const GLOW: Color = Color("ff7a2a")
+## Where the hand of the sword in the sky would be, then when it is stuck in the ground.
+const SWORD: Vector2 = Vector2(3.7, 1.35)
 
 var _size: Vector2i
 var _fire: MultiMesh
 var _ground: MultiMesh
 var _danger: MultiMesh
 var _comets: Array[MeshInstance3D] = []
+var _swords: Array[MeshInstance3D] = []
 var _comet_material: ShaderMaterial
 
 
@@ -35,18 +38,44 @@ func update(board: BoardState) -> void:
 	_fill(_ground, board.fire.keys())
 	var hit: Dictionary[Vector2i, bool] = {}
 	for strike: Dictionary in board.strikes:
-		for tile: Vector2i in board.strike_tiles(strike["pos"], strike["radius"]):
+		for tile: Vector2i in board.tiles_under(strike):
 			hit[tile] = true
 	_fill(_danger, hit.keys())
-	while _comets.size() < board.strikes.size():
+	var comets: Array[Dictionary] = board.strikes.filter(func(strike: Dictionary) -> bool: return not strike.has("way"))
+	_show_swords(board, board.strikes.filter(func(strike: Dictionary) -> bool: return strike.has("way")))
+	while _comets.size() < comets.size():
 		var comet: MeshInstance3D = Toon.instance(Toon.sphere(0.34, 10), _comet_material)
 		comet.add_child(SpellFx.burning_tail(GLOW))
 		_comets.append(comet)
 		add_child(comet)
 	for i: int in _comets.size():
-		_comets[i].visible = i < board.strikes.size()
+		_comets[i].visible = i < comets.size()
 		if _comets[i].visible:
-			_comets[i].position = WorldMap.place(board.strikes[i]["pos"], _size) + Vector3.UP * SKY
+			_comets[i].position = WorldMap.place(comets[i]["pos"], _size) + Vector3.UP * SKY
+
+
+## Point down over the middle of its line, its edges along it.
+func _show_swords(board: BoardState, strikes: Array[Dictionary]) -> void:
+	while _swords.size() < strikes.size():
+		var sword: MeshInstance3D = MeshInstance3D.new()
+		sword.mesh = CharacterAssembler.part(&"acc_greatsword")
+		_swords.append(sword)
+		add_child(sword)
+	for i: int in _swords.size():
+		_swords[i].visible = i < strikes.size()
+		if _swords[i].visible:
+			var way: Vector2i = strikes[i]["way"]
+			_swords[i].position = WorldMap.place(board.middle_of(strikes[i]), _size) + Vector3.UP * SWORD.x
+			_swords[i].basis = Basis(Vector3.UP, 0.0 if way.x != 0 else PI / 2.0) * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3.ONE * 1.25)
+
+
+func drop_sword(middle: Vector2i, duration: float) -> void:
+	var ground: Vector3 = WorldMap.place(middle, _size)
+	for sword: MeshInstance3D in _swords:
+		if sword.visible and sword.position.is_equal_approx(ground + Vector3.UP * SWORD.x):
+			var tween: Tween = sword.create_tween()
+			tween.tween_property(sword, "position", ground + Vector3.UP * SWORD.y, duration).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUART)
+			return
 
 
 ## The comet over this tile falls. SpellFx makes it burst.

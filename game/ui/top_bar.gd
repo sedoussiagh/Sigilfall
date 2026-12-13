@@ -123,7 +123,12 @@ func _draw_player(player: int) -> void:
 	var side: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT if player == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 	var room: float = area.size.x - 100.0
 	var x: float = area.position.x + 20.0 if player == 0 else area.end.x - 20.0 - room
-	Relief.write(self, EventText.player_name(player), Vector2(x, area.position.y + 21.0), room, 17, color, side)
+	# A long name, like the computer's with its level, gets smaller instead of being cut.
+	var player_name: String = EventText.player_name(player)
+	var font_size: int = 17
+	while font_size > 12 and get_theme_default_font().get_string_size(player_name, side, -1, font_size).x > room:
+		font_size -= 1
+	Relief.write(self, player_name, Vector2(x, area.position.y + 21.0), room, font_size, color, side)
 	Relief.write(self, _classes[player], Vector2(x, area.position.y + 34.0), room, 11, Palette.TEXT if active else Palette.TEXT_DIM, side)
 	for i: int in rounds_to_win:
 		var away: float = 38.0 + 22.0 * i

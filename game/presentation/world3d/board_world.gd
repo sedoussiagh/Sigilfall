@@ -11,7 +11,8 @@ const SHARD_LETTER: float = 1.65
 ## Abilities without anything flying to the target.
 const NO_BOLT: Array[StringName] = [
 	&"comet", &"frozen_wall", &"shatter", &"glide", &"blizzard", &"shadow_step", &"shadow_swap",
-	&"blast_jump", &"nova", &"trap", &"shadow_burst", &"shockwave"]
+	&"blast_jump", &"nova", &"trap", &"shadow_burst", &"shockwave", &"recall", &"vault", &"lightning_rod", &"arc",
+	&"red_waltz", &"black_rush", &"quench", &"sentence", &"blood_tithe", &"crimson_harvest"]
 const GLIDE: StringName = &"glide"
 const CHAIN: StringName = &"chain_hook"
 ## Tiles the camera moves at strength 1.
@@ -176,10 +177,11 @@ func refresh() -> void:
 		return
 	for player: int in 2:
 		_place_hero(player)
+		_heroes[player].set_armed(not shown.units[player].is_spear_planted())
 	marks.update(highlights, hovered)
 	effects.update(shown.board)
 	objects.instant = not _animated
-	objects.update(shown, visible_traps())
+	objects.update(shown, visible_traps(), unit_tiles)
 	props.instant = not _animated
 	props.update(shown.board)
 	_place_ghost()
@@ -362,6 +364,14 @@ func end_cast() -> void:
 
 
 func begin_strike(tile: Vector2i, duration: float) -> void:
+	for strike: Dictionary in shown.board.strikes:
+		if duration > 0.0 and strike["pos"] == tile and strike.has("way") and strike["owner"] == shown.active_player:
+			var line: Array[Vector3] = []
+			for under: Vector2i in shown.board.tiles_under(strike):
+				line.append(_spot(Vector2(under)))
+			effects.drop_sword(shown.board.middle_of(strike), duration)
+			_after(duration, fx.hit.bind(&"sentence_lands", line, line[line.size() / 2], duration))
+			return
 	if duration > 0.0:
 		effects.fall(tile, duration)
 		_after(duration, fx.comet_lands.bind(_spot(Vector2(tile)), 1.0, duration))
@@ -424,6 +434,26 @@ func begin_fall(tile: Vector2i, direction: Vector2i, tiles: Array[Vector2i], dur
 func begin_crumble(tile: Vector2i, duration: float) -> void:
 	if duration > 0.0:
 		fx.crumble(_spot(Vector2(tile)), duration)
+
+
+## The spear flies back to the hand.
+func begin_spear_back(player: int, from: Vector2i, duration: float) -> void:
+	if duration <= 0.0:
+		return
+	var here: Vector3 = _heroes[player].position + Vector3.UP * CHEST
+	var there: Vector3 = _spot(Vector2(from)) + Vector3.UP * CHEST
+	var point: Vector3 = SpellFx.POINTED[&"nyra_spear_throw"]
+	_bolt.material_override = Toon.flat(_heroes[player].accent())
+	_bolt.mesh = Toon.cylinder(point.x, point.y, point.z, 5)
+	_bolt.position = there
+	_bolt.scale = Vector3.ONE
+	_bolt.basis = Basis(Quaternion(Vector3.UP, (there - here).normalized()))
+	_bolt.show()
+	fx.trail(_bolt, _heroes[player].accent(), 1.0, duration)
+	fx.beam(there, here, _heroes[player].accent(), 0.2, duration * 2.0)
+	var tween: Tween = _bolt.create_tween()
+	tween.tween_method(_fly.bind(there, here, 0.0), 0.0, 1.0, duration)
+	tween.tween_callback(_bolt.hide)
 
 
 func begin_trap(tile: Vector2i, duration: float) -> void:
@@ -587,7 +617,7 @@ func _draw() -> void:
 	if not beam.is_empty():
 		_text(_pixel(_spot(Vector2(beam["pos"])) + Vector3.UP * 0.6), _shard_letter(beam["type"]), 15, Palette.TEXT)
 	for strike: Dictionary in shown.board.strikes:
-		_text(_pixel(_spot(Vector2(strike["pos"])) + Vector3.UP * 0.3), "-%d" % strike["amount"], 17, Palette.DANGER.lightened(0.3))
+		_text(_pixel(_spot(Vector2(shown.board.middle_of(strike))) + Vector3.UP * 0.3), "-%d" % strike["amount"], 17, Palette.DANGER.lightened(0.3))
 	for tile: Vector2i in shown.board.walls:
 		_draw_wall_state(tile, _pixel(_spot(Vector2(tile)) + Vector3.UP * (TileObjects.WALL_HEIGHT + 0.25)))
 	for tile: Vector2i in shown.board.props:

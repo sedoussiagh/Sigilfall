@@ -27,12 +27,18 @@ var instant: bool = false
 var _size: Vector2i
 var _walls: Dictionary[Vector2i, MeshInstance3D] = {}
 var _wall_hp: Dictionary[Vector2i, int] = {}
+const SPEAR_LINE: Color = Color("5fe6d6")
+
 var _wall_mesh: ArrayMesh
 var _ice: ShaderMaterial
 var _smoke: MultiMesh
 var _smoke_node: MultiMeshInstance3D
 var _shadows: Array[HeroModel] = [null, null]
 var _traps: Array[Node3D] = []
+## Per player: the planted spear and the line it would follow back. Null until it is first planted.
+var _spears: Array[MeshInstance3D] = [null, null]
+var _lines: Array[MeshInstance3D] = [null, null]
+var _rings: Array[MeshInstance3D] = [null, null]
 
 
 static func create(size: Vector2i) -> TileObjects:
@@ -57,7 +63,8 @@ static func create(size: Vector2i) -> TileObjects:
 
 
 ## `traps`: only those this window may show.
-func update(shown: MatchState, traps: Array[Dictionary] = []) -> void:
+## `heroes`: where the heroes are drawn, in tiles.
+func update(shown: MatchState, traps: Array[Dictionary] = [], heroes: Array[Vector2] = []) -> void:
 	_show_traps(traps)
 	for tile: Vector2i in _walls.keys():
 		if not shown.board.walls.has(tile):
@@ -74,6 +81,7 @@ func update(shown: MatchState, traps: Array[Dictionary] = []) -> void:
 			_smoke.set_instance_transform(i * PUFFS.size() + j, Transform3D(Basis.from_scale(Vector3.ONE * puff.w), at))
 	for unit: UnitState in shown.units:
 		_show_shadow(unit)
+		_show_spear(unit, heroes[unit.player] if unit.player < heroes.size() else Vector2(unit.pos))
 
 
 func _show_traps(traps: Array[Dictionary]) -> void:
@@ -214,6 +222,38 @@ func _show_shadow(unit: UnitState) -> void:
 	prepare_shadow(unit)
 	_shadows[unit.player].show()
 	_shadows[unit.player].position = WorldMap.place(unit.shadow, _size)
+
+
+## Both players see it, and the line on the ground: whoever stands on it when it is called back is hurt.
+func _show_spear(unit: UnitState, hero: Vector2) -> void:
+	var i: int = unit.player
+	if unit.is_spear_planted() and _spears[i] == null:
+		_spears[i] = MeshInstance3D.new()
+		_spears[i].mesh = CharacterAssembler.part(&"acc_spear")
+		add_child(_spears[i])
+		var ring: MeshInstance3D = Toon.instance(Toon.ring(0.24, 0.33), Toon.flat(SPEAR_LINE), Vector3.ZERO)
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_rings[i] = ring
+		add_child(ring)
+		_lines[i] = Toon.instance(Toon.box(Vector3(0.16, 0.012, 1.0)), Toon.flat(Color(SPEAR_LINE, 0.8)), Vector3.ZERO)
+		_lines[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_lines[i])
+	if _spears[i] == null:
+		return
+	_spears[i].visible = unit.is_spear_planted()
+	_rings[i].visible = unit.is_spear_planted()
+	_lines[i].visible = unit.is_spear_planted() and not hero.is_equal_approx(Vector2(unit.spear))
+	if not unit.is_spear_planted():
+		return
+	var foot: Vector3 = WorldMap.place(unit.spear, _size)
+	_spears[i].position = foot + Vector3.UP * 1.15
+	_rings[i].position = foot + Vector3.UP * 0.04
+	# Point down, the shaft leans towards whoever threw it.
+	var gap: Vector3 = WorldMap.place(hero, _size) - foot
+	_spears[i].basis = Basis(Vector3.UP, atan2(gap.x, gap.z)) * Basis(Vector3.RIGHT, PI / 2.0 + 0.3) * Basis.from_scale(Vector3(1.5, 1.5, 1.1))
+	if _lines[i].visible:
+		_lines[i].position = foot + gap * 0.5 + Vector3.UP * 0.035
+		_lines[i].basis = Basis(Vector3.UP, atan2(gap.x, gap.z)) * Basis.from_scale(Vector3(1.0, 1.0, gap.length()))
 
 
 func _process(_delta: float) -> void:

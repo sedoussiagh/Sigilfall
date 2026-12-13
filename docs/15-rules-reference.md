@@ -10,7 +10,7 @@ this doc defines **behavior**. If a case is missing here, add a ruling before co
 **Start of turn** (unit U is active):
 1. If second player: shard step (§10).
 2. Sigil Burn: if round-turn ≥ 13, U loses `(round_turn − 12) × 10` HP, ignoring shields. If U dies, the round ends.
-3. The comets **of U** land (§9). If someone dies, the round ends.
+3. The comets and the raised swords **of U** land (§9). If someone dies, the round ends.
 4. U's cooldowns −1 (min 0), uses per turn back to 0.
 5. U's shield timer −1; at 0 the shield is removed. Same for U's shadow.
 6. Tick the walls, smoke and fire **created by U** (−1); at 0 they are removed.
@@ -23,7 +23,7 @@ a cooldown at 0 and, if it has a limit per turn, a use left. The ultimate has no
 **End of turn:**
 1. If U stands on a shard, U takes it (§10): only possible if it landed on U.
 2. If U stands in fire, it burns (§8). If U dies, the round ends.
-3. Remove slow and root from U. U keeps `min(ap, 2)` points (3 with Reserve).
+3. U loses 1 Thirst if none of its blows hit since the start of this turn (§7). Remove slow and root from U. U keeps `min(ap, 2)` points (3 with Reserve).
 4. The other player's turn starts. After the second player, `round_turn` +1.
 
 A cooldown of 2 means: used on your turn *t*, usable again on your turn *t+2*. The ultimate starts each round with a cooldown of 3: usable on your 3rd turn.
@@ -70,13 +70,14 @@ It is symmetric: `los(a, b) == los(b, a)` for every pair. Test values are in §1
 | `enemy_within` | The enemy within `range`, no LoS needed |
 | `own_wall` | One of the caster's Frozen Wall tiles within `range`, no LoS needed |
 | `own_shadow` | The caster's shadow, at any distance, if its tile is free (`occupied`: even under a unit) |
+| `own_spear` | The tile where the caster's spear is planted, at any distance or within `range`, no LoS needed; with `free`, only if no unit stands on it |
 
 - *Free tile* = floor, grass, smoke, or spawn, with no unit, wall, barrel or pillar. A fallen slab is a chasm.
 - **Tall grass:** a unit standing in it can be targeted by `unit` abilities only from distance 1. `tile`, `direction` and `enemy_within` ignore grass.
 - Min range counts: Pyra can't use Fire Bolt or Fireball at distance 1.
 - In a command, the target tile is: the enemy (`unit`, `enemy_within`), the caster (`self`), the landing tile (`line_tile`),
   the tile next to the caster (`direction`; a direction that leaves the map at once is illegal), the tile of the wall (`own_wall`) or of the
-  shadow (`own_shadow`). `tile_pair` sends two tiles, in any order; every other ability refuses a second one.
+  shadow (`own_shadow`) or of the spear (`own_spear`). `tile_pair` sends two tiles, in any order; every other ability refuses a second one.
 
 ## 5. Damage
 
@@ -120,6 +121,10 @@ For each `damage` / `damage_line` op of an ability:
 | Haste | +X Move next turn. Highest wins | Start of next turn |
 | Energy | +X AP next turn. Highest wins | Start of next turn |
 | Next basic bonus | +X on the next basic attack (Iron Skin). Highest wins | When used, or end of the round |
+| Thirst | Morgrave only, 0 to 3, what goes over is lost. Both players see it | Spent by Quench or Crimson Harvest, −1 at the end of a turn without a hit, 0 at the start of a round |
+
+**Thirst:** Steel Bite, Red Waltz, Sentence and Tyrant's Fall give 1 when they hit the enemy, even if the shield or the smoke takes it all; a Frozen Wall, a barrel or a pillar gives nothing.
+A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tithe give Thirst but are not hits: a turn with nothing else still loses 1 at its end.
 
 ## 8. Shields, fire, walls, smoke
 
@@ -140,21 +145,41 @@ For each `damage` / `damage_line` op of an ability:
 - **Shadow:** appears on the tile Shade leaves with Shadow Step. One at a time, a new one replaces it. Timer 2, so it covers exactly 2 enemy turns.
   It blocks nothing, can't be targeted, and both players see it.
 
+- **Spear (Nyra):** in her hand, or planted on a tile. She has it in hand at the start of each round. Planted, it blocks neither passage nor sight, can't be targeted,
+  both players see it and the enemy can't take it. It stays until she has it back; there is no time limit. Nyra takes it back by entering its tile in any way (or ending her turn on it), before the shard, the fire and the trap.
+  - *Where it is planted:* Throw on the enemy: the tile just behind them, in the direction of the throw. If nobody can walk there (obstacle, wall, barrel, pillar, chasm, edge), the tile of the enemy.
+    Throw on an empty tile: that tile. Throw on a Frozen Wall, barrel or pillar: the damage first, then that tile if it is now free to walk on, else the last walkable tile before it; if that is Nyra's own tile, she keeps the spear.
+  - If its tile later becomes a wall or a hole, the spear stays there: it can still be recalled, not vaulted to.
 - **Trap:** hidden: only its owner sees it. The enemy knows that a trap was set, not where, and neither previews nor bots use it against them.
   Springs when the enemy of its owner enters the tile in any way, after the shard and the fire: 60 damage, then −2 MP at once (min 0) during that unit's own turn, or slow 2 during the other one.
   A walk stops there; a push goes on. Never springs for its owner. No time limit, gone at the end of the round. Two per player: a third one removes the oldest.
 
 ## 9. Ability rulings
 
-- **Styles:** each class has two. The second one replaces two spells of the first one, everything else is the same. The style is chosen before the match, seen by both players and kept until the end.
+- **Styles:** each class has two (Nyra only one for now). The second one replaces two spells of the first one, everything else is the same. The style is chosen before the match, seen by both players and kept until the end.
 - **Detonation:** damage, then push 1 (§6), collision 20. No fire.
 - **Blast Jump** flies over everything, obstacles and walls included, to a free tile. Landing: shard, fire, trap, Shielding Dash, then the damage, if she is still alive.
 - **Around a tile** (Blast Jump, Exploding Shadow): the 3×3 tiles around the landing tile or the shadow, through everything. One draw for all: the enemy, then each barrel, pillar and Frozen Wall (by y, then x).
   It is an attack. Stacks and Power count, and Power is kept if nothing is hit.
 - **Frost Nova** needs no LoS, like Blizzard. **Ice Lance** looks at the Chill when it hits and doesn't use it up.
 - **Exploding Shadow:** legal even if a unit stands on the shadow. The shadow then disappears. Shade isn't hurt.
-- **War Cry:** Power 20 (it doesn't add up with a Power shard) and +1 MP this turn, none if rooted.
+- **War Cry:** Power 30 (it doesn't add up with a Power shard) and +1 MP this turn, none if rooted.
 - **Shockwave** goes through everything, like Inferno, but leaves Frozen Walls alone. It pushes only an enemy it hits.
+- **Without the spear:** Thrust has range 1 and 14–18, High Guard gives 25, Throw can't be used. Skylance doesn't change.
+- **Recall:** allowed in the turn of the Throw. The spear comes back in a straight line from its tile to Nyra's, through everything; the line crosses the same tiles as the
+  line of sight (§3), a corner touches neither side. The enemy is hit if they stand on one of these tiles, the spear's own tile included. Walls, barrels and pillars are not hit. Grass and smoke don't matter.
+  It is an attack. Legal even if nobody is hit. Stacks and Power count, and Power is kept if nobody is hit.
+- **Vault** is a jump, like Blast Jump: over everything, not while rooted, to the spear's tile if it is free. She takes the spear, then: shard, fire, trap. Allowed in the turn of the Throw.
+- **Skylance** goes through everything, like Inferno, and leaves Frozen Walls alone. It pushes only an enemy it hits. The planted spear doesn't move.
+- **Lightning Rod** (Tempest) needs the spear planted, at any distance, no LoS. It strikes like Red Waltz, but around the spear: its tile and the 8 around, the enemy, barrels, pillars and walls; never Nyra. The spear stays.
+- **Arc** (Tempest) needs the spear planted. It goes along the way of the Recall, through everything, and hits only the enemy; walls, barrels and pillars are not hit. The spear stays. Allowed in the turn of the Throw.
+- **Blood Tithe** takes 20 HP, shield ignored. It is not damage: nothing reduces it, nothing reacts to it. Illegal at 20 HP or less, so it never kills him.
+- **Black Rush** crosses nothing, like Bull Rush. 1 Thirst if it ends at distance 1 of the enemy and he is still alive.
+- **Red Waltz** and **Tyrant's Fall** follow "Around a tile"; the leap is a jump, like Blast Jump. Morgrave is never hurt by his own sword.
+- **Quench** goes through everything, like Inferno, and leaves Frozen Walls alone. The bonus of the Thirst comes after the critical hit, and also counts on barrels and pillars.
+- **Quench** and **Crimson Harvest** spend the Thirst only if they hit the enemy. The heal of Crimson Harvest comes after its damage.
+- **Sentence:** marks 3 tiles in a straight line from the tile next to him (clipped to the map), seen by both players. It falls at step 3 of his next turn, wherever he is, through everything, and hurts only the enemy:
+  not him, not walls, barrels or pillars. The damage is drawn when it is cast and shown on the board. Like a comet, it is not an attack and takes no Stacks or Power. If it hits: 1 Thirst, and it counts as a hit of that turn.
 - **Dashes** fly over fire and shards: only the landing tile counts.
 - **Flame Dash** crosses the enemy and chasms, not obstacles or walls, and must land on a free tile. It lights the tile she leaves
   and the tiles crossed, the enemy's included, not the landing tile.

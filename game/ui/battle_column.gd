@@ -18,7 +18,7 @@ const WIDE: float = 252.0
 const EDGE: float = 6.0
 const PADDING: float = 8.0
 const LOW_HP: float = 0.3
-const STATUSES: Array[String] = ["chill", "slow", "root", "power", "haste", "energy", "next_basic_bonus"]
+const STATUSES: Array[String] = ["chill", "slow", "root", "power", "haste", "energy", "next_basic_bonus", "thirst"]
 const TOOL: float = 22.0
 ## In front of a bonus, among the effects on the hero.
 const BOON_MARK: String = "◆ "
@@ -254,6 +254,8 @@ func _show_tags() -> void:
 			texts.append(EventText.status(status, _unit.get(status)))
 	if _unit.has_shadow():
 		texts.append(tr("UI_SHADOW") % _unit.shadow_timer)
+	if _unit.is_spear_planted():
+		texts.append(tr("UI_SPEAR"))
 	if _unit.sigil_stacks > 0:
 		texts.append(tr("UI_STACKS") % (_unit.sigil_stacks * engine.rules.sigil_stack_damage))
 	if "|".join(texts) == _tags_shown:

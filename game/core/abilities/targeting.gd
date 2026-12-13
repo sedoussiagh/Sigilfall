@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## What Command.target means: `unit` and `enemy_within`: the enemy's tile. `self`: the caster's tile.
 ## `unit` and `tile` can also be a Frozen Wall, a barrel or a pillar. `tile`: any tile to hit. `line_tile`: the landing tile. `direction`: the tile next to the caster in that direction.
-## `free_tile`: the landing tile. `own_shadow`: its tile. `own_wall`: the wall. `tile_pair`: one of the two tiles, the other is
+## `free_tile`: the landing tile. `own_shadow`: its tile. `own_spear`: the tile it is planted on. `own_wall`: the wall. `tile_pair`: one of the two tiles, the other is
 ## Command.second.
 
 
@@ -12,6 +12,8 @@ extends RefCounted
 static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDef) -> Array[Vector2i]:
 	var enemy: UnitState = state.enemy_of(unit.player)
 	var targets: Array[Vector2i] = []
+	if ability.needs_spear and unit.is_spear_planted():
+		return targets
 	match ability.targeting_type():
 		"self":
 			targets.append(unit.pos)
@@ -40,6 +42,10 @@ static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDe
 		"own_shadow":
 			if unit.has_shadow() and (state.is_free(unit.shadow) or ability.targeting.get("occupied", false)):
 				targets.append(unit.shadow)
+		"own_spear":
+			if unit.is_spear_planted() and (not ability.targeting.has("range") or _in_range(unit, unit.spear, ability)) \
+					and (not ability.targeting.get("free", false) or state.is_free(unit.spear)):
+				targets.append(unit.spear)
 		"enemy_within":
 			if _in_range(unit, enemy.pos, ability):
 				targets.append(enemy.pos)
@@ -67,6 +73,10 @@ static func tiles_in_range(state: MatchState, unit: UnitState, ability: AbilityD
 			else:
 				lines.append_array(line_tiles(state, unit.pos, direction, ability.targeting["length"]))
 		return lines
+	if ability.has_op("recall_spear"):
+		return spear_path(unit)
+	if type == "own_spear" and ability.has_op("damage_around"):
+		return state.board.strike_tiles(unit.spear, ability.effects[0]["radius"]) if unit.is_spear_planted() else [] as Array[Vector2i]
 	if type == "own_wall":
 		var around: Array[Vector2i] = []
 		for wall: Vector2i in legal_targets(state, unit, ability):
@@ -81,6 +91,15 @@ static func tiles_in_range(state: MatchState, unit: UnitState, ability: AbilityD
 		if _can_be_hit(state, tile) and _reaches(state, unit, tile, ability):
 			tiles.append(tile)
 	return tiles
+
+
+## What the spear crosses when it is called back, its own tile first. Empty if it is in hand.
+static func spear_path(unit: UnitState) -> Array[Vector2i]:
+	var path: Array[Vector2i] = []
+	if unit.is_spear_planted():
+		path = LineOfSight.tiles(unit.pos, unit.spear)
+		path.reverse()
+	return path
 
 
 ## The tiles that can complete a wall started on `first`. Empty if none can start there.
@@ -159,6 +178,8 @@ static func _reaches(state: MatchState, unit: UnitState, tile: Vector2i, ability
 
 static func _in_range(unit: UnitState, to: Vector2i, ability: AbilityDef) -> bool:
 	var gap: int = MapDef.distance(unit.pos, to)
+	if unit.is_spear_planted() and ability.targeting.has("range_without_spear"):
+		return gap >= ability.targeting["range_without_spear"][0] and gap <= ability.targeting["range_without_spear"][1]
 	return gap >= ability.min_range() and gap <= ability.max_range() + unit.boost(ability.range_boost)
 
 

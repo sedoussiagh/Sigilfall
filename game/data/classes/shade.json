@@ -7,7 +7,7 @@
       "effects": [ { "op": "damage", "amount": [26, 34] } ] },
     { "id": "backstab", "kind": "spell", "cost": 3, "cooldown": 1, "crit": 10,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
-      "effects": [ { "op": "damage", "amount": [35, 45], "bonus_near_shadow": 30 } ] },
+      "effects": [ { "op": "damage", "amount": [40, 50], "bonus_near_shadow": 30 } ] },
     { "id": "shadow_swap", "kind": "spell", "cost": 1, "cooldown": 1,
       "targeting": { "type": "own_shadow" },
       "effects": [ { "op": "swap_shadow" } ] },
@@ -27,6 +27,6 @@
       "effects": [ { "op": "set_trap", "damage": 60, "move_loss": 2, "max": 2 } ] },
     { "id": "shadow_burst", "replaces": "smoke_bomb", "kind": "spell", "cost": 2, "cooldown": 2, "crit": 10,
       "targeting": { "type": "own_shadow", "occupied": true },
-      "effects": [ { "op": "damage_around", "amount": [52, 68], "radius": 1 }, { "op": "clear_shadow" } ] }
+      "effects": [ { "op": "damage_around", "amount": [60, 76], "radius": 1 }, { "op": "clear_shadow" } ] }
   ]
 }

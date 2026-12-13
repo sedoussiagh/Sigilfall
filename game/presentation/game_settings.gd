@@ -37,6 +37,8 @@ static var hero: StringName = &"pyra"
 static var styles: Dictionary = {}
 ## A map, or MatchOptions.RANDOM_MAP.
 static var map: StringName = &"random"
+## BotLevel of the computer.
+static var bot_level: int = BotLevel.DUELIST
 ## Last address typed to join a friend.
 
 
@@ -58,6 +60,7 @@ static func read() -> void:
 	hero = StringName(_value(file, PLAYER, "hero", String(hero)))
 	styles = _value(file, PLAYER, "styles", styles)
 	map = StringName(_value(file, PLAYER, "map", String(map)))
+	bot_level = clampi(_value(file, PLAYER, "bot_level", bot_level), BotLevel.APPRENTICE, BotLevel.MASTER)
 
 
 ## The saved value, or `current` if there is none of the right type.
@@ -81,6 +84,7 @@ static func write() -> void:
 	file.set_value(PLAYER, "hero", String(hero))
 	file.set_value(PLAYER, "styles", styles)
 	file.set_value(PLAYER, "map", String(map))
+	file.set_value(PLAYER, "bot_level", bot_level)
 	var error: Error = file.save(path)
 	if error != OK:
 		push_error("Can't write %s: %s" % [path, error_string(error)])

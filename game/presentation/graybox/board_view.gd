@@ -99,6 +99,11 @@ func _draw_objects() -> void:
 	var map: MapDef = shown.board.map
 	for trap: Dictionary in visible_traps():
 		draw_arc(center_of(Vector2(trap["pos"])), 9.0, 0.0, TAU, 16, Palette.SHADOW, 3.0)
+	for unit: UnitState in shown.units:
+		if unit.is_spear_planted():
+			var foot: Vector2 = center_of(Vector2(unit.spear))
+			draw_line(foot, center_of(unit_tiles[unit.player]), Color(Palette.SIGIL, 0.35), 3.0)
+			draw_line(foot, foot + Vector2(6, -34), Palette.SIGIL, 4.0)
 	for depth: int in map.size.x + map.size.y - 1:
 		for x: int in range(maxi(0, depth - map.size.y + 1), mini(depth, map.size.x - 1) + 1):
 			_draw_tile_objects(Vector2i(x, depth - x))
@@ -169,7 +174,7 @@ func _draw_highlights() -> void:
 	for tile: Vector2i in highlights.in_range:
 		draw_colored_polygon(projection.tile_outline(tile, GAP), Color(Palette.RANGE, 0.25))
 	for strike: Dictionary in shown.board.strikes:
-		for tile: Vector2i in shown.board.strike_tiles(strike["pos"], strike["radius"]):
+		for tile: Vector2i in shown.board.tiles_under(strike):
 			_outline(projection.tile_outline(tile, 0.1), Palette.DANGER, LINE_WIDTH)
 		_text(center_of(strike["pos"]), "-%d" % strike["amount"], 16, Palette.DANGER.lightened(0.3))
 	for tile: Vector2i in highlights.area:

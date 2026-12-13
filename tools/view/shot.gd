@@ -88,6 +88,7 @@ func _match(data: GameData) -> void:
 	options.class_ids = [StringName(_text("hero", "pyra")), StringName(_text("foe", "kael"))]
 	options.map_id = StringName(_text("map", "graybox_01"))
 	options.local_player = 0
+	options.names = ["Alice", _text("foe_name", "")]
 	options.use_timer = false
 	options.save_replay = false
 	var screen: MatchScreen = MatchScreen.new()
@@ -123,6 +124,8 @@ func _place(screen: MatchScreen) -> void:
 	if _given.has("shadow"):
 		state.units[0].shadow = _tile("shadow", Vector2i(7, 6))
 		state.units[0].shadow_timer = 2
+	if _given.has("spear"):
+		state.units[0].spear = _tile("spear", Vector2i(9, 6))
 	for id: StringName in state.units[0].cooldowns:
 		state.units[0].cooldowns[id] = 0
 	screen.board.show_state(state)

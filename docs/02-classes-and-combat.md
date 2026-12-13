@@ -33,7 +33,7 @@ Every class has:
 4. **A risk**: each class can be hurt by its own toy.
 5. **Saving AP is a threat** the enemy can read.
 
-## The four classes
+## The classes
 
 | Class | Archetype | HP | Move | Toy | Status |
 |-------|-----------|----|------|-----|--------|
@@ -41,6 +41,8 @@ Every class has:
 | 🛡️ Kael | Bruiser (beginner) | 300 | 3 | Pushes, pulls, terrain | Playable |
 | ❄️ Warden | Control | 300 | 4 | Walls to raise and shatter | Playable |
 | 🗡️ Shade | Assassin | 300 | 5 | A shadow to swap with | Playable |
+| 🔱 Nyra | Lancer | 300 | 4 | A spear that stays planted and comes back | First version |
+| 🩸 Morgrave | Cursed knight | 350 | 4 | A sword that drinks: Thirst, from 0 to 3 | First version |
 
 ---
 
@@ -49,8 +51,8 @@ Every class has:
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
-| Fire Bolt (basic) | 2 | 20–26 dmg, range 2–4, LoS. **+20 dmg if the enemy stands in fire** | once per turn |
-| Fireball | 3 | Any tile, range 2–5, LoS: 31–39 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
+| Fire Bolt (basic) | 2 | 20–26 dmg, range 2–4, LoS. **+10 dmg if the enemy stands in fire** | once per turn |
+| Fireball | 3 | Any tile, range 2–5, LoS: 26–32 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
 | Comet | 3 | Any tile, range 1–6, no LoS. **Lands at the start of her next turn** on 3×3 tiles: 52–68 dmg (drawn when cast, shown to both) to everyone, Pyra included | 3 |
 | Ember Shield | 2 | Shield 40; if an attack breaks it, 40 dmg to an adjacent attacker | 3 |
 | Flame Dash | 2 | Dash up to 3 tiles in a line, over the enemy and chasms; **leaves fire on her tile and the tiles crossed** | 2 |
@@ -98,17 +100,45 @@ Every class has:
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
 | Dagger (basic) | 2 | 26–34 dmg, range 1 | once per turn |
-| Backstab | 3 | 35–45 dmg, range 1; **+30 if the enemy is also next to Shade's shadow** | 1 |
+| Backstab | 3 | 40–50 dmg, range 1; **+30 if the enemy is also next to Shade's shadow** | 1 |
 | Shadow Swap | 1 | Changes place with the shadow | 1 |
 | Smoke Bomb | 2 | 3×3 smoke for 2 turns; blocks LoS; Shade takes −20 dmg inside | 4 |
 | Shadow Step | 2 | Teleport to any free tile within 3 (no LoS needed); **leaves a shadow** for 2 turns | 2 |
 | **Assassinate (Ult)** | 6 | Range 1: 62–78 dmg, or **106–134 dmg** if the target is at 40% HP or less | 4, ready on turn 3 |
 
+### 🔱 Nyra — Lancer
+*Middle range. Her spear stays planted where she throws it; called back, it hurts whoever is on its way.*
+
+300 HP, 4 Move. First version: the numbers are provisional. Two styles: Skylancer (below) and Tempest (styles table).
+
+| Ability | AP | Effect | Cooldown |
+|---------|----|--------|----------|
+| Thrust (basic) | 2 | 30–38 dmg, range 1–2; **without the spear: 20–26, range 1** | once per turn |
+| Spear Throw | 3 | Straight line, range 2–4, LoS: 44–56 dmg; **the spear stays planted behind the enemy**, or on the empty tile aimed at | 2 |
+| Recall | 2 | The spear comes back from anywhere: 48–60 dmg if the enemy is on its way | 2 |
+| Vault | 2 | Jumps to the planted spear, up to 4 tiles, over everything, and takes it back | 3 |
+| High Guard | 2 | Shield 50 with the spear, 40 without | 3 |
+| **Skylance (Ult)** | 6 | Line of 5 tiles through everything: 62–78 dmg, push 2 (+30 if stopped) | 4, ready on turn 3 |
+
+### 🩸 Morgrave — Cursed knight
+*Bets everything on damage. His sword, Redmaw, drinks with each blow that lands; one spell lets it all out. No shield at all.*
+
+350 HP, 4 Move. First version: the numbers are provisional. **Thirst** goes from 0 to 3 and both players see it: +1 for each blow marked 🩸 that hits, −1 at the end of a turn without a hit.
+
+| Ability | AP | Effect | Cooldown |
+|---------|----|--------|----------|
+| Steel Bite (basic) 🩸 | 2 | Range 1: 34–42 dmg | once per turn |
+| Red Waltz 🩸 | 3 | 40–50 dmg on the 8 tiles around him, barrels, pillars and walls too | 2 |
+| Black Rush | 2 | Straight dash of 3 tiles; 1 Thirst if he ends next to the enemy | 2 |
+| Blood Tithe | 1 | Loses 20 HP, gains 2 Thirst | 3 |
+| Quench | 3 | Line of 2 tiles through everything: 30–38 dmg, **+18 per Thirst**, then the Thirst is 0 | 2 |
+| **Tyrant's Fall (Ult)** 🩸 | 6 | Leaps within 3 tiles: 70–90 dmg on 3×3 | 4, ready on turn 3 |
+
 ---
 
 ## Two styles per hero
 
-Chosen on the launch screen. The second style changes two spells; HP, Move and the other four are the same. Rulings: [15](15-rules-reference.md) §9.
+Nyra has only her first style, Skylancer, for now. Chosen on the launch screen. The second style changes two spells; HP, Move and the other four are the same. Rulings: [15](15-rules-reference.md) §9.
 
 | Hero | Styles | Instead of | Spell | AP | Effect | Cooldown |
 |------|--------|------------|-------|----|--------|----------|
@@ -117,9 +147,13 @@ Chosen on the launch screen. The second style changes two spells; HP, Move and t
 | Warden | Builder / **Frost** | Frozen Wall | Frost Nova | 3 | 20–26 dmg within 2 tiles, no LoS, **2 Chill** | 3 |
 | | | Shatter | Ice Lance | 3 | Range 1–5, LoS: 26–34 dmg, **+10 at 2 Chill or more** | 2 |
 | Shade | Assassin / **Illusionist** | Backstab | Trap | 2 | Hidden, within 3 tiles: 60 dmg, −2 MP, stops the walk. Two at most | 2 |
-| | | Smoke Bomb | Exploding Shadow | 2 | 52–68 dmg on 3×3 around the shadow, which disappears | 2 |
-| Kael | Guardian / **Breaker** | Iron Skin | War Cry | 2 | +20 on the next attack, +1 MP this turn | 3 |
-| | | Chain Hook | Shockwave | 3 | Line of 3 tiles through everything: 35–45 dmg, **push 1** (+30 if stopped) | 3 |
+| | | Smoke Bomb | Exploding Shadow | 2 | 60–76 dmg on 3×3 around the shadow, which disappears | 2 |
+| Kael | Guardian / **Breaker** | Iron Skin | War Cry | 2 | +30 on the next attack, +1 MP this turn | 3 |
+| | | Chain Hook | Shockwave | 3 | Line of 3 tiles through everything: 40–50 dmg, **push 1** (+30 if stopped) | 3 |
+| Morgrave | Bloodbound / **Headsman** | Blood Tithe | Sentence 🩸 | 3 | Marks a line of 3 tiles; the sword falls there at the start of his next turn: 74–92 dmg | 3 |
+| | | Quench | Crimson Harvest | 2 | Range 1: 30–38 dmg, **heals 15 per Thirst**, then the Thirst is 0 | 2 |
+| Nyra | Skylancer / **Tempest** | High Guard | Lightning Rod | 2 | Lightning on the planted spear: 46–58 dmg on its tile and the 8 around, barrels and pillars too | 1 |
+| | | Recall | Arc | 1 | Lightning from Nyra to the planted spear, on the way of the Recall: 44–56 dmg. **The spear stays** | 2 |
 
 The numbers are placeholders too.
 

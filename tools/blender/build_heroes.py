@@ -138,6 +138,12 @@ def stance_shade(breath=0.0):
                leg("Left", -46, 58, 10), leg("Right", 16, 40, 12), move=(0, 0.02, -0.14 - breath * 0.02))
 
 
+def stance_morgrave(breath=0.0):
+    """The sword on his shoulder, the other hand free."""
+    return mix(torso(3 + breath * 2, -8, 2), arm("Right", 62 - breath * 2, 10, 128, -40), arm("Left", 62 - breath * 3, 6, 34, 10),
+               leg("Left", -16, 18, 13), leg("Right", 12, 14, 13), move=(0, 0, -0.03 - breath * 0.012))
+
+
 def stride(front, back, lean, lift, swing):
     """front and back: which leg is where."""
     pose = mix(torso(lean, 10 if front == "Left" else -10), leg(front, -42, 12, 2, foot=14), leg(back, 34, 34, 2, foot=10), move=(0, 0, lift))
@@ -156,6 +162,7 @@ CLIPS = {
     "idle_kael": [(0, stance_kael()), (36, stance_kael(1.0)), (72, stance_kael())],
     "idle_warden": [(0, stance_warden()), (45, stance_warden(1.0)), (90, stance_warden())],
     "idle_shade": [(0, stance_shade()), (22, stance_shade(1.0)), (44, stance_shade())],
+    "idle_morgrave": [(0, stance_morgrave()), (40, stance_morgrave(1.0)), (80, stance_morgrave())],
     # Pyra waits: a flame grows in her free hand, she looks at it and blows it away.
     "fidget_pyra_1": [
         (0, stance()),
@@ -264,6 +271,52 @@ CLIPS = {
         (42, mix(torso(28, 18), arm("Right", 78, -80, 8, 28), arm("Left", 74, -78, 10), leg("Left", -50, 54, 10), leg("Right", 38, 8, 10),
                  move=(0, -0.18, -0.15))),
         (54, stance())],
+    # Leaps, the spear far behind her, and throws it with her whole body.
+    "ult_nyra": [
+        (0, stance()),
+        (8, mix(torso(24, -20, 6), arm("Right", 60, 20, 60, 10), arm("Left", 60, -50, 40), leg("Left", -50, 80, 12), leg("Right", -34, 74, 12),
+                move=(0, 0.08, -0.26))),
+        (16, mix(torso(-20, -40, 0), arm("Right", 10, 40, 70, 20), arm("Left", 24, -70, 10), leg("Left", -50, 60, 8), leg("Right", 26, 40, 8, foot=24),
+                 move=(0, 0.06, 0.55))),
+        (22, mix(torso(-28, -50, 4), arm("Right", -6, 50, 84, 20), arm("Left", 20, -80, 6), leg("Left", -58, 50, 8), leg("Right", 34, 50, 8, foot=24),
+                 move=(0, 0.02, 0.66))),
+        (ULTIMATE, mix(torso(36, 46), arm("Right", 62, -86, 4, 34), arm("Left", 50, 46, 30), leg("Left", -60, 62, 10), leg("Right", 44, 12, 10),
+                       move=(0, -0.22, -0.18))),
+        (42, mix(torso(30, 40), arm("Right", 66, -80, 8, 30), arm("Left", 52, 42, 34), leg("Left", -58, 60, 10), leg("Right", 42, 12, 10),
+                 move=(0, -0.2, -0.17))),
+        (54, stance())],
+    # From the shoulder to the ground: the sword is heavy, the whole body follows it.
+    "cleave": [
+        (0, stance_morgrave()),
+        (7, mix(torso(-18, -30, 4), arm("Right", 30, -150, 60), arm("Left", 34, -130, 70), leg("Left", -26, 24, 12), leg("Right", 20, 22, 12), move=(0, 0.1, 0.02))),
+        (IMPACT, mix(torso(40, 24), arm("Right", 76, -62, 4, 16), arm("Left", 74, -60, 20), leg("Left", -54, 64, 12), leg("Right", 40, 14, 12), move=(0, -0.24, -0.2))),
+        (18, mix(torso(42, 26), arm("Right", 78, -54, 4, 16), arm("Left", 74, -54, 22), leg("Left", -54, 66, 12), leg("Right", 40, 14, 12), move=(0, -0.24, -0.21))),
+        (30, stance_morgrave())],
+    # One full turn, arms out.
+    "waltz": [
+        (0, stance_morgrave()),
+        (5, mix(torso(10, -20), arm("Right", 40, 50, 30), arm("Left", 50, -60, 50), leg("Left", -24, 40, 14), leg("Right", 10, 36, 14), {"Hips": (0, 0, -40)}, move=(0, 0, -0.12))),
+        (8, mix(torso(14, 10), arm("Right", 24, -10, 4, 10), arm("Left", 34, -30, 30), leg("Left", -20, 42, 16), leg("Right", 14, 40, 16), {"Hips": (0, 0, 70)}, move=(0, 0, -0.14))),
+        (IMPACT, mix(torso(16, 16), arm("Right", 16, -20, 2, 10), arm("Left", 30, 10, 24), leg("Left", -20, 44, 18), leg("Right", 16, 42, 18), {"Hips": (0, 0, 190)}, move=(0, 0, -0.15))),
+        (16, mix(torso(12, 10), arm("Right", 24, -10, 8, 10), arm("Left", 36, 0, 30), leg("Left", -20, 38, 16), leg("Right", 14, 36, 16), {"Hips": (0, 0, 300)}, move=(0, 0, -0.1))),
+        (21, mix(torso(6, -4), arm("Right", 50, 10, 60, -10), arm("Left", 56, 0, 34), leg("Left", -16, 20, 12), leg("Right", 12, 16, 12), {"Hips": (0, 0, 360)}, move=(0, 0, -0.05))),
+        (30, mix(stance_morgrave(), {"Hips": (0, 0, 360)}, move=(0, 0, -0.03)))],
+    # He rolls the shoulder that carries the sword and looks at the blade.
+    "fidget_morgrave_1": [
+        (0, stance_morgrave()),
+        (14, mix(torso(-4, 10, -4), arm("Right", 50, -6, 112, -30), arm("Left", 64, 10, 24, 10), leg("Left", -16, 20, 12), leg("Right", 12, 16, 12), move=(0, 0, -0.02)) | {"Head": (4, 0, -30)}),
+        (34, mix(torso(-4, 12, -4), arm("Right", 48, -10, 108, -28), arm("Left", 64, 10, 24, 10), leg("Left", -16, 20, 12), leg("Right", 12, 16, 12), move=(0, 0, -0.02)) | {"Head": (6, 0, -34)}),
+        (46, mix(torso(8, -10, 0), arm("Right", 64, 12, 134, -44), arm("Left", 60, 4, 36, 10), leg("Left", -16, 20, 12), leg("Right", 12, 16, 12), move=(0, 0, -0.05))),
+        (60, stance_morgrave())],
+    # Crouches, leaps with the sword above his head, crashes down on one knee.
+    "ult_morgrave": [
+        (0, stance_morgrave()),
+        (8, mix(torso(36, 20, 6), arm("Right", 66, 40, 60), arm("Left", 64, -30, 60), leg("Left", -58, 92, 12), leg("Right", -46, 88, 12), move=(0, 0.06, -0.32))),
+        (15, mix(torso(-24, 0, -10), arm("Right", 64, -170, 20), arm("Left", 62, -164, 34), leg("Left", -20, 40, 10), leg("Right", 16, 44, 10, foot=24), move=(0, 0, 0.75))),
+        (22, mix(torso(-36, 0, -4), arm("Right", 64, -194, 36), arm("Left", 62, -186, 48), leg("Left", -50, 84, 12), leg("Right", -16, 90, 12, foot=24), move=(0, -0.05, 1.05))),
+        (ULTIMATE, mix(torso(54, 0, -8), arm("Right", 80, -60, 4, 14), arm("Left", 76, -60, 14), leg("Left", -86, 106, 16), leg("Right", -6, 94, 14, foot=24), move=(0, -0.16, -0.4))),
+        (44, mix(torso(50, 0, -4), arm("Right", 80, -56, 6, 14), arm("Left", 76, -56, 18), leg("Left", -86, 106, 16), leg("Right", -6, 94, 14, foot=24), move=(0, -0.16, -0.39))),
+        (58, stance_morgrave())],
     # Takes the hammer high, jumps, comes down on one knee.
     "ult_kael": [
         (0, stance()),
