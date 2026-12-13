@@ -76,10 +76,7 @@ func _style(def: ClassDef, own: Array[AbilityDef], chosen: bool, y: float) -> vo
 	button.position.y = y
 	button.size = Vector2(WIDTH, STYLE_HEIGHT)
 	if chosen:
-		var lit: StyleBoxFlat = LaunchTheme.box(LaunchTheme.NIGHT.lerp(_accent, 0.3), _accent.lightened(0.25))
-		lit.set_border_width_all(2)
-		lit.shadow_color = Color(_accent, 0.3)
-		lit.shadow_size = 8
+		var lit: ButtonSlab = ButtonSlab.make(LaunchTheme.NIGHT.lerp(_accent, 0.3), _accent.lightened(0.25))
 		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			button.add_theme_stylebox_override(state, lit)
 	button.pressed.connect(func() -> void: style_chosen.emit(def.key))

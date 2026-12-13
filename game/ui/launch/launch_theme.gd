@@ -1,6 +1,6 @@
 class_name LaunchTheme
 extends RefCounted
-## Look of the launch screen: night blue glass, cut corners, thin gold lines, carved titles.
+## Look of the launch screen: night blue glass, cut-corner panels, raised round buttons, thin gold lines, carved titles.
 
 const GOLD: Color = Color("d9b978")
 const IVORY: Color = Color("f3ecdc")
@@ -8,6 +8,8 @@ const MIST: Color = Color("a7b4c2")
 const NIGHT: Color = Color("0b151c")
 const GLASS: Color = Color(0.035, 0.075, 0.1, 0.78)
 const LOCKED: Color = Color("5c6873")
+## Face of the usual buttons: opaque, so their raised edge stays hidden under it.
+const BUTTON: Color = Color("10212b")
 
 ## Color of each hero on this screen.
 const ACCENTS: Dictionary[StringName, Color] = {
@@ -28,11 +30,11 @@ static func title_font() -> Font:
 
 static func create() -> Theme:
 	var theme: Theme = Theme.new()
-	theme.set_stylebox("normal", "Button", box(GLASS, Color(GOLD, 0.45)))
-	theme.set_stylebox("hover", "Button", box(Color(0.1, 0.17, 0.21, 0.92), GOLD))
-	theme.set_stylebox("pressed", "Button", box(Color(0.28, 0.21, 0.1, 0.95), GOLD))
-	theme.set_stylebox("hover_pressed", "Button", box(Color(0.33, 0.25, 0.12, 0.95), GOLD))
-	theme.set_stylebox("disabled", "Button", box(Color(GLASS, 0.5), Color(LOCKED, 0.4)))
+	theme.set_stylebox("normal", "Button", ButtonSlab.make(BUTTON, Color(GOLD, 0.45)))
+	theme.set_stylebox("hover", "Button", ButtonSlab.make(BUTTON.lightened(0.12), GOLD))
+	theme.set_stylebox("pressed", "Button", ButtonSlab.make(Color("3a2c14"), GOLD, 8.0, true))
+	theme.set_stylebox("hover_pressed", "Button", ButtonSlab.make(Color("45341a"), GOLD, 8.0, true))
+	theme.set_stylebox("disabled", "Button", ButtonSlab.make(Color(GLASS, 0.5), Color(LOCKED, 0.4), 8.0, false, false))
 	theme.set_stylebox("focus", "Button", _focus())
 	theme.set_color("font_color", "Button", IVORY)
 	theme.set_color("font_disabled_color", "Button", LOCKED)
@@ -63,9 +65,10 @@ static func box(fill: Color, border: Color, margin: float = 8.0, cut: int = 9) -
 ## The button that starts the match.
 static func make_primary(button: Button, accent: Color) -> void:
 	var dark: Color = Color("1a0f06")
-	button.add_theme_stylebox_override("normal", box(accent, accent.lightened(0.45), 8.0, 13))
-	button.add_theme_stylebox_override("hover", box(accent.lightened(0.18), Color.WHITE, 8.0, 13))
-	button.add_theme_stylebox_override("pressed", box(accent.darkened(0.18), Color.WHITE, 8.0, 13))
+	button.add_theme_stylebox_override("normal", ButtonSlab.make(accent, accent.lightened(0.45)))
+	button.add_theme_stylebox_override("hover", ButtonSlab.make(accent.lightened(0.18), Color.WHITE))
+	button.add_theme_stylebox_override("pressed", ButtonSlab.make(accent.darkened(0.18), Color.WHITE, 8.0, true))
+	button.add_theme_stylebox_override("hover_pressed", ButtonSlab.make(accent.darkened(0.1), Color.WHITE, 8.0, true))
 	for key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(key, dark)
 	button.add_theme_font_override("font", title_font())
@@ -101,4 +104,6 @@ static func draw_diamond(on: CanvasItem, at: Vector2, radius: float, color: Colo
 static func _focus() -> StyleBoxFlat:
 	var style: StyleBoxFlat = box(Color.TRANSPARENT, Color(IVORY, 0.8))
 	style.draw_center = false
+	style.set_corner_radius_all(ButtonSlab.RADIUS)
+	style.corner_detail = 8
 	return style

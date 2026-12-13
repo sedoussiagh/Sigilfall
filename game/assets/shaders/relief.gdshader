@@ -29,8 +29,10 @@ float inside(vec2 p) {
 	if (is_disc) {
 		return min(half_size.x, half_size.y) - length(p);
 	}
-	vec2 q = abs(p) - half_size;
-	return -max(max(q.x, q.y), (q.x + q.y + corner) * 0.7071);
+	// Round corners.
+	float r = min(corner * 0.8, min(half_size.x, half_size.y));
+	vec2 q = abs(p) - half_size + r;
+	return -(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r);
 }
 
 float rivet_at(vec2 p) {
