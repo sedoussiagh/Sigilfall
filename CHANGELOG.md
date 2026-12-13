@@ -8,6 +8,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+## [game 0.1.0-alpha.4] — 2026-12-13
+
 ### Changed
 - **Pyra** (rules 0.16.0): Fireball 28–36, and Fire Bolt +10 to 20 on an enemy in fire (drawn, never doubled by a critical hit).
 - **Shade**: her Dagger reaches 3 tiles (26–34 next to her, 18–26 further), her shadow stays 3 turns, and the Illusionist's Trap reaches 4 tiles.
