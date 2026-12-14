@@ -63,6 +63,37 @@ static func legal_targets(state: MatchState, unit: UnitState, ability: AbilityDe
 
 
 ## Tiles the ability can hit, whether the enemy is there or not. For display.
+## Why this tile is not a target of the ability, for the player to read: "" if it is one.
+## too_far, too_close, not_in_line, hidden_in_grass, sight_smoke, sight_grass, sight_wall, sight_pillar, sight_ice, no_target.
+static func why_not(state: MatchState, unit: UnitState, ability: AbilityDef, tile: Vector2i) -> String:
+	if tile in legal_targets(state, unit, ability):
+		return ""
+	var enemy: UnitState = state.enemy_of(unit.player)
+	if ability.targeting.has("range") and not _in_range(unit, tile, ability):
+		return "too_close" if MapDef.distance(unit.pos, tile) < ability.min_range() else "too_far"
+	if ability.targeting.get("line", false) and unit.pos.x != tile.x and unit.pos.y != tile.y:
+		return "not_in_line"
+	if ability.targeting.get("los", false):
+		var wall: Vector2i = LineOfSight.blocker(state.board, unit.pos, tile)
+		if wall != LineOfSight.NO_TILE:
+			return "sight_" + _blocker_kind(state.board, wall)
+	if ability.targeting_type() == "unit" and tile == enemy.pos and _hidden_in_grass(state, unit, enemy):
+		return "hidden_in_grass"
+	return "no_target"
+
+
+static func _blocker_kind(board: BoardState, tile: Vector2i) -> String:
+	if board.smoke.has(tile):
+		return "smoke"
+	if board.walls.has(tile):
+		return "ice"
+	if board.map.at(tile) == MapDef.GRASS:
+		return "grass"
+	if board.is_pillar(tile):
+		return "pillar"
+	return "wall"
+
+
 static func tiles_in_range(state: MatchState, unit: UnitState, ability: AbilityDef) -> Array[Vector2i]:
 	var type: String = ability.targeting_type()
 	if type == "direction":

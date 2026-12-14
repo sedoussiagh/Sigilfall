@@ -9,6 +9,8 @@ signal rematch_requested
 signal settled
 
 const END_TURN_HOLD: float = 0.3
+## How long the reason a click is refused stays on the tile.
+const REFUSAL_TIME: float = 1.6
 ## "Your turn" message: seconds to appear, to stay, to go.
 const ANNOUNCE: Array[float] = [0.12, 0.75, 0.3]
 ## Seconds before the first command of the computer's turn, then between two commands.
@@ -28,6 +30,9 @@ var clock: TurnClock
 var selected: StringName = &""
 ## First tile of the wall being aimed, or NO_TILE.
 var first_tile: Vector2i = BoardDisplay.NO_TILE
+## The last click refused, [tile, reason], and when.
+var _refused: Array = []
+var _refused_at: int = 0
 ## "Your turn" message. Never blocks anything: the player can already act.
 var announcement: Label
 var result: ResultPanel
@@ -147,11 +152,31 @@ func click_tile(tile: Vector2i) -> void:
 	elif _aims_wall():
 		_click_wall(tile)
 	elif selected != &"":
+		var why: String = controller.engine.why_not_target(state, state.active_player, selected, _target_for(tile))
+		if why != GameEngine.OK:
+			_explain_refusal(tile, why)
+			return
 		_submit(Command.ability(state.active_player, selected, _target_for(tile)))
 	else:
 		var moves: Dictionary[Vector2i, Array] = controller.engine.legal_moves(state, state.active_player)
 		if moves.has(tile):
 			_submit(Command.move(state.active_player, _typed_path(moves[tile])))
+
+
+## Why a click on the board does nothing, written on the tile ("too far", "smoke blocks the view"...).
+func _explain_refusal(tile: Vector2i, why: String) -> void:
+	# Clicking again doesn't pile the same words up.
+	var now: int = Time.get_ticks_msec()
+	if _refused == [tile, why] and now - _refused_at < REFUSAL_TIME * 1000.0 * 0.8:
+		return
+	_refused = [tile, why]
+	_refused_at = now
+	var ability: AbilityDef = controller.engine.class_of(controller.state.active_unit()).ability(selected)
+	var key: String = "AIM_" + why.to_upper()
+	var text: String = tr(key) if tr(key) != key else tr("AIM_NO_TARGET")
+	if why in ["too_far", "too_close"]:
+		text = text % [ability.min_range(), ability.max_range() + controller.state.active_unit().boost(ability.range_boost)]
+	board.float_text_at(Vector2(tile), text, Palette.DANGER.lightened(0.25), REFUSAL_TIME, 16)
 
 
 func _aims_wall() -> bool:

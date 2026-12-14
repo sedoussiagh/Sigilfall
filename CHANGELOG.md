@@ -8,6 +8,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Added
+- **Why a click does nothing**: a spell aimed at a tile it can't reach says why on that tile: too far or too close (with the range), only in a straight line, hidden in the tall grass, or what blocks the view (smoke, tall grass, wall, pillar, ice wall).
+
 ## [game 0.1.0-alpha.6] — 2026-12-14
 
 ### Added

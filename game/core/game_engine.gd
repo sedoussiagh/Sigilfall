@@ -57,6 +57,15 @@ func can_pick_spawn(state: MatchState, player: int) -> bool:
 	return state.phase == MatchState.Phase.SPAWN_PICK and state.picks[player] == UnitState.NO_POS
 
 
+## Why this tile can't be aimed at with the ability now, for the player: OK if it can.
+func why_not_target(state: MatchState, player: int, ability_id: StringName, tile: Vector2i) -> String:
+	var reason: String = why_unusable(state, player, ability_id)
+	if reason != OK:
+		return reason
+	var unit: UnitState = state.units[player]
+	return Targeting.why_not(state, unit, class_of(unit).ability(ability_id), tile)
+
+
 ## Empty if the ability can't be used now.
 func legal_targets(state: MatchState, player: int, ability_id: StringName) -> Array[Vector2i]:
 	if why_unusable(state, player, ability_id) != OK:
