@@ -2,7 +2,7 @@
 # One picture of the game in game/build/shots/<name>.png, 900 pixels wide. Opens a window for 3 seconds.
 # Usage: tools/shot.sh <name> launch [hero=shade:illusionist] [lang=fr|en]
 #        tools/shot.sh <name> match  [hero=] [foe=] [map=graybox_01] [seed=5]            choice of the start tiles
-#        tools/shot.sh <name> match  hero= spell=trap [from=5,6] [to=8,6] [at=x,y] [cast=0.6] [shadow=x,y] [spear=x,y] [zoom=2]
+#        tools/shot.sh <name> match  hero= spell=trap [from=5,6] [to=8,6] [at=x,y] [cast=0.6] [shadow=x,y] [spear=x,y] [smoke=x,y] [zoom=2]
 #              spell being aimed; with cast, the picture this many seconds after the click
 #        tools/shot.sh <name> figure [hero=pyra] [clip=fidget_pyra_1] [views=front,bust,back,side]   the hero alone
 #        tools/shot.sh <name> match result [hero=] [foe=]   the last screen of a lost match, made-up numbers

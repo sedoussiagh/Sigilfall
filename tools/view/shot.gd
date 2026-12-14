@@ -158,6 +158,8 @@ func _place(screen: MatchScreen) -> void:
 		state.units[0].shadow_timer = 2
 	if _given.has("spear"):
 		state.units[0].spear = _tile("spear", Vector2i(9, 6))
+	if _given.has("smoke"):
+		state.board.smoke[_tile("smoke", Vector2i(7, 6))] = {"owner": 1, "timer": 2, "reduction": 0}
 	for id: StringName in state.units[0].cooldowns:
 		state.units[0].cooldowns[id] = 0
 	screen.board.show_state(state)
