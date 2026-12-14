@@ -8,6 +8,11 @@ signal tile_hovered(tile: Vector2i)
 
 const NO_TILE: Vector2i = UnitState.NO_POS
 const FLOAT_RISE: float = 32.0
+const STATUS_ICE: Color = Color("4fb4f0")
+## A shape and a color each, drawn beside the HP bar.
+const STATUS_MARKS: Dictionary[String, Color] = {
+	"power": Color("ff9a3c"), "haste": Color("7be07b"), "energy": Color("ffd84a"), "slow": Color("6aa8ff"),
+}
 const NAME_SIZE: int = 15
 ## Same as "thirst_max" in rules.json: a test checks it.
 const THIRST_MAX: int = 3
@@ -300,6 +305,46 @@ func _draw_health(player: int, bar: Rect2) -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, bar.size.y)), Color(Palette.HP, alpha))
 	if unit.class_id == &"morgrave":
 		_draw_thirst(unit.thirst, Vector2(bar.end.x + 9.0, bar.get_center().y), alpha)
+	_draw_statuses(unit, Vector2(bar.position.x - 9.0, bar.get_center().y), alpha)
+
+
+## Buffs and slow beside the HP, leftward, a shape each (chill and root show as ice on the hero).
+func _draw_statuses(unit: UnitState, at: Vector2, alpha: float) -> void:
+	if not _ice_on_heroes():
+		var ice: int = 3 if unit.root > 0 else unit.chill
+		for i: int in mini(ice, 3):
+			_shape([at + Vector2(0, -4), at + Vector2(3, 0), at + Vector2(0, 4), at + Vector2(-3, 0)], Color(STATUS_ICE, alpha), Color(Color.BLACK, alpha))
+			at.x -= 8.0
+		if ice > 0:
+			at.x -= 5.0
+	for status: String in STATUS_MARKS:
+		if unit.get(status) <= 0:
+			continue
+		var color: Color = Color(STATUS_MARKS[status], alpha)
+		var dark: Color = Color(Color.BLACK, alpha)
+		match status:
+			"power":
+				_shape([at + Vector2(0, -5), at + Vector2(5, 4), at + Vector2(-5, 4)], color, dark)
+			"slow":
+				_shape([at + Vector2(-5, -4), at + Vector2(5, -4), at + Vector2(0, 5)], color, dark)
+			"energy":
+				_shape([at + Vector2(0, -5), at + Vector2(5, 0), at + Vector2(0, 5), at + Vector2(-5, 0)], color, dark)
+			"haste":
+				for step: float in [-3.0, 2.0]:
+					_shape([at + Vector2(step - 2, -5), at + Vector2(step + 3, 0), at + Vector2(step - 2, 5)], color, dark)
+		at.x -= 13.0
+
+
+## The 3D view shows chill and root as ice crystals on the hero; the other views beside its HP.
+func _ice_on_heroes() -> bool:
+	return false
+
+
+func _shape(points: Array, color: Color, outline: Color) -> void:
+	var shape: PackedVector2Array = PackedVector2Array(points)
+	draw_colored_polygon(shape, color)
+	shape.append(shape[0])
+	draw_polyline(shape, outline, 1.5, true)
 
 
 ## What his sword has drunk: both players read it beside his HP.

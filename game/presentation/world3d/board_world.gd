@@ -849,6 +849,10 @@ func _above(tile: Vector2) -> Vector2:
 	return at
 
 
+func _ice_on_heroes() -> bool:
+	return true
+
+
 func _float_from(tile: Vector2) -> Vector2:
 	var at: Vector2 = _above(tile)
 	for player: int in 2:

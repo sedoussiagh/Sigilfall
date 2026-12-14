@@ -111,6 +111,9 @@ func _match(data: GameData) -> void:
 		await create_timer(0.3).timeout
 		if _given.has("cast"):
 			screen.click_tile(at)
+			# A spell on oneself asks for a second click to confirm.
+			if screen.selected != &"":
+				screen.click_tile(at)
 			await create_timer(float(_text("cast", "0.6"))).timeout
 	elif _given.has("walk"):
 		screen.click_tile(_tile("walk", Vector2i(5, 3)))
