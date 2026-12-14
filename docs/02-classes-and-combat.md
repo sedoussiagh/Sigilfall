@@ -142,7 +142,7 @@ Nyra has only her first style, Skylancer, for now. Chosen on the launch screen. 
 
 | Hero | Styles | Instead of | Spell | AP | Effect | Cooldown |
 |------|--------|------------|-------|----|--------|----------|
-| Pyra | Burning / **Explosive** | Fireball | Detonation | 3 | Range 2–5, LoS: 49–61 dmg, **push 1** (+13–17 if stopped), no fire | 2 |
+| Pyra | Burning / **Explosive** | Fireball | Detonation | 3 | Range 2–5, LoS: 54–66 dmg, **push 1** (+13–17 if stopped), no fire | 2 |
 | | | Flame Dash | Blast Jump | 2 | Jump within 3 tiles over anything, 17–23 dmg all around the landing | 3 |
 | Warden | Builder / **Frost** | Frozen Wall | Frost Nova | 3 | 20–26 dmg within 2 tiles, no LoS, **2 Chill** | 3 |
 | | | Shatter | Ice Lance | 3 | Range 1–5, LoS: 26–34 dmg, **+10 at 2 Chill or more** | 2 |

@@ -24,7 +24,7 @@
   "second_style": [
     { "id": "detonation", "replaces": "fireball", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10,
       "targeting": { "type": "unit", "range": [2, 5], "los": true },
-      "effects": [ { "op": "damage", "amount": [49, 61] }, { "op": "push", "tiles": 1 } ] },
+      "effects": [ { "op": "damage", "amount": [54, 66] }, { "op": "push", "tiles": 1 } ] },
     { "id": "blast_jump", "replaces": "flame_dash", "kind": "spell", "cost": 2, "cooldown": 3, "crit": 10,
       "targeting": { "type": "free_tile", "range": [1, 3] },
       "effects": [ { "op": "jump" }, { "op": "damage_around", "amount": [17, 23], "radius": 1 } ] }

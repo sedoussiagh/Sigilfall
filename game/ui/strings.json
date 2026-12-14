@@ -457,7 +457,7 @@
   "ABILITY_shade_shadow_burst": {"en": "Exploding Shadow", "fr": "Ombre explosive"},
   "ABILITY_kael_war_cry": {"en": "War Cry", "fr": "Cri de guerre"},
   "ABILITY_kael_shockwave": {"en": "Shockwave", "fr": "Onde de choc"},
-  "DETAIL_pyra_detonation": {"en": "49 to 61 damage and push 1. Against an obstacle, the edge or at a chasm: +13 to 17. No fire.", "fr": "49 à 61 dégâts et pousse de 1. Contre un obstacle, le bord ou un gouffre : +13 à 17. Pas de feu."},
+  "DETAIL_pyra_detonation": {"en": "54 to 66 damage and push 1. Against an obstacle, the edge or at a chasm: +13 to 17. No fire.", "fr": "54 à 66 dégâts et pousse de 1. Contre un obstacle, le bord ou un gouffre : +13 à 17. Pas de feu."},
   "DETAIL_pyra_blast_jump": {"en": "Jump up to 3 tiles away, over everything: 17 to 23 damage all around where you land. Beware of barrels.", "fr": "Saute à 3 cases ou moins, par-dessus tout : 17 à 23 dégâts tout autour de l'arrivée. Attention aux barils."},
   "DETAIL_warden_nova": {"en": "20 to 26 damage within 2 tiles, even through walls, and 2 Chill.", "fr": "20 à 26 dégâts à 2 cases ou moins, même à travers les murs, et 2 Froids."},
   "DETAIL_warden_ice_lance": {"en": "26 to 34 damage, +10 if the enemy has 2 Chill or more.", "fr": "26 à 34 dégâts, +10 si l'ennemi a 2 Froids ou plus."},

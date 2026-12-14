@@ -61,11 +61,11 @@ func test_the_style_stays_in_copies_files_and_next_rounds() -> void:
 func test_detonation_hits_and_pushes() -> void:
 	_duel(&"pyra:explosive", Vector2i(5, 4))
 	_use(&"detonation", enemy.pos)
-	assert_eq([enemy.hp, enemy.pos], [245, Vector2i(6, 4)])
+	assert_eq([enemy.hp, enemy.pos], [240, Vector2i(6, 4)])
 	assert_true(state.board.fire.is_empty())
 	_duel(&"pyra:explosive", Vector2i(8, 4))
 	_use(&"detonation", enemy.pos)
-	assert_eq(enemy.hp, 300 - 55 - 15, "against the edge")
+	assert_eq(enemy.hp, 300 - 60 - 15, "against the edge")
 
 
 func test_blast_jump_flies_over_everything_then_hits_around() -> void:

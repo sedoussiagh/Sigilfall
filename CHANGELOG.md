@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Pyra Explosive: Detonation 54 to 66** (was 49 to 61, rules 0.18.2): the weakest style, 38% of wins against the 11 others.
 - **Nyra: Thrust reaches 1 more tile** (rules 0.18.1): 1 to 3 with the spear, 1 to 2 without. Measured against the 11 other styles (264 duels, Master against Master): Nyra 41% → 51%; Warden suffers against her (about 1 win in 5).
 - **Tackle** (rules 0.18.0): a step that leaves a tile next to the enemy costs 1 more MP (`tackle_cost` in rules.json). Teleports, dashes and pushes are free of it. The green zone and the path count it, and the path says "tackle +1 MP". Docs 15 §2, 02 and 03.
 - **Tutorial**: a "Tutorial" button on the launch screen opens 5 short lessons (move and attack, spells and cooldowns, AP and combos, line of sight, shards), one goal at a time in a band at the top right, with Restart and Skip. The spell to cast glows. Lessons live in `game/data/lessons.json`; the target is a dummy that only ends its turn, the last lesson is against the Apprentice.
