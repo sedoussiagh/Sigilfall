@@ -14,6 +14,8 @@ const THIRST_MAX: int = 3
 const THIRST: Color = Color("ff3b4f")
 ## A text that pops starts this much bigger, then settles.
 const POP: float = 1.9
+## Sideways step between two floating texts, in pixels.
+const FLOAT_DRIFT: float = 9.0
 ## How strong the gold glow at the edges of the screen is, at its brightest.
 const GLOW: float = 0.5
 
@@ -30,6 +32,9 @@ var unit_alpha: Array[float] = [1.0, 1.0]
 var _glow: TextureRect
 var _glowing: Tween
 
+
+## Side of the next floating text.
+var _drift: float = 0.0
 
 func _ready() -> void:
 	mouse_exited.connect(func() -> void: _set_hovered(NO_TILE))
@@ -214,6 +219,11 @@ func visible_traps() -> Array[Dictionary]:
 
 
 ## The unit falls. It fades afterwards, through `unit_alpha`.
+## A new turn: what is left on the ground fades a step (3D only).
+func begin_turn(_player: int) -> void:
+	pass
+
+
 func begin_death(_player: int, _duration: float) -> void:
 	pass
 
@@ -225,11 +235,12 @@ func _above(tile: Vector2) -> Vector2:
 
 ## Text that rises and fades above a unit. Doesn't block anything.
 ## `pop`: it starts bigger and settles, for what must be seen first (not with "Reduce motion").
-func float_text(player: int, text: String, color: Color, duration: float, font_size: int = 20, pop: bool = false) -> void:
-	float_text_at(unit_tiles[player], text, color, duration, font_size, pop)
+## `pop_size`: how much bigger it starts.
+func float_text(player: int, text: String, color: Color, duration: float, font_size: int = 20, pop: bool = false, pop_size: float = POP) -> void:
+	float_text_at(unit_tiles[player], text, color, duration, font_size, pop, pop_size)
 
 
-func float_text_at(tile: Vector2, text: String, color: Color, duration: float, font_size: int = 20, pop: bool = false) -> void:
+func float_text_at(tile: Vector2, text: String, color: Color, duration: float, font_size: int = 20, pop: bool = false, pop_size: float = POP) -> void:
 	if duration <= 0.0:
 		return
 	var label: Label = Label.new()
@@ -240,14 +251,18 @@ func float_text_at(tile: Vector2, text: String, color: Color, duration: float, f
 	label.add_theme_font_size_override("font_size", font_size)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
-	label.position = _above(tile) - Vector2(label.get_minimum_size().x * 0.5, FLOAT_RISE)
+	# Each a little to the side of the last one, so two in a row don't cover each other.
+	_drift = -_drift if _drift != 0.0 else FLOAT_DRIFT
+	label.position = _above(tile) - Vector2(label.get_minimum_size().x * 0.5 - _drift, FLOAT_RISE)
 	var tween: Tween = label.create_tween().set_parallel()
 	if pop and not GameSettings.reduce_motion:
 		label.pivot_offset = label.get_minimum_size() * 0.5
-		label.scale = Vector2.ONE * POP
+		label.scale = Vector2.ONE * pop_size
 		tween.tween_property(label, "scale", Vector2.ONE, duration * 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(label, "position:y", label.position.y - FLOAT_RISE, duration)
-	tween.tween_property(label, "modulate:a", 0.0, duration).set_ease(Tween.EASE_IN)
+	# Fast first, then it slows and hangs before it goes.
+	tween.tween_property(label, "position:y", label.position.y - FLOAT_RISE, duration).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "position:x", label.position.x + _drift * 0.6, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, duration * 0.45).set_delay(duration * 0.55).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(label.queue_free)
 
 

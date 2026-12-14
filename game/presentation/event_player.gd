@@ -29,6 +29,8 @@ const FLOAT: float = 0.9
 ## A critical hit stays longer on screen, in bigger letters.
 const CRITICAL_TIME: float = 1.6
 const CRITICAL_SIZE: int = 30
+## Font size a blow of `HARD` damage adds to a number (a critical hit stays bigger).
+const DAMAGE_GROWS: int = 8
 ## Damage of the hardest blows: more doesn't shake more.
 const HARD: float = 110.0
 ## The camera shakes from this damage on, and for every critical or final blow.
@@ -94,6 +96,7 @@ func _show(event: GameEvent) -> void:
 			board.shown.active_player = unit.player
 			board.shown.round_turn = data["round_turn"]
 			_caster = -1
+			board.begin_turn(unit.player)
 		&"TurnReady":
 			board.shown.ap = data["ap"]
 			board.shown.move_left = data["move"]
@@ -239,7 +242,10 @@ func _show(event: GameEvent) -> void:
 				board.float_text(unit.player, text, Palette.CRITICAL, FLOAT * CRITICAL_TIME * time_scale, CRITICAL_SIZE, true)
 				await _wait(HIT * CRITICAL_TIME)
 			else:
-				board.float_text(unit.player, "-%d" % data["amount"], Palette.DANGER, FLOAT * time_scale)
+				# The harder the blow, the bigger the number and the more it pops.
+				var weight: float = clampf(data["amount"] / HARD, 0.0, 1.0)
+				board.float_text(unit.player, "-%d" % data["amount"], Palette.DANGER, FLOAT * time_scale, 20 + roundi(weight * DAMAGE_GROWS),
+					true, 1.2 + weight * 0.4)
 				await _wait(HIT)
 		&"Healed":
 			unit.hp = data["hp"]

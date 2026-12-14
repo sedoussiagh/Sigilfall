@@ -28,6 +28,11 @@ const SOLID: Dictionary[Shape, float] = {Shape.HALO: 0.0, Shape.PUFF: 1.0, Shape
 
 ## Height of the middle of a hero, where most hits land.
 const CHEST: float = 1.0
+## Burnt, frozen or bloody ground stays this many turns, fading a little at each, and no more than this many at once.
+const MARK_TURNS: int = 3
+const MARKS_MAX: int = 24
+## Heat over fire bends the picture: at most this many places at once (the shader of the picture has as many).
+const HEAT_PLACES: int = 4
 ## Sigil under a hero who prepares a spell that has no bigger one.
 const SMALL_SIGIL: float = 0.75
 ## Cracks reach their tips in x + radius × y seconds, then their light goes in this time.
@@ -134,9 +139,19 @@ static var _box: BoxMesh
 ## One light for all the spells: the last one to strike has it.
 var _light: OmniLight3D
 var _fading: Tween
+## Marks on the ground, oldest first.
+var _marks: Array[MeshInstance3D] = []
+## What lasts beyond one effect: the marks and the air of the map. Next to this node, like the light.
+var lasting: Node3D = Node3D.new()
+## Hot places: [where, radius, strength, start, end] in seconds of `_clock`.
+var _heat: Array[Array] = []
+var _clock: float = 0.0
 
 
 func _ready() -> void:
+	lasting.name = "Lasting"
+	add_sibling.call_deferred(lasting)
+	tree_exiting.connect(lasting.queue_free)
 	if GameSettings.quality == GameSettings.Quality.LOW:
 		return
 	_light = OmniLight3D.new()
@@ -146,6 +161,86 @@ func _ready() -> void:
 	# Next to this node, not in it: what is in it is an effect that ends.
 	add_sibling.call_deferred(_light)
 	tree_exiting.connect(_light.queue_free)
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if not _heat.is_empty():
+		_heat = _heat.filter(func(place: Array) -> bool: return place[4] > _clock)
+
+
+## Air that trembles over something hot, for `duration` seconds.
+func heat(at: Vector3, radius: float, duration: float, strength: float = 1.0) -> void:
+	if duration > 0.0 and GameSettings.quality != GameSettings.Quality.LOW:
+		_heat.append([at, radius, strength, _clock, _clock + duration])
+
+
+## The hottest places now: [where, radius, strength]. It rises fast, then dies down.
+func hot_places() -> Array[Array]:
+	var result: Array[Array] = []
+	for place: Array in _heat:
+		var weight: float = inverse_lerp(place[3], place[4], _clock)
+		var strength: float = place[2] * minf(1.0, weight * 8.0) * (1.0 - weight * weight)
+		result.append([place[0], place[1], strength])
+	result.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2])
+	return result.slice(0, HEAT_PLACES)
+
+
+## A turn ends: the marks on the ground fade a step, the oldest go.
+func age_marks() -> void:
+	for mark: MeshInstance3D in _marks.duplicate():
+		if not is_instance_valid(mark):
+			_marks.erase(mark)
+			continue
+		var turns: int = mark.get_meta(&"turns", 0) + 1
+		mark.set_meta(&"turns", turns)
+		_fade_mark(mark, 0.6 + 0.4 * float(turns) / MARK_TURNS)
+
+
+func _fade_mark(mark: MeshInstance3D, life: float) -> void:
+	var from: float = mark.get_instance_shader_parameter("life")
+	var tween: Tween = mark.create_tween()
+	tween.tween_method(func(value: float) -> void: mark.set_instance_shader_parameter("life", value), from, minf(life, 1.0), 0.6)
+	if life >= 1.0:
+		_marks.erase(mark)
+		tween.tween_callback(mark.queue_free)
+
+
+## What floats in the air of a map all the time: golden dust, snow, or embers and ash.
+func ambient(map_id: StringName, half: Vector2) -> void:
+	if GameSettings.quality == GameSettings.Quality.LOW:
+		return
+	var layers: Array = {
+		&"frozen_pass": [[Color("f4fbff"), Bit.FLAKE, 140, 7.0, Vector3.DOWN * 0.35, 3.2], [Color(FROST, 0.5), Bit.EMBER, 24, 8.0, Vector3.ZERO, 1.2]],
+		&"ashen_ruins": [[EMBER, Bit.EMBER, 46, 6.0, Vector3.UP * 0.25, 0.4], [Color("8a807a"), Bit.FLAKE, 50, 9.0, Vector3.DOWN * 0.12, 3.0]],
+	}.get(map_id, [[Color(YOLK, 0.8), Bit.EMBER, 50, 8.0, Vector3.UP * 0.04, 1.2]])
+	for layer: Array in layers:
+		var bits: CPUParticles3D = _make_bits(layer[0], layer[1], 0.8, layer[2], layer[3])
+		bits.one_shot = false
+		bits.explosiveness = 0.0
+		bits.lifetime_randomness = 0.3
+		bits.preprocess = layer[3]
+		bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		bits.emission_box_extents = Vector3(half.x + 1.5, 1.2, half.y + 1.5)
+		bits.position = Vector3.UP * (layer[5] + 1.2)
+		bits.direction = Vector3(1.0, 0.0, 0.3)
+		bits.spread = 40.0
+		bits.initial_velocity_min = 0.1
+		bits.initial_velocity_max = 0.35
+		bits.gravity = layer[4]
+		bits.damping_min = 0.0
+		bits.damping_max = 0.0
+		bits.tangential_accel_min = 0.0
+		bits.tangential_accel_max = 0.0
+		if map_id == &"frozen_pass" and layer[1] == Bit.FLAKE:
+			# Snow over a white board: bigger, so it reads.
+			bits.scale_amount_min *= 1.3
+			bits.scale_amount_max *= 1.6
+		elif layer[1] == Bit.FLAKE:
+			bits.scale_amount_min *= 0.6
+			bits.scale_amount_max *= 0.7
+		lasting.add_child(bits)
+		bits.emitting = true
 
 
 ## Material of a shape, shared by everything that uses it.
@@ -247,6 +342,7 @@ func comet_lands(at: Vector3, radius: float, duration: float) -> void:
 	burst(at, YOLK, Bit.SPARK, 2.8, 40, duration * 3.0)
 	burst(at, STONE, Bit.SHARD, 1.8, 18, duration * 3.0)
 	burst(at, SOOT, Bit.PUFF, 2.0, 16, duration * 4.5)
+	heat(at + Vector3.UP * 0.6, radius + 1.4, duration * 5.0, 1.4)
 
 
 func barrel_blows(at: Vector3, duration: float) -> void:
@@ -258,6 +354,7 @@ func barrel_blows(at: Vector3, duration: float) -> void:
 	burst(at + Vector3.UP * 0.4, YOLK, Bit.SPARK, 2.6, 28, duration * 3.0)
 	burst(at + Vector3.UP * 0.3, Color("6b2a1e"), Bit.SHARD, 1.7, 14, duration * 3.4)
 	burst(at + Vector3.UP * 0.5, SOOT, Bit.PUFF, 1.8, 14, duration * 4.5)
+	heat(at + Vector3.UP * 0.6, 1.6, duration * 4.0, 1.2)
 
 
 ## Sparks around the winner.
@@ -277,6 +374,19 @@ func fall(at: Vector3, color: Color, duration: float) -> void:
 		pillar(at, color, 0.45, duration * 2.2)
 		light_up(at, color, 3.0, duration * 2.0)
 		embers(at + Vector3.UP * 0.5, color, 1.4, 22, duration * 3.0))
+
+
+## Under the feet of a hero on the move: a little dust, sparks of its color when it dashes, more dust and grit when pushed.
+func footstep(at: Vector3, kind: HeroModel.Move, color: Color) -> void:
+	match kind:
+		HeroModel.Move.WALK:
+			burst(at + Vector3.UP * 0.08, DUST, Bit.PUFF, 0.3, 3, 0.7)
+		HeroModel.Move.DASH:
+			burst(at + Vector3.UP * 0.1, DUST, Bit.PUFF, 0.45, 5, 0.8)
+			burst(at + Vector3.UP * 0.6, color, Bit.SPARK, 0.5, 6, 0.45)
+		HeroModel.Move.PUSH:
+			burst(at + Vector3.UP * 0.1, DUST, Bit.PUFF, 0.6, 6, 0.9)
+			burst(at + Vector3.UP * 0.1, STONE, Bit.SHARD, 0.35, 2, 0.6)
 
 
 ## Stones and dust where a pillar lands.
@@ -393,7 +503,9 @@ func _run(steps: Array, path: Array[Vector3], target: Vector3, duration: float) 
 			"scorch": stain(at, color, size, duration * 7.0)
 			"gather": gather(middle, color, size, step[4], duration)
 			"sparks": burst(middle, color, Bit.SPARK, size, step[4], duration * 1.5)
-			"flames": burst(at + Vector3.UP * 0.35, color, Bit.FLAME, size, step[4], duration * 1.6)
+			"flames":
+				burst(at + Vector3.UP * 0.35, color, Bit.FLAME, size, step[4], duration * 1.6)
+				heat(at + Vector3.UP * 0.7, 0.6 + size * 0.5, duration * 2.6)
 			"flakes": burst(at + Vector3.UP * 0.5, color, Bit.FLAKE, size, step[4], duration * 2.6)
 			"shards": burst(middle + Vector3.DOWN * 0.2, color, Bit.SHARD, size, step[4], duration * 2.0)
 			"dust": burst(at + Vector3.UP * 0.25, color, Bit.PUFF, size, step[4], duration * 2.0)
@@ -415,6 +527,7 @@ func _inferno(path: Array[Vector3], duration: float) -> void:
 		_later(duration * 0.14 * (i - 1), func() -> void:
 			var at: Vector3 = path[i]
 			light_up(at, EMBER, 5.0, duration * 2.5)
+			heat(at + Vector3.UP * 0.8, 1.0, duration * 3.0, 1.2)
 			pillar(at, EMBER, 0.9, duration * 1.6)
 			ring(at, YOLK, 1.1, duration)
 			stain(at, SOOT, 1.0, duration * 9.0)
@@ -666,9 +779,18 @@ func ring(at: Vector3, color: Color, radius: float, duration: float) -> void:
 
 
 ## Burnt, frozen or stained ground that stays a moment.
+## It stays `MARK_TURNS` turns, fainter at each.
 func stain(at: Vector3, color: Color, radius: float, duration: float) -> void:
-	var mark: MeshInstance3D = _piece(Shape.STAIN, Color(color, 0.75), at + Vector3.UP * 0.018)
-	_grow(mark, Vector3.ONE * radius * 2.0, Vector3.ONE * radius * 2.05, duration)
+	var mark: MeshInstance3D = _new_piece(Shape.STAIN, Color(color, 0.75))
+	mark.position = at + Vector3.UP * (0.016 + 0.0004 * (_marks.size() % 8))
+	lasting.add_child(mark)
+	mark.scale = Vector3.ONE * radius * 1.6
+	mark.create_tween().tween_property(mark, "scale", Vector3.ONE * radius * 2.0, minf(duration * 0.1, 0.35)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_marks.append(mark)
+	while _marks.size() > MARKS_MAX:
+		var oldest: MeshInstance3D = _marks.pop_front()
+		if is_instance_valid(oldest):
+			_fade_mark(oldest, 1.0)
 
 
 ## Column of light.

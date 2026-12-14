@@ -138,6 +138,10 @@ func set_move(kind: Move) -> void:
 	_move = kind
 
 
+func move_kind() -> Move:
+	return _move
+
+
 ## Grows with a flash when it comes, bursts and fades when it goes. True if it has just gone.
 func set_shield(value: bool) -> bool:
 	if value == _shielded:

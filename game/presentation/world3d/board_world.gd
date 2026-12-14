@@ -51,6 +51,19 @@ var _shard_materials: Dictionary[StringName, ShaderMaterial] = {}
 var _beam: MeshInstance3D
 var _bolt: MeshInstance3D
 var _fly_from: Vector3
+## Ground run by each hero since its last footstep, and where it was.
+var _walked: Array[float] = [0.0, 0.0]
+var _feet: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+## Blur out from the last hard blow: strength now, and where on the picture.
+var _blur: float = 0.0
+var _blur_at: Vector3
+var _hot: bool = false
+## Ground between two footsteps, by way of moving.
+const STEP: Dictionary[HeroModel.Move, float] = {HeroModel.Move.WALK: 0.5, HeroModel.Move.DASH: 0.3, HeroModel.Move.PUSH: 0.25}
+## Blur of the hardest blow, how fast it goes (per second of shake).
+const BLUR: float = 1.0
+## Heat over a burning tile, against the one of a spell.
+const TILE_HEAT: float = 0.45
 ## Color of the last spell cast: the hero it hits flashes in it.
 var _hit_color: Color = Color.WHITE
 ## Size of a flying ball against its glow.
@@ -159,6 +172,7 @@ func _build(state: MatchState) -> void:
 			objects.prepare_shadow(unit)
 	for node: Node in [marks, effects, objects, props, fx, _beam, _bolt, _chain] + _heroes + _ghosts:
 		_viewport.add_child(node)
+	fx.ambient(map.id, Vector2(map.size) * 0.5)
 	camera.setup(map.size, size, free_area)
 	camera.zoom = 0 if GameSettings.reduce_motion else WorldCamera.DUEL
 	_framed = -1
@@ -514,6 +528,7 @@ func show_hit(player: int, duration: float, from: Vector2i = NO_TILE, power: flo
 		return
 	var hero: HeroModel = _heroes[player]
 	var away: Vector3 = Vector3.ZERO if from == NO_TILE else hero.position - _spot(Vector2(from))
+	_blur_at = hero.position + Vector3.UP * CHEST
 	hero.hit(duration, Vector3(away.x, 0.0, away.z), power, _hit_color if from != NO_TILE else Color.WHITE)
 	fx.blood(hero.position, power, duration * 1.4)
 
@@ -568,6 +583,8 @@ func shake(strength: float, duration: float) -> void:
 	if duration > 0.0 and not GameSettings.reduce_motion:
 		_shake = maxf(_shake, strength)
 		_shake_length = duration
+		if GameSettings.quality != GameSettings.Quality.LOW:
+			_blur = maxf(_blur, strength * BLUR)
 
 
 ## Bars and texts are outside the 3D scene: they go on.
@@ -593,6 +610,59 @@ func _shake_camera(delta: float) -> void:
 	camera.h_offset = sin(_time * 71.0) * reach
 	camera.v_offset = cos(_time * 93.0) * reach
 	queue_redraw()
+
+
+func begin_turn(_player: int) -> void:
+	fx.age_marks()
+
+
+## Dust under the feet every few steps; nothing for a hero put somewhere else at once.
+func _leave_footsteps() -> void:
+	for player: int in _heroes.size():
+		var hero: HeroModel = _heroes[player]
+		var moved: float = hero.position.distance_to(_feet[player])
+		_feet[player] = hero.position
+		if not hero.visible or moved > 1.0 or moved < 0.0005:
+			_walked[player] = 0.0
+			continue
+		_walked[player] += moved
+		var kind: HeroModel.Move = hero.move_kind()
+		if _walked[player] >= STEP[kind]:
+			_walked[player] = 0.0
+			fx.footstep(hero.position, kind, hero.accent())
+
+
+## The blur after a blow and the air over fire, given to the shader of the picture.
+func _bend_picture(delta: float) -> void:
+	if _blur > 0.0:
+		_blur = maxf(0.0, _blur - delta / maxf(0.05, _shake_length * 0.5))
+		_picture.set_shader_parameter("blur", _blur * _blur)
+		_picture.set_shader_parameter("blur_at", _uv(_blur_at))
+	var places: Array[Array] = fx.hot_places()
+	if shown != null:
+		for tile: Vector2i in shown.board.fire.keys().slice(0, SpellFx.HEAT_PLACES):
+			places.append([_spot(Vector2(tile)) + Vector3.UP * 0.6, 0.7, TILE_HEAT])
+	if places.is_empty() and not _hot:
+		return
+	_hot = not places.is_empty()
+	var heat: PackedVector4Array = PackedVector4Array()
+	heat.resize(SpellFx.HEAT_PLACES)
+	var high: float = maxf(1.0, _viewport.size.y)
+	for i: int in mini(places.size(), SpellFx.HEAT_PLACES):
+		var at: Vector3 = places[i][0]
+		if camera.is_position_behind(at):
+			continue
+		var side: Vector3 = at + camera.global_basis.x * places[i][1]
+		var radius: float = camera.unproject_position(at).distance_to(camera.unproject_position(side)) / high
+		var where: Vector2 = _uv(at)
+		heat[i] = Vector4(where.x, where.y, radius, places[i][2])
+	_picture.set_shader_parameter("heat", heat)
+	_picture.set_shader_parameter("aspect", float(_viewport.size.x) / high)
+
+
+## Where a point is on the 3D picture, from 0 to 1.
+func _uv(at: Vector3) -> Vector2:
+	return camera.unproject_position(at) / Vector2(_viewport.size).max(Vector2.ONE)
 
 
 func begin_death(player: int, duration: float) -> void:
@@ -669,6 +739,8 @@ func _process(delta: float) -> void:
 	_hold_chain()
 	_turn_runes(delta)
 	_shake_camera(delta)
+	_leave_footsteps()
+	_bend_picture(delta)
 	if camera.is_moving() and shown != null:
 		_reveal()
 		queue_redraw()

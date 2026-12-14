@@ -58,6 +58,19 @@ func test_effects_remove_themselves() -> void:
 	assert_eq(world.fx._bits.size(), 0)
 
 
+func test_marks_on_the_ground_fade_in_a_few_turns() -> void:
+	world.fx.stain(Vector3.ZERO, SpellFx.SOOT, 1.0, 0.05)
+	var marks: int = world.fx.lasting.get_child_count()
+	assert_gt(marks, 0)
+	for turn: int in SpellFx.MARK_TURNS - 1:
+		world.begin_turn(0)
+	await wait_seconds(0.8)
+	assert_eq(world.fx.lasting.get_child_count(), marks, "still there before the last turn")
+	world.begin_turn(0)
+	await wait_until(func() -> bool: return world.fx.lasting.get_child_count() < marks, 2.0)
+	assert_eq(world.fx.lasting.get_child_count(), marks - 1)
+
+
 func test_no_animation_means_no_effect() -> void:
 	world.fx.hit(&"pyra_inferno", [Vector3.ZERO, Vector3.RIGHT] as Array[Vector3], Vector3.RIGHT, 0.0)
 	world.shake(1.0, 0.0)
