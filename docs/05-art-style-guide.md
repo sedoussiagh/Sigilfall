@@ -128,7 +128,8 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
 - **Air of the map:** always floating, lit once, none in Low: golden dust (graybox), snow (Frozen Pass), embers and ash (Ashen Ruins).
 - **Damage numbers:** 20 to 28 points by the damage (110 = the most), they pop a little (×1.2 to ×1.6), rise fast then hang, and two in a row step aside.
 - **Blur and heat** are drawn by the shader of the 3D picture, with no copy of the screen: a blur out from the hero hit, as strong as the shake and as long, none in Low or with "Reduce motion"; the air trembles over flames, blasts and burning tiles (4 places at most, the hottest).
-- **Enemy card:** hidden while a spell plays, so it never covers where it lands.
+- **Enemy card:** hidden while a spell plays or is aimed, so it never covers where it lands.
+- **Light of a hit:** a flash of light is at 60 % of its color, and the light it throws stands 1.4 above the point: close to a hero it burnt it white.
 - **Halo (glow):** on in Medium (one level) and High (two), off in Low.
 - **Fire trail:** many small tongues and a thin smoke behind what flies.
 - **Charge and travel:** a light of the spell's color grows in the right hand while it is prepared and bursts when it goes. What flies leaves from that hand with a flash and a few sparks, is a white heart in a glow of the spell's color, carries the light of the spells with it and looks where it goes along its curve.

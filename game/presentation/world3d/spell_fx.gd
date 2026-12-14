@@ -35,6 +35,8 @@ const MARKS_MAX: int = 24
 const HEAT_PLACES: int = 4
 ## Sigil under a hero who prepares a spell that has no bigger one.
 const SMALL_SIGIL: float = 0.75
+## Strength of a flash of light where a spell hits.
+const FLASH_STRENGTH: float = 0.6
 ## Cracks reach their tips in x + radius × y seconds, then their light goes in this time.
 const CRACK_SPREAD: Vector2 = Vector2(0.14, 0.05)
 const CRACK_GLOW: float = 0.4
@@ -633,7 +635,8 @@ func light_up(at: Vector3, color: Color, strength: float, duration: float) -> vo
 		return
 	if _fading != null:
 		_fading.kill()
-	_light.position = at + Vector3.UP * 0.6
+	# Above what it lights: close to a hero it would burn it white.
+	_light.position = at + Vector3.UP * 1.4
 	_light.light_color = color
 	_light.light_energy = strength
 	_light.show()
@@ -757,9 +760,10 @@ static func _make_bits(color: Color, kind: Bit, size: float, count: int, duratio
 
 
 ## Light that bursts and fades, on everything around too.
+## Softer than the color: on a hero it must not hide the hero, with the halo of the picture on top.
 func flash(at: Vector3, color: Color, radius: float, duration: float) -> void:
-	_grow(_piece(Shape.HALO, color, at), Vector3.ONE * radius * 1.2, Vector3.ONE * radius * 2.4, duration * 0.8)
-	light_up(at, color, 1.0 + radius * 1.6, duration * 1.4)
+	_grow(_piece(Shape.HALO, Color(color, FLASH_STRENGTH), at), Vector3.ONE * radius * 1.2, Vector3.ONE * radius * 2.4, duration * 0.6)
+	light_up(at, color, 0.5 + radius * 0.9, duration * 1.4)
 
 
 func star(at: Vector3, color: Color, size: float, duration: float) -> void:

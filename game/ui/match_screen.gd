@@ -501,7 +501,8 @@ func _refresh_highlights() -> void:
 		else:
 			_mark_ability(marks, state)
 	board.set_highlights(marks)
-	hud.show_enemy(board, not player.is_playing)
+	# Not while aiming either: it would cover the tiles the spell will hit.
+	hud.show_enemy(board, not player.is_playing and selected == &"")
 
 
 ## Also during the enemy's turn. Not while aiming: the marks of the spell matter more.

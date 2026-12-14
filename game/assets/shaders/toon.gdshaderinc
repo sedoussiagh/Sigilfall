@@ -35,11 +35,11 @@ void fragment() {
 		discard;
 	}
 #endif
-	ALBEDO = mix(albedo.rgb * COLOR.rgb, flash_tint.rgb, flash * 0.75);
+	ALBEDO = mix(albedo.rgb * COLOR.rgb, flash_tint.rgb, flash * 0.6);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float rim = smoothstep(0.62, 0.72, edge);
-	EMISSION = glow.rgb * glow_energy + ALBEDO * rim * rim_strength + ALBEDO * (1.0 - COLOR.a) * 0.9 + flash_tint.rgb * flash * 0.45;
+	EMISSION = glow.rgb * glow_energy + ALBEDO * rim * rim_strength + ALBEDO * (1.0 - COLOR.a) * 0.9 + flash_tint.rgb * flash * 0.3;
 #ifdef FADES
 	// A pale, cold light on what is see-through: it reads as "something is here", the hero behind stays readable.
 	float ghost = (1.0 - fade) * 1.6;

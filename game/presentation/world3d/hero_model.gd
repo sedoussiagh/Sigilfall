@@ -285,7 +285,7 @@ func hit(duration: float, away: Vector3 = Vector3.ZERO, power: float = 0.0, tint
 		clips.play(&"hit_light", 0.05, clips.get_animation(&"hit_light").length / duration)
 	if _flash != null:
 		_flash.kill()
-	var light: Color = Color.WHITE.lerp(tint, 0.6)
+	var light: Color = Color.WHITE.lerp(tint, 0.8)
 	for part: MeshInstance3D in _parts:
 		part.set_instance_shader_parameter("flash_tint", light)
 	_set_flash(1.0)

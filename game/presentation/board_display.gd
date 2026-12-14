@@ -16,6 +16,8 @@ const THIRST: Color = Color("ff3b4f")
 const POP: float = 1.9
 ## Sideways step between two floating texts, in pixels.
 const FLOAT_DRIFT: float = 9.0
+## Floating texts start this much higher than before, over the name of the hero.
+const FLOAT_ABOVE_NAME: float = 14.0
 ## How strong the gold glow at the edges of the screen is, at its brightest.
 const GLOW: float = 0.5
 
@@ -253,7 +255,8 @@ func float_text_at(tile: Vector2, text: String, color: Color, duration: float, f
 	add_child(label)
 	# Each a little to the side of the last one, so two in a row don't cover each other.
 	_drift = -_drift if _drift != 0.0 else FLOAT_DRIFT
-	label.position = _above(tile) - Vector2(label.get_minimum_size().x * 0.5 - _drift, FLOAT_RISE)
+	# Above the name, not on it.
+	label.position = _above(tile) - Vector2(label.get_minimum_size().x * 0.5 - _drift, FLOAT_RISE + FLOAT_ABOVE_NAME)
 	var tween: Tween = label.create_tween().set_parallel()
 	if pop and not GameSettings.reduce_motion:
 		label.pivot_offset = label.get_minimum_size() * 0.5
