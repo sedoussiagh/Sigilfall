@@ -268,6 +268,38 @@ func test_a_wall_takes_two_clicks() -> void:
 	assert_true(state.board.walls.has(first) and state.board.walls.has(second))
 
 
+func test_a_click_on_the_head_of_the_enemy_casts_the_spell_on_it() -> void:
+	_open(_options())
+	_pick_spawns()
+	var state: MatchState = screen.controller.state
+	var engine: GameEngine = screen.controller.engine
+	var me: UnitState = state.active_unit()
+	var enemy: UnitState = state.units[1 - state.active_player]
+	assert_true(screen.board is BoardWorld)
+	var world: BoardWorld = screen.board as BoardWorld
+	var used: StringName = &""
+	for tile: Vector2i in state.board.map.all_tiles():
+		if used != &"" or not state.is_free(tile):
+			continue
+		me.pos = tile
+		for ability: StringName in screen.hud.ability_buttons:
+			if used == &"" and engine.legal_targets(state, me.player, ability).has(enemy.pos):
+				used = ability
+	assert_ne(used, &"", "a spell that reaches the enemy")
+	screen._refresh_highlights()
+	world.show_state(state)
+	_press(used)
+	var head: Vector2 = world._pixel(world._spot(Vector2(enemy.pos)) + Vector3.UP * 1.25)
+	assert_eq(world.tile_at(head), enemy.pos, "the head picks the enemy")
+	var hp: int = enemy.hp
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = head
+	event.pressed = true
+	world._gui_input(event)
+	assert_lt(screen.controller.state.units[enemy.player].hp, hp, "the spell hit it")
+
+
 func test_the_mouse_over_the_enemy_shows_where_it_can_walk() -> void:
 	_open(_options())
 	_pick_spawns()
