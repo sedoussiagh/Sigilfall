@@ -6,7 +6,8 @@ const PICTURE: Shader = preload("res://assets/shaders/picture.gdshader")
 const HEAD: float = 2.1
 const CHEST: float = 1.0
 ## Part of a hero that catches the mouse. Low enough to leave the tile behind it clickable.
-const PICK: Vector3 = Vector3(0.56, 0.56, 0.56)
+## Head to feet: a click on the head of a hero (seen in a played match) aims at it.
+const PICK: Vector3 = Vector3(0.5, 1.4, 0.5)
 const SHARD_LETTER: float = 1.65
 ## Abilities without anything flying to the target.
 const NO_BOLT: Array[StringName] = [
