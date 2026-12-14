@@ -327,12 +327,30 @@ static func in_hand(snow: bool) -> CPUParticles3D:
 
 ## Trail behind what flies. Follows `bolt` until it is removed.
 func trail(bolt: Node3D, color: Color, size: float, duration: float, kind: Bit = Bit.SPARK) -> void:
-	var bits: CPUParticles3D = _make_bits(color, kind, size * 0.55, 20, duration)
+	var fire: bool = kind == Bit.FLAME
+	# Fire: many small tongues and a thin smoke, not a few big blobs.
+	var bits: CPUParticles3D = _make_bits(color, kind, size * 0.55, 44 if fire else 20, duration * (0.6 if fire else 1.0))
 	bits.one_shot = false
 	bits.explosiveness = 0.0
 	bits.initial_velocity_min = 0.1
 	bits.initial_velocity_max = 0.5
-	bits.gravity = Vector3.ZERO
+	bits.gravity = Vector3.UP * 0.8 if fire else Vector3.ZERO
+	if fire:
+		bits.scale_amount_min *= 0.45
+		bits.scale_amount_max *= 0.5
+		bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		bits.emission_sphere_radius = 0.08 * size
+		var smoke: CPUParticles3D = _make_bits(SOOT, Bit.PUFF, size * 0.4, 14, duration * 1.4)
+		smoke.one_shot = false
+		smoke.explosiveness = 0.0
+		smoke.initial_velocity_min = 0.05
+		smoke.initial_velocity_max = 0.2
+		smoke.color = Color(SOOT, 0.45)
+		smoke.scale_amount_min *= 0.5
+		smoke.scale_amount_max *= 0.6
+		bolt.add_child(smoke)
+		smoke.emitting = true
+		smoke.create_tween().tween_interval(duration).finished.connect(smoke.queue_free)
 	bolt.add_child(bits)
 	bits.emitting = true
 	var halo: MeshInstance3D = _new_piece(Shape.HALO, color)

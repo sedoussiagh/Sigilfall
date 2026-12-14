@@ -104,7 +104,11 @@ static func grade(settings: Environment) -> void:
 	settings.adjustment_enabled = true
 	settings.adjustment_contrast = 1.06
 	settings.adjustment_saturation = 1.14
-	settings.glow_enabled = GameSettings.quality == GameSettings.Quality.HIGH
+	# Medium (the default) too, with one level of halo instead of two: the spells shine.
+	settings.glow_enabled = GameSettings.quality != GameSettings.Quality.LOW
+	if GameSettings.quality == GameSettings.Quality.MEDIUM:
+		settings.set_glow_level(2, 1.3)
+		settings.set_glow_level(4, 0.0)
 	settings.glow_intensity = 0.7
 	settings.glow_hdr_threshold = 1.05
 	settings.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN

@@ -51,6 +51,8 @@ var _shard_materials: Dictionary[StringName, ShaderMaterial] = {}
 var _beam: MeshInstance3D
 var _bolt: MeshInstance3D
 var _fly_from: Vector3
+## Color of the last spell cast: the hero it hits flashes in it.
+var _hit_color: Color = Color.WHITE
 ## Size of a flying ball against its glow.
 const BALL_HEART: float = 0.5
 var _ball: Mesh
@@ -267,6 +269,7 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 	hero.face(to)
 	hero.cast(ability_id, target == shown.units[player].pos, duration)
 	var spell_key: StringName = "%s_%s" % [hero.class_id, ability_id]
+	_hit_color = SpellFx.color_of(spell_key, true)
 	if ability_id != &"basic" or SpellFx.BOLTS.has(spell_key):
 		hero.charge(SpellFx.color_of(spell_key, true), duration * 0.6)
 	var ultimate: bool = is_ultimate(player, ability_id)
@@ -511,7 +514,7 @@ func show_hit(player: int, duration: float, from: Vector2i = NO_TILE, power: flo
 		return
 	var hero: HeroModel = _heroes[player]
 	var away: Vector3 = Vector3.ZERO if from == NO_TILE else hero.position - _spot(Vector2(from))
-	hero.hit(duration, Vector3(away.x, 0.0, away.z), power)
+	hero.hit(duration, Vector3(away.x, 0.0, away.z), power, _hit_color if from != NO_TILE else Color.WHITE)
 	fx.blood(hero.position, power, duration * 1.4)
 
 

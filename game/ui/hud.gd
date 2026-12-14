@@ -150,9 +150,10 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 
 
 ## The other hero, if the mouse is over it.
-func show_enemy(board: BoardDisplay) -> void:
+## `allowed`: false while a spell plays, so the card never hides where it lands.
+func show_enemy(board: BoardDisplay, allowed: bool = true) -> void:
 	var enemy: UnitState = board.shown.units[1 - shown_player(board.shown)]
-	if enemy.hp > 0 and board.hovered != BoardDisplay.NO_TILE and board.hovered == enemy.pos:
+	if allowed and enemy.hp > 0 and board.hovered != BoardDisplay.NO_TILE and board.hovered == enemy.pos:
 		enemy_card.show_unit(board.shown, enemy, board.position + board.center_of(Vector2(enemy.pos)), board_rect())
 	else:
 		enemy_card.hide()

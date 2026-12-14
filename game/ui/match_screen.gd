@@ -390,6 +390,7 @@ func _on_events(events: Array[GameEvent]) -> void:
 	selected = &""
 	first_tile = BoardDisplay.NO_TILE
 	board.set_highlights(BoardHighlights.new())
+	hud.show_enemy(board, false)
 	await player.play(events, controller.state)
 	_show_spawn_choice()
 	if controller.state.phase == MatchState.Phase.MATCH_END:
@@ -500,7 +501,7 @@ func _refresh_highlights() -> void:
 		else:
 			_mark_ability(marks, state)
 	board.set_highlights(marks)
-	hud.show_enemy(board)
+	hud.show_enemy(board, not player.is_playing)
 
 
 ## Also during the enemy's turn. Not while aiming: the marks of the spell matter more.

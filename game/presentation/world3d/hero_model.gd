@@ -226,14 +226,19 @@ func cheer() -> void:
 
 
 ## `away` is the direction of the blow on the ground, zero if from nowhere. `power` goes from 0 to about 1.5.
-func hit(duration: float, away: Vector3 = Vector3.ZERO, power: float = 0.0) -> void:
+## `tint`: the color of the spell that hits, white for the others.
+func hit(duration: float, away: Vector3 = Vector3.ZERO, power: float = 0.0, tint: Color = Color.WHITE) -> void:
 	if _alive:
 		clips.play(&"hit_light", 0.05, clips.get_animation(&"hit_light").length / duration)
 	if _flash != null:
 		_flash.kill()
+	var light: Color = Color.WHITE.lerp(tint, 0.6)
+	for part: MeshInstance3D in _parts:
+		part.set_instance_shader_parameter("flash_tint", light)
 	_set_flash(1.0)
 	_flash = create_tween()
-	_flash.tween_method(_set_flash, 1.0, 0.0, duration * (0.6 + power * 0.5))
+	# Short: a blink of the blow, not a white shape.
+	_flash.tween_method(_set_flash, 1.0, 0.0, duration * (0.35 + power * 0.3))
 	if _recoil != null:
 		_recoil.kill()
 	_body.position = Vector3.ZERO
