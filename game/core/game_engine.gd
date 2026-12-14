@@ -40,7 +40,7 @@ func legal_moves(state: MatchState, player: int) -> Dictionary[Vector2i, Array]:
 	if state.phase != MatchState.Phase.TURN or state.active_player != player:
 		return {}
 	var start: Vector2i = state.units[player].pos
-	var moves: Dictionary[Vector2i, Array] = Pathfinding.reachable(state, start, state.move_left)
+	var moves: Dictionary[Vector2i, Array] = Pathfinding.reachable(state, start, state.move_left, state.enemy_of(player).pos, rules.tackle_cost)
 	moves.erase(start)
 	return moves
 
@@ -172,7 +172,11 @@ func _validate_path(state: MatchState, cmd: Command) -> String:
 		return "bad_path_length"
 	var previous: Vector2i = state.active_unit().pos
 	var left: Array[Vector2i] = []
+	var points: int = 0
 	for tile: Vector2i in cmd.path:
+		points += step_cost(state, cmd.player, previous)
+		if points > state.move_left:
+			return "bad_path_length"
 		if MapDef.distance(previous, tile) != 1 or not state.board.is_walkable(tile) \
 				or tile == state.enemy_of(cmd.player).pos or (tile in left and state.board.is_slab(tile)):
 			return "bad_path"
@@ -212,7 +216,7 @@ func _move(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
 	for tile: Vector2i in cmd.path:
 		var left: Vector2i = unit.pos
 		unit.pos = tile
-		state.move_left -= 1
+		state.move_left -= step_cost(state, cmd.player, left)
 		walked.append(tile)
 		if tile != cmd.path.back() and not state.board.is_special(tile) and not state.board.is_slab(left) and tile != unit.spear:
 			continue
@@ -421,10 +425,15 @@ func _start_round(state: MatchState, events: Array[GameEvent]) -> void:
 
 
 ## Tiles this player can walk to: now during their turn, else on their next one. For display.
+## Move points of one step on foot from this tile: more next to the enemy (tackle, docs/15 section 2).
+func step_cost(state: MatchState, player: int, from: Vector2i) -> int:
+	return Pathfinding.step_cost(from, state.enemy_of(player).pos, rules.tackle_cost)
+
+
 func move_range(state: MatchState, player: int) -> Array[Vector2i]:
 	var unit: UnitState = state.units[player]
 	var steps: int = state.move_left if state.active_player == player else move_next_turn(unit)
-	var tiles: Array[Vector2i] = Pathfinding.reachable(state, unit.pos, steps).keys()
+	var tiles: Array[Vector2i] = Pathfinding.reachable(state, unit.pos, steps, state.enemy_of(player).pos, rules.tackle_cost).keys()
 	tiles.erase(unit.pos)
 	return tiles
 
@@ -436,7 +445,7 @@ func threat_tiles(state: MatchState, player: int) -> Array[Vector2i]:
 	var attacks: Array[AbilityDef] = class_of(unit).abilities.filter(
 		func(ability: AbilityDef) -> bool: return _is_attack_ready_next_turn(unit, ability))
 	var found: Dictionary[Vector2i, bool] = {}
-	for start: Vector2i in Pathfinding.reachable(state, unit.pos, move_next_turn(unit)):
+	for start: Vector2i in Pathfinding.reachable(state, unit.pos, move_next_turn(unit), state.enemy_of(player).pos, rules.tackle_cost):
 		unit.pos = start
 		for ability: AbilityDef in attacks:
 			for tile: Vector2i in Targeting.tiles_in_range(clone, unit, ability):

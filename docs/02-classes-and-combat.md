@@ -164,6 +164,7 @@ The numbers are placeholders too.
 - **Line of sight (LoS):** needs an unblocked straight line. Obstacles, walls, smoke and tall grass block it. Chasms, fire and units don't.
 - **Fire:** 20 dmg when you walk or are pushed onto a burning tile, for each tile, and when you end your turn on one. It burns everyone and lasts 2 enemy turns.
 - **Push and pull:** stop at obstacles, walls, units and the map edge. Against an obstacle or at a chasm: 13–17 dmg per tile the push had left, the blocked one included; the unit stays on the last floor tile.
+- **Tackle:** a step that leaves a tile next to the enemy costs 1 more Move. Teleports, dashes and pushes are free of it.
 - **Slow:** −X Move on the target's next turn only. **Root:** can't walk or dash next turn.
 - **Shields:** absorb damage before HP. One at a time (highest wins). Expire after the opponent's next 2 turns.
 - **Sigil stacks** (from shards): +10 damage on each damaging ability for the rest of the round, max 3. Not on fire, comets, collisions or chasms.

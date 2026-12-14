@@ -135,8 +135,8 @@
   "UI_QUALITY_1": {"en": "Medium", "fr": "Moyenne"},
   "UI_QUALITY_2": {"en": "High", "fr": "Haute"},
   "UI_HOW_TO": {
-    "en": "Each turn: movement points (MP), one per tile, and 6 action points (AP) to spend on spells, in any order. Up to 2 unused AP are kept for the next turn: enough for an ultimate and one more spell.\nFire burns whoever walks on it or stays in it, even Pyra. Pushing or pulling into fire, walls and chasms hurts more.\nThe damage of a spell is drawn between two numbers, and a critical hit deals half as much again.\nShards fall anywhere: walk over one to take it: an effect, and +10 damage for the rest of the round. Late in the round, the Sigil Burn hurts everyone.",
-    "fr": "À chaque tour : des points de mouvement (PM), un par case, et 6 points d'action (PA) à dépenser en sorts, dans l'ordre de ton choix. Jusqu'à 2 PA non utilisés sont gardés pour le tour suivant : de quoi lancer un ultime et un autre sort.\nLe feu brûle celui qui marche dessus ou y reste, même Pyra. Pousser ou tirer dans le feu, un mur ou un gouffre fait plus mal.\nLes dégâts d'un sort sont tirés entre deux nombres, et un coup critique en fait moitié plus.\nLes éclats tombent n'importe où : marche dessus pour les prendre : un effet, et +10 dégâts jusqu'à la fin de la manche. En fin de manche, la Brûlure du Sigil blesse tout le monde."
+    "en": "Each turn: movement points (MP), one per tile (two to leave a tile next to the enemy: the tackle), and 6 action points (AP) to spend on spells, in any order. Up to 2 unused AP are kept for the next turn: enough for an ultimate and one more spell.\nFire burns whoever walks on it or stays in it, even Pyra. Pushing or pulling into fire, walls and chasms hurts more.\nThe damage of a spell is drawn between two numbers, and a critical hit deals half as much again.\nShards fall anywhere: walk over one to take it: an effect, and +10 damage for the rest of the round. Late in the round, the Sigil Burn hurts everyone.",
+    "fr": "À chaque tour : des points de mouvement (PM), un par case (deux pour quitter une case collée à l'ennemi : le tacle), et 6 points d'action (PA) à dépenser en sorts, dans l'ordre de ton choix. Jusqu'à 2 PA non utilisés sont gardés pour le tour suivant : de quoi lancer un ultime et un autre sort.\nLe feu brûle celui qui marche dessus ou y reste, même Pyra. Pousser ou tirer dans le feu, un mur ou un gouffre fait plus mal.\nLes dégâts d'un sort sont tirés entre deux nombres, et un coup critique en fait moitié plus.\nLes éclats tombent n'importe où : marche dessus pour les prendre : un effet, et +10 dégâts jusqu'à la fin de la manche. En fin de manche, la Brûlure du Sigil blesse tout le monde."
   },
   "UI_ROUND": {"en": "Round %d", "fr": "Manche %d"},
   "UI_TURN": {"en": "Turn %d", "fr": "Tour %d"},
@@ -227,6 +227,7 @@
   "LESSON_shards_1": {"en": "This time the computer fights back. Pick a start tile, then Ready.", "fr": "Cette fois l'ordinateur riposte. Choisis ta case, puis Prêt."},
   "LESSON_shards_2": {"en": "Shards appear on the board from turn 2: walk over one to take its bonus.", "fr": "Des éclats apparaissent sur le plateau dès le tour 2 : marche dessus pour prendre leur bonus."},
   "LESSON_shards_3": {"en": "Use that bonus: hit the enemy. Then play on, or go back to the menu.", "fr": "Profite du bonus : touche l'ennemi. Ensuite, continue la partie ou retourne au menu."},
+  "UI_TACKLE": {"en": "tackle +%d MP", "fr": "tacle +%d PM"},
   "UI_END_KEY": {"en": "Shortcut: hold Tab", "fr": "Raccourci : maintenir Tab"},
   "UI_NUDGE_READY": {"en": "Happy with your tile? Click Ready", "fr": "Ta case te convient ? Clique sur Prêt"},
   "UI_NUDGE_END": {"en": "Nothing left to play: click End turn", "fr": "Plus rien à jouer : clique sur Fin du tour"},

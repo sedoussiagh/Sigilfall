@@ -3,7 +3,7 @@ extends RefCounted
 ## Global numbers from game/data/rules.json.
 
 const KEYS: Array[String] = [
-	"eliminations_to_win", "ap_per_turn", "ap_saved_max", "loser_bonus_ap", "max_sigil_stacks", "sigil_stack_damage",
+	"eliminations_to_win", "ap_per_turn", "ap_saved_max", "tackle_cost", "loser_bonus_ap", "max_sigil_stacks", "sigil_stack_damage",
 	"shield_duration_enemy_turns", "critical_damage_pct", "chill_to_root", "thirst_max", "push_damage_per_tile", "fire_damage", "fire_duration_enemy_turns",
 	"barrel_damage", "barrel_radius", "pillar_hp", "pillar_damage", "pillar_length",
 	"first_shard_round_turn",
@@ -17,6 +17,8 @@ var eliminations_to_win: int
 ## Action points at the start of a turn, and how many unused ones stay for the next.
 var ap_per_turn: int
 var ap_saved_max: int
+## Extra Move for a step that leaves a tile next to the enemy (docs/15 section 2).
+var tackle_cost: int
 var loser_bonus_ap: int
 var max_sigil_stacks: int
 ## Extra damage per stack.

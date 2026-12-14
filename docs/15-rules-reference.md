@@ -30,10 +30,11 @@ A cooldown of 2 means: used on your turn *t*, usable again on your turn *t+2*. T
 
 ## 2. Movement
 
-- 4 directions, 1 point per tile. `#`, `~`, Frozen Walls, barrels, cracked pillars (§15) and the enemy block. Grass, smoke and shards don't.
+- 4 directions, 1 point per tile. **Tackle:** a step that starts on a tile next to the enemy hero (4 directions) costs `tackle_cost` (1) more, also from one such tile to another. Only walking: teleports, dashes, slides, pushes and pulls pay nothing. A step costing more than `move_left` can't be taken.
+- `#`, `~`, Frozen Walls, barrels, cracked pillars (§15) and the enemy block. Grass, smoke and shards don't.
 - The walk stops on a hidden trap that springs (§8). The path is never refused because of it, and its preview doesn't show it.
 - Entering a tile with a shard takes it (§10), and the walk goes on. Each burning tile entered hurts (§8); if the unit dies, it stops there.
-- The path offered to the player crosses as little fire as the steps left allow, then is as short as possible.
+- The path offered to the player crosses as little fire as the points left allow, then costs as few points as possible (tackle included), then is as short as possible.
 - `MoveCommand.path` excludes the start tile. Each step must be adjacent to the previous one.
 
 ## 3. Line of sight

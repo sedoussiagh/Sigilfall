@@ -191,3 +191,29 @@ func test_illegal_commands_change_nothing() -> void:
 		assert_ne(engine.validate(state, cmd), GameEngine.OK, str(cmd.to_dict()))
 		assert_eq(engine.apply(state, cmd).size(), 0)
 	assert_eq(state.state_hash(), before)
+
+
+func test_leaving_the_enemy_costs_one_more_move() -> void:
+	state.units[1].pos = Vector2i(1, 2)
+	engine.apply(state, Command.move(0, [Vector2i(2, 1), Vector2i(3, 1)]))
+	assert_eq(state.units[0].pos, Vector2i(3, 1))
+	assert_eq(state.move_left, 1, "2 for the first step, next to the enemy, then 1")
+
+
+func test_tackle_limits_the_walk() -> void:
+	state.units[1].pos = Vector2i(1, 2)
+	var far: Command = Command.move(0, [Vector2i(2, 1), Vector2i(3, 1), Vector2i(4, 1), Vector2i(5, 1)])
+	assert_ne(engine.validate(state, far), GameEngine.OK, "4 steps cost 5")
+	var moves: Dictionary[Vector2i, Array] = engine.legal_moves(state, 0)
+	assert_false(moves.has(Vector2i(5, 1)))
+	assert_true(moves.has(Vector2i(4, 1)))
+	assert_eq(moves[Vector2i(4, 1)].size(), 3)
+	state.units[1].pos = Vector2i(7, 7)
+	assert_true(engine.legal_moves(state, 0).has(Vector2i(5, 1)), "free when not in contact")
+
+
+func test_tackle_only_counts_steps_that_start_next_to_the_enemy() -> void:
+	state.units[1].pos = Vector2i(3, 2)
+	# (1,1) and (2,1) are not next to (3,2); (3,1) is: the step from it costs 2.
+	engine.apply(state, Command.move(0, [Vector2i(2, 1), Vector2i(3, 1), Vector2i(4, 1)]))
+	assert_eq(state.move_left, 0)

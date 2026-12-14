@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Tackle** (rules 0.18.0): a step that leaves a tile next to the enemy costs 1 more MP (`tackle_cost` in rules.json). Teleports, dashes and pushes are free of it. The green zone and the path count it, and the path says "tackle +1 MP". Docs 15 §2, 02 and 03.
 - **Tutorial**: a "Tutorial" button on the launch screen opens 5 short lessons (move and attack, spells and cooldowns, AP and combos, line of sight, shards), one goal at a time in a band at the top right, with Restart and Skip. The spell to cast glows. Lessons live in `game/data/lessons.json`; the target is a dummy that only ends its turn, the last lesson is against the Apprentice.
 - **A spell's range under the mouse**: hovering a spell button shows where it reaches, without choosing it. The range is now blue as in Dofus: the old orange vanished on sand.
 - **What a status does**: the mouse over a hero's HP bar or status shapes says what each one does ("Power +30: added to the next damage of a spell").

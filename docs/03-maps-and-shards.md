@@ -5,7 +5,7 @@
 ## 1. Grid basics
 
 - **Isometric square grid**, rendered in 3D. Logical coordinates `(x, y)`, origin `(0, 0)` top-left, `x` to the right, `y` down.
-- **Movement:** 4-directional (no diagonals). Movement cost 1 per tile ([ADR-0008](decisions/ADR-0008-four-directional-grid.md)).
+- **Movement:** 4-directional (no diagonals). Movement cost 1 per tile ([ADR-0008](decisions/ADR-0008-four-directional-grid.md)), +1 for a step that leaves a tile next to the enemy (tackle, [15](15-rules-reference.md) §2).
 - **Distance / range:** Manhattan distance `|dx| + |dy|`. "Range 2–5" means `2 ≤ distance ≤ 5`.
 - **Straight line** (dashes, Inferno): one of the 4 cardinal directions.
 - **Units block movement** (you can't walk through the enemy).

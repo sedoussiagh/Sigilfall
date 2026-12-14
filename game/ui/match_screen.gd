@@ -572,7 +572,15 @@ func _mark_moves(marks: BoardHighlights, state: MatchState) -> void:
 	var tile: Vector2i = board.hovered
 	if marks.reachable.has(tile):
 		marks.path = _typed_path(marks.reachable[tile])
-		marks.labels[tile] = str(state.move_left - marks.path.size())
+		var spent: int = 0
+		var from: Vector2i = state.active_unit().pos
+		for step: Vector2i in marks.path:
+			spent += controller.engine.step_cost(state, state.active_player, from)
+			from = step
+		marks.labels[tile] = str(state.move_left - spent)
+		# Leaving the enemy costs more: said on the tile, so the green zone makes sense.
+		if spent > marks.path.size():
+			marks.labels[tile] += " · " + tr("UI_TACKLE") % (spent - marks.path.size())
 		if state.board.is_slab(tile):
 			marks.labels[tile] += " · " + tr("UI_SLAB")
 		# Shows the damage of the fire on the way.
