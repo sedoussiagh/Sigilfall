@@ -51,7 +51,7 @@ func test_a_blow_on_a_shield_feeds_and_one_on_a_wall_does_not() -> void:
 func test_red_waltz_hits_the_corners_and_feeds_only_if_it_hits() -> void:
 	_duel(Vector2i(4, 5))
 	_use(&"red_waltz", A)
-	assert_eq([enemy.hp, knight.hp, knight.thirst], [255, 350, 1])
+	assert_eq([enemy.hp, knight.hp, knight.thirst], [255, 335, 1])
 	_duel(Vector2i(8, 8))
 	_use(&"red_waltz", A)
 	assert_eq(knight.thirst, 0)
@@ -71,14 +71,14 @@ func test_thirst_stops_at_three() -> void:
 	_duel(NEXT)
 	knight.thirst = 2
 	_use(&"blood_tithe", A)
-	assert_eq([knight.thirst, knight.hp], [3, 330])
+	assert_eq([knight.thirst, knight.hp], [3, 315])
 
 
 func test_blood_tithe_ignores_the_shield_and_never_kills_him() -> void:
 	_duel(NEXT)
 	knight.shield = 40
 	_use(&"blood_tithe", A)
-	assert_eq([knight.hp, knight.shield, knight.thirst], [330, 40, 2])
+	assert_eq([knight.hp, knight.shield, knight.thirst], [315, 40, 2])
 	_duel(NEXT)
 	knight.hp = 20
 	assert_eq(engine.why_unusable(state, 0, &"blood_tithe"), "not_enough_hp")
@@ -124,7 +124,7 @@ func test_sentence_falls_on_its_line_at_his_next_turn() -> void:
 	knight.pos = NEXT
 	var events: Array[GameEvent] = _end_turn()
 	assert_eq(Fixture.types(events).slice(2, 5), [&"StrikeLanded", &"DamageDealt", &"ThirstChanged"] as Array[StringName])
-	assert_eq([enemy.hp, knight.hp, knight.thirst], [217, 350, 1], "it spares him")
+	assert_eq([enemy.hp, knight.hp, knight.thirst], [217, 335, 1], "it spares him")
 	assert_true(state.board.strikes.is_empty())
 	_end_turn()
 	assert_eq(knight.thirst, 1, "the sword counts as a hit of this turn")

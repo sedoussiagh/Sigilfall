@@ -358,7 +358,7 @@
   "DETAIL_warden_glide": {"en": "Slides in a straight line until something stops you. Passes over fire and shards.", "fr": "Glisse en ligne droite jusqu'à ce que quelque chose t'arrête. Passe par-dessus le feu et les éclats."},
   "DETAIL_warden_blizzard": {"en": "44 to 56 damage within 3 tiles, even through walls. The enemy can't walk on their next turn.", "fr": "44 à 56 dégâts à 3 cases ou moins, même à travers les murs. L'ennemi ne peut pas marcher à son prochain tour."},
   "DETAIL_shade_basic": {"en": "Up to 3 tiles: 26 to 34 damage next to you, 18 to 26 further. Once per turn.", "fr": "Jusqu'à 3 cases : 26 à 34 dégâts au contact, 18 à 26 plus loin. Une fois par tour."},
-  "DETAIL_shade_backstab": {"en": "40 to 50 damage next to you, +30 if the enemy is also next to your shadow.", "fr": "40 à 50 dégâts au contact, +30 si l'ennemi est aussi collé à ton ombre."},
+  "DETAIL_shade_backstab": {"en": "36 to 44 damage next to you, +30 if the enemy is also next to your shadow.", "fr": "36 à 44 dégâts au contact, +30 si l'ennemi est aussi collé à ton ombre."},
   "DETAIL_shade_shadow_swap": {"en": "Trade places with your shadow, at any distance, even when rooted.", "fr": "Échange ta place avec ton ombre, à n'importe quelle distance, même immobilisé."},
   "DETAIL_shade_smoke_bomb": {"en": "Smoke on 3 by 3 tiles for 2 turns. It blocks lines of sight, and you take 20 less from each hit inside.", "fr": "Fumée sur 3 cases par 3 pendant 2 tours. Elle bloque les lignes de vue, et tu y subis 20 de moins à chaque coup."},
   "DETAIL_shade_shadow_step": {"en": "Teleport up to 3 tiles away, through anything. Your shadow stays where you were for 3 turns.", "fr": "Téléporte à 3 cases ou moins, à travers tout. Ton ombre reste 3 tours là où tu étais."},

@@ -42,7 +42,7 @@ Every class has:
 | ❄️ Warden | Control | 300 | 4 | Walls to raise and shatter | Playable |
 | 🗡️ Shade | Assassin | 300 | 5 | A shadow to swap with | Playable |
 | 🔱 Nyra | Lancer | 300 | 4 | A spear that stays planted and comes back | First version |
-| 🩸 Morgrave | Cursed knight | 350 | 4 | A sword that drinks: Thirst, from 0 to 3 | First version |
+| 🩸 Morgrave | Cursed knight | 335 | 4 | A sword that drinks: Thirst, from 0 to 3 | First version |
 
 ---
 
@@ -100,7 +100,7 @@ Every class has:
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
 | Dagger (basic) | 2 | Range 1–3, LoS: 26–34 dmg next to him, **18–26 further** | once per turn |
-| Backstab | 3 | 40–50 dmg, range 1; **+30 if the enemy is also next to Shade's shadow** | 1 |
+| Backstab | 3 | 36–44 dmg, range 1; **+30 if the enemy is also next to Shade's shadow** | 1 |
 | Shadow Swap | 1 | Changes place with the shadow | 1 |
 | Smoke Bomb | 2 | 3×3 smoke for 2 turns; blocks LoS; Shade takes −20 dmg inside | 4 |
 | Shadow Step | 2 | Teleport to any free tile within 3 (no LoS needed); **leaves a shadow** for 3 turns | 2 |

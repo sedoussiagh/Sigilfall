@@ -1,5 +1,5 @@
 {
-  "id": "morgrave", "name": "Morgrave", "hp": 350, "move": 4,
+  "id": "morgrave", "name": "Morgrave", "hp": 335, "move": 4,
   "styles": ["bloodbound", "headsman"],
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1, "feeds": true,
