@@ -6,8 +6,10 @@ const PICTURE: Shader = preload("res://assets/shaders/picture.gdshader")
 const HEAD: float = 2.1
 const CHEST: float = 1.0
 ## Part of a hero that catches the mouse. Low enough to leave the tile behind it clickable.
-## Head to feet: a click on the head of a hero (seen in a played match) aims at it.
-const PICK: Vector3 = Vector3(0.5, 1.4, 0.5)
+const PICK: Vector3 = Vector3(0.56, 0.56, 0.56)
+## Head to feet, only while the hero is a target of the aimed spell (seen in a played match:
+## a click on the chest aimed at the tile behind). Otherwise that tile behind stays clickable.
+const BODY: Vector3 = Vector3(0.5, 1.4, 0.5)
 const SHARD_LETTER: float = 1.65
 ## Abilities without anything flying to the target.
 const NO_BOLT: Array[StringName] = [
@@ -263,17 +265,21 @@ func tile_at(pixel: Vector2) -> Vector2i:
 	var at: Vector2 = pixel * _resolution()
 	var from: Vector3 = camera.project_ray_origin(at)
 	var way: Vector3 = camera.project_ray_normal(at)
+	var tile: Vector2i = NO_TILE
+	var ground: Variant = Plane(Vector3.UP, 0.0).intersects_ray(from, way)
+	if ground != null:
+		var half: Vector2 = Vector2(shown.board.map.size) * 0.5
+		tile = Vector2i((Vector2(ground.x, ground.z) + half).floor())
+		if not shown.board.map.contains(tile):
+			tile = NO_TILE
+	var aimed: bool = highlights != null and not highlights.targets.is_empty() and not highlights.targets.has(tile)
 	for unit: UnitState in shown.units:
 		if unit.is_placed():
-			var corner: Vector3 = _spot(Vector2(unit.pos)) - Vector3(PICK.x * 0.5, 0.0, PICK.z * 0.5)
-			if AABB(corner, PICK).intersects_ray(from, way) != null:
+			var box: Vector3 = BODY if aimed and highlights.targets.has(unit.pos) else PICK
+			var corner: Vector3 = _spot(Vector2(unit.pos)) - Vector3(box.x * 0.5, 0.0, box.z * 0.5)
+			if AABB(corner, box).intersects_ray(from, way) != null:
 				return unit.pos
-	var ground: Variant = Plane(Vector3.UP, 0.0).intersects_ray(from, way)
-	if ground == null:
-		return NO_TILE
-	var half: Vector2 = Vector2(shown.board.map.size) * 0.5
-	var tile: Vector2i = Vector2i((Vector2(ground.x, ground.z) + half).floor())
-	return tile if shown.board.map.contains(tile) else NO_TILE
+	return tile
 
 
 func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration: float) -> void:

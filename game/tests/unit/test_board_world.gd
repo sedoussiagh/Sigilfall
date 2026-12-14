@@ -21,16 +21,16 @@ func test_every_tile_can_be_clicked_from_the_four_angles() -> void:
 		var wrong: Array[Vector2i] = []
 		for tile: Vector2i in board.shown.board.map.all_tiles():
 			var pixel: Vector2 = board.center_of(tile)
-			var picked: Vector2i = board.tile_at(pixel)
-			# A tile hidden behind a hero is the hero's: clicking the body aims at it.
-			var hidden: bool = picked != tile and board.shown.units.any(func(u: UnitState) -> bool: return u.pos == picked)
-			if (picked != tile and not hidden) or not FREE.has_point(pixel):
+			if board.tile_at(pixel) != tile or not FREE.has_point(pixel):
 				wrong.append(tile)
 		assert_eq(wrong, [] as Array[Vector2i], "angle %d" % angle)
 		board.turn_camera(1, false)
 
 
-func test_a_click_on_the_head_of_a_hero_aims_at_it() -> void:
+func test_a_click_on_the_head_of_a_targeted_hero_aims_at_it() -> void:
+	var marks: BoardHighlights = BoardHighlights.new()
+	marks.targets = [Vector2i(9, 6)]
+	board.set_highlights(marks)
 	for angle: int in 4:
 		var head: Vector2 = board._pixel(board._spot(Vector2(9, 6)) + Vector3.UP * 1.25)
 		assert_eq(board.tile_at(head), Vector2i(9, 6), "angle %d" % angle)
