@@ -18,16 +18,21 @@ const BLOOD: Color = Color("ff2f55")
 const SEA: Color = Color("35d0c0")
 const FOAM: Color = Color("c9fff5")
 
-enum Bit { SPARK, SHARD, PUFF, FLAME, FLAKE }
+enum Bit { SPARK, SHARD, PUFF, FLAME, FLAKE, EMBER }
 ## Shapes of the shader.
-enum Shape { HALO, PUFF, FLAME, STREAK, STAR, WAVE, CUT, STAIN, COLUMN }
+enum Shape { HALO, PUFF, FLAME, STREAK, STAR, WAVE, CUT, STAIN, COLUMN, SIGIL }
 
 ## How much each one hides what is behind: 0 = only adds light, 1 = matter.
 const SOLID: Dictionary[Shape, float] = {Shape.HALO: 0.0, Shape.PUFF: 1.0, Shape.FLAME: 1.0, Shape.STREAK: 0.6, Shape.STAR: 0.3,
-	Shape.WAVE: 0.75, Shape.CUT: 0.75, Shape.STAIN: 1.0, Shape.COLUMN: 0.4}
+	Shape.WAVE: 0.75, Shape.CUT: 0.75, Shape.STAIN: 1.0, Shape.COLUMN: 0.4, Shape.SIGIL: 0.0}
 
 ## Height of the middle of a hero, where most hits land.
 const CHEST: float = 1.0
+## Sigil under a hero who prepares a spell that has no bigger one.
+const SMALL_SIGIL: float = 0.75
+## Cracks reach their tips in x + radius × y seconds, then their light goes in this time.
+const CRACK_SPREAD: Vector2 = Vector2(0.14, 0.05)
+const CRACK_GLOW: float = 0.4
 
 ## Per spell ("class_ability"): steps while it is prepared, then when it hits. First the kind of effect, then
 ## where: "self", "target" or "line" (from the hero to the last tile), then its color, size and number of bits.
@@ -96,9 +101,9 @@ const HIT: Dictionary[StringName, Array] = {
 	&"morgrave_quench": [["shockwave", "line", BLOOD, 1.0], ["flash", "target", BLOOD, 1.6], ["cut", "target", FROST, 1.7]],
 	&"morgrave_sentence": [["pillar", "self", BLOOD, 0.4], ["sparks", "self", BLOOD, 1.0, 14]],
 	&"morgrave_crimson_harvest": [["cut", "target", BLOOD, 1.4], ["cut_back", "target", BLOOD, 1.4], ["sparks", "target", BLOOD, 1.2, 18], ["ring", "self", BLOOD, 1.1]],
-	&"morgrave_tyrants_fall": [["dust", "self", DARK, 1.5, 18], ["flash", "target", BLOOD, 2.4], ["star", "target", FROST, 2.0], ["ring", "target", BLOOD, 2.6], ["cracks", "target", STONE, 1.6],
+	&"morgrave_tyrants_fall": [["dust", "self", DARK, 1.5, 18], ["flash", "target", BLOOD, 2.4], ["star", "target", FROST, 2.0], ["ring", "target", BLOOD, 2.6], ["cracks", "target", STONE, 1.6, BLOOD],
 		["sparks", "target", BLOOD, 2.2, 40], ["dust", "target", DUST, 1.8, 20]],
-	&"sentence_lands": [["shockwave", "line", BLOOD, 1.0], ["flash", "target", BLOOD, 2.0], ["star", "target", FROST, 1.8], ["cracks", "target", STONE, 1.2], ["dust", "target", DUST, 1.4, 14]],
+	&"sentence_lands": [["shockwave", "line", BLOOD, 1.0], ["flash", "target", BLOOD, 2.0], ["star", "target", FROST, 1.8], ["cracks", "target", STONE, 1.2, BLOOD], ["dust", "target", DUST, 1.4, 14]],
 	&"nyra_basic": [["star", "target", FOAM, 1.0], ["flash", "target", SEA, 0.7], ["sparks", "target", GOLD, 0.9, 10]],
 	&"nyra_spear_throw": [["flash", "target", SEA, 1.2], ["star", "target", FOAM, 1.5], ["sparks", "target", GOLD, 1.4, 20], ["ring", "target", SEA, 1.2], ["dust", "target", DUST, 0.8, 8]],
 	&"nyra_recall": [["ring", "self", SEA, 1.0], ["sparks", "self", FOAM, 0.9, 12], ["sparks", "target", SEA, 0.9, 10]],
@@ -125,6 +130,7 @@ static var _floor: PlaneMesh
 
 ## Bits still flying. They slow down with the final blow.
 var _bits: Array[CPUParticles3D] = []
+static var _box: BoxMesh
 ## One light for all the spells: the last one to strike has it.
 var _light: OmniLight3D
 var _fading: Tween
@@ -151,18 +157,83 @@ static func look(shape: Shape) -> ShaderMaterial:
 		result.set_shader_parameter("solid", SOLID[shape])
 		result.set_shader_parameter("energy", lerpf(1.3, 1.0, SOLID[shape]))
 		# Over the marks of the board, that are see-through too. What lies on the ground comes first.
-		result.render_priority = 1 if shape in [Shape.STAIN, Shape.WAVE] else 2
+		result.render_priority = 1 if shape in [Shape.STAIN, Shape.WAVE, Shape.SIGIL] else 2
 		_looks[shape] = result
 	return _looks[shape]
 
 
 ## `path` goes from the hero to the last tile of the spell. `duration` is the time before the hit.
 func prepare(key: StringName, path: Array[Vector3], target: Vector3, duration: float) -> void:
-	_run(PREPARE.get(key, []), path, target, duration)
+	var steps: Array = PREPARE.get(key, [])
+	_run(steps, path, target, duration)
+	if duration > 0.0 and not key.ends_with("_basic") and not steps.any(func(step: Array) -> bool: return step[0] == "rune"):
+		rune(path[0], color_of(key), SMALL_SIGIL, duration)
 
 
 func hit(key: StringName, path: Array[Vector3], target: Vector3, duration: float) -> void:
-	_run(HIT.get(key, []), path, target, duration)
+	var steps: Array = HIT.get(key, [])
+	_run(steps, path, target, duration)
+	if duration <= 0.0 or steps.is_empty():
+		return
+	# What stays in the air a moment after the blow: embers, frost, motes of shadow or blood.
+	var biggest: float = 0.0
+	var on_target: bool = false
+	for step: Array in steps:
+		biggest = maxf(biggest, step[3])
+		on_target = on_target or step[1] == "target"
+	var at: Vector3 = target if on_target else path[0]
+	var glow: Color = color_of(key, true)
+	if glow in [DUST, STONE, SOOT, DARK]:
+		return
+	embers(at + Vector3.UP * 0.6, glow, clampf(biggest, 0.6, 2.2), 4 + roundi(biggest * 6.0), duration * 4.0)
+
+
+## Main color of a spell, or its light one (the color of what flies and what stays in the air).
+static func color_of(key: StringName, light: bool = false) -> Color:
+	var colors: Array[Color] = []
+	for steps: Array in [PREPARE.get(key, []), HIT.get(key, [])]:
+		for step: Array in steps:
+			colors.append(step[2])
+	if colors.is_empty():
+		return GOLD
+	var main: Color = colors[0]
+	if light:
+		for color: Color in colors:
+			if color.get_luminance() > main.get_luminance() and color != DUST and color != STONE:
+				main = color
+	return main
+
+
+## Light where a spell leaves the hand: a flash, a few sparks.
+func launch(at: Vector3, color: Color, duration: float) -> void:
+	_grow(_piece(Shape.HALO, color, at), Vector3.ONE * 0.4, Vector3.ONE * 1.3, duration * 0.6)
+	_grow(_piece(Shape.STAR, Color.WHITE.lerp(color, 0.4), at), Vector3.ONE * 0.5, Vector3.ONE * 1.0, duration * 0.4)
+	burst(at, color, Bit.SPARK, 0.5, 8, duration)
+
+
+## The light goes with what flies, then stays a moment where it lands.
+func carry_light(bolt: Node3D, color: Color, strength: float, duration: float) -> void:
+	if _light == null or not _light.is_inside_tree():
+		return
+	if _fading != null:
+		_fading.kill()
+	_light.light_color = color
+	_light.light_energy = strength
+	_light.show()
+	_fading = _light.create_tween()
+	_fading.tween_method(func(_weight: float) -> void:
+		if is_instance_valid(bolt):
+			_light.global_position = bolt.global_position, 0.0, 1.0, duration)
+	_fading.tween_property(_light, "light_energy", 0.0, duration * 0.8).set_ease(Tween.EASE_IN)
+	_fading.tween_callback(_light.hide)
+
+
+## Little lights that float up slowly and go out, long after the blow.
+func embers(at: Vector3, color: Color, size: float, count: int, duration: float) -> void:
+	var bits: CPUParticles3D = _make_bits(color, Bit.EMBER, size, count, duration)
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	bits.emission_sphere_radius = 0.3 + size * 0.3
+	_release(bits, at)
 
 
 func comet_lands(at: Vector3, radius: float, duration: float) -> void:
@@ -170,7 +241,7 @@ func comet_lands(at: Vector3, radius: float, duration: float) -> void:
 	ring(at, YOLK, radius + 1.6, duration * 1.8)
 	ring(at, EMBER, radius + 0.8, duration * 2.6)
 	stain(at, SOOT, radius + 1.1, duration * 9.0)
-	cracks(at, STONE, radius + 0.4, duration * 5.0)
+	cracks(at, STONE, radius + 0.4, duration * 5.0, EMBER)
 	pillar(at, YOLK, 1.2, duration * 2.0)
 	burst(at, EMBER, Bit.FLAME, 2.4, 34, duration * 2.6)
 	burst(at, YOLK, Bit.SPARK, 2.8, 40, duration * 3.0)
@@ -194,6 +265,18 @@ func celebrate(at: Vector3, color: Color, duration: float) -> void:
 	ring(at, color, 1.5, duration * 0.6)
 	burst(at + Vector3.UP * 0.2, color, Bit.SPARK, 1.8, 26, duration)
 	burst(at + Vector3.UP * 1.2, GOLD, Bit.SPARK, 1.5, 18, duration)
+
+
+## A hero falls: dust when the body hits the ground, then its light leaves it in a slow column.
+func fall(at: Vector3, color: Color, duration: float) -> void:
+	_later(duration * 0.55, func() -> void:
+		ring(at, DUST, 1.4, duration * 0.8)
+		burst(at + Vector3.UP * 0.2, DUST, Bit.PUFF, 1.5, 14, duration * 1.6)
+		cracks(at, STONE, 0.8, duration * 2.5))
+	_later(duration * 0.7, func() -> void:
+		pillar(at, color, 0.45, duration * 2.2)
+		light_up(at, color, 3.0, duration * 2.0)
+		embers(at + Vector3.UP * 0.5, color, 1.4, 22, duration * 3.0))
 
 
 ## Stones and dust where a pillar lands.
@@ -253,11 +336,15 @@ func trail(bolt: Node3D, color: Color, size: float, duration: float, kind: Bit =
 	bolt.add_child(bits)
 	bits.emitting = true
 	var halo: MeshInstance3D = _new_piece(Shape.HALO, color)
-	halo.scale = Vector3.ONE * size * 0.9
+	halo.scale = Vector3.ONE * size * 1.3
 	bolt.add_child(halo)
+	var heart: MeshInstance3D = _new_piece(Shape.HALO, Color.WHITE.lerp(color, 0.25))
+	heart.scale = Vector3.ONE * size * 0.55
+	bolt.add_child(heart)
 	var tween: Tween = bits.create_tween()
 	tween.tween_interval(duration)
 	tween.tween_callback(halo.queue_free)
+	tween.tween_callback(heart.queue_free)
 	tween.tween_callback(bits.queue_free)
 
 
@@ -284,7 +371,7 @@ func _run(steps: Array, path: Array[Vector3], target: Vector3, duration: float) 
 			"ring": ring(at, color, size, duration)
 			"rune": rune(at, color, size, duration)
 			"pillar": pillar(at, color, size, duration * 1.6)
-			"cracks": cracks(at, color, size, duration * 4.0)
+			"cracks": cracks(at, color, size, duration * 4.0, step[4] if step.size() > 4 else DUST)
 			"scorch": stain(at, color, size, duration * 7.0)
 			"gather": gather(middle, color, size, step[4], duration)
 			"sparks": burst(middle, color, Bit.SPARK, size, step[4], duration * 1.5)
@@ -323,7 +410,7 @@ func _shockwave(path: Array[Vector3], duration: float) -> void:
 	for i: int in range(1, path.size()):
 		_later(duration * 0.14 * (i - 1), func() -> void:
 			ring(path[i], GOLD, 0.9, duration)
-			cracks(path[i], STONE, 0.8, duration * 4.0)
+			cracks(path[i], STONE, 0.8, duration * 4.0, GOLD)
 			spikes(path[i], STONE, 0.3, duration * 1.6, 5)
 			burst(path[i] + Vector3.UP * 0.3, DUST, Bit.PUFF, 1.0, 8, duration * 2.2)
 			burst(path[i] + Vector3.UP * 0.4, GOLD, Bit.SPARK, 1.0, 8, duration * 1.6))
@@ -344,7 +431,7 @@ func _earthbreaker(at: Vector3, duration: float) -> void:
 	ring(at, GOLD, 3.2, duration * 1.6)
 	_later(duration * 0.2, ring.bind(at, DUST, 2.6, duration * 1.6))
 	stain(at, SOOT, 2.3, duration * 10.0)
-	cracks(at, STONE, 2.7, duration * 6.0)
+	cracks(at, STONE, 2.7, duration * 6.0, GOLD)
 	spikes(at, STONE, 1.15, duration * 2.6, 8)
 	_later(duration * 0.12, spikes.bind(at, STONE.darkened(0.15), 2.05, duration * 2.4, 13))
 	burst(at + Vector3.UP * 0.3, STONE, Bit.SHARD, 2.4, 34, duration * 2.6)
@@ -507,6 +594,20 @@ static func _make_bits(color: Color, kind: Bit, size: float, count: int, duratio
 			bits.damping_max = speed * 1.3
 			sizes = Vector3(0.45, 1.0, 0.6)
 			big *= 2.5
+		Bit.EMBER:
+			bits.material_override = look(Shape.HALO)
+			bits.explosiveness = 0.6
+			bits.lifetime_randomness = 0.6
+			bits.spread = 180.0
+			bits.initial_velocity_min = 0.05
+			bits.initial_velocity_max = 0.35
+			bits.gravity = Vector3.UP * 0.35
+			bits.damping_min = 0.1
+			bits.damping_max = 0.3
+			bits.tangential_accel_min = -0.6
+			bits.tangential_accel_max = 0.6
+			sizes = Vector3(0.0, 1.0, 0.0)
+			big = 0.24 + size * 0.08
 		Bit.FLAKE:
 			bits.material_override = look(Shape.STAR)
 			bits.spread = 88.0
@@ -572,35 +673,81 @@ func beam(from: Vector3, to: Vector3, color: Color, width: float, duration: floa
 
 
 ## Circle that turns and tightens under the hero while the spell is prepared.
+## Sigil that draws itself, turns and tightens under the hero while the spell is prepared, flares when it goes.
 func rune(at: Vector3, color: Color, radius: float, duration: float) -> void:
-	for layer: int in 2:
-		var circle: MeshInstance3D = _simple(Toon.ring(0.84 - layer * 0.3, 0.95 - layer * 0.3, 5 + layer * 3), Toon.flat(Color(color, 0.0), true), at + Vector3.UP * 0.07)
-		circle.scale = Vector3.ONE * radius * 1.5
-		var tween: Tween = circle.create_tween().set_parallel()
-		tween.tween_property(circle.material_override, "albedo_color:a", 0.95, duration * 0.5)
-		tween.tween_property(circle, "scale", Vector3.ONE * radius, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tween.tween_property(circle, "rotation:y", PI * (1.0 if layer == 0 else -1.0), duration * 1.5)
-		tween.chain().tween_property(circle.material_override, "albedo_color:a", 0.0, duration * 0.5)
-		tween.chain().tween_callback(circle.queue_free)
+	var sigil: MeshInstance3D = _piece(Shape.SIGIL, color, at + Vector3.UP * 0.06)
+	# The shader draws it until two thirds of its life: the hit comes then.
+	_grow(sigil, Vector3.ONE * radius * 2.7, Vector3.ONE * radius * 2.0, duration * 1.5)
+	light_up(at, color, 1.0 + radius, duration * 1.5)
 
 
-## Broken ground that stays a moment: lines that turn and get thinner.
-func cracks(at: Vector3, color: Color, radius: float, duration: float) -> void:
-	for i: int in 9:
-		var angle: float = TAU * i / 9.0 + sin(i * 1.7) * 0.25
-		var from: Vector3 = at
-		var dark: StandardMaterial3D = Toon.flat(Color(color.darkened(0.8), 0.9))
-		for part: int in 3:
-			var length: float = radius * (0.6 + 0.4 * absf(sin(i * 2.3))) / 3.0
-			var bend: float = angle + sin(i * 3.1 + part * 2.2) * 0.4 * part
-			var way: Vector3 = Vector3(sin(bend), 0.0, cos(bend))
-			var crack: MeshInstance3D = _simple(Toon.box(Vector3(0.11 - part * 0.035, 0.02, length * 1.08)), dark, from + way * length * 0.5 + Vector3.UP * 0.025)
-			crack.rotation.y = bend
-			from += way * length
-			var tween: Tween = crack.create_tween()
-			tween.tween_interval(duration * 0.5)
-			tween.tween_property(dark, "albedo_color:a", 0.0, duration * 0.5)
-			tween.tween_callback(crack.queue_free)
+## Broken ground: cracks race out from the point and fork, lit from inside by `glow` while they open,
+## then go dark, close and fade. Never twice the same.
+func cracks(at: Vector3, color: Color, radius: float, duration: float, glow: Color = DUST) -> void:
+	if duration <= 0.0:
+		return
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var holder: Node3D = Node3D.new()
+	add_child(holder)
+	var paint: StandardMaterial3D = Toon.flat(Color(glow, 0.0))
+	var lines: Array[Array] = []
+	var width: float = clampf(0.07 + radius * 0.025, 0.08, 0.15)
+	var count: int = rng.randi_range(7, 9) + roundi(radius * 1.5)
+	var turn: float = rng.randf() * TAU
+	for i: int in count:
+		var angle: float = turn + TAU * (i + rng.randf_range(-0.35, 0.35)) / count
+		var start: Vector3 = at + Vector3(sin(angle), 0.0, cos(angle)) * radius * 0.06
+		_crack_line(holder, paint, lines, rng, start, angle, radius * rng.randf_range(0.5, 1.0), width, 0.0, radius, true)
+	var spread: float = minf(CRACK_SPREAD.x + radius * CRACK_SPREAD.y, duration * 0.3)
+	var dark: Color = color.darkened(0.8)
+	var tween: Tween = holder.create_tween()
+	tween.tween_method(_open_cracks.bind(lines, paint, glow, dark, spread, duration), 0.0, duration, duration)
+	tween.tween_callback(holder.queue_free)
+
+
+## One crack in bends, thinner to its tip; the first one may fork once. Each piece: [mesh, start, way, length, width, when].
+func _crack_line(holder: Node3D, paint: Material, lines: Array[Array], rng: RandomNumberGenerator, from: Vector3,
+		angle: float, reach: float, width: float, gone: float, radius: float, fork: bool) -> void:
+	var parts: int = clampi(roundi(reach / 0.3), 2, 7)
+	var step: float = reach / parts
+	for part: int in parts:
+		angle += rng.randf_range(-0.45, 0.45)
+		var way: Vector3 = Vector3(sin(angle), 0.0, cos(angle))
+		var thin: float = width * lerpf(1.0, 0.3, float(part + 1) / parts)
+		var piece: MeshInstance3D = Toon.instance(_unit_box(), paint, from)
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.rotation.y = angle
+		piece.hide()
+		holder.add_child(piece)
+		lines.append([piece, from, way, step * 1.06, thin, gone / maxf(radius, 0.1)])
+		from += way * step
+		gone += step
+		if fork and part >= 1 and part < parts - 1 and rng.randf() < 0.3:
+			var side: float = rng.randf_range(0.55, 1.0) * (1.0 if rng.randf() < 0.5 else -1.0)
+			_crack_line(holder, paint, lines, rng, from, angle + side, step * (parts - part - 1) * 0.7, thin * 0.85, gone, radius, false)
+
+
+## `time` in seconds. The tips grow while they spread, then only the color and the closing move.
+func _open_cracks(time: float, lines: Array[Array], paint: StandardMaterial3D, glow: Color, dark: Color, spread: float, duration: float) -> void:
+	var close: float = smoothstep(duration * 0.6, duration, time)
+	var heat: float = 1.0 - smoothstep(spread * 0.5, spread + CRACK_GLOW, time)
+	if time <= spread + CRACK_GLOW or close > 0.0:
+		for line: Array in lines:
+			var piece: MeshInstance3D = line[0]
+			var grown: float = clampf((time / spread - line[5] * 0.8) * 4.0, 0.0, 1.0)
+			grown = 1.0 - (1.0 - grown) * (1.0 - grown)
+			piece.visible = grown > 0.0
+			if piece.visible:
+				var length: float = line[3] * grown
+				piece.scale = Vector3(line[4] * lerpf(1.0, 0.35, close) * (1.0 + heat * 0.6), 0.02, length)
+				piece.position = line[1] + line[2] * length * 0.5 + Vector3.UP * 0.025
+	paint.albedo_color = Color(dark.lerp(glow, heat), 0.92 * (1.0 - close))
+
+
+static func _unit_box() -> BoxMesh:
+	if _box == null:
+		_box = Toon.box(Vector3.ONE)
+	return _box
 
 
 ## Spikes that jump out of the ground in a circle, then go back.
@@ -631,6 +778,13 @@ func icicle(at: Vector3, color: Color, height: float, duration: float) -> void:
 	tween.tween_callback(spear.queue_free)
 
 
+## A small glow that stays: give it a place and a size, free it when done.
+static func mote(color: Color) -> MeshInstance3D:
+	var piece: MeshInstance3D = _new_piece(Shape.HALO, color)
+	piece.set_instance_shader_parameter("life", 0.0)
+	return piece
+
+
 func _simple(mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
 	var piece: MeshInstance3D = Toon.instance(mesh, material, at)
 	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -646,7 +800,7 @@ func _piece(shape: Shape, color: Color, at: Vector3) -> MeshInstance3D:
 
 
 static func _new_piece(shape: Shape, color: Color) -> MeshInstance3D:
-	var on_ground: bool = shape == Shape.WAVE or shape == Shape.STAIN
+	var on_ground: bool = shape in [Shape.WAVE, Shape.STAIN, Shape.SIGIL]
 	var piece: MeshInstance3D = Toon.instance(_ground() if on_ground else _square(), look(shape))
 	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	piece.set_instance_shader_parameter("tint", color)

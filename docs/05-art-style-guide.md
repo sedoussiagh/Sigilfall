@@ -24,7 +24,7 @@ so a new kind of tile needs both its temple and its tactical look.
 ## 3. Camera
 
 - Perspective camera, **pitch ~45°**, FOV ~30° (near-isometric look, keeps 3D depth).
-- 4 yaw angles, starting at 45° so the map is a diamond (`A`/`D` rotate by 90°, see [10](10-ui-ux.md)) for occlusion; walls between camera and units fade to 30% opacity.
+- 4 yaw angles, starting at 45° so the map is a diamond (`A`/`D` rotate by 90°, see [10](10-ui-ux.md)) for occlusion; obstacles and pillars between camera and units are dithered to 55%, their sides stay whole and a pale cold light marks them, so the shape stays readable.
 - Zoom: 3 levels. Whole board, **duel** (default) and near the active hero.
 - **Duel framing:** both heroes, 2.5 tiles around them, and every tile that can be clicked now. The camera moves at the start of a turn, or when one of these leaves the picture; never at each change. With "reduce motion", the default is the whole board.
 - At 1080p with the whole board, a 17×13 map is ~1050 px wide between the HUD panels: one tile is a diamond ≈ **70 px** wide.
@@ -115,7 +115,16 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
 - **A blow:** white flash, the hero thrown back, everything stops 40 to 120 ms, then the camera shakes from 40 damage on and for every critical hit.
   Fire and the Sigil Burn do none of that. The numbers are in `EventPlayer`.
 - **Final blow:** the camera comes near, the fall is slower (1.4 s).
-- **Sigil stack:** shard bursts into a rune that flies into the hero and joins an orbit (1–3 runes visible).
+- **Critical hit:** gold flash and star of sparks on the target, its number pops (×1.9, then settles), the edges of the screen glow gold (the only part in the flat views).
+- **Push into an obstacle:** stone bits, dust and cracks on the side it hits, a jolt of the camera whatever the damage. **To the edge of a chasm:** the hero sways over the void (0.9 s), pebbles fall.
+- **Shard taken:** a column of the shard's color, bits and a ring. **Sigil stack:** "+1 Sigil" pops; a violet glow per stack turns around the hero (3 at most), the new one closes in from afar.
+- **Cracks** (comet, rubble, Shockwave, Earthbreaker, Bull Rush, Tyrant's Fall, Sentence, push into an obstacle): they race out from the point in 0.14 s + 0.05 s per tile of radius, bend and fork, never twice the same; lit from inside while they open (ember for the comet, gold for Kael, blood for Morgrave, dust otherwise), dark after 0.4 s, then they close and fade.
+- **Sigils:** while a spell is prepared, a magic circle draws itself under the hero along its turn (two circles, a ring of runes, a six-pointed star turning the other way), tightens, flares at the hit and fades. Every spell has one but the basic attacks: small (0.75) unless its line asks for a bigger one. A shape of `fx.gdshader`.
+- **Charge and travel:** a light of the spell's color grows in the right hand while it is prepared and bursts when it goes. What flies leaves from that hand with a flash and a few sparks, is a white heart in a glow of the spell's color, carries the light of the spells with it and looks where it goes along its curve.
+- **After a blow:** embers (fire), frost, violet or blood motes float up slowly and go out, about 4× the length of the hit; none for dust and stone.
+- **A blow** also flattens the hero an instant (6 to 20 %, by the power), back with a small bounce.
+- **K.O.:** dust and small cracks when the body hits the ground, then a slow column and motes of the hero's color.
+- **Reduce motion:** shorter hit-stop, no shake, pop, sway or flattening, runes turn slower, the screen edges glow half as much.
 
 ## 8. UI style
 

@@ -132,9 +132,11 @@ func send_command(cmd: Command, state_hash: int) -> void:
 	_send({"type": "command", "command": cmd.to_dict(), "hash": state_hash})
 
 
-func ask_rematch() -> void:
+## `my_hero`: a ClassDef.key, maybe another one than in the last match.
+func ask_rematch(my_hero: StringName = hero) -> void:
+	hero = my_hero
 	_wants_again = true
-	_send({"type": "again"})
+	_send({"type": "again", "hero": String(hero)})
 	_start_if_both_agree()
 
 
@@ -274,6 +276,11 @@ func _handle(message: Dictionary) -> bool:
 		"again":
 			if state != State.READY:
 				return false
+			# Older windows send no hero: the friend keeps the same.
+			var next: StringName = StringName(str(message.get("hero", _friend_hero)))
+			if not _data.heroes.has(next) or not AbilityResolver.supports(_data.heroes[next]):
+				return false
+			_friend_hero = next
 			_friend_wants_again = true
 			rematch_asked.emit()
 			_start_if_both_agree()

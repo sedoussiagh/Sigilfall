@@ -10,8 +10,15 @@ const ROWS: Array[String] = ["taken", "best", "criticals", "shards", "scenery"]
 var players: Array[Dictionary] = [_empty(), _empty()]
 ## Turns of the whole match, both players together.
 var turns: int = 0
+## Per player: damage given to the enemy, by source (an ability id, or what else did it).
+var spells: Array[Dictionary] = [{}, {}]
+## Per player: all the damage given to the enemy.
+var dealt: Array[int] = [0, 0]
+## Per player: most damage given to the enemy in one of their turns.
+var best_turn: Array[int] = [0, 0]
 
 var _active: int = 0
+var _this_turn: int = 0
 
 
 static func _empty() -> Dictionary:
@@ -26,6 +33,7 @@ func read(event: GameEvent) -> void:
 	match event.type:
 		&"TurnStarted":
 			_active = data["player"]
+			_this_turn = 0
 			turns += 1
 		&"SigilBurned":
 			players[data["player"]]["taken"] += data["amount"]
@@ -35,6 +43,10 @@ func read(event: GameEvent) -> void:
 			players[data["player"]]["taken"] += data["amount"]
 			if data["player"] == _active:
 				return
+			dealt[_active] += data["amount"]
+			_this_turn += data["amount"]
+			best_turn[_active] = maxi(best_turn[_active], _this_turn)
+			spells[_active][data["source"]] = spells[_active].get(data["source"], 0) + data["amount"]
 			var giver: Dictionary = players[_active]
 			giver["best"] = maxi(giver["best"], data["amount"])
 			if data["critical"]:

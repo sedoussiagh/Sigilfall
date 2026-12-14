@@ -69,7 +69,7 @@ func test_pushed_into_a_barrel() -> void:
 	var events: Array[GameEvent] = _use(&"shield_bash", enemy.pos)
 	assert_eq(Fixture.types(events).slice(1), [&"DamageDealt", &"UnitPushed", &"DamageDealt", &"BarrelExploded", &"DamageDealt", &"FireLit"]
 		as Array[StringName])
-	assert_eq(enemy.hp, enemy.max_hp - 30 - 30 - 40)
+	assert_eq(enemy.hp, enemy.max_hp - 30 - 15 - 40)
 	assert_eq(me.hp, me.max_hp, "two tiles away")
 
 
@@ -125,11 +125,16 @@ func test_pushed_across_a_slab_then_against_the_hole() -> void:
 	_use(&"shield_bash", enemy.pos)
 	assert_eq(enemy.pos, Vector2i(5, 4))
 	assert_true(state.board.is_chasm(Vector2i(4, 4)))
-	Combat.push(state, engine.shards, enemy, me, 3, 30, [])
+	Combat.push(state, engine.shards, enemy, me, 3, [])
 	enemy.pos = Vector2i(3, 4)
 	var hp: int = enemy.hp
-	Combat.push(state, engine.shards, me, enemy, 2, 30, [])
-	assert_eq([enemy.pos, hp - enemy.hp], [Vector2i(3, 4), engine.rules.chasm_push_damage])
+	Combat.push(state, engine.shards, me, enemy, 2, [])
+	assert_eq([enemy.pos, hp - enemy.hp], [Vector2i(3, 4), 30])
+	# Drawn: the lowest number with bad luck.
+	state.rng.luck = SigilRng.Luck.LOW
+	hp = enemy.hp
+	Combat.push(state, engine.shards, me, enemy, 2, [])
+	assert_eq(hp - enemy.hp, engine.rules.push_damage_per_tile[0] * 2)
 
 
 func test_a_dash_from_a_slab_leaves_no_fire_on_it() -> void:

@@ -1,7 +1,19 @@
 extends GutTest
 ## Plays through the real screen, with clicks on the board and buttons.
 
+const RECORDS: String = "user://test_records.cfg"
+
 var screen: MatchScreen
+var _records: String = HeroRecords.path
+
+
+func before_all() -> void:
+	HeroRecords.path = RECORDS
+
+
+func after_all() -> void:
+	DirAccess.remove_absolute(RECORDS)
+	HeroRecords.path = _records
 
 
 func _open(options: MatchOptions) -> void:
@@ -142,6 +154,60 @@ func test_the_last_screen_counts_what_happened() -> void:
 		stats.read(event)
 	assert_eq(stats.players[0], {"taken": 40, "best": 40, "criticals": 1, "shards": 1, "scenery": 40})
 	assert_eq(stats.players[1], {"taken": 70, "best": 0, "criticals": 0, "shards": 0, "scenery": 0})
+	assert_eq(stats.spells[0], {&"basic": 30, &"explosion": 40})
+	assert_eq(stats.dealt, [70, 0])
+	assert_eq(stats.best_turn, [70, 0])
+
+
+func test_the_best_turn_is_one_turn_not_the_match() -> void:
+	var stats: MatchStats = MatchStats.new()
+	for turn: int in 2:
+		stats.read(GameEvent.new(&"TurnStarted", {"player": 0, "round_turn": turn + 1}))
+		stats.read(GameEvent.new(&"DamageDealt", {"player": 1, "amount": 50 + turn, "critical": false, "source": &"basic"}))
+		stats.read(GameEvent.new(&"TurnStarted", {"player": 1, "round_turn": turn + 1}))
+	assert_eq(stats.best_turn[0], 51)
+	assert_eq(stats.dealt[0], 101)
+
+
+func test_averages_come_from_the_earlier_matches() -> void:
+	DirAccess.remove_absolute(RECORDS)
+	assert_eq(HeroRecords.averages(&"pyra"), {})
+	HeroRecords.add(&"pyra", {"dealt": 300, "best_turn": 100, "shards": 1})
+	HeroRecords.add(&"pyra", {"dealt": 500, "best_turn": 140, "shards": 2})
+	assert_eq(HeroRecords.averages(&"pyra"), {"matches": 2, "dealt": 400.0, "best_turn": 120.0, "shards": 1.5})
+	assert_eq(HeroRecords.averages(&"kael"), {})
+
+
+func test_the_last_screen_says_how_close_it_was() -> void:
+	Strings.install()
+	var locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var state: MatchState = MatchState.new()
+	for player: int in 2:
+		var unit: UnitState = UnitState.new()
+		unit.hp = 14 if player == 1 else 0
+		state.units.append(unit)
+	state.winner = 1
+	EventText.names = ["Ana", "Bo"]
+	assert_eq(ResultPanel.gap_text(state, 0), "You were 14 HP short")
+	assert_eq(ResultPanel.gap_text(state, 1), "You had 14 HP left")
+	assert_eq(ResultPanel.gap_text(state, -1), "Bo ends with 14 HP")
+	TranslationServer.set_locale(locale)
+
+
+func test_the_rematch_can_change_hero_and_style() -> void:
+	var options: MatchOptions = _options()
+	_open(options)
+	var picker: OptionButton = screen.result.pickers[1]
+	assert_not_null(picker)
+	assert_eq(screen.result.hero_for(1), &"kael")
+	for index: int in picker.item_count:
+		if picker.get_item_metadata(index) == "pyra:explosive":
+			picker.select(index)
+	watch_signals(screen)
+	screen.result.rematch_pressed.emit()
+	assert_signal_emitted(screen, "rematch_requested")
+	assert_eq(options.class_ids, [&"pyra", &"pyra:explosive"] as Array[StringName])
 
 
 ## What the events show must be what the rules did, before the board takes the final state.
@@ -263,7 +329,7 @@ func test_debug_panel_loads_a_situation() -> void:
 	_pick_spawns()
 	screen.toggle_debug()
 	screen._load_scenario("res://tests/scenarios/shield_bash_into_chasm.json")
-	assert_eq(screen.controller.state.units[0].hp, 138)
+	assert_eq(screen.controller.state.units[0].hp, 155)
 	assert_eq(screen.board.shown.state_hash(), screen.controller.state.state_hash())
 	screen.end_turn()
 	assert_eq(screen.controller.state.active_player, 0)

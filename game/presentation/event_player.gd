@@ -42,6 +42,10 @@ const SLOW: float = 0.35
 const CLOSE_IN: float = 0.35
 const CLOSE_OUT: float = 0.5
 ## Damage that comes from the ground or the Sigil, not from a blow.
+## A push into an obstacle jolts the camera, whatever the damage.
+const COLLISION_SHAKE: float = 0.6
+## A hero pushed to the edge of a chasm sways this long.
+const BRINK: float = 0.9
 const SOFT: Array[StringName] = [&"fire", &"burn"]
 const BANNER: float = 1.4
 const TRAP: StringName = &"trap"
@@ -59,6 +63,8 @@ var is_playing: bool = false
 
 ## Who cast the last ability of this turn, or -1.
 var _caster: int = -1
+## Where the last push went, one tile long: zero before any.
+var _push_way: Vector2i = Vector2i.ZERO
 
 
 func play(events: Array[GameEvent], final_state: MatchState) -> void:
@@ -97,6 +103,8 @@ func _show(event: GameEvent) -> void:
 				if board.unit_tiles[unit.player] == Vector2(tile):
 					unit.pos = tile
 					continue
+				if not data["dash"] and tile == data["path"][0]:
+					board.float_text(unit.player, tr("UI_MP_CHANGE") % -data["path"].size(), Palette.MP, FLOAT * time_scale)
 				board.begin_move(unit.player, tile, HeroModel.Move.DASH if data["dash"] else HeroModel.Move.WALK)
 				var far: float = maxf(1.0, MapDef.distance(unit.pos, tile) / DASH_TILES)
 				if data.get("jump", false):
@@ -188,11 +196,16 @@ func _show(event: GameEvent) -> void:
 			board.float_text(unit.player, tr("STATUS_frozen"), Palette.SHIELD.lightened(0.4), FLOAT * time_scale)
 			await _wait(HIT)
 		&"UnitPushed":
+			if data["to"] != data["from"]:
+				_push_way = Vector2i((data["to"] - data["from"]).sign())
 			board.begin_move(unit.player, data["to"], HeroModel.Move.PUSH)
 			await _slide(unit, data["to"], DASH)
 		&"AbilityCast":
+			if board.shown.ap > data["ap"]:
+				board.float_text(unit.player, tr("UI_AP_CHANGE") % (data["ap"] - board.shown.ap), Palette.AP, FLOAT * time_scale)
 			board.shown.ap = data["ap"]
 			_caster = unit.player
+			_push_way = Vector2i.ZERO
 			var ultimate: bool = board.is_ultimate(unit.player, data["ability"])
 			var before: float = ULTIMATE if ultimate else CAST
 			# Where a hidden trap goes is only for its owner.
@@ -213,10 +226,17 @@ func _show(event: GameEvent) -> void:
 			if event.type == &"SigilBurned" or data["source"] in SOFT:
 				board.show_hit(unit.player, HIT * time_scale)
 			else:
+				if data.get("critical", false):
+					board.show_critical(unit.player, HIT * CRITICAL_TIME * time_scale)
+				if data["source"] == &"collision":
+					board.show_collision(unit.player, _pushed_way(unit), HIT * time_scale)
+					board.shake(COLLISION_SHAKE, SHAKE_TIME * time_scale)
 				await _blow(unit, data)
+				if data["source"] == &"chasm":
+					board.show_brink(unit.player, _pushed_way(unit), BRINK * time_scale)
 			if data.get("critical", false):
 				var text: String = tr("UI_CRITICAL") % data["amount"]
-				board.float_text(unit.player, text, Palette.CRITICAL, FLOAT * CRITICAL_TIME * time_scale, CRITICAL_SIZE)
+				board.float_text(unit.player, text, Palette.CRITICAL, FLOAT * CRITICAL_TIME * time_scale, CRITICAL_SIZE, true)
 				await _wait(HIT * CRITICAL_TIME)
 			else:
 				board.float_text(unit.player, "-%d" % data["amount"], Palette.DANGER, FLOAT * time_scale)
@@ -227,11 +247,14 @@ func _show(event: GameEvent) -> void:
 			await _wait(HIT)
 		&"ShieldGained":
 			unit.shield = data["shield"]
+			board.float_text(unit.player, tr("UI_SHIELD_GAINED") % data["shield"], Palette.SHIELD.lightened(0.3), FLOAT * time_scale)
 			await _wait(HIT * 0.5)
 		&"ShieldBroken", &"ShieldExpired":
 			unit.clear_shield()
 		&"SigilStackGained":
 			unit.sigil_stacks = data["stacks"]
+			board.float_text(unit.player, tr("UI_STACK_GAINED"), Palette.SIGIL, FLOAT * time_scale, 20, true)
+			await _wait(HIT * 0.5)
 		&"FireLit":
 			for tile: Vector2i in data["tiles"]:
 				board.shown.board.fire[tile] = {"owner": unit.player, "timer": 1}
@@ -281,7 +304,10 @@ func _show(event: GameEvent) -> void:
 			board.shown.board.shards[data["tile"]] = {"type": String(data["type"]), "greater": data["greater"]}
 			await _wait(HIT)
 		&"ShardCollected":
+			var shard: Dictionary = board.shown.board.shards.get(data["tile"], {})
 			board.shown.board.shards.erase(data["tile"])
+			if not shard.is_empty():
+				board.show_shard_taken(unit.player, StringName(shard["type"]), HIT * time_scale)
 			await _wait(HIT * 0.5)
 		&"UnitEliminated":
 			board.close_up(unit.player, CLOSE_IN * time_scale, SLOW)
@@ -318,6 +344,14 @@ func _blow(unit: UnitState, data: Dictionary) -> void:
 		board.hold(false)
 	if critical or last or data["amount"] >= SHAKE_FROM:
 		board.shake(power + (0.3 if last else 0.15), SHAKE_TIME * time_scale)
+
+
+## The way of the last push; without one (blocked at once), from the caster to the unit, on the longer axis.
+func _pushed_way(unit: UnitState) -> Vector2i:
+	if _push_way != Vector2i.ZERO or _caster < 0 or _caster == unit.player:
+		return _push_way
+	var gap: Vector2i = unit.pos - board.shown.units[_caster].pos
+	return Vector2i(signi(gap.x), 0) if absi(gap.x) >= absi(gap.y) else Vector2i(0, signi(gap.y))
 
 
 func _remove_strike(tile: Vector2i, owner_player: int) -> void:

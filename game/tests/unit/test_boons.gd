@@ -172,13 +172,13 @@ func test_shielding_dash_keeps_a_better_shield() -> void:
 	_with(&"shielding_dash", [&"pyra", &"kael"], Vector2i(0, 4), Vector2i(8, 8))
 	_cast(&"ember_shield", Vector2i(0, 4))
 	_cast(&"flame_dash", Vector2i(2, 4))
-	assert_eq(state.units[0].shield, 40)
+	assert_eq(state.units[0].shield, 35)
 
 
 func test_brutal_impact_only_against_obstacles() -> void:
 	_with(&"brutal_impact", [&"kael", &"pyra"], Vector2i(7, 4), Vector2i(8, 4))
 	_cast(&"shield_bash", Vector2i(8, 4))
-	assert_eq(state.units[1].hp, 300 - 30 - 45)
+	assert_eq(state.units[1].hp, 300 - 30 - 2 * (15 + 5))
 	_with(&"brutal_impact", [&"kael", &"pyra"], Vector2i(3, 4), Vector2i(4, 4))
 	_cast(&"shield_bash", Vector2i(4, 4))
 	assert_eq(state.units[1].hp, 270)

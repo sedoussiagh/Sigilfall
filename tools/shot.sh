@@ -5,7 +5,9 @@
 #        tools/shot.sh <name> match  hero= spell=trap [from=5,6] [to=8,6] [at=x,y] [cast=0.6] [shadow=x,y] [spear=x,y] [zoom=2]
 #              spell being aimed; with cast, the picture this many seconds after the click
 #        tools/shot.sh <name> figure [hero=pyra] [clip=fidget_pyra_1] [views=front,bust,back,side]   the hero alone
-#        match: [foe_name=] the enemy's name. All: [crop=x,y,width,height] (in 1280x720) [width=900] [wait=seconds]
+#        tools/shot.sh <name> match result [hero=] [foe=]   the last screen of a lost match, made-up numbers
+#        tools/shot.sh <name> match  fx=critical|collision|brink|shard|stacks|cracks [wait=0.15]   an effect on the enemy
+#        match: [view=world|isometric|top] [foe_name=] the enemy's name. All: [crop=x,y,width,height] (in 1280x720) [width=900] [wait=seconds]
 set -uo pipefail
 cd "$(dirname "$0")/.."
 name="${1:?name}"; shift

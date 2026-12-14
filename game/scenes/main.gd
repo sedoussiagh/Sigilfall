@@ -49,7 +49,7 @@ func _start_match(options: MatchOptions, match_seed: int) -> void:
 	screen.menu_requested.connect(_show_launch)
 	screen.rematch_requested.connect(func() -> void:
 		if options.opponent == MatchOptions.Opponent.FRIEND:
-			_link.ask_rematch()
+			_link.ask_rematch(options.class_ids[options.local_player])
 		else:
 			_start_match(options, randi()))
 	screen.start(options, Data.game, match_seed)

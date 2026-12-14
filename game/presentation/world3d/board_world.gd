@@ -25,6 +25,11 @@ const ON_TARGET: Array[StringName] = [&"assassinate"]
 ## The winner stands on the left of the last screen: this far from the middle, in tiles.
 const ASIDE: float = 2.1
 const BAR: Vector2 = Vector2(46.0, 6.0)
+## Sigil stacks: runes that turn around the hero, at this height and distance, this many turns a second.
+const ORBIT: Vector3 = Vector3(1.15, 0.6, 0.3)
+const RUNE_SIZE: float = 0.75
+## A new rune comes from this far and closes in.
+const RUNE_IN: Vector2 = Vector2(2.2, 0.45)
 
 ## Part of the view not covered by the HUD. Set before adding to the tree; empty = everything.
 var free_area: Rect2
@@ -45,6 +50,9 @@ var _shards: Dictionary[Vector2i, MeshInstance3D] = {}
 var _shard_materials: Dictionary[StringName, ShaderMaterial] = {}
 var _beam: MeshInstance3D
 var _bolt: MeshInstance3D
+var _fly_from: Vector3
+## Size of a flying ball against its glow.
+const BALL_HEART: float = 0.5
 var _ball: Mesh
 ## Between Kael and what his hook holds.
 var _chain: MeshInstance3D
@@ -65,6 +73,10 @@ var _title_weight: float = 0.0
 var _staging: Tween
 var _shake: float = 0.0
 var _shake_length: float = 1.0
+## Per hero, its three runes, and how many were shown last.
+var _runes: Array[Array] = [[], []]
+var _rune_count: Array[int] = [0, 0]
+var _rune_age: Array[float] = [1.0, 1.0]
 
 
 func _ready() -> void:
@@ -131,6 +143,14 @@ func _build(state: MatchState) -> void:
 	_bolt.hide()
 	for unit: UnitState in state.units:
 		_heroes.append(HeroModel.create(unit.class_id, unit.player))
+		_runes[unit.player] = []
+		for i: int in 3:
+			var rune: MeshInstance3D = SpellFx.mote(SpellFx.VIOLET)
+			rune.scale = Vector3.ONE * RUNE_SIZE
+			rune.hide()
+			_heroes.back().add_child(rune)
+			_runes[unit.player].append(rune)
+		_rune_count[unit.player] = 0
 		_ghosts[unit.player] = HeroModel.create(unit.class_id, unit.player, true)
 		_ghosts[unit.player].hide()
 		if unit.class_id == &"shade":
@@ -246,6 +266,9 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 	var to: Vector3 = _spot(Vector2(target)) + Vector3.UP * CHEST
 	hero.face(to)
 	hero.cast(ability_id, target == shown.units[player].pos, duration)
+	var spell_key: StringName = "%s_%s" % [hero.class_id, ability_id]
+	if ability_id != &"basic" or SpellFx.BOLTS.has(spell_key):
+		hero.charge(SpellFx.color_of(spell_key, true), duration * 0.6)
 	var ultimate: bool = is_ultimate(player, ability_id)
 	if ultimate:
 		_stage(player, ability_id, target, duration)
@@ -257,8 +280,8 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 		thrown.tween_callback(func() -> void: _chain_from = player)
 	if not ultimate and MapDef.distance(shown.units[player].pos, target) > 1 and not ability_id in NO_BOLT:
 		var key: StringName = "%s_%s" % [hero.class_id, ability_id]
-		var shape: Array = SpellFx.BOLTS.get(key, [1.0, 0.0, hero.accent()])
-		_bolt.material_override = Toon.flat(hero.accent())
+		var shape: Array = SpellFx.BOLTS.get(key, [1.0, 0.0, SpellFx.color_of(key, true)])
+		_bolt.material_override = Toon.flat(Color.WHITE.lerp(shape[2], 0.55))
 		_bolt.position = from
 		_bolt.basis = Basis.IDENTITY
 		_bolt.mesh = _ball
@@ -266,12 +289,19 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 			var point: Vector3 = SpellFx.POINTED[key]
 			_bolt.mesh = Toon.cylinder(point.x, point.y, point.z, 5)
 			_bolt.basis = Basis(Quaternion(Vector3.UP, (to - from).normalized()))
-		_bolt.scale = Vector3.ONE * shape[0]
+		# A ball is only the heart of the glow its trail draws around it.
+		_bolt.scale = Vector3.ONE * shape[0] * (1.0 if SpellFx.POINTED.has(key) else BALL_HEART)
 		var tween: Tween = _bolt.create_tween()
 		tween.tween_interval(duration * 0.6)
+		tween.tween_callback(func() -> void:
+			var start: Vector3 = hero.hand_position()
+			_bolt.position = start
+			_fly_from = start
+			fx.launch(start, shape[2], duration * 0.5)
+			fx.carry_light(_bolt, shape[2], 0.8 + shape[0] * 0.7, duration * 0.35))
 		tween.tween_callback(_bolt.show)
 		tween.tween_callback(func() -> void: fx.trail(_bolt, shape[2], shape[0], duration * 0.35, shape[3] if shape.size() > 3 else SpellFx.Bit.SPARK))
-		tween.tween_method(_fly.bind(from, to, shape[1]), 0.0, 1.0, duration * 0.35)
+		tween.tween_method(_fly_out.bind(to, shape[1]), 0.0, 1.0, duration * 0.35)
 		tween.tween_callback(_bolt.hide)
 
 
@@ -347,6 +377,16 @@ func _path_of(player: int, ability_id: StringName, target: Vector2i) -> Array[Ve
 	else:
 		path.append(_spot(Vector2(target)))
 	return path
+
+
+## Leaves from the hand, wherever it is when the spell goes.
+func _fly_out(weight: float, to: Vector3, height: float) -> void:
+	_fly(weight, _fly_from, to, height)
+	# Pointed things look where they go, along the curve too.
+	if _bolt.mesh != _ball:
+		var ahead: Vector3 = _fly_from.lerp(to, minf(1.0, weight + 0.05)) + Vector3.UP * sin(minf(1.0, weight + 0.05) * PI) * height
+		if ahead.distance_to(_bolt.position) > 0.001:
+			_bolt.basis = Basis(Quaternion(Vector3.UP, (ahead - _bolt.position).normalized())) * Basis.from_scale(_bolt.scale)
 
 
 func _fly(weight: float, from: Vector3, to: Vector3, height: float) -> void:
@@ -475,6 +515,52 @@ func show_hit(player: int, duration: float, from: Vector2i = NO_TILE, power: flo
 	fx.blood(hero.position, power, duration * 1.4)
 
 
+func show_critical(player: int, duration: float) -> void:
+	super(player, duration)
+	if duration <= 0.0:
+		return
+	var chest: Vector3 = _heroes[player].position + Vector3.UP * CHEST
+	fx.star(chest, Palette.CRITICAL, 1.1, duration)
+	fx.flash(chest, Palette.CRITICAL, 0.7, duration * 0.5)
+	fx.burst(chest, SpellFx.YOLK, SpellFx.Bit.SPARK, 1.5, 22, duration * 0.45)
+
+
+## Stone bits and dust where the hero meets the obstacle, and cracks under it.
+func show_collision(player: int, way: Vector2i, duration: float) -> void:
+	if duration <= 0.0:
+		return
+	var side: Vector3 = Vector3(way.x, 0.0, way.y) * 0.48
+	var foot: Vector3 = _heroes[player].position + side
+	fx.burst(foot + Vector3.UP * 0.7, SpellFx.STONE, SpellFx.Bit.SHARD, 1.4, 24, duration * 2.0)
+	fx.burst(foot + Vector3.UP * 0.2, SpellFx.DUST, SpellFx.Bit.PUFF, 0.9, 10, duration * 3.0)
+	fx.star(foot + Vector3.UP * 0.8, Color.WHITE, 1.3, duration)
+	fx.cracks(foot, SpellFx.STONE, 0.7, duration * 6.0)
+
+
+## The hero sways over the edge; pebbles fall into the chasm.
+func show_brink(player: int, way: Vector2i, duration: float) -> void:
+	if duration <= 0.0:
+		return
+	var hero: HeroModel = _heroes[player]
+	var lip: Vector3 = hero.position + Vector3(way.x, 0.0, way.y) * 0.5
+	fx.burst(lip, SpellFx.STONE, SpellFx.Bit.SHARD, 0.5, 9, duration * 1.4)
+	fx.burst(lip + Vector3.UP * 0.1, SpellFx.DUST, SpellFx.Bit.PUFF, 0.6, 6, duration)
+	if not GameSettings.reduce_motion:
+		hero.teeter(Vector3(way.x, 0.0, way.y), duration)
+
+
+## A column of the shard's color, bits all around.
+func show_shard_taken(player: int, type: StringName, duration: float) -> void:
+	if duration <= 0.0:
+		return
+	var color: Color = Palette.SHARDS.get(type, Palette.SIGIL)
+	var at: Vector3 = _heroes[player].position
+	fx.pillar(at, color, 0.55, duration * 2.2)
+	fx.burst(at + Vector3.UP * CHEST, color, SpellFx.Bit.SHARD, 1.2, 14, duration * 1.6)
+	fx.ring(at, color, 0.9, duration)
+	fx.light_up(at, color, 1.6, duration * 2.0)
+
+
 func shake(strength: float, duration: float) -> void:
 	if duration > 0.0 and not GameSettings.reduce_motion:
 		_shake = maxf(_shake, strength)
@@ -509,6 +595,7 @@ func _shake_camera(delta: float) -> void:
 func begin_death(player: int, duration: float) -> void:
 	if duration > 0.0:
 		_heroes[player].die(duration)
+		fx.fall(_heroes[player].position, _heroes[player].accent(), duration)
 
 
 func begin_move(player: int, to: Vector2i, kind: HeroModel.Move) -> void:
@@ -524,7 +611,9 @@ func _place_hero(player: int) -> void:
 	if hero.visible:
 		hero.position = _spot(unit_tiles[player])
 		hero.set_fade(unit_alpha[player])
-		hero.set_shield(unit.shield > 0)
+		if hero.set_shield(unit.shield > 0) and unit.hp > 0:
+			var look: Array = hero.shield_burst()
+			fx.burst(hero.position + Vector3.UP * 0.9, look[0], look[1], 1.1, 18, 0.6)
 
 
 func _place_ghost() -> void:
@@ -575,10 +664,36 @@ func _process(delta: float) -> void:
 		_shards[tile].rotation.y = _time * 1.5
 		_shards[tile].position.y = 0.75 + sin(_time * 2.0 + tile.x) * 0.07
 	_hold_chain()
+	_turn_runes(delta)
 	_shake_camera(delta)
 	if camera.is_moving() and shown != null:
 		_reveal()
 		queue_redraw()
+
+
+## Sigil stacks turn around their hero; a new one closes in from afar.
+func _turn_runes(delta: float) -> void:
+	if shown == null:
+		return
+	var speed: float = ORBIT.z * (0.4 if GameSettings.reduce_motion else 1.0)
+	for player: int in _heroes.size():
+		var unit: UnitState = shown.units[player]
+		var count: int = unit.sigil_stacks if unit.hp > 0 and unit_alpha[player] >= 1.0 else 0
+		if count > _rune_count[player]:
+			_rune_age[player] = 0.0
+		_rune_count[player] = count
+		_rune_age[player] = minf(1.0, _rune_age[player] + delta / RUNE_IN.y)
+		var hero: HeroModel = _heroes[player]
+		for i: int in _runes[player].size():
+			var rune: MeshInstance3D = _runes[player][i]
+			rune.visible = i < count
+			if not rune.visible:
+				continue
+			var reach: float = ORBIT.y
+			if i == count - 1:
+				reach = lerpf(RUNE_IN.x, ORBIT.y, ease(_rune_age[player], 0.4))
+			var angle: float = _time * TAU * speed + TAU * i / 3.0 - hero.rotation.y
+			rune.position = Vector3(sin(angle) * reach, ORBIT.x + sin(_time * 2.0 + i) * 0.06, cos(angle) * reach)
 
 
 ## The chain follows the bolt, then the unit it pulls.

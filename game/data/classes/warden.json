@@ -13,7 +13,7 @@
       "effects": [ { "op": "shatter_wall", "amount": [44, 56], "chill": 1 } ] },
     { "id": "frost_ward", "kind": "spell", "cost": 2, "cooldown": 3,
       "targeting": { "type": "self" },
-      "effects": [ { "op": "shield", "amount": 40, "on_break_chill": 2 } ] },
+      "effects": [ { "op": "shield", "amount": [25, 45], "on_break_chill": 2 } ] },
     { "id": "glide", "kind": "spell", "cost": 2, "cooldown": 2,
       "targeting": { "type": "direction", "length": 17 },
       "effects": [ { "op": "slide" } ] },

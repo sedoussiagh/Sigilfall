@@ -109,11 +109,11 @@ func test_thrust_and_high_guard_are_weaker_without_the_spear() -> void:
 	enemy.pos = Vector2i(2, 4)
 	_use(&"basic", enemy.pos)
 	_use(&"high_guard", A)
-	assert_eq([enemy.hp, nyra.shield], [277, 40])
+	assert_eq([enemy.hp, nyra.shield], [277, 35])
 	_duel(Vector2i(3, 4))
 	_use(&"basic", enemy.pos)
 	_use(&"high_guard", A)
-	assert_eq([enemy.hp, nyra.shield], [266, 50])
+	assert_eq([enemy.hp, nyra.shield], [266, 45])
 
 
 func test_vault_jumps_over_everything_and_takes_the_spear() -> void:

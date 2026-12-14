@@ -76,6 +76,39 @@ static func draw_gem(on: CanvasItem, at: Vector2, radius: float, color: Color, l
 		on.draw_circle(at - Vector2(0.32, 0.4) * radius, radius * 0.24, Color(1, 1, 1, 0.85), true, -1.0, true)
 
 
+## An action point: a five-pointed star of glass.
+static func draw_star(on: CanvasItem, at: Vector2, radius: float, color: Color, lit: bool = true, shines: bool = true) -> void:
+	var outline: PackedVector2Array = []
+	for i: int in 10:
+		outline.append(Vector2.from_angle(-PI * 0.5 + PI * i / 5.0) * (1.0 if i % 2 == 0 else 0.48))
+	_draw_glass(on, outline, at, radius, color, lit, shines)
+
+
+## A movement point: a tilted square, like a tile of the map.
+static func draw_diamond(on: CanvasItem, at: Vector2, radius: float, color: Color, lit: bool = true, shines: bool = true) -> void:
+	_draw_glass(on, PackedVector2Array([Vector2(0, -0.72), Vector2(1, 0), Vector2(0, 0.72), Vector2(-1, 0)]), at, radius, color, lit, shines)
+
+
+## `outline` fits in a circle of radius 1 around `at`.
+static func _draw_glass(on: CanvasItem, outline: PackedVector2Array, at: Vector2, radius: float, color: Color, lit: bool, shines: bool) -> void:
+	var shadow: PackedVector2Array = []
+	var points: PackedVector2Array = []
+	var places: PackedVector2Array = []
+	for way: Vector2 in outline:
+		shadow.append(at + Vector2(0, 0.8) + way * (radius + 1.6))
+		points.append(at + way * radius)
+		places.append(Vector2(0.5, 0.5) + way * 0.5)
+	on.draw_colored_polygon(shadow, Color(0.02, 0.025, 0.04))
+	if not lit:
+		on.draw_colored_polygon(points, Color("10141f"))
+		points.append(points[0])
+		on.draw_polyline(points, Color(0.55, 0.62, 0.75, 0.55), 1.0, true)
+		return
+	on.draw_colored_polygon(points, color, places, _orb_texture())
+	if shines:
+		on.draw_circle(at - Vector2(0.2, 0.3) * radius, radius * 0.17, Color(1, 1, 1, 0.85), true, -1.0, true)
+
+
 ## Letters with a shadow under them. `carved` uses the font of the titles.
 static func write(on: Control, text: String, at: Vector2, width: float, font_size: int, color: Color,
 		side: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER, carved: bool = false) -> void:

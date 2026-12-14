@@ -126,14 +126,20 @@ static func fire_damage(rules: RulesDef, unit: UnitState) -> int:
 
 
 static func push(state: MatchState, shards: ShardSystem, attacker: UnitState, target: UnitState, tiles: int,
-		collision_damage: int, events: Array[GameEvent]) -> void:
-	_shove(state, shards, attacker, target, push_direction(attacker.pos, target.pos), tiles, collision_damage, events)
+		events: Array[GameEvent]) -> void:
+	_shove(state, shards, attacker, target, push_direction(attacker.pos, target.pos), tiles, true, events)
 
 
 ## Draws the target next to the attacker.
 static func pull(state: MatchState, shards: ShardSystem, attacker: UnitState, target: UnitState, events: Array[GameEvent]) -> void:
 	var tiles: int = MapDef.distance(attacker.pos, target.pos) - 1
-	_shove(state, shards, attacker, target, push_direction(target.pos, attacker.pos), tiles, 0, events)
+	_shove(state, shards, attacker, target, push_direction(target.pos, attacker.pos), tiles, false, events)
+
+
+## Drawn between the two numbers per tile, each raised by `bonus`, times the tiles left.
+static func push_damage(state: MatchState, rules: RulesDef, tiles_left: int, bonus: int) -> int:
+	var per_tile: Array = rules.push_damage_per_tile
+	return state.rng.between((per_tile[0] + bonus) * tiles_left, (per_tile[1] + bonus) * tiles_left)
 
 
 static func push_direction(from: Vector2i, to: Vector2i) -> Vector2i:
@@ -144,11 +150,14 @@ static func push_direction(from: Vector2i, to: Vector2i) -> Vector2i:
 
 
 ## Tile by tile. The target takes the shards and the fire on the way.
+## Stopped by an obstacle (only if `collides`) or a chasm: damage per tile it still had to go, the blocked one included.
 static func _shove(state: MatchState, shards: ShardSystem, attacker: UnitState, target: UnitState, direction: Vector2i,
-		tiles: int, collision_damage: int, events: Array[GameEvent]) -> void:
+		tiles: int, collides: bool, events: Array[GameEvent]) -> void:
 	var from: Vector2i = target.pos
 	var hit: String = ""
+	var left_to_go: int = 0
 	for i: int in tiles:
+		left_to_go = tiles - i
 		var next: Vector2i = target.pos + direction
 		if state.board.is_chasm(next):
 			hit = "chasm"
@@ -168,8 +177,9 @@ static func _shove(state: MatchState, shards: ShardSystem, attacker: UnitState, 
 	events.append(GameEvent.new(&"UnitPushed", {
 		"player": target.player, "from": from, "to": target.pos, "collided": hit == "collision"}))
 	if hit == "chasm":
-		deal(state, attacker, target, shards.data.rules.chasm_push_damage, &"chasm", events)
+		deal(state, attacker, target, push_damage(state, shards.data.rules, left_to_go, 0), &"chasm", events)
 	elif hit == "collision":
-		deal(state, attacker, target, collision_damage, &"collision", events)
+		if collides:
+			deal(state, attacker, target, push_damage(state, shards.data.rules, left_to_go, attacker.boost(&"collision")), &"collision", events)
 		if state.board.is_barrel(target.pos + direction) and not state.has_dead_unit():
 			Scenery.explode(state, shards.data.rules, attacker.player, target.pos + direction, events)

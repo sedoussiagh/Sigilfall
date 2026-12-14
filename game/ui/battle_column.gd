@@ -298,24 +298,28 @@ func _draw() -> void:
 		var title: String = EventText.player_name(_unit.player) + " · " + engine.class_of(_unit).display_name
 		Relief.write(self, title, Vector2(PADDING, _points_y - 9.0), inner, 17, Palette.PLAYERS[_unit.player].lightened(0.35))
 		var half: float = inner * 0.5
-		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, _points_y + 30.0, half, 0), 21)
-		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING + half, _points_y + 30.0, half, 0), 21)
+		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, _points_y + 30.0, half, 0), 21, true)
+		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING + half, _points_y + 30.0, half, 0), 21, false)
 	else:
-		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, _points_y + 24.0, inner, 0), 17)
-		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING, _points_y + 57.0, inner, 0), 17)
+		_points(tr("UI_AP") % _ap, _ap, engine.rules.ap_per_turn, cost, Palette.AP, Rect2(PADDING, _points_y + 24.0, inner, 0), 17, true)
+		_points(tr("UI_MP") % _mp, _mp, _unit.move, 0, Palette.MP, Rect2(PADDING, _points_y + 57.0, inner, 0), 17, false)
 
 
-## A number, and one gem per point. The last `spent` ones blink.
-func _points(text: String, left: int, usual: int, spent: int, color: Color, area: Rect2, font_size: int) -> void:
+## A number, and one star (AP) or tilted square (MP) per point. The last `spent` ones blink.
+func _points(text: String, left: int, usual: int, spent: int, color: Color, area: Rect2, font_size: int, star: bool) -> void:
 	Relief.write(self, text, area.position + Vector2(0, font_size), area.size.x, font_size, color.lightened(0.1))
 	var total: int = maxi(left, usual)
 	var step: float = minf(13.0, (area.size.x - 12.0) / total)
-	var radius: float = minf(4.6, step * 0.4)
+	var radius: float = minf(6.2, step * 0.48)
 	var at: Vector2 = Vector2(area.get_center().x - step * (total - 1) * 0.5, area.position.y + font_size + 8.0)
 	for i: int in total:
 		var blinks: bool = i >= left - spent and i < left and spent <= left
 		var dark: float = 0.4 + 0.4 * sin(_time * 8.0) if blinks else 0.0
-		Relief.draw_gem(self, at, radius, color.lerp(Color(0.2, 0.2, 0.25), dark), i < left)
+		var shade: Color = color.lerp(Color(0.2, 0.2, 0.25), dark)
+		if star:
+			Relief.draw_star(self, at, radius, shade, i < left)
+		else:
+			Relief.draw_diamond(self, at, radius, shade, i < left)
 		at.x += step
 
 

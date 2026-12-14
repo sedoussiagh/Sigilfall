@@ -328,16 +328,35 @@ func set_view(view: MatchOptions.View) -> void:
 func _build_result() -> void:
 	result = ResultPanel.new()
 	add_child(result)
-	result.setup(options.replay == null)
+	# A friend's window chooses the friend's hero.
+	var heroes: Array = [null, null]
+	for player: int in 2:
+		if options.controls(player):
+			heroes[player] = controller.state.units[player].hero
+	result.setup(options.replay == null, controller.engine.data, heroes)
 	result.rematch_pressed.connect(_ask_rematch)
 	result.menu_pressed.connect(func() -> void: menu_requested.emit())
 
 
 func _ask_rematch() -> void:
+	for player: int in 2:
+		var hero: StringName = result.hero_for(player)
+		if hero != &"" and hero != options.class_ids[player]:
+			options.class_ids[player] = hero
+			if player == options.local_player:
+				_remember_hero(hero)
 	if options.opponent == MatchOptions.Opponent.FRIEND:
 		result.rematch.disabled = true
 		result.rematch.text = tr("NET_WAITING_FOR") % EventText.player_name(1 - options.local_player)
 	rematch_requested.emit()
+
+
+## The launch screen opens next time on the hero of the rematch.
+func _remember_hero(key: StringName) -> void:
+	var def: ClassDef = controller.engine.data.heroes[key]
+	GameSettings.hero = def.id
+	GameSettings.styles[String(def.id)] = String(key)
+	GameSettings.write()
 
 
 func _on_rematch_asked() -> void:
@@ -423,7 +442,14 @@ func _show_result() -> void:
 	if not GameSettings.reduce_motion and player.time_scale > 0.0:
 		hud.hide()
 		board.begin_victory(controller.state.winner, CAMERA_BACK)
-	result.show_winner(controller.state, _stats, viewer)
+	var averages: Dictionary = {}
+	if viewer != -1:
+		var class_id: StringName = controller.state.units[viewer].class_id
+		averages = HeroRecords.averages(class_id)
+		if not _from_scenario:
+			HeroRecords.add(class_id, {"dealt": _stats.dealt[viewer], "best_turn": _stats.best_turn[viewer],
+				"shards": _stats.players[viewer]["shards"]})
+	result.show_winner(controller.state, _stats, viewer, controller.engine.data, averages)
 
 
 func _run_replay(commands: Array[Command]) -> void:

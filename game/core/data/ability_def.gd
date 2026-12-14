@@ -66,7 +66,8 @@ static func from_dict(source: Dictionary, label: String, errors: Array[String]) 
 		if not effect.get("op", "") in OPS:
 			errors.append("%s: unknown op \"%s\"" % [name, effect.get("op", "")])
 		for key: String in ["amount", "execute_amount", "amount_without_spear", "amount_at_range", "bonus_on_fire"]:
-			if effect.get("op", "") in DAMAGE_OPS and (key == "amount" or effect.has(key)) and not _is_range(effect.get(key)):
+			var ranged: bool = effect.get("op", "") in DAMAGE_OPS or effect.get("op", "") == "shield"
+			if ranged and (key == "amount" or effect.has(key)) and not _is_range(effect.get(key)):
 				errors.append("%s: \"%s\" must be [lowest, highest]" % [name, key])
 		def.effects.append(effect)
 	if def.crit < 0 or def.crit > 100:

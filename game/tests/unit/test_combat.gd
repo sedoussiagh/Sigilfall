@@ -314,7 +314,7 @@ func test_push_into_wall_after_one_tile() -> void:
 	kael.pos = Vector2i(0, 0)
 	_use(&"shield_bash", pyra.pos)
 	assert_eq(pyra.pos, Vector2i(2, 0))
-	assert_eq(pyra.hp, 240)
+	assert_eq(pyra.hp, 300 - 30 - 15, "one tile left: 15")
 
 
 func test_push_into_chasm() -> void:
@@ -378,7 +378,7 @@ func test_earthbreaker_order() -> void:
 	var events: Array[GameEvent] = _use(&"earthbreaker", pyra.pos)
 	assert_eq(pyra.hp, 230)
 	assert_eq(pyra.pos, Vector2i(7, 4))
-	assert_eq(kael.shield, 40)
+	assert_eq(kael.shield, 35)
 	assert_eq(Fixture.types(events), [&"AbilityCast", &"DamageDealt", &"UnitPushed", &"ShieldGained"] as Array[StringName])
 
 

@@ -12,6 +12,10 @@ const NAME_SIZE: int = 15
 ## Same as "thirst_max" in rules.json: a test checks it.
 const THIRST_MAX: int = 3
 const THIRST: Color = Color("ff3b4f")
+## A text that pops starts this much bigger, then settles.
+const POP: float = 1.9
+## How strong the gold glow at the edges of the screen is, at its brightest.
+const GLOW: float = 0.5
 
 var shown: MatchState
 ## The classes of the match, to know the shape of a spell. Optional.
@@ -23,6 +27,8 @@ var hovered: Vector2i = NO_TILE
 ## Position (in tiles) and opacity per unit, animated by EventPlayer.
 var unit_tiles: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var unit_alpha: Array[float] = [1.0, 1.0]
+var _glow: TextureRect
+var _glowing: Tween
 
 
 func _ready() -> void:
@@ -154,6 +160,54 @@ func begin_jump(_player: int, _duration: float) -> void:
 	pass
 
 
+## A critical hit lands on this unit: the edges of the screen glow. The 3D view adds its own.
+func show_critical(_player: int, duration: float) -> void:
+	glow_edges(Palette.CRITICAL, duration)
+
+
+## A pushed unit hits an obstacle, on the side `way` (zero if unknown).
+func show_collision(_player: int, _way: Vector2i, _duration: float) -> void:
+	pass
+
+
+## A pushed unit stops at the edge of a chasm, on the side `way` (zero if unknown).
+func show_brink(_player: int, _way: Vector2i, _duration: float) -> void:
+	pass
+
+
+## A unit takes a shard of this type.
+func show_shard_taken(_player: int, _type: StringName, _duration: float) -> void:
+	pass
+
+
+## The edges of the screen light up, then fade. Softer with "Reduce motion".
+func glow_edges(color: Color, duration: float) -> void:
+	if duration <= 0.0:
+		return
+	if _glow == null:
+		var fill: GradientTexture2D = GradientTexture2D.new()
+		fill.fill = GradientTexture2D.FILL_RADIAL
+		fill.fill_from = Vector2(0.5, 0.5)
+		fill.fill_to = Vector2(1.15, 0.5)
+		fill.gradient = Gradient.new()
+		fill.gradient.offsets = PackedFloat32Array([0.55, 1.0])
+		fill.gradient.colors = PackedColorArray([Color(1, 1, 1, 0), Color.WHITE])
+		_glow = TextureRect.new()
+		_glow.texture = fill
+		_glow.stretch_mode = TextureRect.STRETCH_SCALE
+		_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_glow.material = CanvasItemMaterial.new()
+		(_glow.material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		add_child(_glow)
+	if _glowing != null:
+		_glowing.kill()
+	var top: float = GLOW * (0.5 if GameSettings.reduce_motion else 1.0)
+	_glow.modulate = Color(color, top)
+	_glowing = _glow.create_tween()
+	_glowing.tween_property(_glow, "modulate:a", 0.0, duration).set_ease(Tween.EASE_IN)
+
+
 ## The traps this window may show.
 func visible_traps() -> Array[Dictionary]:
 	return shown.board.traps.filter(func(trap: Dictionary) -> bool: return viewer in [-1, trap["owner"]])
@@ -170,11 +224,12 @@ func _above(tile: Vector2) -> Vector2:
 
 
 ## Text that rises and fades above a unit. Doesn't block anything.
-func float_text(player: int, text: String, color: Color, duration: float, font_size: int = 20) -> void:
-	float_text_at(unit_tiles[player], text, color, duration, font_size)
+## `pop`: it starts bigger and settles, for what must be seen first (not with "Reduce motion").
+func float_text(player: int, text: String, color: Color, duration: float, font_size: int = 20, pop: bool = false) -> void:
+	float_text_at(unit_tiles[player], text, color, duration, font_size, pop)
 
 
-func float_text_at(tile: Vector2, text: String, color: Color, duration: float, font_size: int = 20) -> void:
+func float_text_at(tile: Vector2, text: String, color: Color, duration: float, font_size: int = 20, pop: bool = false) -> void:
 	if duration <= 0.0:
 		return
 	var label: Label = Label.new()
@@ -187,6 +242,10 @@ func float_text_at(tile: Vector2, text: String, color: Color, duration: float, f
 	add_child(label)
 	label.position = _above(tile) - Vector2(label.get_minimum_size().x * 0.5, FLOAT_RISE)
 	var tween: Tween = label.create_tween().set_parallel()
+	if pop and not GameSettings.reduce_motion:
+		label.pivot_offset = label.get_minimum_size() * 0.5
+		label.scale = Vector2.ONE * POP
+		tween.tween_property(label, "scale", Vector2.ONE, duration * 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "position:y", label.position.y - FLOAT_RISE, duration)
 	tween.tween_property(label, "modulate:a", 0.0, duration).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(label.queue_free)

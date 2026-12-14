@@ -2,7 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, blend_premul_alpha;
 // Every effect of the spells, drawn without a texture. Works on particles and on single pieces.
 
-// 0 halo, 1 puff of smoke, 2 flame, 3 streak, 4 star, 5 wave on the ground, 6 cut, 7 stain on the ground, 8 column of light
+// 0 halo, 1 puff of smoke, 2 flame, 3 streak, 4 star, 5 wave on the ground, 6 cut, 7 stain on the ground, 8 column of light,
+// 9 sigil on the ground (circles, runes and a star that draw themselves, turn, flare and fade)
 uniform int shape = 0;
 // 0 = adds light, 1 = hides what is behind.
 uniform float solid : hint_range(0.0, 1.0) = 0.0;
@@ -22,10 +23,52 @@ float noise(vec2 p) {
 	return mix(mix(corners.x, corners.y, f.x), mix(corners.z, corners.w, f.x), f.y);
 }
 
+// A line of width w around the value d, smooth on screen.
+float line_at(float d, float w) {
+	float soft = fwidth(d) * 1.2 + 0.002;
+	return 1.0 - smoothstep(w - soft, w + soft, abs(d));
+}
+
+// Magic circle: drawn along its turn while age goes to 0.3, bright at 0.66 (the hit), gone at 1.
+float sigil(vec2 p, float grown, float seed) {
+	float r = length(p);
+	float a = atan(p.y, p.x);
+	float drawn = clamp(grown / 0.3, 0.0, 1.0);
+	// Each part appears along the turn, starting at its own angle.
+	float sweep = fract((a + 3.14159) / 6.28318 + seed);
+	float shown = step(sweep, drawn);
+	float spin = TIME * 0.35 + seed * 6.28;
+	float rings = line_at(r - 0.95, 0.018) + line_at(r - 0.84, 0.008) + line_at(r - 0.42, 0.01) * 0.8;
+	// Runes between the two outer circles: short bars and dots, a new pattern for each cell.
+	float cells = 28.0;
+	float u = (a + spin) / 6.28318 * cells;
+	float cell = floor(u);
+	float h = fract(sin(cell * 91.7 + seed * 37.0) * 43758.5);
+	float h2 = fract(h * 13.1);
+	float x = fract(u) - 0.5;
+	float bar = line_at(x, 0.07) * line_at(r - 0.895, 0.02 + 0.02 * h2) * step(0.3, h);
+	float dot_ = (1.0 - smoothstep(0.02, 0.035, length(vec2(x * 0.2, r - 0.895)))) * step(h, 0.3);
+	// Two triangles that turn the other way: a star of six points.
+	float star = 0.0;
+	for (int k = 0; k < 6; k++) {
+		float t = float(k) * 1.0472 - spin * 1.4;
+		star += line_at(dot(p, vec2(cos(t), sin(t))) - 0.42, 0.008);
+	}
+	star *= step(r, 0.84);
+	// Small marks at the six points.
+	float points = 0.0;
+	for (int k = 0; k < 6; k++) {
+		float t = float(k) * 1.0472 + 0.5236 - spin * 1.4;
+		points += 1.0 - smoothstep(0.03, 0.05, length(p - vec2(cos(t), sin(t)) * 0.84));
+	}
+	float glyphs = clamp(rings + bar + dot_ + star * 0.85 + points, 0.0, 1.0);
+	return glyphs * shown;
+}
+
 void vertex() {
 	age = life < 0.0 ? clamp(INSTANCE_CUSTOM.y, 0.0, 1.0) : life;
 	own = fract(sin(float(INSTANCE_ID) * 12.9898 + dot(NODE_POSITION_WORLD, vec3(3.1, 1.7, 5.3))) * 43758.5453);
-	if (shape != 5 && shape != 7) {
+	if (shape != 5 && shape != 7 && shape != 9) {
 		vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz));
 		vec3 right = INV_VIEW_MATRIX[0].xyz;
 		vec3 up = INV_VIEW_MATRIX[1].xyz;
@@ -92,6 +135,14 @@ void fragment() {
 	} else if (shape == 7) {
 		float n = noise(p * 2.6 + own * 11.0) * 0.6 + noise(p * 7.0 + own * 5.0) * 0.4;
 		alpha = smoothstep(0.0, 0.3, 0.9 - r - n * 0.5) * (1.0 - smoothstep(0.6, 1.0, age));
+	} else if (shape == 9) {
+		float glyphs = sigil(p, age, own);
+		// A haze inside, the flare when the spell goes, the fade at the end.
+		float haze = (1.0 - smoothstep(0.2, 0.98, r)) * 0.22 * clamp(age / 0.3, 0.0, 1.0);
+		float flare = exp(-pow((age - 0.66) * 9.0, 2.0));
+		float fade = 1.0 - smoothstep(0.72, 1.0, age);
+		alpha = (glyphs * (0.8 + flare * 1.2) + haze * step(r, 0.95)) * fade;
+		color = mix(color, vec3(1.0), glyphs * (0.25 + flare * 0.6));
 	} else {
 		float high = p.y * 0.5 + 0.5;
 		alpha = pow(1.0 - abs(p.x), 1.4) * pow(1.0 - high, 0.8) * (1.0 - age);

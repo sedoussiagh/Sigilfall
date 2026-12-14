@@ -65,7 +65,7 @@ func test_detonation_hits_and_pushes() -> void:
 	assert_true(state.board.fire.is_empty())
 	_duel(&"pyra:explosive", Vector2i(8, 4))
 	_use(&"detonation", enemy.pos)
-	assert_eq(enemy.hp, 300 - 55 - 20, "against the edge")
+	assert_eq(enemy.hp, 300 - 55 - 15, "against the edge")
 
 
 func test_blast_jump_flies_over_everything_then_hits_around() -> void:
@@ -120,7 +120,7 @@ func test_a_trap_spares_its_owner_and_slows_whoever_is_pushed_on_it() -> void:
 	me.pos = Vector2i(2, 4)
 	enemy.pos = Vector2i(3, 4)
 	var events: Array[GameEvent] = []
-	Combat.push(state, engine.shards, me, enemy, 1, 0, events)
+	Combat.push(state, engine.shards, me, enemy, 1, events)
 	assert_eq([enemy.hp, enemy.slow], [240, 2])
 
 

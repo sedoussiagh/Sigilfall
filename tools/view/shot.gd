@@ -91,15 +91,19 @@ func _match(data: GameData) -> void:
 	options.names = ["Alice", _text("foe_name", "")]
 	options.use_timer = false
 	options.save_replay = false
+	options.view = MatchOptions.View[_text("view", "world").to_upper()]
 	var screen: MatchScreen = MatchScreen.new()
 	screen.size = Vector2(1280, 720)
 	root.add_child(screen)
 	screen.start(options, data, int(_text("seed", "5")))
 	# Without these, the picture shows the choice of the start tile.
-	if _given.has("from") or _given.has("spell"):
+	if _given.has("from") or _given.has("spell") or _given.has("fx"):
 		_place(screen)
 	await create_timer(0.8).timeout
-	if _given.has("spell"):
+	if _given.has("result"):
+		_result(screen, data)
+		await create_timer(0.6).timeout
+	elif _given.has("spell"):
 		var at: Vector2i = _tile("at", screen.controller.state.units[1].pos)
 		screen.select(StringName(_given["spell"]))
 		screen.board.hovered = at
@@ -108,8 +112,30 @@ func _match(data: GameData) -> void:
 		if _given.has("cast"):
 			screen.click_tile(at)
 			await create_timer(float(_text("cast", "0.6"))).timeout
+	elif _given.has("fx"):
+		_effect(screen.board, String(_given["fx"]))
+		await create_timer(float(_text("wait", "0.15"))).timeout
 	else:
 		await create_timer(float(_text("wait", "0.7"))).timeout
+
+
+## An effect on the enemy, as if pushed away from the hero.
+func _effect(board: BoardDisplay, kind: String) -> void:
+	var way: Vector2i = Vector2i((board.shown.units[1].pos - board.shown.units[0].pos).sign())
+	match kind:
+		"critical":
+			board.show_hit(1, 0.35, board.shown.units[0].pos, 1.2)
+			board.show_critical(1, 0.56)
+			board.float_text(1, tr("UI_CRITICAL") % 64, Palette.CRITICAL, 1.44, 30, true)
+		"collision": board.show_collision(1, way, 0.35)
+		"brink": board.show_brink(1, way, 0.9)
+		"shard": board.show_shard_taken(1, &"power", 0.35)
+		"cracks":
+			var world: BoardWorld = board as BoardWorld
+			world.fx.cracks(WorldMap.place(Vector2(board.shown.units[1].pos), board.shown.board.map.size), SpellFx.STONE, 2.7, 2.4, SpellFx.GOLD)
+		"stacks":
+			board.shown.units[1].sigil_stacks = 3
+			board.float_text(1, tr("UI_STACK_GAINED"), Palette.SIGIL, 0.9, 20, true)
 
 
 ## First turn of the first player, with the heroes where they are asked to be.
@@ -133,6 +159,24 @@ func _place(screen: MatchScreen) -> void:
 	screen._refresh()
 	if _given.has("zoom"):
 		(screen.board as BoardWorld).zoom_camera(int(_given["zoom"]))
+
+
+## The last screen of a lost match, with made-up numbers.
+func _result(screen: MatchScreen, data: GameData) -> void:
+	var state: MatchState = screen.controller.state
+	state.winner = 1
+	state.score = [1, 2]
+	state.units[1].hp = 14
+	var stats: MatchStats = MatchStats.new()
+	for turn: int in 6:
+		stats.read(GameEvent.new(&"TurnStarted", {"player": 0, "round_turn": turn + 1}))
+		for hit: Array in [[&"fireball", 62], [&"basic", 31], [&"comet", 48 if turn % 2 == 0 else 0], [&"explosion", 20 if turn == 3 else 0]]:
+			if hit[1] > 0:
+				stats.read(GameEvent.new(&"DamageDealt", {"player": 1, "amount": hit[1] + turn, "critical": turn == 2, "source": hit[0]}))
+		stats.read(GameEvent.new(&"TurnStarted", {"player": 1, "round_turn": turn + 1}))
+		stats.read(GameEvent.new(&"DamageDealt", {"player": 0, "amount": 90, "critical": false, "source": &"strike"}))
+	stats.read(GameEvent.new(&"ShardCollected", {"player": 0}))
+	screen.result.show_winner(state, stats, 0, data, {"matches": 7, "dealt": 640.0, "best_turn": 118.0, "shards": 1.0})
 
 
 func _text(key: String, other: String) -> String:

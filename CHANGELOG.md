@@ -8,8 +8,19 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Added
+- **AP and MP you can read at a glance**: AP are yellow stars, MP green tilted squares like the tiles, in the column, on the enemy card and on the cost of each spell. Casting floats "−3 AP" over the hero, walking "−2 MP", and a shield gained "+35 shield".
+- **Blows you see**: a critical hit flashes gold on the target with a star of sparks, its number pops (bigger, then settles) and the edges of the screen glow gold. A hero pushed into an obstacle throws stone bits and dust and cracks the ground, and the camera jolts; pushed to the edge of a chasm, it sways over the void while pebbles fall. A shard taken rises in a column of its color, and each Sigil stack is a violet glow turning around the hero ("+1 Sigil"). "Reduce motion" keeps the flashes, without the pop or the sway, and dims the glow.
+- **Cracks in the ground** come alive in every effect that has them: they race out from the point, bend and fork in a new pattern each time, glow with the color of the spell while they open (ember, gold, blood), then go dark and close before they fade.
+- **Spells with more craft**: a magic circle draws itself under the hero while a spell is prepared (circles, runes, a turning star), tightens and flares when it goes. A light grows in the hand, and what flies leaves from it with a flash, glows white in the color of the spell, lights the board on its way and points where it goes. After the blow, embers, frost or motes float up and go out. A hit hero is flattened an instant, and a fallen hero raises dust, then a column of its color.
+- **End of the match**: how close it was ("You were 14 HP short"), your report (damage per spell, damage given, best turn, shards) against your averages with this hero, and the rematch can change hero or style, with a friend too.
+
 ### Changed
 - **Spell card in combat**: the key moves from the icon to the card, which stays while the spell is aimed (chosen with a key too); cost, range and wait as tags, numbers in color (damage red, shield blue, healing green), the critical chance on its own line. A line under the board recalls the spell and how to cancel.
+- **Pushes hurt by the tiles left** (rules 0.17.0), like Dofus: stopped by an obstacle or at a chasm, 13–17 damage per tile the push still had to go, the blocked one included, for every spell (before: 20 to 40 by spell, 30 at a chasm). Brutal Impact: +5 per tile left instead of +15.
+- **Shields drawn** (rules 0.17.0): Iron Skin, Earthbreaker, Ember Shield and Frost Ward give 25–45 instead of 40, High Guard 35–55 with the spear and 25–45 without, never doubled by a critical hit. Bonuses and shards keep their fixed shields.
+- **Decor in front of a hero** is less see-through: more than half of it stays drawn, its sides stay whole so its shape shows, and a pale cold light marks it.
+- **A shield for each hero**: gold plates with a glint for Kael, rising flames for Pyra, ice facets and frost for Warden, ripples for Nyra, turning shadow for Shade, beating veins for Morgrave. It grows in with a flash and bursts in its own colour when it breaks.
 
 ## [game 0.1.0-alpha.4] — 2026-12-13
 

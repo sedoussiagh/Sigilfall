@@ -108,10 +108,10 @@ func test_energy_adds_points_next_turn_only() -> void:
 func test_start_5_shield_covers_two_enemy_turns() -> void:
 	engine.apply(state, Command.ability(0, &"ember_shield", state.units[0].pos))
 	_end_turn()
-	assert_eq(state.units[0].shield, 40)
+	assert_eq(state.units[0].shield, 35)
 	_end_turn()
 	_end_turn()
-	assert_eq(state.units[0].shield, 40, "still up on the second enemy turn")
+	assert_eq(state.units[0].shield, 35, "still up on the second enemy turn")
 	assert_true(&"ShieldExpired" in Fixture.types(_end_turn()))
 	assert_eq(state.units[0].shield, 0)
 

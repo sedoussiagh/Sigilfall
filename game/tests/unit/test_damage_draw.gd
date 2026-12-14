@@ -48,10 +48,17 @@ func test_fixed_bonuses_are_not_multiplied() -> void:
 	assert_eq(_hit(&"basic").data["amount"], 39 + 20 + 20, "the fire bonus is drawn high too, never doubled")
 
 
-func test_spells_without_damage_draw_nothing() -> void:
+func test_shield_spells_draw_their_shield_never_critical() -> void:
 	var before: int = state.rng.state
 	engine.apply(state, Command.ability(0, &"ember_shield", Vector2i(2, 4)))
-	assert_eq(state.rng.state, before)
+	assert_ne(state.rng.state, before)
+	assert_between(state.units[0].shield, 25, 45)
+	state.units[0].clear_shield()
+	state.units[0].cooldowns[&"ember_shield"] = 0
+	state.ap = 6
+	state.rng.luck = SigilRng.Luck.CRITICAL
+	engine.apply(state, Command.ability(0, &"ember_shield", Vector2i(2, 4)))
+	assert_eq(state.units[0].shield, 45, "the highest, not doubled")
 
 
 func test_the_comet_is_drawn_when_cast() -> void:

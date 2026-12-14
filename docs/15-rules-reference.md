@@ -92,7 +92,9 @@ For each `damage` / `damage_line` op of an ability:
 
 - **Critical hit:** drawn once per cast, at the start, for any ability with a `crit` chance, even if it ends up hitting nothing. It counts for all
   the damage the ability draws, not for bonuses, stacks, Power, collision or chasm.
-- **Not drawn, never critical:** fire, collision, chasm, explosion, falling pillar, trap, Ember Shield reflect, shields, heals, Sigil Burn.
+- **Drawn, never critical:** collision and chasm (§6), drawn when the hit happens.
+- **Not drawn, never critical:** fire, explosion, falling pillar, trap, Ember Shield reflect, heals, Sigil Burn, and the shields of bonuses and shards (Opening Guard, Shielding Dash, Ward).
+- **Shields of spells** (Iron Skin, Earthbreaker, Ember Shield, Frost Ward, High Guard): a number drawn between the two, both included, never critical, even when Earthbreaker's damage is. A lower draw still never replaces a higher shield.
 - **Previews** show the lowest and highest damage without a critical hit, "KO!" if the lowest kills and "KO?" if the highest or a critical hit would. They never use the real draw. Bots count the middle of the range.
 - **No stacks and no Power** on: fire, comets, collision, chasm, explosion, falling pillar, trap, Ember Shield reflect. Steps 4–5 still apply.
 - With several damaging abilities in a turn, stacks count on each; Power only on the first.
@@ -106,8 +108,10 @@ For each `damage` / `damage_line` op of an ability:
 ## 6. Push and pull
 
 - Direction: from attacker to target on the axis with the larger difference; if equal, the x axis.
-- Tile by tile. Blocked by `#`, wall, barrel, pillar, map edge → stop, apply `collision_damage` once (even if the first step is blocked).
-- Next tile is `~` or a fallen slab → stop on the current tile, apply 30 chasm damage. This is not a collision.
+- Tile by tile. Blocked by `#`, wall, barrel, pillar, map edge → stop, collision damage once (even if the first step is blocked).
+- Next tile is `~` or a fallen slab → stop on the current tile, chasm damage. This is not a collision.
+- **Damage of both:** `push_damage_per_tile` (13–17) × the tiles the push still had to go, the blocked one included: push 3 blocked at once = 3 tiles, after 2 steps = 1. Drawn once between (13 × tiles) and (17 × tiles), the same for every spell. Brutal Impact adds 5 to both numbers, collision only.
+- A pull never deals collision damage; at a chasm it counts the tiles it had left like a push.
 - A shard on a tile entered is taken by the target, and each burning tile entered hurts at once (§8). If the target dies, it stops there.
 - **Pull** (Chain Hook): same rules toward the attacker, until the tile next to it. Reaching the attacker is not a collision.
 
@@ -159,7 +163,7 @@ A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tith
 ## 9. Ability rulings
 
 - **Styles:** each class has two (Nyra only one for now). The second one replaces two spells of the first one, everything else is the same. The style is chosen before the match, seen by both players and kept until the end.
-- **Detonation:** damage, then push 1 (§6), collision 20. No fire.
+- **Detonation:** damage, then push 1 (§6), collision 13–17 (§6). No fire.
 - **Blast Jump** flies over everything, obstacles and walls included, to a free tile. Landing: shard, fire, trap, Shielding Dash, then the damage, if she is still alive.
 - **Around a tile** (Blast Jump, Exploding Shadow): the 3×3 tiles around the landing tile or the shadow, through everything. One draw for all: the enemy, then each barrel, pillar and Frozen Wall (by y, then x).
   It is an attack. Stacks and Power count, and Power is kept if nothing is hit.
@@ -167,7 +171,7 @@ A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tith
 - **Exploding Shadow:** legal even if a unit stands on the shadow. The shadow then disappears. Shade isn't hurt.
 - **War Cry:** Power 30 (it doesn't add up with a Power shard) and +1 MP this turn, none if rooted.
 - **Shockwave** goes through everything, like Inferno, but leaves Frozen Walls alone. It pushes only an enemy it hits.
-- **Without the spear:** Thrust has range 1 and 14–18, High Guard gives 25, Throw can't be used. Skylance doesn't change.
+- **Without the spear:** Thrust has range 1 and 14–18, High Guard gives 25–45, Throw can't be used. Skylance doesn't change.
 - **Recall:** allowed in the turn of the Throw. The spear comes back in a straight line from its tile to Nyra's, through everything; the line crosses the same tiles as the
   line of sight (§3), a corner touches neither side. The enemy is hit if they stand on one of these tiles, the spear's own tile included. Walls, barrels and pillars are not hit. Grass and smoke don't matter.
   It is an attack. Legal even if nobody is hit. Stacks and Power count, and Power is kept if nobody is hit.
@@ -306,7 +310,7 @@ After every round except the last, each player takes one bonus out of three and 
 | Last Breath | At step 8 of a turn, if HP × 100 ≤ max HP × 30: +2 AP. Once per round |
 | Lasting Embers | Pyra's fire has timer 3 instead of 2 |
 | Shielding Dash | Flame Dash or Blast Jump: after the landing and its fire, shield 20, by the rule of §8: it never replaces a higher one |
-| Brutal Impact | +15 to the collision damage of Kael's pushes. Chasms don't change |
+| Brutal Impact | +5 per tile left to the collision damage of Kael's pushes (§6). Chasms don't change |
 | Long Chain | Chain Hook: range 2–5 |
 | Thick Ice | Each wall tile raised has 50 HP |
 | Biting Cold | Ice Dart gives 2 Chill. Walls still take none |

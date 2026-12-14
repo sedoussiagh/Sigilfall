@@ -29,7 +29,7 @@ Each player has **9 spawns**, different on each map: the middle, the flanks, som
 |---------|----|----------|------------|---------|
 | Floor | `.` | ✅ | ❌ | — |
 | Obstacle (rock, pillar, tree, wall) | `#` | ❌ | ✅ | Push stopped here: Kael's bonus damage |
-| Chasm / deep water | `~` | ❌ | ❌ | Pushed into it: **30 dmg**, the unit stays on the last floor tile before the chasm |
+| Chasm / deep water | `~` | ❌ | ❌ | Pushed into it: **13–17 dmg per tile the push had left**, the unit stays on the last floor tile before the chasm |
 | Tall grass | `"` | ✅ | ✅ through it | A unit **in** grass can be targeted only from adjacent tiles (distance 1). Units in grass can target out normally if LoS from their tile is clear. |
 | Spawn tile P1 / P2 | `1` / `2` | ✅ | ❌ | 3–11 per side (9 on the launch maps); both players pick one at the same time before the round, hidden until both are ready |
 | Center | `C` | ✅ | ❌ | Exactly one per map. Decoration only |

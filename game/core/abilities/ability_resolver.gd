@@ -114,8 +114,10 @@ func _op_damage_line(effect: Dictionary) -> void:
 		Scenery.strike(state, rules, caster.player, tile, amount, caster.pos, events)
 
 
+## Drawn between the two, never critical (docs/15 section 5).
 func _op_shield(effect: Dictionary) -> void:
-	Combat.give_shield(rules, caster, _by_spear(effect), effect, events)
+	var limits: Array = _by_spear(effect)
+	Combat.give_shield(rules, caster, state.rng.between(limits[0], limits[1]), effect, events)
 
 
 func _op_heal(effect: Dictionary) -> void:
@@ -125,8 +127,7 @@ func _op_heal(effect: Dictionary) -> void:
 func _op_push(effect: Dictionary) -> void:
 	if ability.has_op("damage_line") and not enemy.pos in _line():
 		return
-	Combat.push(state, shards, caster, enemy, effect["tiles"],
-		effect["collision_damage"] + caster.boost(&"collision"), events)
+	Combat.push(state, shards, caster, enemy, effect["tiles"], events)
 
 
 func _op_pull(_effect: Dictionary) -> void:

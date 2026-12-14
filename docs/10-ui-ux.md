@@ -1,6 +1,6 @@
 # 10 — UI / UX
 
-> **Doc version:** 0.9.0 · **Status:** Draft · **Last updated:** 2026-12-12
+> **Doc version:** 0.10.0 · **Status:** Draft · **Last updated:** 2026-12-13
 
 ## 1. Principles
 
@@ -61,7 +61,7 @@ Both players choose their start tile at the same time. Each sees only their own 
 
 - **Top bar:** a medallion with the seconds left (a gold ring empties around them), the round and the turn. On each side, a plate per player:
   name, hero, and one gem per round won. The plate of the active player lights up in their color. Under them, what happens now (and the time in reserve), and the next shard or Sigil Burn.
-- **Material:** carved stone plates with a metal rim, lit from the top left like the board (`Relief`). A button that is chosen sinks and turns gold. Points and costs are glass gems,
+- **Material:** carved stone plates with a metal rim, lit from the top left like the board (`Relief`). A button that is chosen sinks and turns gold. Points are glass: AP a yellow star, MP a green tilted square like a tile; the score gems,
   HP a glass tube (`Gauge`) where the HP just lost stay pale for a moment.
 - **One column for my hero**: animated portrait, HP, shield, AP, MP, 6 spells, end turn. Thin by default; `C` or `»` makes it wide
   (name, HP out of the maximum, names of the spells). `X` or `⇄` puts it on the other side. Both choices are kept, also in the settings.
@@ -135,7 +135,11 @@ Skippable; each step unlocks a cosmetic accessory color (no gameplay reward).
 ## 7. Results screen
 
 The camera goes to the winner, who raises their weapon. On the right: victory or defeat, the score, and for each player damage taken, hardest blow,
-critical hits, shards taken, damage done by the scenery; then rematch and menu. "Reduce motion": no camera move.
+critical hits, shards taken, damage done by the scenery. Under the score, how close it was: "You were 14 HP short" (the HP the winner had left).
+Then the report of this window's player (of the winner when both are watched): damage given per spell as bars, the rest as "Scenery and effects",
+then damage given, best turn and shards taken against the average of the earlier matches with this hero (▲ above, ▼ below, = level),
+kept on this computer only (`user://records.cfg`, `HeroRecords`). Then the hero for the rematch (any hero and style, the one played first;
+with a friend, each window chooses its own) and rematch and menu. "Reduce motion": no camera move.
 
 Before the first turn, each hero is presented for 2 seconds. Any key or click skips it, and a rematch doesn't show it again. No currency popups, no "come back tomorrow".
 

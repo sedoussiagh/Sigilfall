@@ -153,7 +153,7 @@ rarely new code.
 ```json
 { "id": "shield_bash", "kind": "spell", "cost": 3, "cooldown": 1, "crit": 10,
   "targeting": { "type": "unit", "range": [1, 1], "los": true },
-  "effects": [ { "op": "damage", "amount": [26, 34] }, { "op": "push", "tiles": 2, "collision_damage": 30 } ] }
+  "effects": [ { "op": "damage", "amount": [26, 34] }, { "op": "push", "tiles": 2 } ] }
 ```
 
 The four real class files already exist in `game/data/classes/`. They define the schema.
@@ -165,7 +165,7 @@ The four real class files already exist in `game/data/classes/`. They define the
 `ignite`, `mark_strike`, `teleport`, `swap_shadow`, `slide`, `raise_wall`, `shatter_wall`, `create_smoke`,
 `jump`, `damage_around`, `set_trap`, `clear_shadow`, `self_status`, `gain_move`.
 `AbilityResolver.SUPPORTED_OPS` says what is coded: a class with another op can't be picked in the menu.
-Conditional bonuses are parameters of the op (`collision_damage`, `bonus_on_fire`, `execute_amount`…), not separate ops.
+Conditional bonuses are parameters of the op (`bonus_on_fire`, `execute_amount`…), not separate ops.
 
 **Targeting types:** `unit` (with `line`: same row or column only), `self`, `tile`, `line_tile`, `direction`, `enemy_within`,
 `free_tile`, `tile_pair` (the second tile travels in `Command.second`), `own_wall`, `own_shadow`.

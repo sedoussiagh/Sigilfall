@@ -36,11 +36,20 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 }
 
 const CHEERS: Dictionary[StringName, StringName] = {&"shade": &"victory_shade"}
+## Shield of each hero: [color, light color, style of bubble.gdshader, bits when it breaks (SpellFx.Bit)].
+const SHIELDS: Dictionary[StringName, Array] = {
+	&"kael": [SpellFx.GOLD, SpellFx.YOLK, 1, SpellFx.Bit.SHARD], &"pyra": [SpellFx.EMBER, SpellFx.YOLK, 2, SpellFx.Bit.FLAME],
+	&"warden": [SpellFx.ICE, SpellFx.FROST, 3, SpellFx.Bit.SHARD], &"nyra": [SpellFx.SEA, SpellFx.FOAM, 4, SpellFx.Bit.PUFF],
+	&"shade": [SpellFx.VIOLET, SpellFx.VIOLET, 5, SpellFx.Bit.PUFF], &"morgrave": [SpellFx.BLOOD, Color("ff9aa8"), 6, SpellFx.Bit.SPARK]}
+const SHIELD_IN: float = 0.35
+const SHIELD_OUT: float = 0.25
 
 var class_id: StringName
 var clips: AnimationPlayer
 var _parts: Array[MeshInstance3D] = []
 var _bubble: MeshInstance3D
+var _shield_tween: Tween
+var _shielded: bool = false
 var _ring: MeshInstance3D
 var _facing: float
 var _last: Vector3
@@ -51,6 +60,11 @@ var _alive: bool = true
 var _flash: Tween
 var _body: Node3D
 var _recoil: Tween
+var _sway: Tween
+var _body_scale: Vector3 = Vector3.ONE
+var _squash: Tween
+## Right hand, where spells leave from.
+var _hand: BoneAttachment3D
 
 
 static func create(hero_class: StringName, player: int, is_ghost: bool = false) -> HeroModel:
@@ -59,6 +73,13 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 	var body: Node3D = CharacterAssembler.build(hero_class)
 	hero.add_child(body)
 	hero._body = body
+	hero._body_scale = body.scale
+	var skeletons: Array[Node] = body.find_children("*", "Skeleton3D", true, false)
+	if not skeletons.is_empty():
+		hero._hand = BoneAttachment3D.new()
+		hero._hand.name = "Hand"
+		skeletons[0].add_child(hero._hand)
+		hero._hand.bone_name = "socket_hand_r"
 	hero.clips = CharacterAssembler.animations_of(body)
 	hero._parts = CharacterAssembler.meshes_of(body)
 	hero._ring = Toon.instance(Toon.ring(0.38, 0.47, 1 if player == 0 else 7), Toon.flat(TEAM[player]), Vector3.UP * 0.03)
@@ -66,6 +87,11 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 	hero.add_child(hero._ring)
 	var glass: ShaderMaterial = ShaderMaterial.new()
 	glass.shader = BUBBLE
+	var look: Array = SHIELDS.get(hero_class, [])
+	if not look.is_empty():
+		glass.set_shader_parameter(&"color", look[0])
+		glass.set_shader_parameter(&"light", look[1])
+		glass.set_shader_parameter(&"style", look[2])
 	hero._bubble = Toon.instance(Toon.sphere(1.0, 32), glass, Vector3.UP * 0.9)
 	hero._bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hero._bubble.hide()
@@ -112,8 +138,32 @@ func set_move(kind: Move) -> void:
 	_move = kind
 
 
-func set_shield(value: bool) -> void:
-	_bubble.visible = value
+## Grows with a flash when it comes, bursts and fades when it goes. True if it has just gone.
+func set_shield(value: bool) -> bool:
+	if value == _shielded:
+		return false
+	_shielded = value
+	if _shield_tween != null:
+		_shield_tween.kill()
+	var glass: ShaderMaterial = _bubble.material_override as ShaderMaterial
+	_shield_tween = create_tween().set_parallel()
+	if value:
+		_bubble.show()
+		_bubble.scale = Vector3.ONE * 0.3
+		glass.set_shader_parameter(&"fade", 1.0)
+		_shield_tween.tween_property(_bubble, "scale", Vector3.ONE, SHIELD_IN).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_shield_tween.tween_method(func(x: float) -> void: glass.set_shader_parameter(&"flash", x), 1.0, 0.0, SHIELD_IN)
+	else:
+		_shield_tween.tween_property(_bubble, "scale", Vector3.ONE * 1.3, SHIELD_OUT).set_ease(Tween.EASE_OUT)
+		_shield_tween.tween_method(func(x: float) -> void: glass.set_shader_parameter(&"fade", x), 1.0, 0.0, SHIELD_OUT)
+		_shield_tween.chain().tween_callback(_bubble.hide)
+	return not value
+
+
+## [color, bits] of the burst when the shield breaks.
+func shield_burst() -> Array:
+	var look: Array = SHIELDS.get(class_id, [Color("8fd4ff"), Color.WHITE, 0, SpellFx.Bit.SHARD])
+	return [look[0], look[3]]
 
 
 ## Below 1 the hero dissolves.
@@ -135,6 +185,41 @@ func cast(ability_id: StringName, on_self: bool, duration: float) -> void:
 	clips.play(clip, BLEND, (ULTIMATE if clip.begins_with("ult_") else IMPACT) / duration)
 
 
+## Where the spell leaves from: the right hand, or the chest.
+func hand_position() -> Vector3:
+	if _hand != null and _hand.is_inside_tree():
+		return _hand.global_position
+	return global_position + Vector3.UP * 1.0
+
+
+## Light that grows in the hand while the spell is prepared, then bursts when it goes. Freed by itself.
+func charge(color: Color, duration: float) -> void:
+	if _hand == null or duration <= 0.0:
+		return
+	var glow: MeshInstance3D = SpellFx.mote(color)
+	var heart: MeshInstance3D = SpellFx.mote(Color.WHITE.lerp(color, 0.3))
+	for piece: MeshInstance3D in [glow, heart]:
+		piece.top_level = true
+		piece.scale = Vector3.ZERO
+		add_child(piece)
+	var tween: Tween = create_tween()
+	tween.tween_method(func(weight: float) -> void:
+		if not is_instance_valid(glow):
+			return
+		var at: Vector3 = hand_position()
+		var swell: float = weight * weight * (1.0 + 0.12 * sin(weight * 40.0))
+		glow.global_position = at
+		heart.global_position = at
+		glow.scale = Vector3.ONE * (0.15 + 0.55 * swell)
+		heart.scale = Vector3.ONE * (0.05 + 0.22 * swell), 0.0, 1.0, duration * 0.95)
+	tween.tween_method(func(life: float) -> void:
+		glow.set_instance_shader_parameter("life", life)
+		heart.set_instance_shader_parameter("life", life)
+		glow.scale = Vector3.ONE * (0.7 + life * 0.9), 0.0, 1.0, duration * 0.25)
+	tween.tween_callback(glow.queue_free)
+	tween.tween_callback(heart.queue_free)
+
+
 ## Raises the weapon, stays like that a few seconds.
 func cheer() -> void:
 	clips.play(CHEERS.get(class_id, &"victory"), BLEND)
@@ -152,6 +237,14 @@ func hit(duration: float, away: Vector3 = Vector3.ZERO, power: float = 0.0) -> v
 	if _recoil != null:
 		_recoil.kill()
 	_body.position = Vector3.ZERO
+	if _alive and not GameSettings.reduce_motion:
+		# Flattened by the blow, then back with a small bounce.
+		var squash: float = clampf(0.06 + power * 0.1, 0.06, 0.2)
+		if _squash != null:
+			_squash.kill()
+		_body.scale = _body_scale * Vector3(1.0 + squash * 0.7, 1.0 - squash, 1.0 + squash * 0.7)
+		_squash = create_tween()
+		_squash.tween_property(_body, "scale", _body_scale, duration * 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	if away != Vector3.ZERO and _alive:
 		var back: Vector3 = basis.inverse() * away.normalized() * RECOIL * clampf(power + 0.25, 0.0, 1.0)
 		_recoil = create_tween()
@@ -168,8 +261,21 @@ func jump(duration: float) -> void:
 	_recoil.tween_property(_body, "position:y", 0.0, duration * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
+## On the edge of a chasm: leans over it, catches itself, stands again. `toward` is in the world.
+func teeter(toward: Vector3, duration: float) -> void:
+	if not _alive or toward == Vector3.ZERO:
+		return
+	if _sway != null:
+		_sway.kill()
+	var axis: Vector3 = Vector3.UP.cross(basis.inverse() * toward.normalized())
+	_sway = create_tween().set_trans(Tween.TRANS_SINE)
+	for lean: Array in [[0.38, 0.2], [-0.14, 0.25], [0.16, 0.2], [0.0, 0.35]]:
+		_sway.tween_property(_body, "rotation", axis * lean[0], duration * lean[1])
+
+
 func die(duration: float) -> void:
 	_alive = false
+	_shielded = false
 	_bubble.hide()
 	clips.play(&"death", BLEND, clips.get_animation(&"death").length / duration)
 

@@ -74,8 +74,8 @@ func _draw() -> void:
 	if wait > 0:
 		_text(font, str(wait), Rect2(square.position + Vector2(0, _side * 0.5 + 9.0), Vector2(_side, 0)), 26, Palette.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 	var gem: Vector2 = square.end - Vector2(10.0, 10.0)
-	Relief.draw_gem(self, gem, 8.5, Palette.AP if not disabled else Color("5a5f6e"), true, false)
-	draw_string(font, gem + Vector2(-8.5, 4.6), str(ability.cost), HORIZONTAL_ALIGNMENT_CENTER, 17.0, 13, DARK if not disabled else Color("b4bac8"))
+	Relief.draw_star(self, gem, 12.0, Palette.AP if not disabled else Color("5a5f6e"), true, false)
+	draw_string(font, gem + Vector2(-8.5, 5.0), str(ability.cost), HORIZONTAL_ALIGNMENT_CENTER, 17.0, 12, DARK if not disabled else Color("b4bac8"))
 	if show_name:
 		draw_multiline_string(font, Vector2(0, _side + NAME_SIZE + 1.0), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, NAME_SIZE, 2,
 			CHOSEN if button_pressed else Palette.TEXT_DIM if disabled else Palette.TEXT)

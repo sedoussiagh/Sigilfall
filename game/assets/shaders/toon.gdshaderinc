@@ -24,17 +24,26 @@ void vertex() {
 }
 
 void fragment() {
+	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 #ifdef FADES
+	// See-through: one pixel in two is kept, and the faces seen from the side stay whole, so the shape still shows.
 	ivec2 cell = ivec2(FRAGCOORD.xy) % 4;
-	if (fade < BAYER[cell.y * 4 + cell.x]) {
+	float keep = fade < 1.0 ? max(fade, smoothstep(0.55, 0.8, edge)) : 1.0;
+	if (keep < BAYER[cell.y * 4 + cell.x]) {
 		discard;
 	}
 #endif
 	ALBEDO = mix(albedo.rgb * COLOR.rgb, vec3(1.0), flash);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	float rim = smoothstep(0.62, 0.72, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+	float rim = smoothstep(0.62, 0.72, edge);
 	EMISSION = glow.rgb * glow_energy + ALBEDO * rim * rim_strength + ALBEDO * (1.0 - COLOR.a) * 0.9 + vec3(flash * 0.6);
+#ifdef FADES
+	// A pale, cold light on what is see-through: it reads as "something is here", the hero behind stays readable.
+	float ghost = (1.0 - fade) * 1.6;
+	ALBEDO = mix(ALBEDO, vec3(0.75, 0.88, 1.0), 0.15 * clamp(ghost, 0.0, 1.0));
+	EMISSION += vec3(0.12, 0.17, 0.22) * clamp(ghost, 0.0, 1.0) * (0.3 + 0.7 * edge);
+#endif
 }
 
 void light() {

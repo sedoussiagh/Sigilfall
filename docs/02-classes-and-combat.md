@@ -18,7 +18,7 @@ Every class has:
   It is ready on your 3rd turn of the round, then 4 turns after each use.
 - **Damage is drawn** between two numbers, and each damaging spell has a chance of a **critical hit**: ×1.5 ([ADR-0018](decisions/ADR-0018-damage-ranges-and-critical-hits.md)).
   15% for the basic attack, 10% for the other spells, 5% for the ultimate. Both numbers are shown before the click.
-  Bonuses, stacks, shields, heals, fire, pushes and chasms stay fixed.
+  Pushes against an obstacle or to a chasm are drawn too, never critical: 13–17 per tile the push had left. Bonuses, stacks, heals and fire stay fixed.
 - Everything is public: the enemy sees your AP for next turn and your cooldowns.
 
 > All numbers are **placeholders for the graybox prototype**, kept until real playtests.
@@ -54,7 +54,7 @@ Every class has:
 | Fire Bolt (basic) | 2 | 20–26 dmg, range 2–4, LoS. **+10–20 dmg if the enemy stands in fire** | once per turn |
 | Fireball | 3 | Any tile, range 2–5, LoS: 28–36 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
 | Comet | 3 | Any tile, range 1–6, no LoS. **Lands at the start of her next turn** on 3×3 tiles: 52–68 dmg (drawn when cast, shown to both) to everyone, Pyra included | 3 |
-| Ember Shield | 2 | Shield 40; if an attack breaks it, 40 dmg to an adjacent attacker | 3 |
+| Ember Shield | 2 | Shield 25–45; if an attack breaks it, 40 dmg to an adjacent attacker | 3 |
 | Flame Dash | 2 | Dash up to 3 tiles in a line, over the enemy and chasms; **leaves fire on her tile and the tiles crossed** | 2 |
 | **Inferno (Ult)** | 6 | 62–78 dmg on a line of 5 tiles through everything, destroys Frozen Walls, **and the line burns** | 4, ready on turn 3 |
 
@@ -69,11 +69,11 @@ Every class has:
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
 | Hammer (basic) | 2 | 26–34 dmg, range 1 | once per turn |
-| Shield Bash | 3 | 26–34 dmg, range 1, **push 2**; +30 dmg if stopped by an obstacle, a wall or the edge | 1 |
+| Shield Bash | 3 | 26–34 dmg, range 1, **push 2**; +13–17 dmg per tile left if stopped by an obstacle, a wall or the edge | 1 |
 | Chain Hook | 3 | **Straight line only**, range 2–4, LoS: 17–23 dmg and **pulls the enemy next to him** | 3 |
-| Iron Skin | 2 | Shield 40; **if an attack breaks it, his next Hammer deals +30** | 3 |
+| Iron Skin | 2 | Shield 25–45; **if an attack breaks it, his next Hammer deals +30** | 3 |
 | Bull Rush | 2 | Charge up to 4 tiles in a line; if he stops next to the enemy, they get −1 Move next turn | 2 |
-| **Earthbreaker (Ult)** | 6 | 62–78 dmg within 2 tiles, **push 3**, +40 dmg if stopped, then shield 40 | 4, ready on turn 3 |
+| **Earthbreaker (Ult)** | 6 | 62–78 dmg within 2 tiles, **push 3**, +13–17 dmg per tile left if stopped, then shield 25–45 | 4, ready on turn 3 |
 
 - **Combos:** Hook then Hammer. Rush to the good side, then Bash into a rock, a chasm or a fire. Keep 2 AP, then Rush + Earthbreaker.
 - **Answers:** never end a turn in line with him, or between him and an obstacle; let Iron Skin expire, or break it with fire.
@@ -88,7 +88,7 @@ Every class has:
 | Ice Dart (basic) | 2 | 17–23 dmg, range 1–4, LoS, **1 Chill**. At 3 Chill: rooted next turn, Chill back to 0 | once per turn |
 | Frozen Wall | 3 | 2-tile wall within range 4 (30 HP per tile); blocks movement and LoS for 3 turns | 3 |
 | Shatter | 3 | Destroys one of his wall tiles within 5: 44–56 dmg and 1 Chill to the enemy next to it | 2 |
-| Frost Ward | 2 | Shield 40; if an attack breaks it, 2 Chill to the attacker | 3 |
+| Frost Ward | 2 | Shield 25–45; if an attack breaks it, 2 Chill to the attacker | 3 |
 | Glide | 2 | Slides in a line until something stops him | 2 |
 | **Blizzard (Ult)** | 6 | 44–56 dmg to the enemy within 3 tiles, and root next turn | 4, ready on turn 3 |
 
@@ -117,8 +117,8 @@ Every class has:
 | Spear Throw | 3 | Straight line, range 2–4, LoS: 44–56 dmg; **the spear stays planted behind the enemy**, or on the empty tile aimed at | 2 |
 | Recall | 2 | The spear comes back from anywhere: 48–60 dmg if the enemy is on its way | 2 |
 | Vault | 2 | Jumps to the planted spear, up to 4 tiles, over everything, and takes it back | 3 |
-| High Guard | 2 | Shield 50 with the spear, 40 without | 3 |
-| **Skylance (Ult)** | 6 | Line of 5 tiles through everything: 62–78 dmg, push 2 (+30 if stopped) | 4, ready on turn 3 |
+| High Guard | 2 | Shield 35–55 with the spear, 25–45 without | 3 |
+| **Skylance (Ult)** | 6 | Line of 5 tiles through everything: 62–78 dmg, push 2 (+13–17 per tile left if stopped) | 4, ready on turn 3 |
 
 ### 🩸 Morgrave — Cursed knight
 *Bets everything on damage. His sword, Redmaw, drinks with each blow that lands; one spell lets it all out. No shield at all.*
@@ -142,14 +142,14 @@ Nyra has only her first style, Skylancer, for now. Chosen on the launch screen. 
 
 | Hero | Styles | Instead of | Spell | AP | Effect | Cooldown |
 |------|--------|------------|-------|----|--------|----------|
-| Pyra | Burning / **Explosive** | Fireball | Detonation | 3 | Range 2–5, LoS: 49–61 dmg, **push 1** (+20 if stopped), no fire | 2 |
+| Pyra | Burning / **Explosive** | Fireball | Detonation | 3 | Range 2–5, LoS: 49–61 dmg, **push 1** (+13–17 if stopped), no fire | 2 |
 | | | Flame Dash | Blast Jump | 2 | Jump within 3 tiles over anything, 17–23 dmg all around the landing | 3 |
 | Warden | Builder / **Frost** | Frozen Wall | Frost Nova | 3 | 20–26 dmg within 2 tiles, no LoS, **2 Chill** | 3 |
 | | | Shatter | Ice Lance | 3 | Range 1–5, LoS: 26–34 dmg, **+10 at 2 Chill or more** | 2 |
 | Shade | Assassin / **Illusionist** | Backstab | Trap | 2 | Hidden, within 4 tiles: 60 dmg, −2 MP, stops the walk. Two at most | 2 |
 | | | Smoke Bomb | Exploding Shadow | 2 | 60–76 dmg on 3×3 around the shadow, which disappears | 2 |
 | Kael | Guardian / **Breaker** | Iron Skin | War Cry | 2 | +30 on the next attack, +1 MP this turn | 3 |
-| | | Chain Hook | Shockwave | 3 | Line of 3 tiles through everything: 40–50 dmg, **push 1** (+30 if stopped) | 3 |
+| | | Chain Hook | Shockwave | 3 | Line of 3 tiles through everything: 40–50 dmg, **push 1** (+13–17 if stopped) | 3 |
 | Morgrave | Bloodbound / **Headsman** | Blood Tithe | Sentence 🩸 | 3 | Marks a line of 3 tiles; the sword falls there at the start of his next turn: 74–92 dmg | 3 |
 | | | Quench | Crimson Harvest | 2 | Range 1: 30–38 dmg, **heals 15 per Thirst**, then the Thirst is 0 | 2 |
 | Nyra | Skylancer / **Tempest** | High Guard | Lightning Rod | 2 | Lightning on the planted spear: 46–58 dmg on its tile and the 8 around, barrels and pillars too | 1 |
@@ -163,7 +163,7 @@ The numbers are placeholders too.
 
 - **Line of sight (LoS):** needs an unblocked straight line. Obstacles, walls, smoke and tall grass block it. Chasms, fire and units don't.
 - **Fire:** 20 dmg when you walk or are pushed onto a burning tile, for each tile, and when you end your turn on one. It burns everyone and lasts 2 enemy turns.
-- **Push and pull:** stop at obstacles, walls, units and the map edge. At a chasm: 30 dmg, and the unit stays on the last floor tile.
+- **Push and pull:** stop at obstacles, walls, units and the map edge. Against an obstacle or at a chasm: 13–17 dmg per tile the push had left, the blocked one included; the unit stays on the last floor tile.
 - **Slow:** −X Move on the target's next turn only. **Root:** can't walk or dash next turn.
 - **Shields:** absorb damage before HP. One at a time (highest wins). Expire after the opponent's next 2 turns.
 - **Sigil stacks** (from shards): +10 damage on each damaging ability for the rest of the round, max 3. Not on fire, comets, collisions or chasms.
@@ -184,7 +184,7 @@ After each round except the last, each player keeps one of three bonuses until t
 | All | Last Breath | Once per round, starting a turn at 30% HP or less: +2 AP |
 | Pyra | Lasting Embers | Her fire burns one more turn |
 | Pyra | Shielding Dash | Flame Dash or Blast Jump gives a shield of 20 |
-| Kael | Brutal Impact | +15 damage when he pushes against an obstacle |
+| Kael | Brutal Impact | +5 damage per tile left when he pushes against an obstacle |
 | Kael | Long Chain | Chain Hook reaches 5 tiles |
 | Warden | Thick Ice | 50 HP per wall tile instead of 30 |
 | Warden | Biting Cold | Ice Dart gives 2 Chill instead of 1 |

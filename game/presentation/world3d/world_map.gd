@@ -6,7 +6,7 @@ extends Node3D
 
 const DEPTH: float = 1.2
 const OBSTACLE_HEIGHT: float = 0.95
-const SEE_THROUGH: float = 0.3
+const SEE_THROUGH: float = 0.55
 
 ## Low sun: long shadows.
 const SUN: Vector2 = Vector2(-44.0, -58.0)

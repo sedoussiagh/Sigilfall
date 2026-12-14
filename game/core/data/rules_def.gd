@@ -4,7 +4,7 @@ extends RefCounted
 
 const KEYS: Array[String] = [
 	"eliminations_to_win", "ap_per_turn", "ap_saved_max", "loser_bonus_ap", "max_sigil_stacks", "sigil_stack_damage",
-	"shield_duration_enemy_turns", "critical_damage_pct", "chill_to_root", "thirst_max", "chasm_push_damage", "fire_damage", "fire_duration_enemy_turns",
+	"shield_duration_enemy_turns", "critical_damage_pct", "chill_to_root", "thirst_max", "push_damage_per_tile", "fire_damage", "fire_duration_enemy_turns",
 	"barrel_damage", "barrel_radius", "pillar_hp", "pillar_damage", "pillar_length",
 	"first_shard_round_turn",
 	"shard_interval_round_turns", "greater_shard_from_round_turn", "max_shards_on_board",
@@ -28,7 +28,8 @@ var critical_damage_pct: int
 var chill_to_root: int
 ## Most Thirst the sword of Morgrave holds.
 var thirst_max: int
-var chasm_push_damage: int
+## [lowest, highest] per tile the push had left, against an obstacle or at a chasm.
+var push_damage_per_tile: Array
 var fire_damage: int
 var fire_duration_enemy_turns: int
 var barrel_damage: int

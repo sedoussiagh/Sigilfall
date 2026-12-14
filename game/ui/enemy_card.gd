@@ -58,6 +58,9 @@ func _draw() -> void:
 	BattleColumn.draw_shield(self, Vector2(PADDING, 52.0), _unit.shield)
 	_text(tr("UI_AP") % _ap, 65.0, inner * 0.62, 16, Palette.AP, HORIZONTAL_ALIGNMENT_RIGHT)
 	_text(tr("UI_MP") % _mp, 65.0, inner, 16, Palette.MP, HORIZONTAL_ALIGNMENT_RIGHT)
+	var font: Font = get_theme_default_font()
+	Relief.draw_star(self, Vector2(PADDING + inner * 0.62 - font.get_string_size(tr("UI_AP") % _ap, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x - 10.0, 59.0), 6.5, Palette.AP)
+	Relief.draw_diamond(self, Vector2(PADDING + inner - font.get_string_size(tr("UI_MP") % _mp, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x - 11.0, 59.0), 7.0, Palette.MP)
 	_text(tr("UI_THIS_TURN" if _now else "UI_NEXT_TURN"), 85.0, inner, 12, Palette.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 	for i: int in _boons.size():
 		_text(BattleColumn.BOON_MARK + EventText.boon(_boons[i]), 85.0 + LINE * (i + 1), inner, 13, LaunchTheme.GOLD)

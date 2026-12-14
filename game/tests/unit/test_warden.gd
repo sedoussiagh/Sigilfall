@@ -63,7 +63,7 @@ func test_chill_past_the_limit_is_lost() -> void:
 func test_an_attack_that_breaks_frost_ward_chills_at_any_distance() -> void:
 	_duel(&"pyra", Vector2i(7, 4))
 	_use(&"frost_ward", A)
-	assert_eq(warden.shield, 40)
+	assert_eq(warden.shield, 35)
 	_end_turn()
 	enemy.chill = 1
 	_use(&"basic", A)
