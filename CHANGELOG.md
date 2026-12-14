@@ -11,6 +11,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ### Added
 - **Rematch with other heroes**: the drop-down lists of the result panel are gone. "Change hero" goes back to the launch screen while the friend stays connected; there "Rematch against <friend>" starts once both asked, "Leave the friend" ends it. Playing against the computer also leaves the friend.
 - **Pyra Explosive: Detonation 54 to 66** (was 49 to 61, rules 0.18.2): the weakest style, 38% of wins against the 11 others.
+- **Fire deals 16 to 24** (was 20), drawn at each burn, rules 0.18.4: same average, less predictable. Ember Feet: 6 to 14. Kael's Shield Bash through fire: +16 to 24 per tile.
 - **Shade: Backstab 36 to 44** (was 40 to 50) and **Morgrave: 335 HP** (was 350), rules 0.18.3: Shade won 64% and Morgrave Headsman 60% against the others; now 55% and 53%.
 - **Nyra: Thrust reaches 1 more tile** (rules 0.18.1): 1 to 3 with the spear, 1 to 2 without. Measured against the 11 other styles (264 duels, Master against Master): Nyra 41% → 51%; Warden suffers against her (about 1 win in 5).
 - **Tackle** (rules 0.18.0): a step that leaves a tile next to the enemy costs 1 more MP (`tackle_cost` in rules.json). Teleports, dashes and pushes are free of it. The green zone and the path count it, and the path says "tackle +1 MP". Docs 15 §2, 02 and 03.

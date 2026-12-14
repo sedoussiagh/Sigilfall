@@ -139,7 +139,7 @@ A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tith
   "Attack" = any damage from an enemy ability, its push damage included. Fire, comets, explosions, falling pillars and traps are not attacks. A reflect never triggers another reflect.
   If it eliminates the attacker, the rest of the ability is cancelled.
 - **Iron Skin:** when an attack brings it to 0 and Kael survives, his next basic attack deals +30. Same definition of "attack". The bonus doesn't add up.
-- **Fire:** on walkable tiles only (not obstacles, chasms or Frozen Walls). 20 damage to **any** unit, its owner included, when it enters
+- **Fire:** on walkable tiles only (not obstacles, chasms or Frozen Walls). 16 to 24 damage, drawn at each burn, to **any** unit, its owner included, when it enters
   a burning tile by walking, being pushed or pulled, or landing from a dash, and when it ends its turn on one. Lighting a fire under
   a unit doesn't hurt it at once. Timer 2, so it covers exactly 2 enemy turns. A new fire replaces the old one, whoever lit it.
   Fire doesn't block LoS, and it goes out only with time.
@@ -307,7 +307,7 @@ After every round except the last, each player takes one bonus out of three and 
 | Opening Guard | Shield 40 at the start of each round. It covers the first 2 enemy turns, whoever plays first. Breaking it does nothing special |
 | Keen Eye | +10 to the critical chance of abilities that have one |
 | Shard Hunter | Taking a shard heals 30, after the effect of the shard |
-| Ember Feet | Fire deals 10 to this hero, whoever lit it. Comets and Inferno don't change |
+| Ember Feet | Fire deals 10 less to this hero (6 to 14), whoever lit it. Comets and Inferno don't change |
 | Last Breath | At step 8 of a turn, if HP × 100 ≤ max HP × 30: +2 AP. Once per round |
 | Lasting Embers | Pyra's fire has timer 3 instead of 2 |
 | Shielding Dash | Flame Dash or Blast Jump: after the landing and its fire, shield 20, by the rule of §8: it never replaces a higher one |

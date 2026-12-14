@@ -32,7 +32,7 @@ var chill_to_root: int
 var thirst_max: int
 ## [lowest, highest] per tile the push had left, against an obstacle or at a chasm.
 var push_damage_per_tile: Array
-var fire_damage: int
+var fire_damage: Array
 var fire_duration_enemy_turns: int
 var barrel_damage: int
 ## Tiles around the barrel, diagonals included.

@@ -229,7 +229,7 @@ func _place(state: MatchState, me: int, tile: Vector2i) -> int:
 	var gap: int = MapDef.distance(tile, state.enemy_of(me).pos)
 	var score: int = -4 * absi(gap - DISTANCE.get(state.units[me].class_id, 3))
 	if state.board.fire.has(tile):
-		score -= HP * Combat.fire_damage(engine.rules, state.units[me]) / 10
+		score -= HP * Combat.fire_damage_mean(engine.rules, state.units[me]) / 10
 	if state.board.shards.has(tile):
 		score += STACK
 	for prop: Vector2i in state.board.props:

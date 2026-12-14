@@ -162,7 +162,7 @@ The numbers are placeholders too.
 ## Combat rules
 
 - **Line of sight (LoS):** needs an unblocked straight line. Obstacles, walls, smoke and tall grass block it. Chasms, fire and units don't.
-- **Fire:** 20 dmg when you walk or are pushed onto a burning tile, for each tile, and when you end your turn on one. It burns everyone and lasts 2 enemy turns.
+- **Fire:** 16–24 dmg (drawn at each burn) when you walk or are pushed onto a burning tile, for each tile, and when you end your turn on one. It burns everyone and lasts 2 enemy turns.
 - **Push and pull:** stop at obstacles, walls, units and the map edge. Against an obstacle or at a chasm: 13–17 dmg per tile the push had left, the blocked one included; the unit stays on the last floor tile.
 - **Tackle:** a step that leaves a tile next to the enemy costs 1 more Move. Teleports, dashes and pushes are free of it.
 - **Slow:** −X Move on the target's next turn only. **Root:** can't walk or dash next turn.
@@ -181,7 +181,7 @@ After each round except the last, each player keeps one of three bonuses until t
 | All | Opening Guard | Starts each round with a shield of 40 |
 | All | Keen Eye | +10% critical hits |
 | All | Shard Hunter | Each shard also heals 30 |
-| All | Ember Feet | Fire deals 10 instead of 20 |
+| All | Ember Feet | Fire deals 6–14 instead of 16–24 |
 | All | Last Breath | Once per round, starting a turn at 30% HP or less: +2 AP |
 | Pyra | Lasting Embers | Her fire burns one more turn |
 | Pyra | Shielding Dash | Flame Dash or Blast Jump gives a shield of 20 |

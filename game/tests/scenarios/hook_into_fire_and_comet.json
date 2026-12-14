@@ -106,17 +106,38 @@
 				]
 			],
 			"first_type_given": true,
+			"holes": [],
 			"map": "graybox_01",
+			"props": [],
 			"shards": [],
 			"smoke": [],
 			"strikes": [],
+			"traps": [],
 			"walls": []
 		},
+		"boons": [
+			[],
+			[]
+		],
 		"first_player": 0,
 		"match_seed": 2,
 		"move_left": 4,
+		"offers": [
+			[],
+			[]
+		],
 		"phase": 1,
-		"rng": 1384496955,
+		"picks": [
+			[
+				-1,
+				-1
+			],
+			[
+				-1,
+				-1
+			]
+		],
+		"rng": 490361609,
 		"round_index": 1,
 		"round_turn": 2,
 		"score": [
@@ -125,6 +146,7 @@
 		],
 		"units": [
 			{
+				"boosts": {},
 				"chill": 0,
 				"class_id": "pyra",
 				"cooldowns": {
@@ -136,8 +158,11 @@
 					"inferno": 2
 				},
 				"energy": 0,
+				"has_fed": false,
 				"haste": 0,
-				"hp": 154,
+				"hero": "pyra",
+				"hp": 155,
+				"last_breath_used": false,
 				"max_hp": 300,
 				"move": 4,
 				"next_basic_bonus": 0,
@@ -161,6 +186,11 @@
 				"shield_expires_in": 0,
 				"sigil_stacks": 0,
 				"slow": 0,
+				"spear": [
+					-1,
+					-1
+				],
+				"thirst": 0,
 				"uses": {
 					"basic": 0,
 					"comet": 0,
@@ -171,6 +201,7 @@
 				}
 			},
 			{
+				"boosts": {},
 				"chill": 0,
 				"class_id": "kael",
 				"cooldowns": {
@@ -182,8 +213,11 @@
 					"shield_bash": 0
 				},
 				"energy": 0,
+				"has_fed": false,
 				"haste": 0,
-				"hp": 188,
+				"hero": "kael",
+				"hp": 190,
+				"last_breath_used": false,
 				"max_hp": 300,
 				"move": 3,
 				"next_basic_bonus": 0,
@@ -207,6 +241,11 @@
 				"shield_expires_in": 0,
 				"sigil_stacks": 0,
 				"slow": 0,
+				"spear": [
+					-1,
+					-1
+				],
+				"thirst": 0,
 				"uses": {
 					"basic": 1,
 					"bull_rush": 0,
@@ -228,16 +267,37 @@
 			"beam": [],
 			"fire": [],
 			"first_type_given": false,
+			"holes": [],
 			"map": "graybox_01",
+			"props": [],
 			"shards": [],
 			"smoke": [],
 			"strikes": [],
+			"traps": [],
 			"walls": []
 		},
+		"boons": [
+			[],
+			[]
+		],
 		"first_player": 0,
 		"match_seed": 2,
 		"move_left": 4,
+		"offers": [
+			[],
+			[]
+		],
 		"phase": 1,
+		"picks": [
+			[
+				-1,
+				-1
+			],
+			[
+				-1,
+				-1
+			]
+		],
 		"rng": 540738,
 		"round_index": 1,
 		"round_turn": 1,
@@ -247,6 +307,7 @@
 		],
 		"units": [
 			{
+				"boosts": {},
 				"chill": 0,
 				"class_id": "pyra",
 				"cooldowns": {
@@ -258,8 +319,11 @@
 					"inferno": 3
 				},
 				"energy": 0,
+				"has_fed": false,
 				"haste": 0,
+				"hero": "pyra",
 				"hp": 300,
+				"last_breath_used": false,
 				"max_hp": 300,
 				"move": 4,
 				"next_basic_bonus": 0,
@@ -283,6 +347,11 @@
 				"shield_expires_in": 0,
 				"sigil_stacks": 0,
 				"slow": 0,
+				"spear": [
+					-1,
+					-1
+				],
+				"thirst": 0,
 				"uses": {
 					"basic": 0,
 					"comet": 0,
@@ -293,6 +362,7 @@
 				}
 			},
 			{
+				"boosts": {},
 				"chill": 0,
 				"class_id": "kael",
 				"cooldowns": {
@@ -304,8 +374,11 @@
 					"shield_bash": 0
 				},
 				"energy": 0,
+				"has_fed": false,
 				"haste": 0,
+				"hero": "kael",
 				"hp": 300,
+				"last_breath_used": false,
 				"max_hp": 300,
 				"move": 3,
 				"next_basic_bonus": 0,
@@ -329,6 +402,11 @@
 				"shield_expires_in": 0,
 				"sigil_stacks": 0,
 				"slow": 0,
+				"spear": [
+					-1,
+					-1
+				],
+				"thirst": 0,
 				"uses": {
 					"basic": 0,
 					"bull_rush": 0,

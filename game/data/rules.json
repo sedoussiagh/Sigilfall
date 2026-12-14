@@ -1,5 +1,5 @@
 {
-  "rules_version": "0.18.3",
+  "rules_version": "0.18.4",
   "eliminations_to_win": 2,
   "ap_per_turn": 6,
   "ap_saved_max": 2,
@@ -12,7 +12,7 @@
   "chill_to_root": 3,
   "thirst_max": 3,
   "push_damage_per_tile": [13, 17],
-  "fire_damage": 20,
+  "fire_damage": [16, 24],
   "fire_duration_enemy_turns": 2,
   "barrel_damage": 40,
   "barrel_radius": 1,

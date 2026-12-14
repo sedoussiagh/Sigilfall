@@ -101,7 +101,7 @@ static func ignite(state: MatchState, rules: RulesDef, owner: int, tiles: Array[
 ## The fire under this unit hurts it, whoever lit it.
 static func burn(state: MatchState, rules: RulesDef, unit: UnitState, events: Array[GameEvent]) -> void:
 	if state.board.fire.has(unit.pos):
-		deal(state, state.enemy_of(unit.player), unit, fire_damage(rules, unit), &"fire", events, false)
+		deal(state, state.enemy_of(unit.player), unit, fire_damage(state, rules, unit), &"fire", events, false)
 
 
 ## The traps of the enemy under this unit go off. Not an attack. Docs/15 section 8.
@@ -121,8 +121,14 @@ static func spring(state: MatchState, unit: UnitState, events: Array[GameEvent])
 			apply_status(unit, "slow", trap["move_loss"], events)
 
 
-static func fire_damage(rules: RulesDef, unit: UnitState) -> int:
-	return maxi(0, rules.fire_damage - unit.boost(&"fire_reduction"))
+## Drawn at each burn. Docs/15 section 8.
+static func fire_damage(state: MatchState, rules: RulesDef, unit: UnitState) -> int:
+	return maxi(0, state.rng.between(rules.fire_damage[0], rules.fire_damage[1]) - unit.boost(&"fire_reduction"))
+
+
+## What a burn takes on average, for the bots.
+static func fire_damage_mean(rules: RulesDef, unit: UnitState) -> int:
+	return maxi(0, (rules.fire_damage[0] + rules.fire_damage[1]) / 2 - unit.boost(&"fire_reduction"))
 
 
 static func push(state: MatchState, shards: ShardSystem, attacker: UnitState, target: UnitState, tiles: int,
