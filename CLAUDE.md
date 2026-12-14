@@ -15,6 +15,7 @@ Now: testers try the published build (`docs/playtests/M2.md`). Gameplay and feel
 Run from Git Bash. `GODOT` = the Godot console executable. No Python here: script edits with Node (`tools/edit.mjs`).
 - Tests: `tools/test.sh [filter]` (full: 3 minutes, so run it once, at the end)
 - Picture: `tools/shot.sh <name> launch|match [options]`, then read the file it prints. `head -12` of the script lists the options
+- In motion: `tools/movie.sh <name> match [same options]` records 20 fps frames in `game/build/movies/<name>/`; frame sizes jump at an impact
 - Speed: `tools/fps.sh [commit to compare with]`. Online match: `tools/online.sh`
 - Balance: `tools/balance/run.sh` (quick), `tools/balance/styles.sh` (8 heroes, in the background): see the `balance` skill
 - Board: `node tools/backlog.mjs --next`, `tools/board.sh "In progress" 35`

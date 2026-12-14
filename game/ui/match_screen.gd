@@ -391,6 +391,8 @@ func _on_events(events: Array[GameEvent]) -> void:
 	first_tile = BoardDisplay.NO_TILE
 	board.set_highlights(BoardHighlights.new())
 	hud.show_enemy(board, false)
+	# The spell is gone: its card and "click the board" go now, not after its animation.
+	hud.update(board.shown, false, selected)
 	await player.play(events, controller.state)
 	_show_spawn_choice()
 	if controller.state.phase == MatchState.Phase.MATCH_END:
