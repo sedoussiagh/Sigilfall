@@ -1,0 +1,9 @@
+{
+  "lessons": [
+    {"id": "move", "hero": "kael", "enemy": "pyra", "goals": ["ready", "move", "end_turn", "cast:basic"]},
+    {"id": "abilities", "hero": "kael", "enemy": "warden", "goals": ["ready", "cast:shield_bash", "cast:iron_skin", "end_turn"]},
+    {"id": "combo", "hero": "shade", "enemy": "kael", "goals": ["ready", "cast:shadow_step", "cast:backstab", "end_turn"]},
+    {"id": "sight", "hero": "pyra", "enemy": "warden", "goals": ["ready", "look", "hit"]},
+    {"id": "shards", "hero": "pyra", "enemy": "kael", "bot": "apprentice", "goals": ["ready", "shard", "hit"]}
+  ]
+}

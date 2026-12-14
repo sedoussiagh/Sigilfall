@@ -4,6 +4,8 @@ extends Control
 
 signal ability_pressed(ability_id: StringName)
 signal end_turn_pressed
+## The mouse is over a spell button ("" when it leaves): its range is shown on the board.
+signal ability_looked(ability_id: StringName)
 signal menu_pressed
 ## The column changed size or side: the board has another area.
 signal layout_changed
@@ -154,8 +156,18 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 	_show_aim()
 	_hint.visible = picking and playable
 	end_button.text = tr("UI_READY" if picking else "UI_END_TURN")
+	# Unused AP, said quietly while a spell can still be cast: it is easy to end a turn too soon.
+	if playable and active and not picking and shown.phase == MatchState.Phase.TURN and _can_still_cast():
+		end_button.text += "\n" + tr("UI_AP_TO_PLAY") % shown.ap
 	end_button.disabled = not playable or choosing
 	nudge.wait_for_click(_nudge_text(shown, playable, picking, active, selected))
+
+
+func _can_still_cast() -> bool:
+	for button: SpellButton in ability_buttons.values():
+		if not button.disabled:
+			return true
+	return false
 
 
 ## Why the player should now press the button, or "" while something is left to do.
@@ -166,9 +178,8 @@ func _nudge_text(shown: MatchState, playable: bool, picking: bool, active: bool,
 		return tr("UI_NUDGE_READY")
 	if not active or selected != &"" or shown.phase != MatchState.Phase.TURN:
 		return ""
-	for button: SpellButton in ability_buttons.values():
-		if not button.disabled:
-			return ""
+	if _can_still_cast():
+		return ""
 	if shown.move_left > 0 and not engine.legal_moves(shown, shown.active_player).is_empty():
 		return ""
 	return tr("UI_NUDGE_END")
@@ -250,6 +261,7 @@ func _next_beam_turn(shown: MatchState) -> int:
 
 func _hover_ability(ability_id: StringName) -> void:
 	_hovered = ability_id
+	ability_looked.emit(ability_id)
 	_update_cost()
 	_show_detail()
 

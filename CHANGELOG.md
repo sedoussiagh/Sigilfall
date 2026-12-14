@@ -9,6 +9,11 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Tutorial**: a "Tutorial" button on the launch screen opens 5 short lessons (move and attack, spells and cooldowns, AP and combos, line of sight, shards), one goal at a time in a band at the top right, with Restart and Skip. The spell to cast glows. Lessons live in `game/data/lessons.json`; the target is a dummy that only ends its turn, the last lesson is against the Apprentice.
+- **A spell's range under the mouse**: hovering a spell button shows where it reaches, without choosing it. The range is now blue as in Dofus: the old orange vanished on sand.
+- **What a status does**: the mouse over a hero's HP bar or status shapes says what each one does ("Power +30: added to the next damage of a spell").
+- **AP left on End turn**: while a spell can still be cast, the button reads "End turn / 6 AP left".
+- **For new players**: Kael, rated easiest, carries a "Beginner" tag and is chosen first; the computer starts at Apprentice. Saved choices are kept.
 - **Ready and End turn call you**: once the start tile is shown, or nothing is left to play, the button breathes and a short note says so after 3 seconds. The Tab shortcut moved from the button to its tooltip.
 - **The path in a darker green**: the tiles the hero will walk, instead of dots.
 - **Out of sight, seen while aiming**: with a spell that needs a line of sight, the tiles in range but hidden are dark and crossed out, apart from the ones it can reach (like Dofus).

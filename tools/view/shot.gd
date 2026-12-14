@@ -92,12 +92,14 @@ func _match(data: GameData) -> void:
 	options.use_timer = false
 	options.save_replay = false
 	options.view = MatchOptions.View[_text("view", "world").to_upper()]
+	if _given.has("lesson"):
+		options = Lessons.options(int(_given["lesson"]), "Alice")
 	var screen: MatchScreen = MatchScreen.new()
 	screen.size = Vector2(1280, 720)
 	root.add_child(screen)
 	screen.start(options, data, int(_text("seed", "5")))
 	# Without these, the picture shows the choice of the start tile.
-	if _given.has("from") or _given.has("spell") or _given.has("fx") or _given.has("walk") or _given.has("hover"):
+	if _given.has("from") or _given.has("spell") or _given.has("fx") or _given.has("walk") or _given.has("hover") or _given.has("look"):
 		_place(screen)
 	await create_timer(0.8).timeout
 	if _given.has("result"):
@@ -115,6 +117,9 @@ func _match(data: GameData) -> void:
 			if screen.selected != &"":
 				screen.click_tile(at)
 			await create_timer(float(_text("cast", "0.6"))).timeout
+	elif _given.has("look"):
+		screen.hud._hover_ability(StringName(_given["look"]))
+		await create_timer(float(_text("wait", "0.4"))).timeout
 	elif _given.has("hover"):
 		screen.board._set_hovered(_tile("hover", Vector2i(5, 3)))
 		await create_timer(float(_text("wait", "0.4"))).timeout

@@ -8,6 +8,8 @@ uniform vec4 color : source_color = vec4(1.0);
 uniform int style = 0;
 // How much it breathes: 0 = still.
 uniform float pulse = 0.0;
+// How much the middle of a filled tile covers the ground.
+uniform float fill = 0.55;
 
 varying vec3 tile;
 
@@ -29,7 +31,7 @@ void fragment() {
 		float rim = smoothstep(-0.22, -0.03, edge);
 		// A thin dark line on the very edge: the mark reads on light ground (tactical view, snow) as on dark.
 		float contour = smoothstep(-0.07, -0.035, edge);
-		alpha = min(1.0, alpha * inside * (0.55 + 0.6 * rim) + inside * contour * 0.35);
+		alpha = min(1.0, alpha * inside * (fill + 0.6 * rim) + inside * contour * 0.35);
 		paint = mix(paint, min(paint * 1.3 + 0.08, vec3(1.0)), rim * 0.6);
 		paint = mix(paint, paint * 0.35, contour);
 	}

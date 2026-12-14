@@ -8,6 +8,28 @@ const PIPS: int = 5
 const PROFILE: Dictionary[StringName, Array] = {&"pyra": [5, 2, 4, 4], &"kael": [4, 5, 2, 2],
 	&"warden": [3, 4, 3, 3], &"shade": [4, 2, 5, 5], &"nyra": [4, 3, 4, 4], &"morgrave": [5, 1, 3, 3]}
 
+## Difficulty at most this: shown as a good hero to start with.
+const EASY: int = 2
+const EASY_COLOR: Color = Color("7be07b")
+
+
+static func is_easy(hero: StringName) -> bool:
+	return PROFILE.get(hero, [3, 3, 3, 3])[3] <= EASY
+
+
+## A small green tag: "good to start with".
+static func easy_tag(font_size: int) -> Label:
+	var tag: Label = LaunchTheme.label(TranslationServer.translate("LAUNCH_EASY"), font_size, Color("0c1d10"))
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = EASY_COLOR
+	box.set_corner_radius_all(6)
+	box.content_margin_left = 6.0
+	box.content_margin_right = 6.0
+	tag.add_theme_stylebox_override("normal", box)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tag
+
 
 func show_hero(def: ClassDef, accent: Color) -> void:
 	for child: Node in get_children():
@@ -16,6 +38,10 @@ func show_hero(def: ClassDef, accent: Color) -> void:
 	custom_minimum_size.x = WIDTH
 	add_theme_constant_override("separation", 4)
 	add_child(LaunchTheme.label(tr("HERO_%s_role" % def.id).to_upper(), 14, accent.lightened(0.15)))
+	if is_easy(def.id):
+		var tag: Label = easy_tag(13)
+		tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		add_child(tag)
 	var title: Label = LaunchTheme.label(def.display_name.to_upper(), 60, LaunchTheme.IVORY, true)
 	title.add_theme_color_override("font_shadow_color", Color(accent.darkened(0.5), 0.9))
 	title.add_theme_constant_override("shadow_offset_x", 0)

@@ -306,13 +306,48 @@ func test_the_end_button_calls_once_nothing_is_left_to_play() -> void:
 	_pick_spawns()
 	var state: MatchState = screen.controller.state
 	assert_false(screen.hud.nudge.is_waiting(), "a fresh turn")
-	assert_eq(screen.hud.end_button.text, tr("UI_END_TURN"), "no shortcut in the text")
+	assert_true(screen.hud.end_button.text.begins_with(tr("UI_END_TURN")), "no shortcut in the text")
+	assert_string_contains(screen.hud.end_button.text, "6", "AP left")
 	assert_ne(screen.hud.end_button.tooltip_text, "", "the shortcut on hover")
 	for shown: MatchState in [state, screen.board.shown]:
 		shown.ap = 0
 		shown.move_left = 0
 	screen._refresh()
 	assert_true(screen.hud.nudge.is_waiting(), "no AP, no MP")
+
+
+func test_a_spell_button_under_the_mouse_shows_its_range() -> void:
+	_open(_options())
+	_pick_spawns()
+	var id: StringName = screen.controller.engine.class_of(screen.controller.state.active_unit()).abilities[0].id
+	screen.hud._hover_ability(id)
+	assert_false(screen.board.highlights.in_range.is_empty(), "range shown without choosing the spell")
+	assert_eq(screen.selected, &"", "nothing chosen")
+	screen.hud._hover_ability(&"")
+	assert_true(screen.board.highlights.in_range.is_empty(), "gone when the mouse leaves")
+
+
+func test_a_lesson_moves_on_goal_by_goal() -> void:
+	_open(Lessons.options(0, "Alice"))
+	assert_not_null(screen.coach)
+	assert_eq(screen.coach.goal(), "ready")
+	_click(screen.controller.engine.legal_spawns(screen.controller.state, 0)[0])
+	screen.hud.end_button.pressed.emit()
+	# The dummy takes its tile on its own.
+	for i: int in 30:
+		if screen.coach.goal() != "ready":
+			break
+		await wait_frames(2)
+	assert_eq(screen.coach.goal(), "move")
+
+
+func test_every_lesson_has_its_texts() -> void:
+	Strings.install()
+	for lesson: Dictionary in Lessons.all():
+		assert_ne(tr("LESSON_" + lesson["id"]), "LESSON_" + lesson["id"])
+		for i: int in lesson["goals"].size():
+			var key: String = "LESSON_%s_%d" % [lesson["id"], i + 1]
+			assert_ne(tr(key), key)
 
 
 func test_the_mouse_over_the_enemy_shows_where_it_can_walk() -> void:

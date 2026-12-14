@@ -25,6 +25,8 @@ var link: MatchLink
 var use_timer: bool = true
 var view: View = View.WORLD
 var save_replay: bool = true
+## Index in Lessons.all() when the match is a tutorial lesson, else -1.
+var lesson: int = -1
 ## Presents the two heroes before the first turn.
 var entrance: bool = false
 ## Set to watch a match instead of playing.

@@ -32,13 +32,15 @@ static var use_timer: bool = true
 ## Empty until the player chooses one: the language of the system is used.
 static var locale: String = ""
 static var player_name: String = ""
-static var hero: StringName = &"pyra"
+## A new player starts with the hero rated easiest.
+static var hero: StringName = &"kael"
 ## Style chosen for each hero: class id -> key of GameData.heroes. Nothing for the first style.
 static var styles: Dictionary = {}
 ## A map, or MatchOptions.RANDOM_MAP.
 static var map: StringName = &"random"
 ## BotLevel of the computer.
-static var bot_level: int = BotLevel.DUELIST
+## A new player starts against the easiest level.
+static var bot_level: int = BotLevel.APPRENTICE
 ## Last address typed to join a friend.
 
 

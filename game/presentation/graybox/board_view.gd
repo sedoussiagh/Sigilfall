@@ -172,7 +172,7 @@ func _draw_highlights() -> void:
 		draw_colored_polygon(projection.tile_outline(tile, GAP), Color(Palette.REACH, 0.3))
 		_outline(projection.tile_outline(tile, 0.06), Palette.REACH, 1.5)
 	for tile: Vector2i in highlights.in_range:
-		draw_colored_polygon(projection.tile_outline(tile, GAP), Color(Palette.RANGE, 0.25))
+		draw_colored_polygon(projection.tile_outline(tile, GAP), Color(Palette.SPELL_RANGE, 0.3))
 	for strike: Dictionary in shown.board.strikes:
 		for tile: Vector2i in shown.board.tiles_under(strike):
 			_outline(projection.tile_outline(tile, 0.1), Palette.DANGER, LINE_WIDTH)

@@ -5,6 +5,8 @@ extends Node3D
 const HEIGHT: float = 0.015
 const LOOK: Shader = preload("res://assets/shaders/mark.gdshader")
 ## How much each kind breathes; the others stay still.
+## How much the middle of a tile is covered: the range must read on light sand.
+const FILL: Dictionary[StringName, float] = {&"in_range": 0.8, &"blocked": 0.8}
 const PULSE: Dictionary[StringName, float] = {&"reachable": 0.07, &"in_range": 0.06, &"area": 0.16, &"targets": 0.2, &"threat": 0.12}
 
 var _size: Vector2i
@@ -17,7 +19,7 @@ static func create(size: Vector2i) -> TileMarks:
 	marks._add(&"reachable", Toon.square(0.46), Color(Palette.REACH, 0.62))
 	marks._add(&"enemy_moves", Toon.square(0.46), Color(Palette.REACH, 0.5))
 	marks._add(&"enemy_moves_frame", Toon.frame(0.46, 0.05), Palette.REACH)
-	marks._add(&"in_range", Toon.square(0.46), Color(Palette.RANGE, 0.45))
+	marks._add(&"in_range", Toon.square(0.46), Color(Palette.SPELL_RANGE, 0.75))
 	# Out of sight: a dark tile crossed out, apart from the range it would be in.
 	marks._add(&"blocked", Toon.square(0.46), Color(0.05, 0.07, 0.12, 0.85))
 	marks._add(&"blocked_cross", Toon.cross(0.26, 0.035), Color(0.85, 0.88, 0.95))
@@ -68,6 +70,7 @@ func _add(kind: StringName, mesh: Mesh, color: Color) -> void:
 	paint.set_shader_parameter(&"color", color)
 	paint.set_shader_parameter(&"style", 0 if mesh is PlaneMesh else 1)
 	paint.set_shader_parameter(&"pulse", PULSE.get(kind, 0.0))
+	paint.set_shader_parameter(&"fill", FILL.get(kind, 0.55))
 	paint.render_priority = _kinds.size()
 	node.material_override = paint
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -30,6 +30,12 @@ static func create(def: ClassDef, color: Color) -> HeroCard:
 	var picture: HeroPortrait = HeroPortrait.create(def.id, color)
 	card._figure = picture.figure
 	card._build(picture, def.display_name, 16, LaunchTheme.IVORY)
+	if HeroInfo.is_easy(def.id):
+		var tag: Label = HeroInfo.easy_tag(10)
+		card._body.add_child(tag)
+		tag.position = Vector2(0, -6)
+		tag.size = Vector2(SIZE.x, 16)
+		card.tooltip_text += "\n" + card.tr("LAUNCH_EASY_HELP")
 	card.mouse_entered.connect(card._figure.show_off)
 	for change: Signal in [card.mouse_entered, card.mouse_exited, card.focus_entered, card.focus_exited]:
 		change.connect(card._settle)

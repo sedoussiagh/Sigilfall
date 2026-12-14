@@ -33,6 +33,8 @@ var classes: Dictionary[StringName, ClassDef] = {}
 ## The player who looks at the board, -1 for both: hidden traps are only shown to their owner.
 var viewer: int = -1
 var highlights: BoardHighlights = BoardHighlights.new()
+## Where the HP and statuses of each hero were drawn last.
+var _status_spots: Array[Rect2] = [Rect2(), Rect2()]
 var hovered: Vector2i = NO_TILE
 ## Position (in tiles) and opacity per unit, animated by EventPlayer.
 var unit_tiles: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
@@ -305,11 +307,13 @@ func _draw_health(player: int, bar: Rect2) -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, bar.size.y)), Color(Palette.HP, alpha))
 	if unit.class_id == &"morgrave":
 		_draw_thirst(unit.thirst, Vector2(bar.end.x + 9.0, bar.get_center().y), alpha)
-	_draw_statuses(unit, Vector2(bar.position.x - 9.0, bar.get_center().y), alpha)
+	var left: float = _draw_statuses(unit, Vector2(bar.position.x - 9.0, bar.get_center().y), alpha)
+	# The mouse over the bar or the shapes says what each one does.
+	_status_spots[player] = Rect2(left - 6.0, bar.position.y - 8.0, bar.end.x - left + 6.0, bar.size.y + 16.0)
 
 
 ## Buffs and slow beside the HP, leftward, a shape each (chill and root show as ice on the hero).
-func _draw_statuses(unit: UnitState, at: Vector2, alpha: float) -> void:
+func _draw_statuses(unit: UnitState, at: Vector2, alpha: float) -> float:
 	if not _ice_on_heroes():
 		var ice: int = 3 if unit.root > 0 else unit.chill
 		for i: int in mini(ice, 3):
@@ -333,6 +337,28 @@ func _draw_statuses(unit: UnitState, at: Vector2, alpha: float) -> void:
 				for step: float in [-3.0, 2.0]:
 					_shape([at + Vector2(step - 2, -5), at + Vector2(step + 3, 0), at + Vector2(step - 2, 5)], color, dark)
 		at.x -= 13.0
+	return at.x + 13.0
+
+
+## What the statuses of the hero under the mouse do, one per line.
+func _get_tooltip(at: Vector2) -> String:
+	for player: int in _status_spots.size():
+		if shown != null and _status_spots[player].has_point(at):
+			return status_text(shown.units[player])
+	return ""
+
+
+static func status_text(unit: UnitState) -> String:
+	var lines: PackedStringArray = []
+	if unit.root > 0:
+		lines.append(TranslationServer.translate("STATUS_TIP_root"))
+	elif unit.chill > 0:
+		lines.append(TranslationServer.translate("STATUS_TIP_chill") % unit.chill)
+	for status: String in STATUS_MARKS:
+		if unit.get(status) > 0:
+			lines.append(TranslationServer.translate("STATUS_TIP_" + status) % unit.get(status))
+	return "
+".join(lines)
 
 
 ## The 3D view shows chill and root as ice crystals on the hero; the other views beside its HP.

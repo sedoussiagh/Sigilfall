@@ -8,6 +8,8 @@
 #        tools/shot.sh <name> match result [hero=] [foe=]   the last screen of a lost match, made-up numbers
 #        tools/shot.sh <name> match  walk=x,y [wait=0.4]   the hero walking there, this many seconds after the click
 #        tools/shot.sh <name> match  hover=x,y   the mouse over that tile (path, enemy moves...)
+#        tools/shot.sh <name> match  look=fireball   the mouse over that spell button: its range
+#        tools/shot.sh <name> match  lesson=0   a tutorial lesson (0 to 4)
 #        tools/shot.sh <name> match  fx=critical|collision|brink|shard|stacks|cracks [wait=0.15]   an effect on the enemy
 #        match: [view=world|isometric|top] [foe_name=] the enemy's name. All: [crop=x,y,width,height] (in 1280x720) [width=900] [wait=seconds]
 set -uo pipefail

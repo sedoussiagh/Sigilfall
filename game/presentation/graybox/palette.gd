@@ -14,6 +14,8 @@ const CHASM: Color = Color("08090c")
 const GRASS: Color = Color("3f6b45")
 const SIGIL: Color = Color("c9a6ff")
 const RANGE: Color = Color("e8a24c")
+## Tiles a spell reaches: blue as in Dofus, it stands out on sand, grass and stone alike.
+const SPELL_RANGE: Color = Color("2f74e0")
 const DANGER: Color = Color("ee5a5a")
 const CRITICAL: Color = Color("ffd24a")
 const HEAL: Color = Color("6fd08c")

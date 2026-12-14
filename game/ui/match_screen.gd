@@ -32,10 +32,14 @@ var selected: StringName = &""
 var first_tile: Vector2i = BoardDisplay.NO_TILE
 ## The last click refused, [tile, reason], and when.
 var _refused: Array = []
+## The spell button under the mouse: its range shows without choosing it.
+var _looked: StringName = &""
 var _refused_at: int = 0
 ## "Your turn" message. Never blocks anything: the player can already act.
 var announcement: Label
 var result: ResultPanel
+## The tutorial band, in a lesson only.
+var coach: LessonCoach
 ## Choice of a bonus between two rounds.
 var boon_panel: BoonPanel
 ## F3. Null until it is opened.
@@ -76,6 +80,10 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 			clock = TurnClock.new(data)
 	_build()
 	controller.events_applied.connect(_on_events)
+	if options.lesson >= 0:
+		coach = LessonCoach.new()
+		add_child(coach)
+		coach.setup(self)
 	if options.opponent == MatchOptions.Opponent.COMPUTER:
 		_bot = BotLevel.make(options.bot_level, controller.engine, match_seed)
 	elif options.opponent == MatchOptions.Opponent.FRIEND:
@@ -298,6 +306,9 @@ func _build() -> void:
 	hud.layout_changed.connect(_fit_board)
 	hud.ability_pressed.connect(select)
 	hud.end_turn_pressed.connect(end_turn)
+	hud.ability_looked.connect(func(id: StringName) -> void:
+		_looked = id
+		_refresh_highlights())
 	hud.menu_pressed.connect(func() -> void: menu_requested.emit())
 
 
@@ -514,6 +525,8 @@ func _refresh_highlights() -> void:
 		debug.show_tile(state, board.hovered)
 	if _is_debugging() and debug.show_sight and board.hovered != BoardDisplay.NO_TILE:
 		_mark_sight(marks, state)
+	elif _looks_at_spell(state):
+		_mark_looked(marks, state)
 	elif _is_enemy_hovered(state):
 		marks.enemy_moves = controller.engine.move_range(state, 1 - hud.shown_player(state))
 	elif is_playable() and state.phase != MatchState.Phase.BOON_PICK:
@@ -530,6 +543,21 @@ func _refresh_highlights() -> void:
 	board.set_highlights(marks)
 	# Not while aiming either: it would cover the tiles the spell will hit.
 	hud.show_enemy(board, not player.is_playing and selected == &"")
+
+
+func _looks_at_spell(state: MatchState) -> bool:
+	return _looked != &"" and selected == &"" and state.phase == MatchState.Phase.TURN and not player.is_playing \
+		and not result.visible and state.units[hud.shown_player(state)].is_placed()
+
+
+## Where the spell under the mouse reaches from here, also during the enemy's turn to plan the next one.
+func _mark_looked(marks: BoardHighlights, state: MatchState) -> void:
+	var unit: UnitState = state.units[hud.shown_player(state)]
+	var ability: AbilityDef = controller.engine.class_of(unit).ability(_looked)
+	if ability == null:
+		return
+	marks.in_range = Targeting.tiles_in_range(state, unit, ability)
+	marks.blocked = Targeting.blocked_in_range(state, unit, ability)
 
 
 ## Also during the enemy's turn. Not while aiming: the marks of the spell matter more.

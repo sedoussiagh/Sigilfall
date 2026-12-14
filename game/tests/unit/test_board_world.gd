@@ -153,3 +153,18 @@ func test_fire_and_comets_are_shown() -> void:
 	world.show_state(state)
 	assert_eq(world.effects.burning(), state.board.fire.size())
 	assert_gt(world.effects.burning(), 0)
+
+
+func test_the_statuses_say_what_they_do() -> void:
+	Strings.install()
+	var unit: UnitState = UnitState.new()
+	assert_eq(BoardDisplay.status_text(unit), "", "nothing to say")
+	unit.power = 30
+	unit.slow = 2
+	unit.chill = 2
+	var text: String = BoardDisplay.status_text(unit)
+	assert_eq(text.split("
+").size(), 3, text)
+	assert_string_contains(text, "30")
+	unit.root = 1
+	assert_string_contains(BoardDisplay.status_text(unit), tr("STATUS_TIP_root"))

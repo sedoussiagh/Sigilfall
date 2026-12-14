@@ -927,11 +927,11 @@ P1 · L · After: M0-17
 Learning by playing: short duels with one goal at a time.
 
 **Steps**
-- [ ] Lessons as data files: map, units, allowed actions, goal, texts
-- [ ] A frame shows where to click, and wrong clicks do no harm
-- [ ] Lesson 1: move and attack. Lesson 2: abilities and cooldowns, push into a rock
-- [ ] Skip and restart buttons, texts in English and French
-- [ ] "Tutorial" entry in the menu
+- [x] Lessons as data files: map, units, allowed actions, goal, texts
+- [x] A frame shows where to click, and wrong clicks do no harm
+- [x] Lesson 1: move and attack. Lesson 2: abilities and cooldowns, push into a rock
+- [x] Skip and restart buttons, texts in English and French
+- [x] "Tutorial" entry in the menu
 
 **Read:** doc 10 §6, doc 07 §8
 
@@ -942,9 +942,9 @@ Learning by playing: short duels with one goal at a time.
 P1 · M · After: M3-06, M1-03, M1-07, M1-10
 
 **Steps**
-- [ ] Lesson 3: action points and combos, with Shade
-- [ ] Lesson 4: line of sight and range, Pyra against Warden
-- [ ] Lesson 5: shards and ultimate, against the Apprentice bot
+- [x] Lesson 3: action points and combos, with Shade
+- [x] Lesson 4: line of sight and range, Pyra against Warden
+- [ ] Lesson 5: shards and ultimate, against the Apprentice bot (shards done; the ultimate needs too many turns for a 2-minute lesson)
 
 **Read:** doc 10 §6
 

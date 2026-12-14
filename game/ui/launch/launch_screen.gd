@@ -154,8 +154,8 @@ func _build_title() -> void:
 	var bar: HBoxContainer = HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
 	bar.alignment = BoxContainer.ALIGNMENT_END
-	bar.position = Vector2(size.x - MARGIN - 520.0, 18)
-	bar.size = Vector2(520, 40)
+	bar.position = Vector2(size.x - MARGIN - 640.0, 18)
+	bar.size = Vector2(640, 40)
 	add_child(bar)
 	var last: Replay = ReplayFile.load_last(data.rules.rules_version)
 	if last != null:
@@ -163,6 +163,7 @@ func _build_title() -> void:
 			var options: MatchOptions = MatchOptions.new()
 			options.replay = last
 			match_requested.emit(options))
+	_small_button(bar, "UI_TUTORIAL", func() -> void: match_requested.emit(Lessons.options(0, GameSettings.player_name)))
 	_small_button(bar, "UI_HOW_TO_PLAY", _open_rules)
 	_small_button(bar, "UI_SETTINGS", open_settings)
 	_small_button(bar, "UI_QUIT", func() -> void: get_tree().quit())
