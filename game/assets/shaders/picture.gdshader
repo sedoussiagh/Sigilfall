@@ -35,10 +35,12 @@ void fragment() {
 	vec3 color;
 	if (blur > 0.001) {
 		// Eight looks back towards the blow: the farther from it, the longer the streak.
-		vec2 way = (uv - blur_at) * blur * 0.045;
+		vec2 way = (uv - blur_at) * blur * 0.03;
+		// Each pixel starts at its own place between two looks: a smooth streak, not copies in steps.
+		float jitter = fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453);
 		color = vec3(0.0);
 		for (int i = 0; i < 8; i++) {
-			color += texture(TEXTURE, uv - way * float(i) / 7.0).rgb;
+			color += texture(TEXTURE, uv - way * (float(i) + jitter) / 8.0).rgb;
 		}
 		color /= 8.0;
 	} else {
