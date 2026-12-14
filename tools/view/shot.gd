@@ -41,6 +41,11 @@ func _launch(data: GameData) -> void:
 	var hero: StringName = StringName(_text("hero", "pyra"))
 	screen._choose(data.heroes[hero].id)
 	screen.choose_style(hero)
+	if _given.has("friend"):
+		var link: MatchLink = MatchLink.new()
+		link._friend_name = _given["friend"]
+		screen.add_child(link)
+		screen.offer_rematch(link)
 	await create_timer(float(_text("wait", "1.5"))).timeout
 
 

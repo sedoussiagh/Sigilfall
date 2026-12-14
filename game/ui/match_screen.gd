@@ -5,6 +5,8 @@ extends Control
 
 signal menu_requested
 signal rematch_requested
+## Back to the launch screen to choose a hero, keeping the friend for a rematch.
+signal heroes_requested
 ## Every event of the last command has been shown.
 signal settled
 
@@ -364,35 +366,17 @@ func set_view(view: MatchOptions.View) -> void:
 func _build_result() -> void:
 	result = ResultPanel.new()
 	add_child(result)
-	# A friend's window chooses the friend's hero.
-	var heroes: Array = [null, null]
-	for player: int in 2:
-		if options.controls(player):
-			heroes[player] = controller.state.units[player].hero
-	result.setup(options.replay == null, controller.engine.data, heroes)
+	result.setup(options.replay == null)
 	result.rematch_pressed.connect(_ask_rematch)
+	result.heroes_pressed.connect(func() -> void: heroes_requested.emit())
 	result.menu_pressed.connect(func() -> void: menu_requested.emit())
 
 
 func _ask_rematch() -> void:
-	for player: int in 2:
-		var hero: StringName = result.hero_for(player)
-		if hero != &"" and hero != options.class_ids[player]:
-			options.class_ids[player] = hero
-			if player == options.local_player:
-				_remember_hero(hero)
 	if options.opponent == MatchOptions.Opponent.FRIEND:
 		result.rematch.disabled = true
 		result.rematch.text = tr("NET_WAITING_FOR") % EventText.player_name(1 - options.local_player)
 	rematch_requested.emit()
-
-
-## The launch screen opens next time on the hero of the rematch.
-func _remember_hero(key: StringName) -> void:
-	var def: ClassDef = controller.engine.data.heroes[key]
-	GameSettings.hero = def.id
-	GameSettings.styles[String(def.id)] = String(key)
-	GameSettings.write()
 
 
 func _on_rematch_asked() -> void:
@@ -408,6 +392,7 @@ func _on_friend_lost(reason: String) -> void:
 		result.show_reason(tr(reason))
 	elif result.rematch != null:
 		result.rematch.hide()
+		result.heroes.hide()
 	_refresh()
 
 

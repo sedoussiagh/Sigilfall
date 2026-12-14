@@ -124,6 +124,10 @@ static func local_addresses() -> Array[String]:
 	return found
 
 
+func friend_name() -> String:
+	return _friend_name
+
+
 func friend_player() -> int:
 	return 1 if is_host else 0
 

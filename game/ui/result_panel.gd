@@ -4,6 +4,8 @@ extends PanelContainer
 ## with the earlier matches of the same hero, then a rematch (with another hero if wanted) or the menu.
 
 signal rematch_pressed
+## To the launch screen to choose another hero; a friend stays connected for the rematch.
+signal heroes_pressed
 signal menu_pressed
 
 const WIDTH: float = 430.0
@@ -12,8 +14,7 @@ const MARGIN: float = 48.0
 const BAR: float = 130.0
 
 var rematch: Button
-## Per player: the hero for the rematch, or null for a player this window doesn't choose for.
-var pickers: Array[OptionButton] = [null, null]
+var heroes: Button
 
 var _title: Label
 var _line: Label
@@ -24,9 +25,8 @@ var _report: VBoxContainer
 var _table: GridContainer
 
 
-## Without a rematch after a replay. `heroes`: the hero of each player now, null for a player
-## whose hero can't be changed here.
-func setup(can_rematch: bool, data: GameData = null, heroes: Array = [null, null]) -> void:
+## Without a rematch after a replay.
+func setup(can_rematch: bool) -> void:
 	theme = LaunchTheme.create()
 	add_theme_stylebox_override("panel", LaunchTheme.box(Color(LaunchTheme.NIGHT, 0.93), LaunchTheme.GOLD, 24.0, 14))
 	custom_minimum_size.x = WIDTH
@@ -48,21 +48,11 @@ func setup(can_rematch: bool, data: GameData = null, heroes: Array = [null, null
 	_report.add_theme_constant_override("separation", 1)
 	lines.add_child(_report)
 	if can_rematch:
-		for player: int in 2:
-			if data != null and heroes[player] != null:
-				pickers[player] = _picker(lines, data, heroes[player], player, heroes[0] != null and heroes[1] != null)
 		rematch = _button(lines, "UI_REMATCH", rematch_pressed)
 		LaunchTheme.make_primary(rematch, LaunchTheme.GOLD)
+		heroes = _button(lines, "UI_CHANGE_HERO", heroes_pressed)
 	_button(lines, "UI_MENU", menu_pressed)
 	hide()
-
-
-## The hero chosen for the rematch, or the one played if nothing changed.
-func hero_for(player: int) -> StringName:
-	var picker: OptionButton = pickers[player]
-	if picker == null or picker.selected < 0:
-		return &""
-	return StringName(picker.get_item_metadata(picker.selected))
 
 
 ## `viewer`: the player of this window, or -1 when both are watched.
@@ -102,6 +92,7 @@ func show_reason(text: String) -> void:
 	_report.hide()
 	if rematch != null:
 		rematch.hide()
+		heroes.hide()
 	_open()
 
 
@@ -202,37 +193,6 @@ func _bar(text: String, amount: int, share: float, accent: Color) -> HBoxContain
 	row.add_child(bar)
 	row.add_child(LaunchTheme.label(str(amount), 14, LaunchTheme.GOLD))
 	return row
-
-
-## Every playable hero in each style, the one played first.
-func _picker(lines: VBoxContainer, data: GameData, played: StringName, player: int, both: bool) -> OptionButton:
-	var title: String = tr("UI_REMATCH_HERO_OF") % EventText.player_name(player) if both else tr("UI_REMATCH_HERO")
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	lines.add_child(row)
-	var label: Label = LaunchTheme.label(title, 14, LaunchTheme.MIST)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = 120
-	row.add_child(label)
-	var picker: OptionButton = OptionButton.new()
-	picker.focus_mode = Control.FOCUS_NONE
-	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	picker.custom_minimum_size.y = 36
-	var keys: Array = data.heroes.keys()
-	keys.sort()
-	for key: StringName in keys:
-		var def: ClassDef = data.heroes[key]
-		if not AbilityResolver.supports(def):
-			continue
-		var text: String = def.display_name
-		if data.styles_of(def.id).size() > 1:
-			text = "%s — %s" % [def.display_name, EventText.style_name(def)]
-		picker.add_item(text)
-		picker.set_item_metadata(picker.item_count - 1, String(key))
-		if key == played:
-			picker.select(picker.item_count - 1)
-	row.add_child(picker)
-	return picker
 
 
 func _cell(text: String, color: Color, font_size: int) -> void:

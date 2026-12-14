@@ -6,6 +6,8 @@ extends Control
 signal match_requested(options: MatchOptions)
 signal link_created(link: MatchLink)
 signal language_changed
+## The player left the friend kept after a match.
+signal session_left
 
 const MARGIN: float = 26.0
 ## Top of the dark strip with the map, the heroes and the start.
@@ -22,6 +24,9 @@ var spells: HeroSpells
 var name_field: LineEdit
 var play_button: Button
 var friend_button: Button
+## The friend kept after a match, for a rematch with other heroes; null otherwise.
+var friend: MatchLink
+var _waiting: bool = false
 var level_label: Label
 var cards: Dictionary[StringName, HeroCard] = {}
 var soon_cards: Array[HeroCard] = []
@@ -310,7 +315,7 @@ func _start_button(key: String, at: Vector2, width: float, pressed: Callable) ->
 func _update_name() -> void:
 	var valid: bool = PlayerName.is_valid(name_field.text.strip_edges())
 	play_button.disabled = not valid
-	friend_button.disabled = not valid
+	friend_button.disabled = not valid or _waiting
 	var wrong: bool = not valid and name_field.text != ""
 	_name_hint.text = tr("LAUNCH_NAME_RULE" if wrong else "LAUNCH_NAME") % ([PlayerName.MIN, PlayerName.MAX] if wrong else [])
 	_name_hint.add_theme_color_override("font_color", Palette.DANGER.lightened(0.3) if wrong else LaunchTheme.GOLD)
@@ -322,6 +327,41 @@ func _keep_choices() -> bool:
 	GameSettings.player_name = name_field.text.strip_edges()
 	GameSettings.write()
 	return true
+
+
+## After a match with a friend: "Rematch" replaces "With a friend", once both ask for it the match starts.
+func offer_rematch(link: MatchLink) -> void:
+	friend = link
+	friend_button.text = tr("LAUNCH_REMATCH") % link.friend_name()
+	LaunchTheme.make_primary(friend_button, LaunchTheme.GOLD)
+	friend_button.pressed.disconnect(open_friend)
+	friend_button.pressed.connect(ask_rematch)
+	var leave: Button = Button.new()
+	leave.text = tr("LAUNCH_LEAVE_FRIEND")
+	leave.flat = true
+	leave.focus_mode = Control.FOCUS_NONE
+	leave.add_theme_font_size_override("font_size", 11)
+	leave.position = friend_button.position + Vector2(0, friend_button.size.y + 2.0)
+	leave.size = Vector2(friend_button.size.x, 18)
+	leave.pressed.connect(func() -> void: session_left.emit())
+	add_child(leave)
+	link.rematch_asked.connect(func() -> void:
+		if not _waiting:
+			friend_button.text = tr("NET_WANTS_REMATCH") % link.friend_name())
+	link.closed.connect(func(reason: String) -> void:
+		_waiting = true
+		friend_button.disabled = true
+		friend_button.text = tr(reason))
+
+
+## With the hero chosen here. The friend may choose another one in their window.
+func ask_rematch() -> void:
+	if friend == null or not _keep_choices():
+		return
+	_waiting = true
+	friend_button.disabled = true
+	friend_button.text = tr("NET_WAITING_FOR") % friend.friend_name()
+	friend.ask_rematch(GameSettings.hero_key(data))
 
 
 ## The computer's level, saved at once. `step`: -1, 0 or 1, wrapping around.

@@ -195,19 +195,15 @@ func test_the_last_screen_says_how_close_it_was() -> void:
 	TranslationServer.set_locale(locale)
 
 
-func test_the_rematch_can_change_hero_and_style() -> void:
+func test_the_rematch_keeps_the_heroes_or_goes_to_choose_others() -> void:
 	var options: MatchOptions = _options()
 	_open(options)
-	var picker: OptionButton = screen.result.pickers[1]
-	assert_not_null(picker)
-	assert_eq(screen.result.hero_for(1), &"kael")
-	for index: int in picker.item_count:
-		if picker.get_item_metadata(index) == "pyra:explosive":
-			picker.select(index)
 	watch_signals(screen)
 	screen.result.rematch_pressed.emit()
 	assert_signal_emitted(screen, "rematch_requested")
-	assert_eq(options.class_ids, [&"pyra", &"pyra:explosive"] as Array[StringName])
+	assert_eq(options.class_ids, [&"pyra", &"kael"] as Array[StringName])
+	screen.result.heroes_pressed.emit()
+	assert_signal_emitted(screen, "heroes_requested")
 
 
 ## What the events show must be what the rules did, before the board takes the final state.

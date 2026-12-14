@@ -79,6 +79,29 @@ func test_full_match_between_two_windows() -> void:
 	assert_eq(screens.size(), 4)
 
 
+func test_the_friend_stays_while_choosing_another_hero() -> void:
+	await _connect()
+	var saved: String = GameSettings.path
+	GameSettings.path = "user://test_rematch_settings.cfg"
+	var launch: LaunchScreen = LaunchScreen.new()
+	launch.size = Vector2(1280, 720)
+	add_child_autofree(launch)
+	launch.setup(Fixture.data())
+	launch.name_field.text = "Bob"
+	launch._update_name()
+	launch.offer_rematch(guest)
+	assert_string_contains(launch.friend_button.text, "Alice")
+	launch._choose(&"warden")
+	launch.friend_button.pressed.emit()
+	assert_true(launch.friend_button.disabled, "waits for the friend")
+	host.ask_rematch()
+	await wait_until(func() -> bool: return screens.size() == 4, 3.0)
+	GameSettings.path = saved
+	DirAccess.remove_absolute("user://test_rematch_settings.cfg")
+	assert_eq(screens.size(), 4)
+	assert_eq(screens[2].options.class_ids[1], &"warden")
+
+
 func _relay() -> void:
 	var relay: FakeRelay = FakeRelay.new()
 	add_child_autofree(relay)
