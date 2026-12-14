@@ -172,7 +172,7 @@ A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tith
 - **Exploding Shadow:** legal even if a unit stands on the shadow. The shadow then disappears. Shade isn't hurt.
 - **War Cry:** Power 30 (it doesn't add up with a Power shard) and +1 MP this turn, none if rooted.
 - **Shockwave** goes through everything, like Inferno, but leaves Frozen Walls alone. It pushes only an enemy it hits.
-- **Without the spear:** Thrust has range 1 and 14–18, High Guard gives 25–45, Throw can't be used. Skylance doesn't change.
+- **Without the spear:** Thrust has range 1–2 and 20–26, High Guard gives 25–45, Throw can't be used. Skylance doesn't change.
 - **Recall:** allowed in the turn of the Throw. The spear comes back in a straight line from its tile to Nyra's, through everything; the line crosses the same tiles as the
   line of sight (§3), a corner touches neither side. The enemy is hit if they stand on one of these tiles, the spear's own tile included. Walls, barrels and pillars are not hit. Grass and smoke don't matter.
   It is an attack. Legal even if nobody is hit. Stacks and Power count, and Power is kept if nobody is hit.

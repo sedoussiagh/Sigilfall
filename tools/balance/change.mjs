@@ -9,7 +9,8 @@ for (const [path, value] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf
   let at = data;
   if (keys.length > 1) {
     at = [...data.abilities, ...(data.second_style ?? [])].find((a) => a.id === keys[0]);
-    if (keys.length > 2) at = at?.effects[keys[1]];
+    // hero.spell.targeting.range, or hero.spell.<number of the effect>.key
+    if (keys.length > 2) at = /^\d+$/.test(keys[1]) ? at?.effects[keys[1]] : at?.[keys[1]];
   }
   const key = keys.at(-1);
   if (!at || !(key in at)) throw new Error(`no ${path}`);

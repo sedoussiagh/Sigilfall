@@ -41,7 +41,7 @@
   "ABILITY_nyra_vault": {"en": "Vault", "fr": "Voltige"},
   "ABILITY_nyra_high_guard": {"en": "High Guard", "fr": "Haute garde"},
   "ABILITY_nyra_skylance": {"en": "Skylance", "fr": "Lance céleste"},
-  "DETAIL_nyra_basic": {"en": "30 to 38 damage at 1 or 2 tiles. Without the spear in hand: 20 to 26, next to you only. Once per turn.", "fr": "30 à 38 dégâts à 1 ou 2 cases. Sans la lance en main : 20 à 26, au contact seulement. Une fois par tour."},
+  "DETAIL_nyra_basic": {"en": "30 to 38 damage at 1 to 3 tiles. Without the spear in hand: 20 to 26, at 1 or 2 tiles. Once per turn.", "fr": "30 à 38 dégâts de 1 à 3 cases. Sans la lance en main : 20 à 26, à 1 ou 2 cases. Une fois par tour."},
   "DETAIL_nyra_spear_throw": {"en": "In a straight line, 2 to 4 tiles: 44 to 56 damage. The spear stays planted behind the enemy, or on the empty tile you aim at.", "fr": "En ligne droite, de 2 à 4 cases : 44 à 56 dégâts. La lance reste plantée derrière l'ennemi, ou sur la case vide visée."},
   "DETAIL_nyra_recall": {"en": "The spear comes back from anywhere: 48 to 60 damage to the enemy if they stand on its way.", "fr": "La lance revient de n'importe où : 48 à 60 dégâts à l'ennemi s'il est sur son trajet."},
   "DETAIL_nyra_vault": {"en": "Jumps to the planted spear, up to 4 tiles away, over everything, and takes it back.", "fr": "Saute sur la lance plantée, jusqu'à 4 cases, par-dessus tout, et la reprend."},

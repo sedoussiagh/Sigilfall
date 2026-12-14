@@ -113,7 +113,7 @@ Every class has:
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
-| Thrust (basic) | 2 | 30–38 dmg, range 1–2; **without the spear: 20–26, range 1** | once per turn |
+| Thrust (basic) | 2 | 30–38 dmg, range 1–3; **without the spear: 20–26, range 1–2** | once per turn |
 | Spear Throw | 3 | Straight line, range 2–4, LoS: 44–56 dmg; **the spear stays planted behind the enemy**, or on the empty tile aimed at | 2 |
 | Recall | 2 | The spear comes back from anywhere: 48–60 dmg if the enemy is on its way | 2 |
 | Vault | 2 | Jumps to the planted spear, up to 4 tiles, over everything, and takes it back | 3 |

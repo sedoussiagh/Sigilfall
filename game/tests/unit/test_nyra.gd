@@ -103,10 +103,10 @@ func test_recall_goes_through_walls() -> void:
 
 
 func test_thrust_and_high_guard_are_weaker_without_the_spear() -> void:
-	_duel(Vector2i(3, 4))
+	_duel(Vector2i(4, 4))
 	nyra.spear = Vector2i(8, 8)
-	assert_eq(engine.legal_targets(state, 0, &"basic"), [] as Array[Vector2i], "range 1 only")
-	enemy.pos = Vector2i(2, 4)
+	assert_eq(engine.legal_targets(state, 0, &"basic"), [] as Array[Vector2i], "range 1 to 2 only")
+	enemy.pos = Vector2i(3, 4)
 	_use(&"basic", enemy.pos)
 	_use(&"high_guard", A)
 	assert_eq([enemy.hp, nyra.shield], [277, 35])

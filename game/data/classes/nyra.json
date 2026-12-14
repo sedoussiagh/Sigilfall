@@ -3,7 +3,7 @@
   "styles": ["skylancer", "tempest"],
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
-      "targeting": { "type": "unit", "range": [1, 2], "range_without_spear": [1, 1], "los": true },
+      "targeting": { "type": "unit", "range": [1, 3], "range_without_spear": [1, 2], "los": true },
       "effects": [ { "op": "damage", "amount": [30, 38], "amount_without_spear": [20, 26] } ] },
     { "id": "spear_throw", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10, "needs_spear": true,
       "targeting": { "type": "tile", "range": [2, 4], "los": true, "line": true },
