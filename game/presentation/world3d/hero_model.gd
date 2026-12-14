@@ -41,6 +41,15 @@ const SHIELDS: Dictionary[StringName, Array] = {
 	&"kael": [SpellFx.GOLD, SpellFx.YOLK, 1, SpellFx.Bit.SHARD], &"pyra": [SpellFx.EMBER, SpellFx.YOLK, 2, SpellFx.Bit.FLAME],
 	&"warden": [SpellFx.ICE, SpellFx.FROST, 3, SpellFx.Bit.SHARD], &"nyra": [SpellFx.SEA, SpellFx.FOAM, 4, SpellFx.Bit.PUFF],
 	&"shade": [SpellFx.VIOLET, SpellFx.VIOLET, 5, SpellFx.Bit.PUFF], &"morgrave": [SpellFx.BLOOD, Color("ff9aa8"), 6, SpellFx.Bit.SPARK]}
+## Aura of each hero: color, kind of bits, number, height, how it moves (up or down), radius.
+const AURAS: Dictionary[StringName, Array] = {
+	&"pyra": [SpellFx.YOLK, SpellFx.Bit.EMBER, 12, 1.7, 0.5, 0.3],
+	&"warden": [SpellFx.FROST, SpellFx.Bit.FLAKE, 10, 0.3, -0.05, 0.5],
+	&"shade": [Color(SpellFx.DARK, 0.55), SpellFx.Bit.PUFF, 8, 0.15, 0.12, 0.4],
+	&"morgrave": [SpellFx.BLOOD, SpellFx.Bit.EMBER, 9, 0.4, 0.35, 0.45],
+	&"kael": [SpellFx.GOLD, SpellFx.Bit.EMBER, 7, 0.8, 0.15, 0.45],
+	&"nyra": [SpellFx.FOAM, SpellFx.Bit.EMBER, 9, 0.5, 0.25, 0.45],
+}
 const SHIELD_IN: float = 0.35
 const SHIELD_OUT: float = 0.25
 
@@ -62,6 +71,11 @@ var _body: Node3D
 var _recoil: Tween
 var _sway: Tween
 var _body_scale: Vector3 = Vector3.ONE
+## Dashed ring that turns under the hero whose turn it is.
+var _turn_ring: MeshInstance3D
+var _active: bool = false
+## What always floats around the hero: embers, frost, smoke...
+var _aura: CPUParticles3D
 var _squash: Tween
 ## Right hand, where spells leave from.
 var _hand: BoneAttachment3D
@@ -85,6 +99,13 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 	hero._ring = Toon.instance(Toon.ring(0.38, 0.47, 1 if player == 0 else 7), Toon.flat(TEAM[player]), Vector3.UP * 0.03)
 	hero._ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hero.add_child(hero._ring)
+	hero._turn_ring = Toon.instance(Toon.ring(0.52, 0.58, 10), Toon.flat(TEAM[player].lightened(0.25), true), Vector3.UP * 0.035)
+	hero._turn_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hero._turn_ring.hide()
+	hero.add_child(hero._turn_ring)
+	if not is_ghost and AURAS.has(hero_class) and GameSettings.quality != GameSettings.Quality.LOW:
+		hero._aura = _make_aura(AURAS[hero_class])
+		hero.add_child(hero._aura)
 	var glass: ShaderMaterial = ShaderMaterial.new()
 	glass.shader = BUBBLE
 	var look: Array = SHIELDS.get(hero_class, [])
@@ -189,6 +210,34 @@ func cast(ability_id: StringName, on_self: bool, duration: float) -> void:
 	clips.play(clip, BLEND, (ULTIMATE if clip.begins_with("ult_") else IMPACT) / duration)
 
 
+static func _make_aura(look: Array) -> CPUParticles3D:
+	var bits: CPUParticles3D = SpellFx._make_bits(look[0], look[1], 1.0, look[2], 2.4)
+	bits.one_shot = false
+	bits.explosiveness = 0.0
+	bits.lifetime_randomness = 0.4
+	bits.local_coords = false
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	bits.emission_ring_axis = Vector3.UP
+	bits.emission_ring_radius = look[5]
+	bits.emission_ring_inner_radius = look[5] * 0.4
+	bits.emission_ring_height = 0.3
+	bits.position = Vector3.UP * look[3]
+	bits.direction = Vector3.UP
+	bits.spread = 30.0
+	bits.initial_velocity_min = 0.02
+	bits.initial_velocity_max = 0.12
+	bits.gravity = Vector3.UP * look[4]
+	bits.damping_min = 0.0
+	bits.damping_max = 0.1
+	return bits
+
+
+## Its turn: a dashed ring turns under it.
+func set_active(value: bool) -> void:
+	_active = value
+	_turn_ring.visible = value and _alive
+
+
 ## Where the spell leaves from: the right hand, or the chest.
 func hand_position() -> Vector3:
 	if _hand != null and _hand.is_inside_tree():
@@ -284,6 +333,7 @@ func teeter(toward: Vector3, duration: float) -> void:
 
 func die(duration: float) -> void:
 	_alive = false
+	_turn_ring.hide()
 	_shielded = false
 	_bubble.hide()
 	clips.play(&"death", BLEND, clips.get_animation(&"death").length / duration)
@@ -303,6 +353,12 @@ func _set_flash(weight: float) -> void:
 
 func _process(delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, _facing, minf(1.0, delta * TURN_SPEED))
+	if _aura != null:
+		_aura.emitting = _alive and _fade >= 1.0 and is_visible_in_tree()
+	if _turn_ring.visible:
+		_turn_ring.rotate_y(delta * (0.25 if GameSettings.reduce_motion else 0.9))
+		var breath: float = 1.0 + 0.05 * sin(Time.get_ticks_msec() * 0.004)
+		_turn_ring.scale = Vector3(breath, 1.0, breath)
 	var moved: float = position.distance_to(_last)
 	_last = position
 	if not _alive or _fade < 1.0:

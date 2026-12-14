@@ -3,6 +3,9 @@ extends Node3D
 ## Flat marks on the tiles: moves, range, targets, threat... One draw call per kind.
 
 const HEIGHT: float = 0.015
+const LOOK: Shader = preload("res://assets/shaders/mark.gdshader")
+## How much each kind breathes; the others stay still.
+const PULSE: Dictionary[StringName, float] = {&"reachable": 0.07, &"in_range": 0.06, &"area": 0.16, &"targets": 0.2, &"threat": 0.12}
 
 var _size: Vector2i
 var _kinds: Dictionary[StringName, MultiMeshInstance3D] = {}
@@ -54,9 +57,13 @@ func _add(kind: StringName, mesh: Mesh, color: Color) -> void:
 	many.visible_instance_count = 0
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = many
-	node.material_override = Toon.flat(color)
-	node.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	node.material_override.render_priority = _kinds.size()
+	var paint: ShaderMaterial = ShaderMaterial.new()
+	paint.shader = LOOK
+	paint.set_shader_parameter(&"color", color)
+	paint.set_shader_parameter(&"style", 0 if mesh is PlaneMesh else 1)
+	paint.set_shader_parameter(&"pulse", PULSE.get(kind, 0.0))
+	paint.render_priority = _kinds.size()
+	node.material_override = paint
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.position.y = HEIGHT
 	# The marks move around without the engine computing new bounds.

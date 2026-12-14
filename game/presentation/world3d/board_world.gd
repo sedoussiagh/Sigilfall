@@ -214,6 +214,7 @@ func refresh() -> void:
 	for player: int in 2:
 		_place_hero(player)
 		_heroes[player].set_armed(not shown.units[player].is_spear_planted())
+		_heroes[player].set_active(shown.phase == MatchState.Phase.TURN and shown.active_player == player)
 	marks.update(highlights, hovered)
 	effects.update(shown.board)
 	objects.instant = not _animated
