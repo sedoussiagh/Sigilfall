@@ -300,6 +300,21 @@ func test_a_click_on_the_head_of_the_enemy_casts_the_spell_on_it() -> void:
 	assert_lt(screen.controller.state.units[enemy.player].hp, hp, "the spell hit it")
 
 
+func test_the_end_button_calls_once_nothing_is_left_to_play() -> void:
+	_open(_options())
+	assert_true(screen.hud.nudge.is_waiting(), "choosing the start tile: Ready")
+	_pick_spawns()
+	var state: MatchState = screen.controller.state
+	assert_false(screen.hud.nudge.is_waiting(), "a fresh turn")
+	assert_eq(screen.hud.end_button.text, tr("UI_END_TURN"), "no shortcut in the text")
+	assert_ne(screen.hud.end_button.tooltip_text, "", "the shortcut on hover")
+	for shown: MatchState in [state, screen.board.shown]:
+		shown.ap = 0
+		shown.move_left = 0
+	screen._refresh()
+	assert_true(screen.hud.nudge.is_waiting(), "no AP, no MP")
+
+
 func test_the_mouse_over_the_enemy_shows_where_it_can_walk() -> void:
 	_open(_options())
 	_pick_spawns()

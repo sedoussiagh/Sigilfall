@@ -9,6 +9,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
+- **Ready and End turn call you**: once the start tile is shown, or nothing is left to play, the button breathes and a short note says so after 3 seconds. The Tab shortcut moved from the button to its tooltip.
+- **The path in a darker green**: the tiles the hero will walk, instead of dots.
 - **Out of sight, seen while aiming**: with a spell that needs a line of sight, the tiles in range but hidden are dark and crossed out, apart from the ones it can reach (like Dofus).
 - **Why a click does nothing**: a spell aimed at a tile it can't reach says why on that tile: too far or too close (with the range), only in a straight line, hidden in the tall grass, or what blocks the view (smoke, tall grass, wall, pillar, ice wall).
 

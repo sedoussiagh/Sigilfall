@@ -204,12 +204,9 @@ func _draw_highlights() -> void:
 func _draw_path() -> void:
 	if highlights.path.is_empty():
 		return
-	var points: Array[Vector2] = [center_of(unit_tiles[shown.active_player])]
+	# The way the hero will walk: the reach, in a darker green.
 	for tile: Vector2i in highlights.path:
-		points.append(center_of(tile))
-	for i: int in points.size() - 1:
-		draw_dashed_line(points[i], points[i + 1], Palette.TEXT, LINE_WIDTH, projection.unit * 0.15)
-	draw_colored_polygon(projection.circle(Vector2(highlights.path.back()) + BoardProjection.CENTER, 0.13), Palette.TEXT)
+		draw_colored_polygon(projection.tile_outline(tile, GAP), Color(Palette.REACH.darkened(0.55), 0.9))
 
 
 func _draw_tile_objects(tile: Vector2i) -> void:

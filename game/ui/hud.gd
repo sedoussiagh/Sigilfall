@@ -27,6 +27,8 @@ var column: BattleColumn
 var enemy_card: EnemyCard
 var top: TopBar
 var end_button: Button
+## Reminds to press "Ready" or "End turn" once nothing is left to do.
+var nudge: EndNudge
 ## What the spell under the mouse, or else the aimed one, does.
 var detail: SpellCard
 var ability_buttons: Dictionary[StringName, SpellButton]:
@@ -70,6 +72,12 @@ func setup(game_engine: GameEngine, mine: int = -1) -> void:
 	add_child(column)
 	column.setup(engine)
 	end_button = column.end_button
+	end_button.tooltip_text = tr("UI_END_KEY")
+	var note: Label = _label(15)
+	note.add_theme_stylebox_override("normal", _hint_box())
+	nudge = EndNudge.new()
+	add_child(nudge)
+	nudge.setup(end_button, note)
 	column.ability_pressed.connect(func(id: StringName) -> void: ability_pressed.emit(id))
 	column.end_turn_pressed.connect(func() -> void: end_turn_pressed.emit())
 	column.menu_pressed.connect(func() -> void: menu_pressed.emit())
@@ -147,6 +155,23 @@ func update(shown: MatchState, playable: bool, selected: StringName) -> void:
 	_hint.visible = picking and playable
 	end_button.text = tr("UI_READY" if picking else "UI_END_TURN")
 	end_button.disabled = not playable or choosing
+	nudge.wait_for_click(_nudge_text(shown, playable, picking, active, selected))
+
+
+## Why the player should now press the button, or "" while something is left to do.
+func _nudge_text(shown: MatchState, playable: bool, picking: bool, active: bool, selected: StringName) -> String:
+	if not playable:
+		return ""
+	if picking:
+		return tr("UI_NUDGE_READY")
+	if not active or selected != &"" or shown.phase != MatchState.Phase.TURN:
+		return ""
+	for button: SpellButton in ability_buttons.values():
+		if not button.disabled:
+			return ""
+	if shown.move_left > 0 and not engine.legal_moves(shown, shown.active_player).is_empty():
+		return ""
+	return tr("UI_NUDGE_END")
 
 
 ## The other hero, if the mouse is over it.

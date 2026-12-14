@@ -7,6 +7,7 @@
 #        tools/shot.sh <name> figure [hero=pyra] [clip=fidget_pyra_1] [views=front,bust,back,side]   the hero alone
 #        tools/shot.sh <name> match result [hero=] [foe=]   the last screen of a lost match, made-up numbers
 #        tools/shot.sh <name> match  walk=x,y [wait=0.4]   the hero walking there, this many seconds after the click
+#        tools/shot.sh <name> match  hover=x,y   the mouse over that tile (path, enemy moves...)
 #        tools/shot.sh <name> match  fx=critical|collision|brink|shard|stacks|cracks [wait=0.15]   an effect on the enemy
 #        match: [view=world|isometric|top] [foe_name=] the enemy's name. All: [crop=x,y,width,height] (in 1280x720) [width=900] [wait=seconds]
 set -uo pipefail

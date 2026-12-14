@@ -27,7 +27,8 @@ static func create(size: Vector2i) -> TileMarks:
 	marks._add(&"targets", Toon.frame(0.46, 0.08), Color("ffb03b"))
 	marks._add(&"threat", Toon.frame(0.46, 0.05), Palette.DANGER)
 	marks._add(&"threat_cross", Toon.cross(0.16, 0.025), Palette.DANGER)
-	marks._add(&"path", Toon.ring(0.0, 0.11), Color.WHITE)
+	# The way the hero will walk: the reach, in a darker green.
+	marks._add(&"path", Toon.square(0.46), Color(Palette.REACH.darkened(0.55), 1.0))
 	marks._add(&"hovered", Toon.frame(0.49, 0.04), Color(1, 1, 1, 0.9))
 	return marks
 
