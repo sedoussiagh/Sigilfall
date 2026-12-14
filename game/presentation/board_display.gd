@@ -235,6 +235,11 @@ func _above(tile: Vector2) -> Vector2:
 	return center_of(tile)
 
 
+## Where text rising over a unit starts: over its name, and over any name stacked above it.
+func _float_from(tile: Vector2) -> Vector2:
+	return _above(tile)
+
+
 ## Text that rises and fades above a unit. Doesn't block anything.
 ## `pop`: it starts bigger and settles, for what must be seen first (not with "Reduce motion").
 ## `pop_size`: how much bigger it starts.
@@ -256,7 +261,7 @@ func float_text_at(tile: Vector2, text: String, color: Color, duration: float, f
 	# Each a little to the side of the last one, so two in a row don't cover each other.
 	_drift = -_drift if _drift != 0.0 else FLOAT_DRIFT
 	# Above the name, not on it.
-	label.position = _above(tile) - Vector2(label.get_minimum_size().x * 0.5 - _drift, FLOAT_RISE + FLOAT_ABOVE_NAME)
+	label.position = _float_from(tile) - Vector2(label.get_minimum_size().x * 0.5 - _drift, FLOAT_RISE + FLOAT_ABOVE_NAME)
 	var tween: Tween = label.create_tween().set_parallel()
 	if pop and not GameSettings.reduce_motion:
 		label.pivot_offset = label.get_minimum_size() * 0.5

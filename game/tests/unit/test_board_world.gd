@@ -37,6 +37,16 @@ func test_a_click_on_the_head_of_a_targeted_hero_aims_at_it() -> void:
 		board.turn_camera(1, false)
 
 
+func test_names_of_two_heroes_side_by_side_never_cover_each_other() -> void:
+	var map: MapDef = Fixture.data().maps[&"graybox_01"]
+	for other: Vector2i in [Vector2i(8, 6), Vector2i(7, 5), Vector2i(8, 5)]:
+		board.show_state(Fixture.duel([&"pyra", &"kael"], Vector2i(7, 6), other, map))
+		for angle: int in 4:
+			var gap: Vector2 = (board._above(Vector2(7, 6)) - board._above(Vector2(other))).abs()
+			assert_true(gap.x >= BoardWorld.PLATE.x - 0.5 or gap.y >= BoardWorld.PLATE.y - 0.5, "%s angle %d: %s" % [other, angle, gap])
+			board.turn_camera(1, false)
+
+
 func test_zoom_stays_in_its_levels_and_follows_the_active_unit() -> void:
 	for i: int in 5:
 		board.zoom_camera(1, false)

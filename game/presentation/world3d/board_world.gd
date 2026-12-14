@@ -28,6 +28,8 @@ const ON_TARGET: Array[StringName] = [&"assassinate"]
 ## The winner stands on the left of the last screen: this far from the middle, in tiles.
 const ASIDE: float = 2.1
 const BAR: Vector2 = Vector2(46.0, 6.0)
+## A name over its health bar, in pixels: two of them never overlap (seen in melee: "Alice" over "Joueur 2").
+const PLATE: Vector2 = Vector2(84.0, 30.0)
 ## Sigil stacks: runes that turn around the hero, at this height and distance, this many turns a second.
 const ORBIT: Vector3 = Vector3(1.15, 0.6, 0.3)
 const RUNE_SIZE: float = 0.75
@@ -838,7 +840,33 @@ func _shard_letter(type: String) -> String:
 
 
 func _above(tile: Vector2) -> Vector2:
-	return _pixel(_spot(tile) + Vector3.UP * HEAD)
+	var at: Vector2 = _pixel(_spot(tile) + Vector3.UP * HEAD)
+	for player: int in 2:
+		if unit_tiles[player] == tile:
+			return at + _lift(player, at)
+	return at
+
+
+func _float_from(tile: Vector2) -> Vector2:
+	var at: Vector2 = _above(tile)
+	for player: int in 2:
+		if unit_tiles[player] != tile and shown.units[player].is_placed() and unit_alpha[player] > 0.0:
+			var other: Vector2 = _above(unit_tiles[player])
+			if absf(other.x - at.x) < PLATE.x and other.y < at.y and at.y - other.y <= PLATE.y + 1.0:
+				at.y = other.y
+	return at
+
+
+## Of two heroes close on screen, the one behind (higher) has its plate raised above the other one.
+func _lift(player: int, at: Vector2) -> Vector2:
+	var other: UnitState = shown.units[1 - player]
+	if not other.is_placed() or unit_alpha[1 - player] <= 0.0 or not shown.units[player].is_placed():
+		return Vector2.ZERO
+	var near: Vector2 = _pixel(_spot(unit_tiles[1 - player]) + Vector3.UP * HEAD)
+	var gap: Vector2 = (at - near).abs()
+	if gap.x >= PLATE.x or gap.y >= PLATE.y or at.y > near.y or (at.y == near.y and player == 1):
+		return Vector2.ZERO
+	return Vector2(0.0, -(PLATE.y - gap.y))
 
 
 func _spot(tile: Vector2) -> Vector3:
