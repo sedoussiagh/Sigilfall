@@ -8,6 +8,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+## [game 0.1.0-alpha.5] — 2026-12-14
+
 ### Added
 - **AP and MP you can read at a glance**: AP are yellow stars, MP green tilted squares like the tiles, in the column, on the enemy card and on the cost of each spell. Casting floats "−3 AP" over the hero, walking "−2 MP", and a shield gained "+35 shield".
 - **Blows you see**: a critical hit flashes gold on the target with a star of sparks, its number pops (bigger, then settles) and the edges of the screen glow gold. A hero pushed into an obstacle throws stone bits and dust and cracks the ground, and the camera jolts; pushed to the edge of a chasm, it sways over the void while pebbles fall. A shard taken rises in a column of its color, and each Sigil stack is a violet glow turning around the hero ("+1 Sigil"). "Reduce motion" keeps the flashes, without the pop or the sway, and dims the glow.
