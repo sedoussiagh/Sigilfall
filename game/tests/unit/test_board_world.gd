@@ -47,6 +47,19 @@ func test_names_of_two_heroes_side_by_side_never_cover_each_other() -> void:
 			board.turn_camera(1, false)
 
 
+func test_chill_shows_as_ice_crystals_one_per_point_all_when_rooted() -> void:
+	var kael: UnitState = board.shown.units[1]
+	var crystals: Callable = func() -> int: return board._heroes[1]._frost.filter(func(m: MeshInstance3D) -> bool: return m.visible).size()
+	assert_eq(crystals.call(), 0)
+	kael.chill = 2
+	board.refresh()
+	assert_eq(crystals.call(), 2)
+	kael.chill = 0
+	kael.root = 1
+	board.refresh()
+	assert_eq(crystals.call(), HeroModel.FROST_MAX, "rooted")
+
+
 func test_zoom_stays_in_its_levels_and_follows_the_active_unit() -> void:
 	for i: int in 5:
 		board.zoom_camera(1, false)

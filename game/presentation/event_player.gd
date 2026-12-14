@@ -196,6 +196,7 @@ func _show(event: GameEvent) -> void:
 		&"UnitFrozen":
 			unit.chill = 0
 			unit.root = 1
+			board.refresh()
 			board.float_text(unit.player, tr("STATUS_frozen"), Palette.SHIELD.lightened(0.4), FLOAT * time_scale)
 			await _wait(HIT)
 		&"UnitPushed":
@@ -299,6 +300,7 @@ func _show(event: GameEvent) -> void:
 			board.shake(1.0, SHAKE_TIME * time_scale)
 		&"StatusApplied":
 			unit.set(data["status"], data["amount"])
+			board.refresh()
 			var text: String = EventText.status(data["status"], data["amount"])
 			board.float_text(unit.player, text, Palette.RANGE, FLOAT * time_scale)
 			await _wait(HIT * 0.5)

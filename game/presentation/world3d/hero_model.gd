@@ -57,6 +57,9 @@ const SHIELD_OUT: float = 0.25
 
 var class_id: StringName
 var clips: AnimationPlayer
+const FROST_MAX: int = 3
+const FROST: Color = Color("4fb4f0")
+
 var _parts: Array[MeshInstance3D] = []
 var _bubble: MeshInstance3D
 var _shield_tween: Tween
@@ -81,6 +84,9 @@ var _aura: CPUParticles3D
 var _squash: Tween
 ## Right hand, where spells leave from.
 var _hand: BoneAttachment3D
+## One ice crystal at the feet per point of chill (3 = rooted): seen on the board, not only in the HUD.
+var _frost: Array[MeshInstance3D] = []
+var _chill: int = 0
 
 
 static func create(hero_class: StringName, player: int, is_ghost: bool = false) -> HeroModel:
@@ -115,6 +121,14 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 		glass.set_shader_parameter(&"color", look[0])
 		glass.set_shader_parameter(&"light", look[1])
 		glass.set_shader_parameter(&"style", look[2])
+	for i: int in FROST_MAX:
+		var turn: float = TAU * i / FROST_MAX + 0.5
+		var shard: MeshInstance3D = Toon.instance(Toon.cylinder(0.15, 0.0, 0.8, 5), Toon.material(FROST, 0.8), Vector3(cos(turn), 0.0, sin(turn)) * 0.5 + Vector3.UP * 0.28)
+		# Leaning out, like ice grown from the ground around the feet.
+		shard.rotation = Vector3(sin(turn) * 0.45, 0.0, -cos(turn) * 0.45)
+		shard.hide()
+		hero._frost.append(shard)
+		hero.add_child(shard)
 	hero._bubble = Toon.instance(Toon.sphere(1.0, 32), glass, Vector3.UP * 0.9)
 	hero._bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hero._bubble.hide()
@@ -191,6 +205,30 @@ func set_shield(value: bool) -> bool:
 func shield_burst() -> Array:
 	var look: Array = SHIELDS.get(class_id, [Color("8fd4ff"), Color.WHITE, 0, SpellFx.Bit.SHARD])
 	return [look[0], look[3]]
+
+
+## Shows as many ice crystals as points of chill; they grow in, and break away when it thaws.
+func set_chill(level: int) -> void:
+	level = clampi(level, 0, FROST_MAX)
+	if level == _chill:
+		return
+	for i: int in FROST_MAX:
+		var shard: MeshInstance3D = _frost[i]
+		var shown_now: bool = i < level
+		if shown_now == shard.visible:
+			continue
+		var grow: Tween = shard.create_tween()
+		if shown_now:
+			shard.show()
+			shard.scale = Vector3.ONE * 0.2
+			grow.tween_property(shard, "scale", Vector3.ONE * (1.25 if level == FROST_MAX else 1.0), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		else:
+			grow.tween_property(shard, "scale", Vector3.ONE * 0.05, 0.25).set_ease(Tween.EASE_IN)
+			grow.tween_callback(shard.hide)
+	if level == FROST_MAX:
+		for shard: MeshInstance3D in _frost:
+			shard.create_tween().tween_property(shard, "scale", Vector3.ONE * 1.25, 0.3)
+	_chill = level
 
 
 ## Below 1 the hero dissolves.

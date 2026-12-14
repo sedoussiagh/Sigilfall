@@ -694,6 +694,8 @@ func _place_hero(player: int) -> void:
 	if hero.visible:
 		hero.position = _spot(unit_tiles[player])
 		hero.set_fade(unit_alpha[player])
+		# Rooted only comes from ice (Shatter, or chill reaching 3): all the crystals.
+		hero.set_chill(0 if unit.hp <= 0 else HeroModel.FROST_MAX if unit.root > 0 else unit.chill)
 		if hero.set_shield(unit.shield > 0) and unit.hp > 0:
 			var look: Array = hero.shield_burst()
 			fx.burst(hero.position + Vector3.UP * 0.9, look[0], look[1], 1.1, 18, 0.6)
