@@ -122,7 +122,7 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
 - **Sigils:** while a spell is prepared, a magic circle draws itself under the hero along its turn (two circles, a ring of runes, a six-pointed star turning the other way), tightens, flares at the hit and fades. Every spell has one but the basic attacks: small (0.75) unless its line asks for a bigger one. A shape of `fx.gdshader`.
 - **Tile marks:** a filled tile is light in its middle so the ground shows, with a brighter rounded edge; frames, crosses and dots keep their shape. Reach, range, area, targets and threat breathe a little, in a wave across the board (`mark.gdshader`).
 - **Whose turn:** a dashed ring of the team color turns under the hero who plays (slower with "Reduce motion").
-- **Auras:** a few bits always float around each hero, none in Low: embers over Pyra, frost at Warden's feet, smoke for Shade, blood motes for Morgrave, golden glints for Kael, foam for Nyra.
+- **Auras:** a few bits always float around each hero and go with it, full from the start, 1.9× the size of a spell's bits, none in Low: embers over Pyra, blue frost for Warden, violet motes for Shade, blood motes for Morgrave, golden glints for Kael, foam for Nyra.
 - **Marks on the ground** (burnt, frozen, bloody): they stay 3 turns, fainter at each, 24 at most (the oldest goes).
 - **Footsteps:** a little dust every half tile when walking; when dashing, more often, with sparks of the hero's color; dust and grit when pushed.
 - **Air of the map:** always floating, lit once, none in Low: golden dust (graybox), snow (Frozen Pass), embers and ash (Ashen Ruins).

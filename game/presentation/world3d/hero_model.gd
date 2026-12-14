@@ -44,12 +44,14 @@ const SHIELDS: Dictionary[StringName, Array] = {
 ## Aura of each hero: color, kind of bits, number, height, how it moves (up or down), radius.
 const AURAS: Dictionary[StringName, Array] = {
 	&"pyra": [SpellFx.YOLK, SpellFx.Bit.EMBER, 12, 1.7, 0.5, 0.3],
-	&"warden": [SpellFx.FROST, SpellFx.Bit.FLAKE, 10, 0.3, -0.05, 0.5],
-	&"shade": [Color(SpellFx.DARK, 0.55), SpellFx.Bit.PUFF, 8, 0.15, 0.12, 0.4],
+	&"warden": [SpellFx.ICE, SpellFx.Bit.FLAKE, 12, 0.4, 0.08, 0.5],
+	&"shade": [SpellFx.VIOLET, SpellFx.Bit.EMBER, 10, 0.3, 0.22, 0.45],
 	&"morgrave": [SpellFx.BLOOD, SpellFx.Bit.EMBER, 9, 0.4, 0.35, 0.45],
 	&"kael": [SpellFx.GOLD, SpellFx.Bit.EMBER, 7, 0.8, 0.15, 0.45],
 	&"nyra": [SpellFx.FOAM, SpellFx.Bit.EMBER, 9, 0.5, 0.25, 0.45],
 }
+## Size of the bits of an aura against those of a spell.
+const AURA_SIZE: float = 1.9
 const SHIELD_IN: float = 0.35
 const SHIELD_OUT: float = 0.25
 
@@ -215,7 +217,10 @@ static func _make_aura(look: Array) -> CPUParticles3D:
 	bits.one_shot = false
 	bits.explosiveness = 0.0
 	bits.lifetime_randomness = 0.4
-	bits.local_coords = false
+	# Full from the start, not filling up while the match begins.
+	bits.preprocess = bits.lifetime
+	# They go with the hero: it is filled before the hero is put on its tile.
+	bits.local_coords = true
 	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	bits.emission_ring_axis = Vector3.UP
 	bits.emission_ring_radius = look[5]
@@ -229,6 +234,9 @@ static func _make_aura(look: Array) -> CPUParticles3D:
 	bits.gravity = Vector3.UP * look[4]
 	bits.damping_min = 0.0
 	bits.damping_max = 0.1
+	# Bigger than the bits of a spell: they must read at the distance of the board.
+	bits.scale_amount_min *= AURA_SIZE
+	bits.scale_amount_max *= AURA_SIZE
 	return bits
 
 

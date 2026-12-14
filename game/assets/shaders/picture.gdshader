@@ -27,7 +27,7 @@ vec2 bent(vec2 uv) {
 			}
 		}
 	}
-	return uv + shift * 0.0028;
+	return uv + shift * 0.004;
 }
 
 void fragment() {
