@@ -17,6 +17,7 @@ const DARK: Color = Color("3a2466")
 const BLOOD: Color = Color("ff2f55")
 const SEA: Color = Color("35d0c0")
 const FOAM: Color = Color("c9fff5")
+const SEA_DEEP: Color = Color("1d5f68")
 
 enum Bit { SPARK, SHARD, PUFF, FLAME, FLAKE, EMBER }
 ## Shapes of the shader.
@@ -53,14 +54,18 @@ const PREPARE: Dictionary[StringName, Array] = {
 	&"warden_blizzard": [["rune", "self", ICE, 1.7], ["gather", "self", FROST, 2.6, 46], ["flakes", "self", FROST, 2.2, 40]],
 	&"shade_backstab": [["gather", "self", VIOLET, 0.6, 8]],
 	&"shade_assassinate": [["rune", "self", BLOOD, 1.2], ["gather", "target", DARK, 1.6, 26], ["dust", "self", DARK, 1.2, 14]],
-	&"nyra_spear_throw": [["gather", "self", SEA, 0.7, 10]],
-	&"nyra_lightning_rod": [["gather", "target", YOLK, 1.0, 14]],
-	&"nyra_arc": [["gather", "self", YOLK, 0.8, 12]],
+	&"nyra_basic": [["gather", "self", SEA, 0.5, 8]],
+	&"nyra_spear_throw": [["gather", "self", SEA, 0.8, 14], ["flakes", "self", FOAM, 0.7, 6]],
+	&"nyra_recall": [["gather", "target", SEA, 0.8, 12]],
+	&"nyra_vault": [["dust", "self", DUST, 0.7, 6], ["gather", "target", FOAM, 0.6, 8]],
+	&"nyra_high_guard": [["gather", "self", GOLD, 1.0, 14]],
+	&"nyra_lightning_rod": [["gather", "target", YOLK, 1.2, 18], ["smoke", "target", SOOT, 0.9, 6]],
+	&"nyra_arc": [["gather", "self", YOLK, 0.8, 12], ["gather", "target", YOLK, 0.7, 10]],
 	&"morgrave_red_waltz": [["gather", "self", BLOOD, 0.9, 12]],
 	&"morgrave_quench": [["gather", "self", BLOOD, 1.1, 18]],
 	&"morgrave_sentence": [["rune", "self", BLOOD, 1.0]],
 	&"morgrave_tyrants_fall": [["rune", "self", BLOOD, 1.6], ["gather", "self", BLOOD, 2.2, 40], ["dust", "self", DARK, 1.2, 12]],
-	&"nyra_skylance": [["rune", "self", GOLD, 1.6], ["gather", "self", SEA, 2.2, 40], ["pillar", "self", FOAM, 0.6]],
+	&"nyra_skylance": [["rune", "self", GOLD, 1.6], ["gather", "self", SEA, 2.2, 40], ["pillar", "self", FOAM, 0.6], ["flakes", "self", FOAM, 1.6, 20]],
 }
 const HIT: Dictionary[StringName, Array] = {
 	&"pyra_basic": [["flash", "target", EMBER, 0.8], ["flames", "target", EMBER, 0.7, 8], ["sparks", "target", YOLK, 1.0, 14]],
@@ -111,14 +116,15 @@ const HIT: Dictionary[StringName, Array] = {
 	&"morgrave_tyrants_fall": [["dust", "self", DARK, 1.5, 18], ["flash", "target", BLOOD, 2.4], ["star", "target", FROST, 2.0], ["ring", "target", BLOOD, 2.6], ["cracks", "target", STONE, 1.6, BLOOD],
 		["sparks", "target", BLOOD, 2.2, 40], ["dust", "target", DUST, 1.8, 20]],
 	&"sentence_lands": [["shockwave", "line", BLOOD, 1.0], ["flash", "target", BLOOD, 2.0], ["star", "target", FROST, 1.8], ["cracks", "target", STONE, 1.2, BLOOD], ["dust", "target", DUST, 1.4, 14]],
-	&"nyra_basic": [["star", "target", FOAM, 1.0], ["flash", "target", SEA, 0.7], ["sparks", "target", GOLD, 0.9, 10]],
-	&"nyra_spear_throw": [["flash", "target", SEA, 1.2], ["star", "target", FOAM, 1.5], ["sparks", "target", GOLD, 1.4, 20], ["ring", "target", SEA, 1.2], ["dust", "target", DUST, 0.8, 8]],
-	&"nyra_recall": [["ring", "self", SEA, 1.0], ["sparks", "self", FOAM, 0.9, 12], ["sparks", "target", SEA, 0.9, 10]],
-	&"nyra_vault": [["dust", "self", DUST, 1.1, 10], ["ring", "target", SEA, 1.3], ["sparks", "target", FOAM, 1.0, 14]],
-	&"nyra_lightning_rod": [["pillar", "target", YOLK, 0.5], ["flash", "target", FOAM, 1.2], ["ring", "target", YOLK, 2.0], ["star", "target", FOAM, 1.6], ["sparks", "target", YOLK, 2.0, 34]],
-	&"nyra_arc": [["beam", "line", YOLK, 0.5], ["beam", "line", FOAM, 0.9], ["sparks", "target", YOLK, 1.2, 18], ["flash", "self", FOAM, 1.0]],
-	&"nyra_high_guard": [["ring", "self", SEA, 1.2], ["pillar", "self", GOLD, 0.5], ["sparks", "self", FOAM, 0.9, 16]],
-	&"nyra_skylance": [["beam", "line", FOAM, 0.6], ["beam", "line", SEA, 1.1], ["shockwave", "line", GOLD, 1.0], ["flash", "self", FOAM, 1.8]],
+	&"nyra_basic": [["star", "target", FOAM, 1.0], ["flash", "target", SEA, 0.8], ["ring", "target", SEA, 0.7], ["sparks", "target", GOLD, 1.0, 12]],
+	&"nyra_spear_throw": [["flash", "target", SEA, 1.3], ["star", "target", FOAM, 1.6], ["sparks", "target", GOLD, 1.4, 20], ["ring", "target", SEA, 1.3],
+		["cracks", "target", STONE, 0.8, SEA], ["dust", "target", DUST, 0.9, 10], ["flakes", "target", FOAM, 0.9, 8]],
+	&"nyra_recall": [["beam", "line", SEA, 0.35], ["flash", "self", FOAM, 0.9], ["ring", "self", SEA, 1.0], ["sparks", "self", FOAM, 1.0, 14], ["sparks", "target", SEA, 0.9, 10]],
+	&"nyra_vault": [["dust", "self", DUST, 1.1, 10], ["ring", "target", SEA, 1.3], ["ring", "target", GOLD, 0.8], ["flakes", "target", FOAM, 1.2, 14], ["sparks", "target", FOAM, 1.0, 14]],
+	&"nyra_lightning_rod": [["lightning_rod", "target", YOLK, 1.0]],
+	&"nyra_arc": [["lightning", "line", YOLK, 0.26], ["flash", "target", YOLK, 1.0], ["sparks", "target", YOLK, 1.2, 18], ["flash", "self", FOAM, 1.0], ["sparks", "self", YOLK, 0.9, 12]],
+	&"nyra_high_guard": [["ring", "self", SEA, 1.3], ["ring", "self", GOLD, 0.8], ["pillar", "self", GOLD, 0.5], ["flash", "self", SEA, 1.0], ["flakes", "self", FOAM, 1.3, 18], ["sparks", "self", GOLD, 1.0, 14]],
+	&"nyra_skylance": [["skylance", "line", FOAM, 1.0]],
 }
 ## Size of what flies to the target, height of its curve, color of its trail, and what the trail is made of.
 ## The others fly straight, small.
@@ -517,6 +523,9 @@ func _run(steps: Array, path: Array[Vector3], target: Vector3, duration: float) 
 			"earthbreaker": _earthbreaker(at, duration)
 			"blizzard": _blizzard(at, target, duration)
 			"assassinate": _assassinate(at, duration)
+			"skylance": _skylance(path, duration)
+			"lightning_rod": _lightning_rod(at, duration)
+			"lightning": lightning(target + Vector3.UP * 1.3, path[0] + Vector3.UP * CHEST, color, size, duration)
 
 
 # --- ultimates -------------------------------------------------------------------
@@ -618,7 +627,88 @@ func _assassinate(at: Vector3, duration: float) -> void:
 		burst(middle, BLOOD, Bit.SPARK, 2.4, 30, duration * 2.2))
 
 
+## A spear of light rushes down the line, and the sea rises behind it, tile after tile.
+func _skylance(path: Array[Vector3], duration: float) -> void:
+	var lift: Vector3 = Vector3.UP * CHEST
+	flash(path[0] + lift, FOAM, 1.8, duration)
+	_streak(path[0] + lift, path.back() + lift, SEA, 1.4, 0.2, duration * 1.1)
+	_streak(path[0] + lift, path.back() + lift, FOAM, 0.5, 0.1, duration * 0.8)
+	for i: int in range(1, path.size()):
+		_later(duration * 0.09 * (i - 1), func() -> void:
+			var at: Vector3 = path[i]
+			light_up(at, SEA, 4.0, duration * 2.0)
+			ring(at, SEA, 1.0, duration)
+			ring(at, FOAM, 0.6, duration * 0.8)
+			pillar(at, FOAM, 0.35, duration * 1.2)
+			stain(at, SEA_DEEP, 0.8, duration * 6.0)
+			burst(at + Vector3.UP * 0.2, FOAM, Bit.PUFF, 1.3, 7, duration * 2.2)
+			burst(at + Vector3.UP * 0.5, SEA, Bit.SPARK, 1.4, 9, duration * 1.6)
+			burst(at + Vector3.UP * 0.6, FOAM, Bit.FLAKE, 1.0, 5, duration * 2.4))
+	_later(duration * 0.09 * (path.size() - 1), func() -> void:
+		star(path.back() + lift, FOAM, 2.0, duration)
+		burst(path.back() + lift, GOLD, Bit.SPARK, 1.8, 18, duration * 1.8))
+
+
+## Bolts fall from a dark sky on the spear, then the lightning runs out on the ground all around.
+func _lightning_rod(at: Vector3, duration: float) -> void:
+	var tip: Vector3 = at + Vector3.UP * 1.3
+	for i: int in 3:
+		_later(duration * [0.0, 0.1, 0.24][i], func() -> void:
+			var sky: Vector3 = tip + Vector3(sin(i * 2.3) * 1.2, 7.0, cos(i * 2.3) * 1.2)
+			lightning(sky, tip, YOLK if i != 1 else FOAM, 0.34 - i * 0.06, duration * 0.7)
+			flash(tip, FOAM, 1.0 + i * 0.3, duration * 0.6))
+	_later(duration * 0.24, func() -> void:
+		light_up(tip, YOLK, 6.0, duration * 2.0)
+		flash(at + Vector3.UP * CHEST, YOLK, 2.0, duration)
+		star(tip, FOAM, 1.8, duration)
+		ring(at, YOLK, 2.0, duration)
+		cracks(at, STONE, 1.2, duration * 4.0, YOLK)
+		stain(at, SOOT, 1.1, duration * 6.0)
+		burst(tip, YOLK, Bit.SPARK, 2.0, 30, duration * 1.8)
+		for k: int in 8:
+			var angle: float = TAU * k / 8.0 + 0.3
+			var away: Vector3 = Vector3(sin(angle), 0.0, cos(angle)) * (1.0 + 0.35 * (k % 2))
+			lightning(at + Vector3.UP * 0.25, at + away + Vector3.UP * 0.1, YOLK, 0.16, duration * 0.6))
+
+
 # --- pieces ------------------------------------------------------------------------
+
+## Jagged bolt between two points, never twice the same: a wide glow and a white core, that flicker once.
+func lightning(from: Vector3, to: Vector3, color: Color, width: float, duration: float) -> void:
+	var gap: Vector3 = to - from
+	var long: float = gap.length()
+	if long < 0.1:
+		return
+	var side: Vector3 = gap.cross(Vector3.UP if absf(gap.normalized().y) < 0.9 else Vector3.RIGHT).normalized()
+	var other: Vector3 = side.cross(gap.normalized())
+	var count: int = clampi(roundi(long / 0.45), 3, 14)
+	var points: Array[Vector3] = [from]
+	for i: int in range(1, count):
+		var t: float = float(i) / count
+		var swing: float = long * 0.09 * sin(t * PI) + 0.06
+		points.append(from.lerp(to, t) + side * randf_range(-swing, swing) + other * randf_range(-swing, swing))
+	points.append(to)
+	for i: int in points.size() - 1:
+		_streak(points[i], points[i + 1], color, width, width * 0.5, duration)
+		_streak(points[i], points[i + 1], Color.WHITE, width * 0.4, width * 0.2, duration * 0.7)
+	light_up(to, color, 2.0 + width * 2.0, duration * 1.5)
+
+
+## Stretched light between two points, thinner as it ages.
+func _streak(from: Vector3, to: Vector3, color: Color, width: float, last: float, duration: float) -> void:
+	var gap: Vector3 = to - from
+	if gap.length() < 0.01:
+		return
+	var ray: MeshInstance3D = _piece(Shape.STREAK, color, (from + to) * 0.5)
+	var turn: Basis = Basis(Quaternion(Vector3.UP, gap.normalized()))
+	var long: float = gap.length() * 1.25
+	ray.basis = turn * Basis.from_scale(Vector3(width, long, 1.0))
+	var tween: Tween = ray.create_tween()
+	tween.tween_method(func(weight: float) -> void:
+		ray.basis = turn * Basis.from_scale(Vector3(lerpf(width, last, weight), long, 1.0))
+		ray.set_instance_shader_parameter("life", weight), 0.0, 1.0, duration)
+	tween.tween_callback(ray.queue_free)
+
 
 func _later(delay: float, action: Callable) -> void:
 	if delay <= 0.0:
@@ -803,17 +893,8 @@ func pillar(at: Vector3, color: Color, width: float, duration: float) -> void:
 
 
 func beam(from: Vector3, to: Vector3, color: Color, width: float, duration: float) -> void:
-	var gap: Vector3 = to - from
-	if gap.length() < 0.1:
-		return
-	var ray: MeshInstance3D = _piece(Shape.STREAK, color, (from + to) * 0.5 + Vector3.UP * 0.7)
-	var turn: Basis = Basis(Quaternion(Vector3.UP, gap.normalized()))
-	var long: float = gap.length() * 1.25
-	var tween: Tween = ray.create_tween()
-	tween.tween_method(func(weight: float) -> void:
-		ray.basis = turn * Basis.from_scale(Vector3(lerpf(width * 1.6, width * 0.3, weight), long, 1.0))
-		ray.set_instance_shader_parameter("life", weight), 0.0, 1.0, duration * 1.2)
-	tween.tween_callback(ray.queue_free)
+	if (to - from).length() >= 0.1:
+		_streak(from + Vector3.UP * 0.7, to + Vector3.UP * 0.7, color, width * 1.6, width * 0.3, duration * 1.2)
 
 
 ## Circle that turns and tightens under the hero while the spell is prepared.

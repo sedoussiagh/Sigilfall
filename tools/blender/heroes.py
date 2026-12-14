@@ -24,7 +24,7 @@ VIOLET, NIGHT, VEIL, BLADE = linear("7b4fd6"), linear("241a3a"), linear("3a2a62"
 GLINT, SCARF, SCARF_DARK = linear("ff3d6e", alpha=0.2), linear("c9254f"), linear("8d1838")
 
 SEA, SEA_DEEP, SEA_LIGHT = linear("2fb5a8"), linear("12474f"), linear("a5f2e6", alpha=0.3)
-HAIR, HAIR_LIGHT = linear("1b2a44"), linear("2f4a72")
+HAIR, HAIR_LIGHT, WING = linear("1b2a44"), linear("2f4a72"), linear("eef7f0")
 IRON, IRON_LIGHT, IRON_DARK = linear("343a48"), linear("5d6679"), linear("1b1e27")
 CRIMSON, CRIMSON_DEEP, RED_HOT = linear("b3202f"), linear("5c0f1c"), linear("ff4a4a", alpha=0.15)
 EDGE = linear("c3c9d6")
@@ -1084,6 +1084,17 @@ def outfit_nyra():
         for way in (1, -1):
             tail(m, angle * way, wide, ((0.84, 0.17), (0.66, 0.235), (0.48, 0.27), (long, 0.33)), sea, weights=coat_tail(("f" if angle < 1.6 else "b") + ("l" if way > 0 else "r")))
     m.loft([(1.2, 0.13, 0.11), (1.28, 0.1, 0.095, 0, 0.005), (1.31, 0.104, 0.1, 0, 0.01)], SEA_DEEP, weights={"Chest": 1})
+    thread(m, [(math.sin(a) * 0.112, -math.cos(a) * 0.104, 1.29) for a in (-2.4, -1.6, -0.8, 0.0, 0.8, 1.6, 2.4)], (0.012, 0.014, 0.014, 0.014, 0.014, 0.014, 0.012), GOLD, {"Chest": 1}, 14)
+    # Folded wings on the back: white, with feathers of gold at the tips, a shaft of gold in each feather.
+    for way in (-1, 1):
+        def place(u, v, way=way):
+            return (way * (0.03 + u * (0.16 + 0.22 * v)), 0.185 + 0.07 * v + 0.05 * u * v,
+                    1.21 + 0.1 * u * (1 - v) ** 2 - v * (0.4 + 0.22 * u) - 0.07 * v * abs(math.sin(u * math.pi * 3.5)))
+        m.cloth(place, 10, 7, (0, 0.022, 0), lambda at: GOLD if at.z < 0.74 else WING, weights=hanging_cape)
+        outer = lambda u, v, place=place: tuple(Vector(place(u, v)) + Vector((0, 0.026, 0)))
+        for u in (0.14, 0.43, 0.72, 0.98):
+            thread(m, [outer(u * 0.3, 0.05), outer(u * 0.65, 0.5), outer(u, 0.97)], (0.007, 0.008, 0.0), GOLD_DARK, hanging_cape, 8, 4)
+        thread(m, [outer(0.0, 0.02), outer(0.5, 0.03), outer(1.0, 0.06)], (0.012, 0.012, 0.01), GOLD, hanging_cape, 8, 5)
     for side, way in SIDES:
         m.loft(way_x([(0.06, 0.07, 0.075), (0.11, 0.098, 0.1), (0.2, 0.104, 0.102), (0.34, 0.084, 0.084), (0.46, 0.072, 0.072), (0.5, 0.068, 0.068)], way), SEA, axis="x", at=(0, 0, 1.2), weights=arm(side))
         m.loft(way_x([(0.48, 0.07, 0.07), (0.54, 0.078, 0.078), (0.64, 0.066, 0.066), (0.66, 0.06, 0.06)], way), GOLD, axis="x", at=(0, 0, 1.2), weights={side + "LowerArm": 1}, smooth=False)
@@ -1130,6 +1141,10 @@ def spear():
     for way in (-1, 1):
         m.tendril([(0.01 * way, -0.77, 0), (0.1 * way, -0.8, 0), (0.17 * way, -0.92, 0)], (0.026, 0.03, 0.0), HOT, sides=6)
         m.tendril([(0.0, -0.72, 0.012 * way), (0.06 * way, -0.6, 0.03), (0.04 * way, -0.45, 0.04)], (0.016, 0.02, 0.0), SEA, sides=5, flat=0.4)
+    # Two ribbons under the blade, caught in the wind.
+    for way, long in ((1, 1.0), (-1, 0.75)):
+        m.tendril([(0.0, 0.6, 0.0), (0.05 * way, 0.52, 0.04), (0.09 * way, 0.38 * long + 0.14, 0.1), (0.07 * way, 0.2 * long + 0.2, 0.16), (0.1 * way, 0.02 * long + 0.24, 0.2)],
+                  (0.012, 0.026, 0.03, 0.026, 0.0), WING if way > 0 else SEA, sides=5, flat=0.25)
     m.build()
 
 
