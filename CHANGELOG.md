@@ -19,6 +19,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - **A livelier board**: dust under the feet (sparks when dashing, grit when pushed), golden dust, snow or embers and ash floating over each map, burnt and frozen ground that stays 3 turns and fades, damage numbers that grow and pop with the blow, a short blur out from a hard blow and the air trembling over fire.
 - **Board and heroes easier to read**: the tiles you can reach or aim at are light in the middle with a bright rounded edge and breathe gently, a dashed ring turns under the hero whose turn it is, and each hero has its own aura (embers, frost, smoke, blood, gold, foam).
 - **Auras you can see**: bigger, there from the start of the match and following the hero; blue frost for Warden and violet motes for Shade, that were lost on white and dark. The air over fire trembles a little more. The blur of a hard blow is a smooth streak, a third weaker, instead of copies in steps.
+- **Rising text over the name, not on it**: the cost or damage starts just above the name and grows upward (seen on Earthbreaker).
 - **Names that stay apart in melee**: two heroes side by side have their name and health stacked, not on top of each other, and a damage number rises above both.
 - **Aim at a hero by its head**: while a spell can hit a hero, its whole body, head to feet, picks its tile; before, only the feet did and a click on the chest aimed at the tile behind.
 - **Tile marks with a dark contour**: reach and range read on the light tactical ground too (seen in a real match).

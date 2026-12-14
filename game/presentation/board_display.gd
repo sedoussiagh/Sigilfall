@@ -17,7 +17,8 @@ const POP: float = 1.9
 ## Sideways step between two floating texts, in pixels.
 const FLOAT_DRIFT: float = 9.0
 ## Floating texts start this much higher than before, over the name of the hero.
-const FLOAT_ABOVE_NAME: float = 14.0
+## From the head point to the top of the name drawn over the health bar.
+const FLOAT_ABOVE_NAME: float = 30.0
 ## How strong the gold glow at the edges of the screen is, at its brightest.
 const GLOW: float = 0.5
 
@@ -261,10 +262,12 @@ func float_text_at(tile: Vector2, text: String, color: Color, duration: float, f
 	# Each a little to the side of the last one, so two in a row don't cover each other.
 	_drift = -_drift if _drift != 0.0 else FLOAT_DRIFT
 	# Above the name, not on it.
-	label.position = _float_from(tile) - Vector2(label.get_minimum_size().x * 0.5 - _drift, FLOAT_RISE + FLOAT_ABOVE_NAME)
+	# Its bottom just over the top of the name (seen on Earthbreaker: "-6 PA" covered the name).
+	label.position = _float_from(tile) - Vector2(label.get_minimum_size().x * 0.5 - _drift, FLOAT_ABOVE_NAME + label.get_minimum_size().y)
 	var tween: Tween = label.create_tween().set_parallel()
 	if pop and not GameSettings.reduce_motion:
-		label.pivot_offset = label.get_minimum_size() * 0.5
+		# It grows upward, away from the name.
+		label.pivot_offset = label.get_minimum_size() * Vector2(0.5, 1.0)
 		label.scale = Vector2.ONE * pop_size
 		tween.tween_property(label, "scale", Vector2.ONE, duration * 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# Fast first, then it slows and hangs before it goes.
