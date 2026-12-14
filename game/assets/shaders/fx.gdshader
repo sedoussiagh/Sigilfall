@@ -111,8 +111,12 @@ void fragment() {
 		q.x *= 1.0 + high * high * 2.6;
 		float body = 0.92 - length(q) - noise(vec2(p.x * 2.4, p.y * 2.0 - TIME * 3.2) + own * 13.0) * 0.4 * high - age * age * 0.9;
 		alpha = smoothstep(0.0, 0.04, body);
-		vec3 heart = mix(color, vec3(1.0, 0.96, 0.72), 0.82);
-		color = mix(color * vec3(0.8, 0.3, 0.25), mix(color, heart, step(0.55, body)), step(0.2, body));
+		// Three bands, toon-like but soft: a deep red rim, the color, a warm yellow heart low in the flame
+		// (a white one read as a hole).
+		vec3 heart = mix(color, vec3(1.0, 0.78, 0.32), 0.75);
+		float low = 1.0 - smoothstep(-0.2, 0.6, p.y);
+		color = mix(color * vec3(0.75, 0.28, 0.22), color, smoothstep(0.12, 0.24, body));
+		color = mix(color, heart, smoothstep(0.42, 0.6, body) * (0.55 + 0.45 * low));
 	} else if (shape == 3) {
 		alpha = smoothstep(0.0, 0.5, (1.0 - abs(p.x)) * (1.0 - p.y * p.y)) * (1.0 - age * age);
 		color = mix(color, vec3(1.0), smoothstep(0.55, 1.0, 1.0 - abs(p.x)) * 0.7);

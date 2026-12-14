@@ -131,6 +131,7 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
 - **Enemy card:** hidden while a spell plays or is aimed, so it never covers where it lands.
 - **Light of a hit:** a flash of light is at 60 % of its color, and the light it throws stands 1.4 above the point: close to a hero it burnt it white.
 - **Halo (glow):** on in Medium (one level) and High (two), off in Low.
+- **Flames** (spells and burning tiles): a deep red rim, the color, a warm yellow heart low in the flame, soft between the bands; never a white heart, it reads as a hole.
 - **Fire trail:** many small tongues and a thin smoke behind what flies.
 - **Charge and travel:** a light of the spell's color grows in the right hand while it is prepared and bursts when it goes. What flies leaves from that hand with a flash and a few sparks, is a white heart in a glow of the spell's color, carries the light of the spells with it and looks where it goes along its curve.
 - **After a blow:** embers (fire), frost, violet or blood motes float up slowly and go out, about 4× the length of the hit; none for dust and stone.

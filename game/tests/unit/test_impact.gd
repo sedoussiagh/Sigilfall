@@ -71,6 +71,29 @@ func test_marks_on_the_ground_fade_in_a_few_turns() -> void:
 	assert_eq(world.fx.lasting.get_child_count(), marks - 1)
 
 
+func test_a_hard_blow_blurs_the_picture_then_it_clears() -> void:
+	world.shake(1.0, 0.4)
+	world._process(0.016)
+	assert_gt(float(world._picture.get_shader_parameter("blur")), 0.5)
+	for frame: int in 40:
+		world._process(0.016)
+	assert_eq(float(world._picture.get_shader_parameter("blur")), 0.0)
+
+
+func test_air_trembles_over_fire_then_calms() -> void:
+	var at: Vector3 = WorldMap.place(Vector2(world.shown.units[1].pos), world.shown.board.map.size)
+	world.fx.heat(at, 1.0, 0.3)
+	world.fx._process(0.05)
+	world._process(0.016)
+	var heat: PackedVector4Array = world._picture.get_shader_parameter("heat")
+	assert_gt(heat[0].w, 0.0, "a hot place reaches the picture")
+	assert_gt(heat[0].z, 0.0, "with a size on screen")
+	world.fx._process(0.5)
+	world._process(0.016)
+	heat = world._picture.get_shader_parameter("heat")
+	assert_eq(heat[0].w, 0.0, "gone when it is over")
+
+
 func test_no_animation_means_no_effect() -> void:
 	world.fx.hit(&"pyra_inferno", [Vector3.ZERO, Vector3.RIGHT] as Array[Vector3], Vector3.RIGHT, 0.0)
 	world.shake(1.0, 0.0)

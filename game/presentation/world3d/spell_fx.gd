@@ -115,7 +115,7 @@ const HIT: Dictionary[StringName, Array] = {
 	&"nyra_spear_throw": [["flash", "target", SEA, 1.2], ["star", "target", FOAM, 1.5], ["sparks", "target", GOLD, 1.4, 20], ["ring", "target", SEA, 1.2], ["dust", "target", DUST, 0.8, 8]],
 	&"nyra_recall": [["ring", "self", SEA, 1.0], ["sparks", "self", FOAM, 0.9, 12], ["sparks", "target", SEA, 0.9, 10]],
 	&"nyra_vault": [["dust", "self", DUST, 1.1, 10], ["ring", "target", SEA, 1.3], ["sparks", "target", FOAM, 1.0, 14]],
-	&"nyra_lightning_rod": [["pillar", "target", YOLK, 0.5], ["flash", "target", FOAM, 2.0], ["ring", "target", YOLK, 2.4], ["star", "target", FOAM, 1.6], ["sparks", "target", YOLK, 2.0, 34]],
+	&"nyra_lightning_rod": [["pillar", "target", YOLK, 0.5], ["flash", "target", FOAM, 1.2], ["ring", "target", YOLK, 2.0], ["star", "target", FOAM, 1.6], ["sparks", "target", YOLK, 2.0, 34]],
 	&"nyra_arc": [["beam", "line", YOLK, 0.5], ["beam", "line", FOAM, 0.9], ["sparks", "target", YOLK, 1.2, 18], ["flash", "self", FOAM, 1.0]],
 	&"nyra_high_guard": [["ring", "self", SEA, 1.2], ["pillar", "self", GOLD, 0.5], ["sparks", "self", FOAM, 0.9, 16]],
 	&"nyra_skylance": [["beam", "line", FOAM, 0.6], ["beam", "line", SEA, 1.1], ["shockwave", "line", GOLD, 1.0], ["flash", "self", FOAM, 1.8]],

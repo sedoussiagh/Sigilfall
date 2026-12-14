@@ -97,7 +97,7 @@ func _match(data: GameData) -> void:
 	root.add_child(screen)
 	screen.start(options, data, int(_text("seed", "5")))
 	# Without these, the picture shows the choice of the start tile.
-	if _given.has("from") or _given.has("spell") or _given.has("fx"):
+	if _given.has("from") or _given.has("spell") or _given.has("fx") or _given.has("walk"):
 		_place(screen)
 	await create_timer(0.8).timeout
 	if _given.has("result"):
@@ -112,6 +112,9 @@ func _match(data: GameData) -> void:
 		if _given.has("cast"):
 			screen.click_tile(at)
 			await create_timer(float(_text("cast", "0.6"))).timeout
+	elif _given.has("walk"):
+		screen.click_tile(_tile("walk", Vector2i(5, 3)))
+		await create_timer(float(_text("wait", "0.4"))).timeout
 	elif _given.has("fx"):
 		_effect(screen.board, String(_given["fx"]))
 		await create_timer(float(_text("wait", "0.15"))).timeout
