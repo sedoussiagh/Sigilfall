@@ -30,3 +30,15 @@ func test_what_blocks_the_view_is_named() -> void:
 func test_an_enemy_hidden_in_the_grass() -> void:
 	assert_eq(_why(['..".....', "........"], Vector2i(2, 0)), "hidden_in_grass")
 	assert_eq(_why(['.".....', "......."], Vector2i(1, 0)), GameEngine.OK, "next to it, it is seen")
+
+
+func test_tiles_in_range_but_out_of_sight_are_listed_apart() -> void:
+	var state: MatchState = Fixture.duel([&"shade", &"pyra"], Vector2i(0, 0), Vector2i(6, 1), Fixture.board_map([".#.....", "......."]))
+	var basic: AbilityDef = engine.class_of(state.units[0]).ability(&"basic")
+	var blocked: Array[Vector2i] = Targeting.blocked_in_range(state, state.units[0], basic)
+	assert_has(blocked, Vector2i(2, 0), "behind the wall")
+	assert_has(blocked, Vector2i(3, 0))
+	assert_does_not_have(blocked, Vector2i(1, 1), "seen")
+	assert_does_not_have(blocked, Vector2i(4, 0), "out of range")
+	for tile: Vector2i in blocked:
+		assert_does_not_have(Targeting.tiles_in_range(state, state.units[0], basic), tile)

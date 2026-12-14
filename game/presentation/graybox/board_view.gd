@@ -177,6 +177,12 @@ func _draw_highlights() -> void:
 		for tile: Vector2i in shown.board.tiles_under(strike):
 			_outline(projection.tile_outline(tile, 0.1), Palette.DANGER, LINE_WIDTH)
 		_text(center_of(strike["pos"]), "-%d" % strike["amount"], 16, Palette.DANGER.lightened(0.3))
+	for tile: Vector2i in highlights.blocked:
+		var dark: PackedVector2Array = projection.tile_outline(tile, GAP)
+		draw_colored_polygon(dark, Color(0.05, 0.06, 0.1, 0.45))
+		var cross: PackedVector2Array = projection.tile_outline(tile, 0.32)
+		draw_line(cross[0], cross[2], Color(0.75, 0.78, 0.85), 1.5)
+		draw_line(cross[1], cross[3], Color(0.75, 0.78, 0.85), 1.5)
 	for tile: Vector2i in highlights.area:
 		draw_colored_polygon(projection.tile_outline(tile, GAP), Color(Palette.DANGER, 0.45))
 	for tile: Vector2i in highlights.targets:

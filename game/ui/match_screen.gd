@@ -574,6 +574,7 @@ func _mark_ability(marks: BoardHighlights, state: MatchState) -> void:
 	var unit: UnitState = state.active_unit()
 	var ability: AbilityDef = controller.engine.class_of(unit).ability(selected)
 	marks.in_range = Targeting.tiles_in_range(state, unit, ability)
+	marks.blocked = Targeting.blocked_in_range(state, unit, ability)
 	if ability.targeting_type() == "tile_pair":
 		_mark_wall(marks)
 		return

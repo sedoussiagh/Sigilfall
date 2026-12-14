@@ -124,6 +124,21 @@ static func tiles_in_range(state: MatchState, unit: UnitState, ability: AbilityD
 	return tiles
 
 
+## In range of a spell that needs a line of sight, but hidden from the caster: shown apart while aiming.
+static func blocked_in_range(state: MatchState, unit: UnitState, ability: AbilityDef) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	if not ability.targeting.get("los", false) or not ability.targeting.has("range"):
+		return tiles
+	for tile: Vector2i in state.board.map.all_tiles():
+		if not _can_be_hit(state, tile) or not _in_range(unit, tile, ability):
+			continue
+		if ability.targeting.get("line", false) and unit.pos.x != tile.x and unit.pos.y != tile.y:
+			continue
+		if not LineOfSight.is_clear(state.board, unit.pos, tile):
+			tiles.append(tile)
+	return tiles
+
+
 ## What the spear crosses when it is called back, its own tile first. Empty if it is in hand.
 static func spear_path(unit: UnitState) -> Array[Vector2i]:
 	var path: Array[Vector2i] = []

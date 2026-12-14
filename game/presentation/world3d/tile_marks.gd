@@ -18,6 +18,9 @@ static func create(size: Vector2i) -> TileMarks:
 	marks._add(&"enemy_moves", Toon.square(0.46), Color(Palette.REACH, 0.5))
 	marks._add(&"enemy_moves_frame", Toon.frame(0.46, 0.05), Palette.REACH)
 	marks._add(&"in_range", Toon.square(0.46), Color(Palette.RANGE, 0.45))
+	# Out of sight: a dark tile crossed out, apart from the range it would be in.
+	marks._add(&"blocked", Toon.square(0.46), Color(0.05, 0.07, 0.12, 0.85))
+	marks._add(&"blocked_cross", Toon.cross(0.26, 0.035), Color(0.85, 0.88, 0.95))
 	marks._add(&"area", Toon.square(0.46), Color(Palette.DANGER, 0.6))
 	marks._add(&"seen", Toon.square(0.4), Color(Palette.HEAL, 0.5))
 	marks._add(&"unseen", Toon.cross(0.22, 0.03), Palette.DANGER)
@@ -34,6 +37,8 @@ func update(highlights: BoardHighlights, hovered: Vector2i) -> void:
 	_fill(&"enemy_moves", highlights.enemy_moves)
 	_fill(&"enemy_moves_frame", highlights.enemy_moves)
 	_fill(&"in_range", highlights.in_range)
+	_fill(&"blocked", highlights.blocked)
+	_fill(&"blocked_cross", highlights.blocked)
 	_fill(&"area", highlights.area)
 	_fill(&"seen", highlights.seen)
 	_fill(&"unseen", highlights.unseen)
