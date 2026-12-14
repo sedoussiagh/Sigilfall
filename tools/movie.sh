@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # The same scene as tools/shot.sh, recorded frame by frame: game/build/movies/<name>/f00000000.png ... (1280x720).
 # For what only shows in motion (blur, heat, auras, footsteps). Same options as shot.sh; [fps=20].
+# What changes between two frames (x8) and how much in a box, camera at rest:
+#   "$GODOT" --headless --path game -s tools/view/frame_diff.gd -- a.png b.png out.png [x,y,w,h]
+#   (Inferno: 11x more over the burning line than on calm ground: the heat haze.)
 # Usage: tools/movie.sh <name> match hero=pyra spell=inferno cast=1.6 [fps=20]
 set -uo pipefail
 cd "$(dirname "$0")/.."
