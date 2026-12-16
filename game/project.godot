@@ -34,4 +34,5 @@ relay_url="wss://sigilfall-relay.sigilfall-game.workers.dev"
 [rendering]
 
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.078, 0.086, 0.11, 1)

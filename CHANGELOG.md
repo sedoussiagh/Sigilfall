@@ -8,6 +8,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Added
+- **Mac build for testers**: `tools/export.sh` also makes `Sigilfall-<version>-macos.zip`, a universal app (Apple Silicon and Intel), ad-hoc signed but not notarized, with a French and English LISEZ-MOI on opening it past Gatekeeper. Mac and Windows players can play each other online.
+
 ## [game 0.1.0-alpha.8] — 2026-12-16
 
 ### Changed

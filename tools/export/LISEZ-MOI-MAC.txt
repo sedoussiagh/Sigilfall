@@ -1,0 +1,43 @@
+SIGILFALL : version de test pour Mac
+====================================
+
+POUR JOUER
+1. Ouvre le fichier zip (Safari le fait souvent tout seul) : il contient Sigilfall.app.
+   Tu peux glisser Sigilfall.app dans le dossier Applications. Rien d'autre à installer.
+   Le jeu marche sur les Mac Apple (M1 et plus récents) et sur les Mac Intel.
+2. Double-clique sur Sigilfall.app. Le Mac va refuser de l'ouvrir la première fois, car le jeu n'est pas
+   vérifié par Apple. Si tu fais confiance à la personne qui t'a envoyé le jeu :
+   - ferme le message ("Terminé" ou "OK"),
+   - ouvre Réglages Système > Confidentialité et sécurité, descends jusqu'à "Sigilfall a été bloqué",
+     clique sur "Ouvrir quand même" et confirme avec ton mot de passe.
+   Sur un macOS plus ancien (avant 15), un clic droit sur Sigilfall.app puis "Ouvrir" suffit.
+   Si le Mac dit que l'app est "endommagée" : ouvre Terminal et tape
+       xattr -cr
+   suivi d'un espace, glisse Sigilfall.app dans la fenêtre, puis appuie sur Entrée.
+3. Choisis un héros et un de ses deux styles, écris un pseudo, choisis le niveau de l'ordinateur sous "Jouer"
+   (Apprenti, Duelliste ou Maître), puis clique sur "Jouer".
+
+Le bouton "Comment jouer" explique les règles. Pendant le combat, la touche H montre les commandes.
+
+AVEC UN AMI
+Vous pouvez être dans deux maisons différentes, avec internet, l'un sur Mac et l'autre sur Windows.
+1. Tous les deux : le jeu de la même version, un héros, un pseudo, puis "Avec un ami".
+2. L'un clique sur "Créer une partie" et envoie le code à l'autre.
+3. L'autre écrit le code et clique sur "Rejoindre".
+Si la connexion coupe, la partie s'arrête : recréez-en une.
+
+BON À SAVOIR
+- C'est une version d'essai : il n'y a pas de son, et les forces des héros ne sont pas encore équilibrées.
+- Contre l'ordinateur, rien ne sort de ton Mac. Contre un ami, ton pseudo, ton héros et tes coups passent par un service de Cloudflare,
+  qui ne les garde pas.
+- Pour l'enlever, mets Sigilfall.app à la corbeille.
+
+
+SIGILFALL: test version for Mac (English)
+=========================================
+Open the zip, then double-click Sigilfall.app (Apple Silicon and Intel Macs). The game is not notarized by Apple, so macOS blocks
+it the first time: close the message, then System Settings > Privacy & Security > "Open Anyway" next to Sigilfall.
+On macOS 14 or older: right-click Sigilfall.app > Open. If macOS says the app is "damaged": in Terminal, run xattr -cr on Sigilfall.app.
+Language: "Réglages" / "Settings" on the first screen.
+With a friend anywhere (Mac or Windows): one creates the match and sends the code, the other types it. Same version for both.
+No sound yet, and the heroes are not balanced yet. Against a friend, your name, hero and moves go through a Cloudflare service that keeps nothing.
