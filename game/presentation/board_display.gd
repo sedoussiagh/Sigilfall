@@ -175,6 +175,11 @@ func begin_jump(_player: int, _duration: float) -> void:
 	pass
 
 
+## The leap of an ultimate: high up, then crashing down at the end of the duration.
+func begin_leap(_player: int, _duration: float) -> void:
+	pass
+
+
 ## A critical hit lands on this unit: the edges of the screen glow. The 3D view adds its own.
 func show_critical(_player: int, duration: float) -> void:
 	glow_edges(Palette.CRITICAL, duration)

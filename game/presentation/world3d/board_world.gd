@@ -18,6 +18,8 @@ const NO_BOLT: Array[StringName] = [
 	&"red_waltz", &"black_rush", &"quench", &"sentence", &"blood_tithe", &"crimson_harvest"]
 const GLIDE: StringName = &"glide"
 const CHAIN: StringName = &"chain_hook"
+## Flies to its target: the camera looks at the whole way, the hero high above it.
+const LEAP: StringName = &"tyrants_fall"
 ## Tiles the camera moves at strength 1.
 const SHAKE: float = 0.2
 ## Longest side of the name of an ultimate on the screen, and how long it stays after the hit (share of the time before).
@@ -359,7 +361,10 @@ func _stage(player: int, ability_id: StringName, target: Vector2i, duration: flo
 	_staging.parallel().tween_method(_show_title, 1.0, 0.0, duration * 0.4).set_delay(duration * TITLE_STAYS)
 	if GameSettings.reduce_motion:
 		return
-	camera.close_up(_spot(Vector2(target)) if ability_id in ON_TARGET else _heroes[player].position, duration * 0.6)
+	var focus: Vector3 = _spot(Vector2(target)) if ability_id in ON_TARGET else _heroes[player].position
+	if ability_id == LEAP:
+		focus = (_heroes[player].position + _spot(Vector2(target))) * 0.5 + Vector3.UP * HeroModel.LEAP_HEIGHT * 0.75
+	camera.close_up(focus, duration * 0.6)
 	_after(duration * 0.96, func() -> void: camera.end_close_up(duration * 0.45))
 
 
@@ -531,6 +536,11 @@ func begin_trap(tile: Vector2i, duration: float) -> void:
 func begin_jump(player: int, duration: float) -> void:
 	if duration > 0.0:
 		_heroes[player].jump(duration)
+
+
+func begin_leap(player: int, duration: float) -> void:
+	if duration > 0.0:
+		_heroes[player].leap(duration)
 
 
 func show_hit(player: int, duration: float, from: Vector2i = NO_TILE, power: float = 0.0) -> void:

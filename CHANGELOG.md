@@ -8,6 +8,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Changed
+- **Morgrave's Tyrant's Fall is a real leap**: he crouches, flies 3 m high, hangs a moment with the sword up, then crashes down on the target tile, marked by a red rune from the start. 1.4 s instead of 0.9, the camera sees the whole way, a harder shake on landing.
+
 ## [game 0.1.0-alpha.7] — 2026-12-15
 
 ### Added

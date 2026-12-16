@@ -20,9 +20,10 @@ const CAST: float = HeroModel.IMPACT
 ## An ultimate takes its time: before the effect, then while it goes on.
 const ULTIMATE: float = HeroModel.ULTIMATE
 const ULTIMATE_AFTER: float = 0.3
-## The ultimate that flies to its target while it is cast, and when he leaves the ground.
+## The ultimate that flies to its target while it is cast: longer, for the time in the air, and a harder landing.
 const LEAP: StringName = &"tyrants_fall"
-const LEAP_START: float = 0.35
+const LEAP_TIME: float = 1.4
+const LEAP_SHAKE: float = 1.6
 const DEATH: float = 0.8
 const HIT: float = 0.35
 const FLOAT: float = 0.9
@@ -211,17 +212,19 @@ func _show(event: GameEvent) -> void:
 			_caster = unit.player
 			_push_way = Vector2i.ZERO
 			var ultimate: bool = board.is_ultimate(unit.player, data["ability"])
-			var before: float = ULTIMATE if ultimate else CAST
+			var leap: bool = data["ability"] == LEAP
+			var before: float = LEAP_TIME if leap else ULTIMATE if ultimate else CAST
 			# Where a hidden trap goes is only for its owner.
 			var secret: bool = data["ability"] == TRAP and not board.viewer in [-1, unit.player]
 			board.begin_cast(unit.player, data["ability"], unit.pos if secret else data["target"], before * time_scale)
-			if data["ability"] == LEAP and time_scale > 0.0:
-				var leap: Tween = create_tween()
-				leap.tween_interval(before * LEAP_START * time_scale)
-				leap.tween_method(_set_tile.bind(unit.player), board.unit_tiles[unit.player], Vector2(data["target"]), before * (1.0 - LEAP_START) * time_scale)
+			if leap and time_scale > 0.0:
+				board.begin_leap(unit.player, before * time_scale)
+				var flight: Tween = create_tween()
+				flight.tween_interval(before * HeroModel.LEAP_OFF * time_scale)
+				flight.tween_method(_set_tile.bind(unit.player), board.unit_tiles[unit.player], Vector2(data["target"]), before * (1.0 - HeroModel.LEAP_OFF) * time_scale)
 			await _wait(before)
 			if ultimate:
-				board.shake(1.1, SHAKE_TIME * 1.6 * time_scale)
+				board.shake(LEAP_SHAKE if leap else 1.1, SHAKE_TIME * 1.6 * time_scale)
 				await _wait(ULTIMATE_AFTER)
 			board.end_cast()
 		&"DamageDealt", &"SigilBurned":

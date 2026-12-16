@@ -8,6 +8,12 @@ const BUBBLE: Shader = preload("res://assets/shaders/bubble.gdshader")
 const TEAM: Array[Color] = [Color("3fd0ff"), Color("ff6b5a")]
 const TURN_SPEED: float = 14.0
 const JUMP_HEIGHT: float = 1.5
+## The leap of an ultimate (Tyrant's Fall), in parts of its time: crouched until LEAP_OFF, highest at LEAP_TOP,
+## hangs there until LEAP_DIVE, then falls faster and faster to the ground at the end.
+const LEAP_HEIGHT: float = 3.0
+const LEAP_OFF: float = 0.3
+const LEAP_TOP: float = 0.6
+const LEAP_DIVE: float = 0.74
 const BLEND: float = 0.12
 ## Every attack clip hits at this time (IMPACT in build_heroes.py).
 const IMPACT: float = 0.4
@@ -363,6 +369,17 @@ func jump(duration: float) -> void:
 	_recoil = create_tween()
 	_recoil.tween_property(_body, "position:y", JUMP_HEIGHT, duration * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_recoil.tween_property(_body, "position:y", 0.0, duration * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+## High up, a moment in the air, then down like a stone. The way along the ground is the caller's.
+func leap(duration: float) -> void:
+	if _recoil != null:
+		_recoil.kill()
+	_recoil = create_tween()
+	_recoil.tween_interval(duration * LEAP_OFF)
+	_recoil.tween_property(_body, "position:y", LEAP_HEIGHT, duration * (LEAP_TOP - LEAP_OFF)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_recoil.tween_property(_body, "position:y", LEAP_HEIGHT * 1.05, duration * (LEAP_DIVE - LEAP_TOP)).set_trans(Tween.TRANS_SINE)
+	_recoil.tween_property(_body, "position:y", 0.0, duration * (1.0 - LEAP_DIVE)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 ## On the edge of a chasm: leans over it, catches itself, stands again. `toward` is in the world.

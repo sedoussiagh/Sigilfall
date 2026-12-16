@@ -64,7 +64,7 @@ const PREPARE: Dictionary[StringName, Array] = {
 	&"morgrave_red_waltz": [["gather", "self", BLOOD, 0.9, 12]],
 	&"morgrave_quench": [["gather", "self", BLOOD, 1.1, 18]],
 	&"morgrave_sentence": [["rune", "self", BLOOD, 1.0]],
-	&"morgrave_tyrants_fall": [["rune", "self", BLOOD, 1.6], ["gather", "self", BLOOD, 2.2, 40], ["dust", "self", DARK, 1.2, 12]],
+	&"morgrave_tyrants_fall": [["rune", "target", BLOOD, 1.6], ["gather", "self", BLOOD, 2.2, 40], ["dust", "self", DARK, 1.2, 12]],
 	&"nyra_skylance": [["rune", "self", GOLD, 1.6], ["gather", "self", SEA, 2.2, 40], ["pillar", "self", FOAM, 0.6], ["flakes", "self", FOAM, 1.6, 20]],
 }
 const HIT: Dictionary[StringName, Array] = {
