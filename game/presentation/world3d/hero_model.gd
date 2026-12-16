@@ -363,11 +363,11 @@ func hit(duration: float, away: Vector3 = Vector3.ZERO, power: float = 0.0, tint
 
 
 ## Up, then down, whatever the way along the ground.
-func jump(duration: float) -> void:
+func jump(duration: float, height: float = JUMP_HEIGHT) -> void:
 	if _recoil != null:
 		_recoil.kill()
 	_recoil = create_tween()
-	_recoil.tween_property(_body, "position:y", JUMP_HEIGHT, duration * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_recoil.tween_property(_body, "position:y", height, duration * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_recoil.tween_property(_body, "position:y", 0.0, duration * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 

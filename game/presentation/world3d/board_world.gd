@@ -18,6 +18,10 @@ const NO_BOLT: Array[StringName] = [
 	&"red_waltz", &"black_rush", &"quench", &"sentence", &"blood_tithe", &"crimson_harvest"]
 const GLIDE: StringName = &"glide"
 const CHAIN: StringName = &"chain_hook"
+## Height of a jump: this much, and this much more per tile, up to JUMP_TOP.
+const JUMP_BASE: float = 1.1
+const JUMP_PER_TILE: float = 0.5
+const JUMP_TOP: float = 2.8
 ## Flies to its target: the camera looks at the whole way, the hero high above it.
 const LEAP: StringName = &"tyrants_fall"
 ## Tiles the camera moves at strength 1.
@@ -533,9 +537,16 @@ func begin_trap(tile: Vector2i, duration: float) -> void:
 		fx.trap_springs(_spot(Vector2(tile)), duration)
 
 
-func begin_jump(player: int, duration: float) -> void:
+func begin_jump(player: int, duration: float, tiles: int) -> void:
 	if duration > 0.0:
-		_heroes[player].jump(duration)
+		_heroes[player].jump(duration, clampf(JUMP_BASE + JUMP_PER_TILE * tiles, HeroModel.JUMP_HEIGHT, JUMP_TOP))
+
+
+func show_landing(player: int, ability_id: StringName, duration: float) -> void:
+	var key: StringName = "%s_%s_lands" % [shown.units[player].class_id, ability_id]
+	if duration > 0.0 and SpellFx.HIT.has(key):
+		var at: Vector3 = _heroes[player].position
+		fx.hit(key, [at], at, duration)
 
 
 func begin_leap(player: int, duration: float) -> void:

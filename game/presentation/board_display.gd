@@ -170,8 +170,13 @@ func begin_trap(_tile: Vector2i, _duration: float) -> void:
 	pass
 
 
-## The unit jumps: it goes up, then down, while its tile changes.
-func begin_jump(_player: int, _duration: float) -> void:
+## The unit jumps: it goes up, then down, while its tile changes. The farther, the higher.
+func begin_jump(_player: int, _duration: float, _tiles: int) -> void:
+	pass
+
+
+## The unit lands after the jump of this spell: what the spell does there.
+func show_landing(_player: int, _ability_id: StringName, _duration: float) -> void:
 	pass
 
 

@@ -11,8 +11,10 @@ const STEP: float = 0.24
 const DASH: float = 0.32
 ## Tiles covered in that time; a longer slide takes longer.
 const DASH_TILES: float = 4.0
-## Over everything, wherever it lands.
-const JUMP: float = 0.42
+## Over everything: this long, and this much more per tile. Then a small shake where it lands.
+const JUMP: float = 0.36
+const JUMP_PER_TILE: float = 0.12
+const LANDING_SHAKE: float = 0.45
 ## Half of a teleport: the hero goes, then comes back elsewhere.
 const VANISH: float = 0.2
 ## Time before the effect: attack clips hit then.
@@ -66,6 +68,8 @@ var is_playing: bool = false
 
 ## Who cast the last ability of this turn, or -1.
 var _caster: int = -1
+## The last spell cast, for what its jump does where it lands.
+var _ability: StringName = &""
 ## Where the last push went, one tile long: zero before any.
 var _push_way: Vector2i = Vector2i.ZERO
 
@@ -112,8 +116,12 @@ func _show(event: GameEvent) -> void:
 				board.begin_move(unit.player, tile, HeroModel.Move.DASH if data["dash"] else HeroModel.Move.WALK)
 				var far: float = maxf(1.0, MapDef.distance(unit.pos, tile) / DASH_TILES)
 				if data.get("jump", false):
-					board.begin_jump(unit.player, JUMP * time_scale)
-					await _slide(unit, tile, JUMP)
+					var tiles: int = MapDef.distance(unit.pos, tile)
+					var flight: float = JUMP + JUMP_PER_TILE * tiles
+					board.begin_jump(unit.player, flight * time_scale, tiles)
+					await _slide(unit, tile, flight)
+					board.show_landing(unit.player, _ability, HIT * time_scale)
+					board.shake(LANDING_SHAKE, SHAKE_TIME * time_scale)
 				else:
 					await _slide(unit, tile, DASH * far if data["dash"] else STEP)
 		&"UnitTeleported":
@@ -210,6 +218,7 @@ func _show(event: GameEvent) -> void:
 				board.float_text(unit.player, tr("UI_AP_CHANGE") % (data["ap"] - board.shown.ap), Palette.AP, FLOAT * time_scale)
 			board.shown.ap = data["ap"]
 			_caster = unit.player
+			_ability = data["ability"]
 			_push_way = Vector2i.ZERO
 			var ultimate: bool = board.is_ultimate(unit.player, data["ability"])
 			var leap: bool = data["ability"] == LEAP

@@ -51,6 +51,7 @@ const PREPARE: Dictionary[StringName, Array] = {
 	&"pyra_inferno": [["rune", "self", EMBER, 1.7], ["gather", "self", EMBER, 2.2, 46], ["flames", "self", EMBER, 1.2, 16]],
 	&"kael_earthbreaker": [["rune", "self", GOLD, 1.5], ["gather", "self", GOLD, 1.8, 30], ["dust", "self", DUST, 1.1, 10]],
 	&"warden_frozen_wall": [["rune", "self", ICE, 0.9]],
+	&"warden_ice_lance": [["gather", "self", FROST, 1.0, 16], ["flakes", "self", FROST, 0.8, 8]],
 	&"warden_blizzard": [["rune", "self", ICE, 1.7], ["gather", "self", FROST, 2.6, 46], ["flakes", "self", FROST, 2.2, 40]],
 	&"shade_backstab": [["gather", "self", VIOLET, 0.6, 8]],
 	&"shade_assassinate": [["rune", "self", BLOOD, 1.2], ["gather", "target", DARK, 1.6, 26], ["dust", "self", DARK, 1.2, 14]],
@@ -97,10 +98,14 @@ const HIT: Dictionary[StringName, Array] = {
 	&"shade_assassinate": [["assassinate", "target", BLOOD, 1.0]],
 	&"pyra_detonation": [["flash", "target", EMBER, 2.1], ["star", "target", YOLK, 1.9], ["ring", "target", EMBER, 1.6], ["sparks", "target", YOLK, 2.0, 34],
 		["smoke", "target", SOOT, 1.3, 12], ["scorch", "target", SOOT, 1.2]],
-	&"pyra_blast_jump": [["flames", "self", EMBER, 1.0, 12], ["dust", "self", DUST, 1.2, 10], ["scorch", "self", SOOT, 0.9]],
+	&"pyra_blast_jump": [["flash", "self", EMBER, 1.3], ["flames", "self", EMBER, 1.2, 16], ["smoke", "self", SOOT, 1.0, 8], ["dust", "self", DUST, 1.2, 10],
+		["scorch", "self", SOOT, 0.9]],
+	&"pyra_blast_jump_lands": [["flash", "self", EMBER, 1.8], ["star", "self", YOLK, 1.5], ["ring", "self", EMBER, 2.0], ["flames", "self", EMBER, 1.4, 18],
+		["sparks", "self", YOLK, 1.7, 26], ["cracks", "self", STONE, 1.0, EMBER], ["scorch", "self", SOOT, 1.4]],
 	&"warden_nova": [["ring", "self", FROST, 2.9], ["ring", "self", ICE, 2.2], ["flakes", "self", FROST, 2.4, 40], ["scorch", "self", FROST, 2.4],
 		["shards", "target", ICE, 1.0, 12], ["flash", "target", ICE, 1.0]],
-	&"warden_ice_lance": [["flash", "target", FROST, 1.3], ["star", "target", FROST, 1.6], ["shards", "target", ICE, 1.6, 28], ["flakes", "target", FROST, 1.1, 12]],
+	&"warden_ice_lance": [["flash", "target", FROST, 1.7], ["star", "target", ICE, 2.0], ["shards", "target", ICE, 2.0, 40], ["ring", "target", FROST, 1.6],
+		["cracks", "target", STONE, 0.9, ICE], ["flakes", "target", FROST, 1.4, 18], ["scorch", "target", FROST, 1.1]],
 	&"shade_trap": [["dust", "self", DARK, 0.9, 8], ["dust", "target", DARK, 0.6, 6]],
 	&"shade_shadow_burst": [["flash", "target", VIOLET, 2.3], ["ring", "target", VIOLET, 2.0], ["dust", "target", DARK, 2.0, 24], ["sparks", "target", VIOLET, 1.9, 28],
 		["scorch", "target", DARK, 1.6]],
@@ -120,7 +125,9 @@ const HIT: Dictionary[StringName, Array] = {
 	&"nyra_spear_throw": [["flash", "target", SEA, 1.3], ["star", "target", FOAM, 1.6], ["sparks", "target", GOLD, 1.4, 20], ["ring", "target", SEA, 1.3],
 		["cracks", "target", STONE, 0.8, SEA], ["dust", "target", DUST, 0.9, 10], ["flakes", "target", FOAM, 0.9, 8]],
 	&"nyra_recall": [["beam", "line", SEA, 0.35], ["flash", "self", FOAM, 0.9], ["ring", "self", SEA, 1.0], ["sparks", "self", FOAM, 1.0, 14], ["sparks", "target", SEA, 0.9, 10]],
-	&"nyra_vault": [["dust", "self", DUST, 1.1, 10], ["ring", "target", SEA, 1.3], ["ring", "target", GOLD, 0.8], ["flakes", "target", FOAM, 1.2, 14], ["sparks", "target", FOAM, 1.0, 14]],
+	&"nyra_vault": [["dust", "self", DUST, 1.1, 10], ["flakes", "self", FOAM, 0.8, 8]],
+	&"nyra_vault_lands": [["ring", "self", SEA, 1.5], ["ring", "self", GOLD, 0.9], ["flash", "self", SEA, 1.0], ["flakes", "self", FOAM, 1.3, 16],
+		["sparks", "self", FOAM, 1.1, 16], ["dust", "self", DUST, 1.1, 10]],
 	&"nyra_lightning_rod": [["lightning_rod", "target", YOLK, 1.0]],
 	&"nyra_arc": [["lightning", "line", YOLK, 0.26], ["flash", "target", YOLK, 1.0], ["sparks", "target", YOLK, 1.2, 18], ["flash", "self", FOAM, 1.0], ["sparks", "self", YOLK, 0.9, 12]],
 	&"nyra_high_guard": [["ring", "self", SEA, 1.3], ["ring", "self", GOLD, 0.8], ["pillar", "self", GOLD, 0.5], ["flash", "self", SEA, 1.0], ["flakes", "self", FOAM, 1.3, 18], ["sparks", "self", GOLD, 1.0, 14]],
@@ -129,11 +136,11 @@ const HIT: Dictionary[StringName, Array] = {
 ## Size of what flies to the target, height of its curve, color of its trail, and what the trail is made of.
 ## The others fly straight, small.
 ## What flies, when it isn't a ball: radius at the back, at the front, length.
-const POINTED: Dictionary[StringName, Vector3] = {&"warden_ice_lance": Vector3(0.2, 0.0, 1.5), &"warden_basic": Vector3(0.11, 0.0, 0.62), &"shade_basic": Vector3(0.06, 0.0, 0.5),
+const POINTED: Dictionary[StringName, Vector3] = {&"warden_ice_lance": Vector3(0.28, 0.0, 2.1), &"warden_basic": Vector3(0.11, 0.0, 0.62), &"shade_basic": Vector3(0.06, 0.0, 0.5),
 	&"nyra_spear_throw": Vector3(0.07, 0.0, 1.7), &"nyra_basic": Vector3(0.06, 0.0, 1.2)}
 const BOLTS: Dictionary[StringName, Array] = {
 	&"pyra_basic": [1.1, 0.15, EMBER, Bit.FLAME], &"pyra_fireball": [2.0, 1.5, EMBER, Bit.FLAME],
-	&"pyra_detonation": [1.6, 0.4, YOLK, Bit.FLAME], &"warden_ice_lance": [1.0, 0.0, FROST, Bit.SHARD],
+	&"pyra_detonation": [1.6, 0.4, YOLK, Bit.FLAME], &"warden_ice_lance": [1.4, 0.0, FROST, Bit.SHARD],
 	&"kael_chain_hook": [1.0, 0.0, STONE, Bit.SPARK], &"warden_basic": [1.0, 0.1, FROST, Bit.FLAKE],
 	&"nyra_spear_throw": [1.0, 0.25, SEA, Bit.SPARK], &"nyra_basic": [1.0, 0.0, SEA, Bit.SPARK]}
 
