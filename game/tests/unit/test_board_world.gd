@@ -155,6 +155,24 @@ func test_fire_and_comets_are_shown() -> void:
 	assert_gt(world.effects.burning(), 0)
 
 
+func test_shards_glow_and_say_what_they_give() -> void:
+	Strings.install()
+	var world: BoardWorld = BoardWorld.new()
+	world.size = Vector2(1280, 720)
+	add_child_autofree(world)
+	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(2, 4), Vector2i(5, 4), Fixture.data().maps[&"graybox_01"])
+	state.board.shards[Vector2i(7, 7)] = {"type": "mend", "greater": true}
+	world.show_state(state)
+	assert_eq(world._shard_glows.keys(), [Vector2i(7, 7)])
+	var text: String = BoardDisplay.shard_text(state.board.shards[Vector2i(7, 7)], Fixture.data().shards)
+	assert_string_contains(text, tr("SHARD_mend"))
+	assert_string_contains(text, "90", "the greater amount")
+	assert_string_contains(text, tr("SHARD_TIP_TAKE"))
+	state.board.shards.clear()
+	world.show_state(state)
+	assert_true(world._shard_glows.is_empty())
+
+
 func test_the_statuses_say_what_they_do() -> void:
 	Strings.install()
 	var unit: UnitState = UnitState.new()

@@ -30,6 +30,8 @@ const GLOW: float = 0.5
 var shown: MatchState
 ## The classes of the match, to know the shape of a spell. Optional.
 var classes: Dictionary[StringName, ClassDef] = {}
+## The kinds of shard, to say what one under the mouse does. Optional.
+var shard_defs: Array[ShardDef] = []
 ## The player who looks at the board, -1 for both: hidden traps are only shown to their owner.
 var viewer: int = -1
 var highlights: BoardHighlights = BoardHighlights.new()
@@ -200,6 +202,11 @@ func show_brink(_player: int, _way: Vector2i, _duration: float) -> void:
 	pass
 
 
+## A shard of this type lands on this tile.
+func show_shard_landed(_tile: Vector2i, _type: StringName, _duration: float) -> void:
+	pass
+
+
 ## A unit takes a shard of this type.
 func show_shard_taken(_player: int, _type: StringName, _duration: float) -> void:
 	pass
@@ -350,12 +357,35 @@ func _draw_statuses(unit: UnitState, at: Vector2, alpha: float) -> float:
 	return at.x + 13.0
 
 
-## What the statuses of the hero under the mouse do, one per line.
+## What the statuses of the hero, or the shard, under the mouse do.
 func _get_tooltip(at: Vector2) -> String:
+	if shown == null:
+		return ""
 	for player: int in _status_spots.size():
-		if shown != null and _status_spots[player].has_point(at):
+		if _status_spots[player].has_point(at):
 			return status_text(shown.units[player])
+	var tile: Vector2i = tile_at(at)
+	if shown.board.shards.has(tile):
+		return shard_text(shown.board.shards[tile], shard_defs)
+	var beam: Dictionary = shown.board.beam
+	if not beam.is_empty() and beam["pos"] == tile:
+		return TranslationServer.translate("UI_SHARD_LANDS") % [
+			TranslationServer.translate("SHARD_%s" % beam["type"]), shown.round_turn + 1]
 	return ""
+
+
+## What taking this shard gives, and how to take it.
+static func shard_text(shard: Dictionary, defs: Array[ShardDef]) -> String:
+	var type: String = shard["type"]
+	var title: String = TranslationServer.translate("SHARD_%s" % type)
+	if shard["greater"]:
+		title = TranslationServer.translate("SHARD_TIP_GREATER") % title
+	var lines: PackedStringArray = [title]
+	for def: ShardDef in defs:
+		if def.id == StringName(type):
+			lines.append(TranslationServer.translate("SHARD_TIP_" + type) % def.amount(shard["greater"]))
+	lines.append(TranslationServer.translate("SHARD_TIP_TAKE"))
+	return "\n".join(lines)
 
 
 static func status_text(unit: UnitState) -> String:

@@ -106,7 +106,7 @@ func _match(data: GameData) -> void:
 	root.add_child(screen)
 	screen.start(options, data, int(_text("seed", "5")))
 	# Without these, the picture shows the choice of the start tile.
-	if _given.has("from") or _given.has("spell") or _given.has("fx") or _given.has("walk") or _given.has("hover") or _given.has("look") or _given.has("kept"):
+	if _given.has("from") or _given.has("spell") or _given.has("fx") or _given.has("walk") or _given.has("hover") or _given.has("look") or _given.has("kept") or _given.has("shards"):
 		_place(screen)
 	await create_timer(0.8).timeout
 	if _given.has("result"):
@@ -176,6 +176,11 @@ func _place(screen: MatchScreen) -> void:
 		state.units[0].shadow_timer = 2
 	if _given.has("spear"):
 		state.units[0].spear = _tile("spear", Vector2i(9, 6))
+	if _given.has("shards"):
+		var types: Array[String] = ["power", "haste", "energy", "ward", "mend"]
+		for i: int in types.size():
+			state.board.shards[Vector2i(4 + i * 2, 3 + i % 2 * 6)] = {"type": types[i], "greater": i == 4}
+		state.board.beam = {"pos": Vector2i(10, 7), "type": "power"}
 	if _given.has("smoke"):
 		state.board.smoke[_tile("smoke", Vector2i(7, 6))] = {"owner": 1, "timer": 2, "reduction": 0}
 	if _given.has("kept"):

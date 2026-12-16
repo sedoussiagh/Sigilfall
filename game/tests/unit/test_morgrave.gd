@@ -130,6 +130,20 @@ func test_sentence_falls_on_its_line_at_his_next_turn() -> void:
 	assert_eq(knight.thirst, 1, "the sword counts as a hit of this turn")
 
 
+func test_a_dodged_sentence_can_still_give_thirst() -> void:
+	_duel(Vector2i(6, 4), &"morgrave:headsman")
+	_use(&"sentence", NEXT)
+	state.board.strikes[0]["miss_thirst"] = 1
+	var copy: MatchState = MatchState.from_dict(state.to_dict(), state.board.map)
+	assert_eq(copy.board.strikes, state.board.strikes, "saved")
+	_end_turn()
+	enemy.pos = Vector2i(6, 6)
+	_end_turn()
+	assert_eq([enemy.hp, knight.thirst], [300, 1])
+	_end_turn()
+	assert_eq(knight.thirst, 1, "it counts as a hit of this turn")
+
+
 func test_sentence_is_saved() -> void:
 	_duel(Vector2i(8, 8), &"morgrave:headsman")
 	knight.thirst = 2

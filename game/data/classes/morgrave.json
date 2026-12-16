@@ -24,7 +24,7 @@
   "second_style": [
     { "id": "sentence", "replaces": "blood_tithe", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
       "targeting": { "type": "direction", "length": 3 },
-      "effects": [ { "op": "mark_line", "amount": [74, 92] } ] },
+      "effects": [ { "op": "mark_line", "amount": [74, 92], "miss_thirst": 1 } ] },
     { "id": "crimson_harvest", "replaces": "quench", "kind": "spell", "cost": 2, "cooldown": 2, "crit": 10,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
       "effects": [ { "op": "damage", "amount": [30, 38] }, { "op": "spend_thirst", "heal": 15 } ] }

@@ -97,16 +97,28 @@ func test_a_pushed_unit_takes_the_shard_before_the_fire_hurts() -> void:
 	assert_eq(state.units[1].sigil_stacks, 1)
 
 
-func test_a_shard_landing_on_a_hero_is_taken_at_the_end_of_their_turn() -> void:
+func test_a_hero_who_starts_the_turn_on_a_shard_takes_it_at_once() -> void:
 	state.active_player = 0
 	engine.apply(state, Command.end_turn(0))
 	state.board.beam = {"pos": state.units[0].pos, "type": &"power"}
 	engine.apply(state, Command.end_turn(1))
 	engine.apply(state, Command.end_turn(0))
 	assert_eq(state.units[0].sigil_stacks, 0, "it has just landed: the enemy can still push")
+	assert_true(state.board.shards.has(state.units[0].pos))
 	engine.apply(state, Command.end_turn(1))
+	assert_eq([state.units[0].sigil_stacks, state.units[0].power], [1, 20], "taken as the turn starts")
+	assert_true(state.board.shards.is_empty())
+
+
+func test_a_shard_landing_on_the_hero_whose_turn_starts_is_taken_at_once() -> void:
+	state.active_player = 0
 	engine.apply(state, Command.end_turn(0))
-	assert_eq(state.units[0].sigil_stacks, 1)
+	engine.apply(state, Command.end_turn(1))
+	state.board.beam = {"pos": state.units[1].pos, "type": &"haste"}
+	var events: Array[GameEvent] = engine.apply(state, Command.end_turn(0))
+	assert_true(&"ShardCollected" in Fixture.types(events))
+	assert_eq(state.units[1].sigil_stacks, 1)
+	assert_eq(state.move_left, state.units[1].move + 3, "haste counts for this turn")
 
 
 func test_each_type_and_stack_cap() -> void:

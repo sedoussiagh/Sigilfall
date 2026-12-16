@@ -8,7 +8,7 @@ this doc defines **behavior**. If a case is missing here, add a ruling before co
 ## 1. Turn order
 
 **Start of turn** (unit U is active):
-1. If second player: shard step (§10).
+1. If second player: shard step (§10). Then, if U stands on a shard, U takes it (§10).
 2. Sigil Burn: if round-turn ≥ 13, U loses `(round_turn − 12) × 10` HP, ignoring shields. If U dies, the round ends.
 3. The comets and the raised swords **of U** land (§9). If someone dies, the round ends.
 4. U's cooldowns −1 (min 0), uses per turn back to 0.
@@ -21,7 +21,7 @@ this doc defines **behavior**. If a case is missing here, add a ruling before co
 a cooldown at 0 and, if it has a limit per turn, a use left. The ultimate has no other condition. A command is final.
 
 **End of turn:**
-1. If U stands on a shard, U takes it (§10): only possible if it landed on U.
+1. If U stands on a shard, U takes it (§10): only possible if it landed on U during this turn.
 2. If U stands in fire, it burns (§8). If U dies, the round ends.
 3. U loses 1 Thirst if none of its blows hit since the start of this turn (§7). Remove slow and root from U. U keeps `min(ap, 2)` points (3 with Reserve).
 4. The other player's turn starts. After the second player, `round_turn` +1.
@@ -186,14 +186,14 @@ A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tith
 - **Quench** goes through everything, like Inferno, and leaves Frozen Walls alone. The bonus of the Thirst comes after the critical hit, and also counts on barrels and pillars.
 - **Quench** and **Crimson Harvest** spend the Thirst only if they hit the enemy. The heal of Crimson Harvest comes after its damage.
 - **Sentence:** marks 3 tiles in a straight line from the tile next to him (clipped to the map), seen by both players. It falls at step 3 of his next turn, wherever he is, through everything, and hurts only the enemy:
-  not him, not walls, barrels or pillars. The damage is drawn when it is cast and shown on the board. Like a comet, it is not an attack and takes no Stacks or Power. If it hits: 1 Thirst, and it counts as a hit of that turn.
+  not him, not walls, barrels or pillars. The damage is drawn when it is cast and shown on the board. Like a comet, it is not an attack and takes no Stacks or Power. Hit or missed: 1 Thirst, and it counts as a hit of that turn.
 - **Dashes** fly over fire and shards: only the landing tile counts.
 - **Flame Dash** crosses the enemy and chasms, not obstacles or walls, and must land on a free tile. It lights the tile she leaves
   and the tiles crossed, the enemy's included, not the landing tile.
 - **Bull Rush** crosses nothing. If it ends at distance 1 of the enemy, the enemy gets slow 1.
 - **Fireball** lights its target and the 4 neighbors, after the damage.
 - **Comet:** marks 3×3 tiles (clipped to the map) around the target. It lands at step 3 of its owner's next turn and deals its damage to every unit
-  in them, the same number for both, drawn when it is cast and shown on the board: the enemy first, then the owner if the enemy is still alive. It ignores LoS and grass, lights nothing, and
+  in them, the same number for both, drawn when it is cast and shown on the board: the enemy first, then the owner if the enemy is still alive. It ignores LoS and grass, then lights its walkable tiles (fire rules of §8, after the damage, not if the round is over), and
   doesn't affect Frozen Walls. Several comets land in the order they were cast.
 - **Inferno** hits the enemy if in the 5 tiles, destroys every Frozen Wall in them, then lights them.
 - **Shatter** removes the chosen tile only, then hits the enemy if at distance 1 of it: damage, then 1 Chill. Legal without an enemy nearby, to reopen a path.
@@ -218,7 +218,7 @@ Shard step, at the start of the **second player's** turn:
 - "The first type is Power" restarts every round.
 - List the tiles by y, then x, before drawing, so the result is deterministic.
 - **Taking:** whoever enters the tile, during any turn: walking, landing from a dash, pushed or pulled. Effect first, then +1 stack (max 3), then the fire of the tile if it burns, then the trap (§8).
-- A shard that lands on a unit is taken at the end of that unit's own turn: until then the enemy can push it away.
+- A unit that starts its turn on a shard takes it at once, right after the shard step: haste and energy count for this turn. A shard that lands on the first player is taken at the start of their next turn, unless the enemy pushes them away first.
 
 ## 11. Random numbers and state hash
 

@@ -256,6 +256,8 @@ func _start_turn(state: MatchState, events: Array[GameEvent]) -> void:
 	events.append(GameEvent.new(&"TurnStarted", {"player": unit.player, "round_turn": state.round_turn}))
 	if unit.player != state.first_player:
 		shards.step(state, events)
+	# A shard under the unit, landed on it or left there by a push of the enemy: taken at once. Docs/15 section 10.
+	shards.collect(state, unit, events)
 	if state.round_turn >= rules.sigil_burn_from_round_turn:
 		_burn(state, unit, events)
 		if unit.hp <= 0:
@@ -321,6 +323,7 @@ func move_next_turn(unit: UnitState) -> int:
 
 
 ## The comets and the swords of this unit land. The enemy is hit first. A sword spares its owner.
+## A comet can leave fire on its tiles; a sword that misses can still give Thirst. Docs/15 section 9.
 func _land_strikes(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
 	for strike: Dictionary in state.board.strikes.duplicate():
 		if strike["owner"] != unit.player:
@@ -331,15 +334,22 @@ func _land_strikes(state: MatchState, unit: UnitState, events: Array[GameEvent])
 			"player": unit.player, "tile": strike["pos"], "radius": strike["radius"], "sword": is_sword}))
 		var tiles: Array[Vector2i] = state.board.tiles_under(strike)
 		var enemy: UnitState = state.enemy_of(unit.player)
+		var hit: bool = false
 		for target: UnitState in [enemy] if is_sword else [enemy, unit]:
 			if target.pos in tiles and not state.has_dead_unit():
+				hit = hit or target == enemy
 				Combat.deal(state, unit, target, strike["amount"], &"sentence" if is_sword else &"strike", events, false)
 				if is_sword:
 					unit.has_fed = true
 					Combat.feed(rules, unit, 1, events)
+		if is_sword and not hit and strike.get("miss_thirst", 0) > 0 and not state.has_dead_unit():
+			unit.has_fed = true
+			Combat.feed(rules, unit, strike["miss_thirst"], events)
 		for tile: Vector2i in tiles:
 			if state.board.is_solid(tile) and not state.has_dead_unit():
 				Scenery.strike(state, rules, unit.player, tile, strike["amount"], strike["pos"], events)
+		if strike.get("ignite", false) and not state.has_dead_unit():
+			Combat.ignite(state, rules, unit.player, tiles, events)
 
 
 func _burn(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:

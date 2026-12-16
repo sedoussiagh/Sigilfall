@@ -53,7 +53,7 @@ Every class has:
 |---------|----|--------|----------|
 | Fire Bolt (basic) | 2 | 20–26 dmg, range 2–4, LoS. **+10–20 dmg if the enemy stands in fire** | once per turn |
 | Fireball | 3 | Any tile, range 2–5, LoS: 28–36 dmg to the enemy on it; **lights the tile and its 4 neighbors** | 2 |
-| Comet | 3 | Any tile, range 1–6, no LoS. **Lands at the start of her next turn** on 3×3 tiles: 52–68 dmg (drawn when cast, shown to both) to everyone, Pyra included | 3 |
+| Comet | 3 | Any tile, range 1–6, no LoS. **Lands at the start of her next turn** on 3×3 tiles: 52–68 dmg (drawn when cast, shown to both) to everyone, Pyra included, **then sets its tiles on fire** | 3 |
 | Ember Shield | 2 | Shield 25–45; if an attack breaks it, 40 dmg to an adjacent attacker | 3 |
 | Flame Dash | 2 | Dash up to 3 tiles in a line, over the enemy and chasms; **leaves fire on her tile and the tiles crossed** | 2 |
 | **Inferno (Ult)** | 6 | 62–78 dmg on a line of 5 tiles through everything, destroys Frozen Walls, **and the line burns** | 4, ready on turn 3 |
@@ -150,7 +150,7 @@ Nyra has only her first style, Skylancer, for now. Chosen on the launch screen. 
 | | | Smoke Bomb | Exploding Shadow | 2 | 60–76 dmg on 3×3 around the shadow, which disappears | 2 |
 | Kael | Guardian / **Breaker** | Iron Skin | War Cry | 2 | +30 on the next attack, +1 MP this turn | 3 |
 | | | Chain Hook | Shockwave | 3 | Line of 3 tiles through everything: 40–50 dmg, **push 1** (+13–17 if stopped) | 3 |
-| Morgrave | Bloodbound / **Headsman** | Blood Tithe | Sentence 🩸 | 3 | Marks a line of 3 tiles; the sword falls there at the start of his next turn: 74–92 dmg | 3 |
+| Morgrave | Bloodbound / **Headsman** | Blood Tithe | Sentence 🩸 | 3 | Marks a line of 3 tiles; the sword falls there at the start of his next turn: 74–92 dmg; **1 Thirst, hit or dodged** | 3 |
 | | | Quench | Crimson Harvest | 2 | Range 1: 30–38 dmg, **heals 15 per Thirst**, then the Thirst is 0 | 2 |
 | Nyra | Skylancer / **Tempest** | High Guard | Lightning Rod | 2 | Lightning on the planted spear: 46–58 dmg on its tile and the 8 around, barrels and pillars too | 1 |
 | | | Recall | Arc | 1 | Lightning from Nyra to the planted spear, on the way of the Recall: 44–56 dmg. **The spear stays** | 2 |

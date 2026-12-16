@@ -156,6 +156,12 @@ static func _strike_to_list(strike: Dictionary) -> Array:
 	var list: Array = [strike["pos"].x, strike["pos"].y, strike["owner"], strike["amount"], strike["radius"]]
 	if strike.has("way"):
 		list.append_array([strike["way"].x, strike["way"].y, strike["length"]])
+	var extra: Dictionary = {}
+	for key: String in ["ignite", "miss_thirst"]:
+		if strike.has(key):
+			extra[key] = strike[key]
+	if not extra.is_empty():
+		list.append(extra)
 	return list
 
 
@@ -190,8 +196,10 @@ static func from_dict(source: Dictionary, layout: MapDef) -> BoardState:
 		board.fire[Vector2i(entry[0], entry[1])] = entry[2].duplicate()
 	for entry: Array in source["strikes"]:
 		board.strikes.append({"pos": Vector2i(entry[0], entry[1]), "owner": entry[2], "amount": entry[3], "radius": entry[4]})
-		if entry.size() > 5:
+		if entry.size() > 7:
 			board.strikes.back().merge({"way": Vector2i(entry[5], entry[6]), "length": entry[7]})
+		if entry.back() is Dictionary:
+			board.strikes.back().merge(entry.back())
 	for entry: Array in source.get("traps", []):
 		board.traps.append({"pos": Vector2i(entry[0], entry[1]), "owner": entry[2], "damage": entry[3], "move_loss": entry[4]})
 	for entry: Array in source["shards"]:

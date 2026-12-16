@@ -328,6 +328,7 @@ func _open_board() -> void:
 		flat.isometric = options.view == MatchOptions.View.ISOMETRIC
 		board = flat
 	board.classes = controller.engine.data.heroes
+	board.shard_defs = controller.engine.data.shards
 	board.viewer = options.local_player
 	add_child(board)
 	move_child(board, 0)

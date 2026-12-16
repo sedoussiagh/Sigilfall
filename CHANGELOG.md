@@ -9,6 +9,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Changed
+- **Shards look better and explain themselves**: a colored glow on the floor, a bigger crystal, three sparks going round, light when one lands, and a dashed ring where the next one will fall. The mouse over a shard says what it gives and how to take it. The beam of the next shard comes down from the sky and breathes, sparks fall along it, the ghost of the shard turns in it, a wave goes out where it lands, and every shard has its full name over it (not one letter).
+- **A hero who starts their turn on a shard takes it at once** (rules 0.18.5): haste and energy count for that turn. Before, it was taken at the end of the turn.
+- **Comet leaves fire, Sentence always feeds** (rules 0.18.5): the Comet sets its 3×3 tiles on fire after its damage; a dodged Sentence still gives Morgrave 1 Thirst. Bots dodged both almost always (Comet hit 0.3% of the time), so dodging now costs something. Measured: Pyra 46 → 44%, Pyra Explosive 52%, Headsman 53 → 56%, within the noise.
 - **Morgrave's Tyrant's Fall is a real leap**: he crouches, flies 3 m high, hangs a moment with the sword up, then crashes down on the target tile, marked by a red rune from the start. 1.4 s instead of 0.9, the camera sees the whole way, a harder shake on landing.
 - **Cracked slabs in the tactical mode**: a sand tile with cracks, level with the floor. Before, the thin ice or stone of the scenery hardly showed on the black chasm under it, and a slab looked like a hole. They change with the mode (T).
 - **Kept AP are shown**: at the start of a turn with AP kept from the last one, "+2 AP kept from the last turn" rises over the hero ("+2 AP: round lost" for the loser's bonus), and in the column the stars of those points pop one after the other with a ring of light ("+2 kept" under them in the wide column). `TurnReady` now says how many points were kept (`saved`).

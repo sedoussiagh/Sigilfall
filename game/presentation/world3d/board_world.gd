@@ -10,7 +10,15 @@ const PICK: Vector3 = Vector3(0.56, 0.56, 0.56)
 ## Head to feet, only while the hero is a target of the aimed spell (seen in a played match:
 ## a click on the chest aimed at the tile behind). Otherwise that tile behind stays clickable.
 const BODY: Vector3 = Vector3(0.5, 1.4, 0.5)
-const SHARD_LETTER: float = 1.65
+const SHARD_LETTER: float = 1.85
+## The beam where the next shard falls: its height, how long it takes to come down from the sky, its sparks,
+## and the height of the ghost of the shard that turns in it (its name is written over it).
+const BEAM_HIGH: float = 6.0
+const BEAM_GROW: float = 0.7
+const BEAM_SPARKS: int = 7
+const BEAM_GHOST: float = 2.3
+const SHARD_SIZE: float = 1.35
+const SHARD_GREATER_SIZE: float = 1.55
 ## Abilities without anything flying to the target.
 const NO_BOLT: Array[StringName] = [
 	&"comet", &"frozen_wall", &"shatter", &"glide", &"blizzard", &"shadow_step", &"shadow_swap",
@@ -57,9 +65,22 @@ var _heroes: Array[HeroModel] = []
 ## Landing place of a push or a dash. Built before the fight, where a late frame isn't seen.
 var _ghosts: Array[HeroModel] = [null, null]
 var _shards: Dictionary[Vector2i, MeshInstance3D] = {}
+## Under each shard: its glow on the floor, a light column and three sparks going round.
+var _shard_glows: Dictionary[Vector2i, Node3D] = {}
 ## One per shard type, shared by its shards.
 var _shard_materials: Dictionary[StringName, ShaderMaterial] = {}
-var _beam: MeshInstance3D
+## The beam and its parts: shaft, core, disc and dashed ring on the floor, a wave going out, falling sparks, the ghost shard.
+var _beam: Node3D
+var _beam_shaft: MeshInstance3D
+var _beam_core: MeshInstance3D
+var _beam_disc: MeshInstance3D
+var _beam_ring: MeshInstance3D
+var _beam_wave: MeshInstance3D
+var _beam_sparks: Node3D
+var _beam_ghost: MeshInstance3D
+## Where the beam stands now, and since when: it comes down again when it moves.
+var _beam_tile: Vector2i = Vector2i(-99, -99)
+var _beam_since: float = -10.0
 var _bolt: MeshInstance3D
 var _fly_from: Vector3
 ## Ground run by each hero since its last footstep, and where it was.
@@ -145,11 +166,12 @@ func show_state(state: MatchState) -> void:
 
 func _build(state: MatchState) -> void:
 	if _map != null:
-		for node: Node in [_map, marks, effects, objects, props, fx, _beam, _bolt, _chain] + _heroes + _ghosts + _shards.values():
+		for node: Node in [_map, marks, effects, objects, props, fx, _beam, _bolt, _chain] + _heroes + _ghosts + _shards.values() + _shard_glows.values():
 			if node != null:
 				node.queue_free()
 		_heroes.clear()
 		_shards.clear()
+		_shard_glows.clear()
 		_ghosts = [null, null]
 	var map: MapDef = state.board.map
 	_build_map(map)
@@ -160,10 +182,8 @@ func _build(state: MatchState) -> void:
 	fx = SpellFx.new()
 	_chain = Toon.instance(Toon.cylinder(0.045, 0.045, 1.0, 6), Toon.material(Color("c9ced8")))
 	_chain.hide()
-	_beam = Toon.instance(Toon.cylinder(0.32, 0.18, 5.0), null)
-	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_beam.hide()
 	_ball = Toon.sphere(0.16, 12)
+	_make_beam()
 	_bolt = Toon.instance(_ball, null)
 	_bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bolt.hide()
@@ -737,17 +757,123 @@ func _place_shards() -> void:
 		if not board.shards.has(tile):
 			_shards[tile].queue_free()
 			_shards.erase(tile)
+			_shard_glows[tile].queue_free()
+			_shard_glows.erase(tile)
 	for tile: Vector2i in board.shards:
 		if not _shards.has(tile):
-			var piece: StringName = &"shard_greater" if board.shards[tile]["greater"] else &"shard"
-			_shards[tile] = Toon.instance(PropKit.load_kit(ScenicMap.KIT)[piece], null, _spot(Vector2(tile)))
+			var greater: bool = board.shards[tile]["greater"]
+			var type: StringName = StringName(board.shards[tile]["type"])
+			_shards[tile] = Toon.instance(PropKit.load_kit(ScenicMap.KIT)[&"shard_greater" if greater else &"shard"], null, _spot(Vector2(tile)))
+			_shards[tile].scale = Vector3.ONE * (SHARD_GREATER_SIZE if greater else SHARD_SIZE)
 			# Surface 0 is the crystal, surface 1 its outline.
-			_shards[tile].set_surface_override_material(0, _shard_material(StringName(board.shards[tile]["type"])))
+			_shards[tile].set_surface_override_material(0, _shard_material(type))
 			_viewport.add_child(_shards[tile])
+			_shard_glows[tile] = _shard_glow(Palette.SHARDS.get(type, Palette.SIGIL), greater)
+			_shard_glows[tile].position = _spot(Vector2(tile))
+			_viewport.add_child(_shard_glows[tile])
 	_beam.visible = not board.beam.is_empty()
-	if _beam.visible:
-		_beam.position = _spot(Vector2(board.beam["pos"])) + Vector3.UP * 2.5
-		_beam.material_override = Toon.flat(Color(Palette.SHARDS[StringName(board.beam["type"])], 0.4), true)
+	if not _beam.visible:
+		_beam_tile = Vector2i(-99, -99)
+		return
+	var color: Color = Palette.SHARDS[StringName(board.beam["type"])]
+	_beam.position = _spot(Vector2(board.beam["pos"]))
+	_beam_shaft.material_override = Toon.flat(Color(color, 0.32), true)
+	_beam_core.material_override = Toon.flat(Color(color.lightened(0.5), 0.45), true)
+	_beam_disc.material_override = Toon.flat(Color(color.darkened(0.1), 0.35))
+	_beam_ring.material_override = Toon.flat(color.darkened(0.25))
+	_beam_wave.material_override = Toon.flat(Color(color.lightened(0.3), 0.8), true)
+	# Surface 0 is the crystal, surface 1 its outline: the same crystal as the shard that will land.
+	_beam_ghost.set_surface_override_material(0, _shard_material(StringName(board.beam["type"])))
+	var spark: StandardMaterial3D = Toon.flat(color.lightened(0.6), true)
+	for bit: Node in _beam_sparks.get_children():
+		(bit as MeshInstance3D).material_override = spark
+	if board.beam["pos"] != _beam_tile:
+		_beam_tile = board.beam["pos"]
+		_beam_since = _time
+
+
+func _make_beam() -> void:
+	_beam = Node3D.new()
+	_beam.hide()
+	_beam_shaft = Toon.instance(Toon.cylinder(0.36, 0.22, BEAM_HIGH), null)
+	_beam_core = Toon.instance(Toon.cylinder(0.08, 0.05, BEAM_HIGH, 8), null)
+	_beam_disc = Toon.instance(Toon.cylinder(0.46, 0.46, 0.01, 24), null, Vector3.UP * 0.02)
+	_beam_ring = Toon.instance(Toon.ring(0.36, 0.46, 8), null, Vector3.UP * 0.03)
+	_beam_wave = Toon.instance(Toon.ring(0.38, 0.44), null, Vector3.UP * 0.04)
+	_beam_ghost = Toon.instance(PropKit.load_kit(ScenicMap.KIT)[&"shard"], null, Vector3.UP * BEAM_GHOST)
+	_beam_sparks = Node3D.new()
+	for i: int in BEAM_SPARKS:
+		var bit: MeshInstance3D = Toon.instance(_ball, null, Vector3.FORWARD.rotated(Vector3.UP, TAU * i * 0.382) * 0.2)
+		bit.scale = Vector3.ONE * 0.22
+		_beam_sparks.add_child(bit)
+	for part: Node3D in [_beam_shaft, _beam_core, _beam_disc, _beam_ring, _beam_wave, _beam_ghost, _beam_sparks]:
+		if part is GeometryInstance3D:
+			(part as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_beam.add_child(part)
+	for bit: Node in _beam_sparks.get_children():
+		(bit as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The beam comes down from the sky, then breathes: sparks fall along it, a wave goes out from where the shard lands,
+## the ghost of the shard turns in it.
+func _move_beam() -> void:
+	var grow: float = 1.0 - pow(1.0 - clampf((_time - _beam_since) / BEAM_GROW, 0.0, 1.0), 3.0)
+	var breath: float = sin(_time * 3.0)
+	for shaft: MeshInstance3D in [_beam_shaft, _beam_core]:
+		# The top stays in the sky while it grows down.
+		shaft.scale = Vector3(1.0 + 0.1 * breath, maxf(grow, 0.001), 1.0 + 0.1 * breath)
+		shaft.position.y = BEAM_HIGH - BEAM_HIGH * 0.5 * grow
+	(_beam_shaft.material_override as StandardMaterial3D).albedo_color.a = 0.26 + 0.1 * breath
+	_beam_ring.rotation.y = _time * 0.8
+	_beam_disc.scale = Vector3.ONE * grow * (1.0 + 0.06 * breath)
+	var wave: float = fmod(_time, 1.3) / 1.3
+	_beam_wave.scale = Vector3.ONE * (0.7 + 1.3 * wave) * grow
+	(_beam_wave.material_override as StandardMaterial3D).albedo_color.a = 0.8 * (1.0 - wave)
+	var bits: Array[Node] = _beam_sparks.get_children()
+	for i: int in bits.size():
+		var bit: Node3D = bits[i]
+		var y: float = BEAM_HIGH - fmod(_time * 2.2 + i * BEAM_HIGH / bits.size(), BEAM_HIGH)
+		bit.visible = y > BEAM_HIGH * (1.0 - grow)
+		bit.position = Vector3.FORWARD.rotated(Vector3.UP, i * 2.4 + _time * 1.5) * 0.22 + Vector3.UP * y
+	_beam_ghost.scale = Vector3.ONE * SHARD_SIZE * 0.8 * grow
+	_beam_ghost.position.y = BEAM_GHOST + 0.12 * sin(_time * 2.0)
+	_beam_ghost.rotation.y = _time * 1.2
+
+
+## The glow of a shard: a disc and a ring on the floor, a soft column, three sparks. Children in this order.
+func _shard_glow(color: Color, greater: bool) -> Node3D:
+	var glow: Node3D = Node3D.new()
+	var reach: float = 1.25 if greater else 1.0
+	var parts: Array[MeshInstance3D] = [
+		Toon.instance(Toon.cylinder(0.42 * reach, 0.42 * reach, 0.01, 24), Toon.flat(Color(color.darkened(0.15), 0.35)), Vector3.UP * 0.02),
+		Toon.instance(Toon.ring(0.32 * reach, 0.42 * reach, 6 if greater else 1), Toon.flat(color.darkened(0.25)), Vector3.UP * 0.03),
+		Toon.instance(Toon.cylinder(0.28 * reach, 0.1, 1.5, 12), Toon.flat(Color(color, 0.16), true), Vector3.UP * 0.75)]
+	for part: MeshInstance3D in parts:
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		glow.add_child(part)
+	var orbit: Node3D = Node3D.new()
+	orbit.position = Vector3.UP * 0.8
+	for i: int in 3:
+		var spark: MeshInstance3D = Toon.instance(_ball, Toon.flat(color.lightened(0.5), true),
+			Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 3.0) * 0.42 * reach)
+		spark.scale = Vector3.ONE * 0.28
+		spark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		orbit.add_child(spark)
+	glow.add_child(orbit)
+	return glow
+
+
+## The shard hits the floor: light, a ring and bits of its color.
+func show_shard_landed(tile: Vector2i, type: StringName, duration: float) -> void:
+	if duration <= 0.0:
+		return
+	var color: Color = Palette.SHARDS.get(type, Palette.SIGIL)
+	var at: Vector3 = _spot(Vector2(tile))
+	fx.pillar(at, color, 0.45, duration * 1.6)
+	fx.flash(at + Vector3.UP * 0.6, color, 1.0, duration)
+	fx.ring(at, color, 1.1, duration * 1.4)
+	fx.burst(at + Vector3.UP * 0.5, color, SpellFx.Bit.SHARD, 1.0, 12, duration * 1.6)
+	fx.light_up(at, color, 1.4, duration * 1.8)
 
 
 func _shard_material(type: StringName) -> ShaderMaterial:
@@ -770,6 +896,11 @@ func _process(delta: float) -> void:
 	for tile: Vector2i in _shards:
 		_shards[tile].rotation.y = _time * 1.5
 		_shards[tile].position.y = 0.75 + sin(_time * 2.0 + tile.x) * 0.07
+		var glow: Node3D = _shard_glows[tile]
+		glow.get_child(1).scale = Vector3.ONE * (1.0 + sin(_time * 3.0 + tile.y) * 0.08)
+		glow.get_child(3).rotation.y = -_time * 2.2
+	if _beam != null and _beam.visible:
+		_move_beam()
 	_hold_chain()
 	_turn_runes(delta)
 	_shake_camera(delta)
@@ -836,10 +967,10 @@ func _draw() -> void:
 		_draw_title()
 		return
 	for tile: Vector2i in shown.board.shards:
-		_text(_pixel(_spot(Vector2(tile)) + Vector3.UP * SHARD_LETTER), _shard_letter(shown.board.shards[tile]["type"]), 15, Palette.TEXT)
+		_shard_name(_pixel(_spot(Vector2(tile)) + Vector3.UP * SHARD_LETTER), shown.board.shards[tile]["type"])
 	var beam: Dictionary = shown.board.beam
 	if not beam.is_empty():
-		_text(_pixel(_spot(Vector2(beam["pos"])) + Vector3.UP * 0.6), _shard_letter(beam["type"]), 15, Palette.TEXT)
+		_shard_name(_pixel(_spot(Vector2(beam["pos"])) + Vector3.UP * (BEAM_GHOST + 0.75)), beam["type"])
 	for strike: Dictionary in shown.board.strikes:
 		_text(_pixel(_spot(Vector2(shown.board.middle_of(strike))) + Vector3.UP * 0.3), "-%d" % strike["amount"], 17, Palette.DANGER.lightened(0.3))
 	for tile: Vector2i in shown.board.walls:
@@ -859,8 +990,9 @@ func _draw() -> void:
 		_text(anchor, highlights.labels[tile], 17, Palette.TEXT)
 
 
-func _shard_letter(type: String) -> String:
-	return tr("SHARD_%s" % type).left(1)
+## The name of a shard over it, in its color.
+func _shard_name(at: Vector2, type: String) -> void:
+	_text(at, tr("SHARD_%s" % type), 15, Palette.SHARDS.get(StringName(type), Palette.TEXT).lightened(0.4))
 
 
 func _above(tile: Vector2) -> Vector2:

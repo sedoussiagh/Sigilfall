@@ -329,6 +329,7 @@ func _show(event: GameEvent) -> void:
 		&"ShardSpawned":
 			board.shown.board.beam = {}
 			board.shown.board.shards[data["tile"]] = {"type": String(data["type"]), "greater": data["greater"]}
+			board.show_shard_landed(data["tile"], StringName(data["type"]), HIT * time_scale)
 			await _wait(HIT)
 		&"ShardCollected":
 			var shard: Dictionary = board.shown.board.shards.get(data["tile"], {})

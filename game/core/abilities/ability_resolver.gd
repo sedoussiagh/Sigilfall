@@ -151,6 +151,8 @@ func _op_mark_strike(effect: Dictionary) -> void:
 	var amount: int = _draw(effect["amount"])
 	state.board.strikes.append({
 		"pos": target, "owner": caster.player, "amount": amount, "radius": effect["radius"]})
+	if effect.get("ignite", false):
+		state.board.strikes.back()["ignite"] = true
 	events.append(GameEvent.new(&"StrikeMarked", {
 		"player": caster.player, "tile": target, "amount": amount, "radius": effect["radius"], "critical": critical}))
 
@@ -159,6 +161,8 @@ func _op_mark_strike(effect: Dictionary) -> void:
 func _op_mark_line(effect: Dictionary) -> void:
 	var strike: Dictionary = {"pos": target, "owner": caster.player, "amount": _draw(effect["amount"]), "radius": 0,
 		"way": target - caster.pos, "length": ability.targeting["length"]}
+	if effect.get("miss_thirst", 0) > 0:
+		strike["miss_thirst"] = effect["miss_thirst"]
 	state.board.strikes.append(strike)
 	events.append(GameEvent.new(&"StrikeMarked", {
 		"player": caster.player, "tile": target, "amount": strike["amount"], "radius": 0, "critical": critical,

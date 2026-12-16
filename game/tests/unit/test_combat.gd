@@ -219,6 +219,21 @@ func test_comet_can_be_dodged_and_hits_its_owner() -> void:
 	assert_eq(pyra.hp, 240)
 
 
+func test_a_dodged_comet_can_leave_fire() -> void:
+	_pyra_attacks(Vector2i(6, 4))
+	_use(&"comet", Vector2i(7, 5))
+	state.board.strikes[0]["ignite"] = true
+	var copy: MatchState = MatchState.from_dict(state.to_dict(), state.board.map)
+	assert_eq(copy.board.strikes, state.board.strikes, "saved")
+	engine.apply(state, Command.end_turn(0))
+	engine.apply(state, Command.move(1, [Vector2i(5, 4)]))
+	var events: Array[GameEvent] = engine.apply(state, Command.end_turn(1))
+	assert_eq(kael.hp, 300)
+	assert_true(&"FireLit" in Fixture.types(events))
+	assert_true(state.board.fire.has(Vector2i(7, 5)) and state.board.fire.has(Vector2i(8, 6)))
+	assert_eq(state.board.fire[Vector2i(7, 5)]["owner"], 0)
+
+
 func test_comet_kills_the_enemy_first() -> void:
 	_pyra_attacks(Vector2i(6, 4))
 	_use(&"comet", Vector2i(5, 4))
