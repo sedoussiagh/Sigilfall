@@ -100,6 +100,7 @@ func _match(data: GameData) -> void:
 	if _given.has("lesson"):
 		options = Lessons.options(int(_given["lesson"]), "Alice")
 	GameSettings.column_wide = _given.has("wide")
+	GameSettings.tactical = _given.has("tactical")
 	var screen: MatchScreen = MatchScreen.new()
 	screen.size = Vector2(1280, 720)
 	root.add_child(screen)

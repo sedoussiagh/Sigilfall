@@ -5,6 +5,15 @@ extends Node3D
 const KIT: String = "res://assets/props/living/props_living.glb"
 const PILLAR_HEIGHT: float = 2.2
 const HEIGHTS: Dictionary[String, float] = {MapDef.BARREL: 0.8, MapDef.PILLAR: PILLAR_HEIGHT, MapDef.SLAB: 0.0}
+## In the tactical mode a slab is a plain tile of its own: sand, cracked.
+## Walkable like the floor, but not grey like it, and not black like a chasm.
+const PLAIN_SLAB: Color = Color("b8935a")
+const PLAIN_CRACK: Color = Color("3a2c1c")
+## Just over the black square of the chasm that waits under it (TacticalMap), level with the floor.
+const PLAIN_SLAB_TOP: float = 0.015
+## Cracks of the plain slab: middle, length, angle.
+const PLAIN_CRACKS: Array[Vector3] = [Vector3(-0.08, 0.05, 0.62), Vector3(0.14, -0.1, 0.34), Vector3(-0.2, -0.16, 0.26)]
+const PLAIN_ANGLES: Array[float] = [0.6, -0.9, 1.9]
 ## Where the ruins of a pillar go: under the floor.
 const DEEP: float = -1.6
 const SINK: float = 0.5
@@ -67,11 +76,34 @@ func reveal(points: Array[Vector3], camera: Vector3) -> void:
 
 func _add(tile: Vector2i, kind: String) -> void:
 	var piece: StringName = kind if kind == MapDef.BARREL else "%s_%s" % [kind, _theme]
-	var node: MeshInstance3D = Toon.instance(PropKit.load_kit(KIT)[piece], null, WorldMap.place(tile, _size))
+	var node: MeshInstance3D = _plain_slab(tile) if kind == MapDef.SLAB and GameSettings.tactical \
+		else Toon.instance(PropKit.load_kit(KIT)[piece], null, WorldMap.place(tile, _size))
 	node.rotation.y = PI / 2.0 * posmod(tile.x * 3 + tile.y, 4)
 	add_child(node)
 	_nodes[tile] = node
 	_kinds[tile] = kind
+
+
+func _plain_slab(tile: Vector2i) -> MeshInstance3D:
+	var slab: MeshInstance3D = Toon.instance(Toon.box(Vector3(0.9, 0.12, 0.9)), Toon.material(PLAIN_SLAB),
+		WorldMap.place(tile, _size) + Vector3.UP * (PLAIN_SLAB_TOP - 0.06))
+	var crack: StandardMaterial3D = Toon.flat(PLAIN_CRACK)
+	for i: int in PLAIN_CRACKS.size():
+		var line: MeshInstance3D = Toon.instance(Toon.box(Vector3(PLAIN_CRACKS[i].z, 0.01, 0.035)), crack,
+			Vector3(PLAIN_CRACKS[i].x, 0.061, PLAIN_CRACKS[i].y))
+		line.rotation.y = PLAIN_ANGLES[i]
+		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		slab.add_child(line)
+	return slab
+
+
+## The slabs again, for the mode that is on now (tactical or not).
+func rebuild(board: BoardState) -> void:
+	for tile: Vector2i in _nodes:
+		_nodes[tile].queue_free()
+	_nodes.clear()
+	_kinds.clear()
+	update(board)
 
 
 func _remove(tile: Vector2i) -> void:

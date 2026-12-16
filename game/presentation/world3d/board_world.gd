@@ -199,6 +199,7 @@ func _build_map(layout: MapDef) -> void:
 func rebuild_map() -> void:
 	_map.queue_free()
 	_build_map(shown.board.map)
+	props.rebuild(shown.board)
 	refresh()
 
 
