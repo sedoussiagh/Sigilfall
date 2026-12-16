@@ -8,6 +8,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+## [game 0.1.0-alpha.8] — 2026-12-16
+
 ### Changed
 - **Shards look better and explain themselves**: a colored glow on the floor, a bigger crystal, three sparks going round, light when one lands, and a dashed ring where the next one will fall. The mouse over a shard says what it gives and how to take it. The beam of the next shard comes down from the sky and breathes, sparks fall along it, the ghost of the shard turns in it, a wave goes out where it lands, and every shard has its full name over it (not one letter).
 - **A hero who starts their turn on a shard takes it at once** (rules 0.18.5): haste and energy count for that turn. Before, it was taken at the end of the turn.
