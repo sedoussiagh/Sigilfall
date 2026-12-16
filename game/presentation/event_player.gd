@@ -22,6 +22,8 @@ const CAST: float = HeroModel.IMPACT
 ## An ultimate takes its time: before the effect, then while it goes on.
 const ULTIMATE: float = HeroModel.ULTIMATE
 const ULTIMATE_AFTER: float = 0.3
+## The text of the points kept from the last turn stays longer: it explains.
+const KEPT_TIME: float = 1.6
 ## The ultimate that flies to its target while it is cast: longer, for the time in the air, and a harder landing.
 const LEAP: StringName = &"tyrants_fall"
 const LEAP_TIME: float = 1.4
@@ -105,6 +107,11 @@ func _show(event: GameEvent) -> void:
 		&"TurnReady":
 			board.shown.ap = data["ap"]
 			board.shown.move_left = data["move"]
+			# Points kept from the last turn: where they come from, over the hero. The first turn of a round, the loser's bonus.
+			if data.get("saved", 0) > 0:
+				var text: String = tr("UI_AP_COMEBACK" if board.shown.round_turn == 1 else "UI_AP_KEPT") % data["saved"]
+				board.float_text(unit.player, text, Palette.AP, FLOAT * KEPT_TIME * time_scale, 22, true)
+				await _wait(HIT)
 		&"UnitMoved":
 			for tile: Vector2i in data["path"]:
 				# The leap of an ultimate has already brought him there.

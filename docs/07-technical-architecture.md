@@ -125,7 +125,7 @@ func preview(state: MatchState, cmd: Command) -> Array[GameEvent]    # on a clon
 ```
 
 ### Events (what happened, in order)
-`TurnStarted`, `TurnReady(ap, move)`, `SigilBurned`, `UnitMoved(path)`, `FireLit(tiles)`, `StrikeMarked`, `StrikeLanded`, `ShardCollected`,
+`TurnStarted`, `TurnReady(ap, move, saved)`, `SigilBurned`, `UnitMoved(path)`, `FireLit(tiles)`, `StrikeMarked`, `StrikeLanded`, `ShardCollected`,
 `SigilStackGained`, `AbilityCast`, `DamageDealt(amount, absorbed, source)`, `ShieldGained`,
 `ShieldBroken`, `ShieldExpired`, `UnitPushed(from, to, collided)`, `StatusApplied`,
 `WallRaised`, `WallDamaged`, `WallMelted`, `SmokeCreated`, `ShardBeam`, `ShardSpawned`,

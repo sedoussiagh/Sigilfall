@@ -18,6 +18,9 @@ const WIDE: float = 252.0
 const EDGE: float = 6.0
 const PADDING: float = 8.0
 const LOW_HP: float = 0.3
+## How long the stars kept from the last turn shine, and the delay between two of them.
+const KEPT_TIME: float = 1.8
+const KEPT_STAGGER: float = 0.15
 const STATUSES: Array[String] = ["chill", "slow", "root", "power", "haste", "energy", "next_basic_bonus", "thirst"]
 const TOOL: float = 22.0
 ## In front of a bonus, among the effects on the hero.
@@ -53,6 +56,11 @@ var _tags: VBoxContainer
 var _tags_shown: String = "-"
 var _points_y: float
 var _time: float
+## Points kept from the last turn: their stars light up, with where they come from, then it fades.
+var _kept: int = 0
+var _kept_text: String = ""
+var _kept_since: float = -10.0
+var _round_turn: int = 0
 
 
 func setup(game_engine: GameEngine) -> void:
@@ -138,6 +146,11 @@ func react(event: GameEvent) -> void:
 			# The ultimates jump out of this small picture.
 			portrait.figure.play(HeroModel.SELF_CLIP if clip.begins_with("ult_") else clip)
 		&"DamageDealt", &"SigilBurned": portrait.figure.play(&"hit_light")
+		&"TurnStarted": _round_turn = event.data["round_turn"]
+		&"TurnReady":
+			_kept = event.data.get("saved", 0)
+			_kept_text = tr("UI_AP_COMEBACK_SHORT" if _round_turn == 1 else "UI_AP_KEPT_SHORT") % _kept if _kept > 0 else ""
+			_kept_since = _time
 		&"UnitEliminated": portrait.figure.play(&"death")
 
 
@@ -286,7 +299,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	var low: bool = _unit.hp <= _unit.max_hp * LOW_HP
 	portrait.self_modulate = Color.WHITE.lerp(Color("ff6a6a"), 0.5 + 0.5 * sin(_time * 5.0)) if low else Color.WHITE
-	if cost > 0:
+	if cost > 0 or _time - _kept_since < KEPT_TIME:
 		queue_redraw()
 
 
@@ -316,11 +329,33 @@ func _points(text: String, left: int, usual: int, spent: int, color: Color, area
 		var blinks: bool = i >= left - spent and i < left and spent <= left
 		var dark: float = 0.4 + 0.4 * sin(_time * 8.0) if blinks else 0.0
 		var shade: Color = color.lerp(Color(0.2, 0.2, 0.25), dark)
-		if star:
+		if star and i >= usual and i < usual + _kept and i < left:
+			_draw_kept_star(at, radius, color, i - usual)
+		elif star:
 			Relief.draw_star(self, at, radius, shade, i < left)
 		else:
 			Relief.draw_diamond(self, at, radius, shade, i < left)
 		at.x += step
+	var age: float = _time - _kept_since
+	if star and GameSettings.column_wide and _kept > 0 and _kept_text != "" and age < KEPT_TIME:
+		var alpha: float = minf(1.0, age / 0.2) * minf(1.0, (KEPT_TIME - age) / 0.4)
+		draw_string(get_theme_default_font(), Vector2(area.position.x, at.y + radius + 14.0), _kept_text, HORIZONTAL_ALIGNMENT_CENTER, area.size.x, 13,
+			Color(color.lightened(0.3), alpha))
+
+
+## A star kept from the last turn, while it arrives: it pops one after the other, a ring of light goes out of it,
+## and the reason is written under the stars (only in the wide column: the thin one has no room, the text over the hero says it).
+func _draw_kept_star(at: Vector2, radius: float, color: Color, index: int) -> void:
+	var age: float = _time - _kept_since - index * KEPT_STAGGER
+	if age < 0.0 or age > KEPT_TIME:
+		Relief.draw_star(self, at, radius, color, age >= 0.0)
+		return
+	var weight: float = age / KEPT_TIME
+	var pop: float = 1.0 + 0.9 * maxf(0.0, 1.0 - age / 0.35) * sin(minf(age / 0.35, 1.0) * PI)
+	var ring: float = radius * (1.2 + 2.6 * minf(age / 0.6, 1.0))
+	draw_arc(at, ring, 0.0, TAU, 24, Color(color.lightened(0.5), maxf(0.0, 1.0 - age / 0.6)), 2.0, true)
+	draw_circle(at, radius * 1.7, Color(color, 0.35 * (1.0 - weight)))
+	Relief.draw_star(self, at, radius * pop, color.lerp(Color.WHITE, 0.6 * (1.0 - weight)), true)
 
 
 ## A small shield in steel and blue, one half in the light.

@@ -8,6 +8,8 @@
 #        tools/shot.sh <name> match result [hero=] [foe=]   the last screen of a lost match, made-up numbers
 #        tools/shot.sh <name> match  walk=x,y [wait=0.4]   the hero walking there, this many seconds after the click
 #        tools/shot.sh <name> match  hover=x,y   the mouse over that tile (path, enemy moves...)
+#        tools/shot.sh <name> match  kept=2 [wait=0.6] [round_turn=2]   the hero starts a turn with 2 AP kept (round_turn=1: the bonus of the loser)
+#        (any match option) wide=1   the wide column of the hero
 #        tools/shot.sh <name> match  look=fireball   the mouse over that spell button: its range
 #        tools/shot.sh <name> match  lesson=0   a tutorial lesson (0 to 4)
 #        tools/shot.sh <name> launch friend=Bob   the launch screen after a match with a friend (rematch)

@@ -286,13 +286,15 @@ func _start_turn(state: MatchState, events: Array[GameEvent]) -> void:
 		events.append(GameEvent.new(&"UnitFrozen", {"player": unit.player}))
 	state.move_left = move_next_turn(unit)
 	unit.haste = 0
+	# Kept from the last turn, or the bonus of the loser at the start of a round: shown to both players.
+	var saved: int = unit.saved_ap
 	state.ap = ap_next_turn(unit)
 	if last_breath(unit) > 0:
 		unit.last_breath_used = true
 		events.append(GameEvent.new(&"LastBreath", {"player": unit.player, "amount": unit.boost(&"last_breath_ap")}))
 	unit.saved_ap = 0
 	unit.energy = 0
-	events.append(GameEvent.new(&"TurnReady", {"player": unit.player, "ap": state.ap, "move": state.move_left}))
+	events.append(GameEvent.new(&"TurnReady", {"player": unit.player, "ap": state.ap, "move": state.move_left, "saved": saved}))
 
 
 ## Action points this unit will start its next turn with, if nothing changes.

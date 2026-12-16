@@ -10,6 +10,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ### Changed
 - **Morgrave's Tyrant's Fall is a real leap**: he crouches, flies 3 m high, hangs a moment with the sword up, then crashes down on the target tile, marked by a red rune from the start. 1.4 s instead of 0.9, the camera sees the whole way, a harder shake on landing.
+- **Kept AP are shown**: at the start of a turn with AP kept from the last one, "+2 AP kept from the last turn" rises over the hero ("+2 AP: round lost" for the loser's bonus), and in the column the stars of those points pop one after the other with a ring of light ("+2 kept" under them in the wide column). `TurnReady` now says how many points were kept (`saved`).
 - **Jumps and Ice Lance**: Nyra's Vault and Pyra's Blast Jump go higher the farther they go (up to 2.8 m), take a little longer and land with an effect and a small shake (an explosion for Pyra). Warden's Ice Lance is longer, gathers frost first and shatters on the target. tools/spell_movies.sh films every spell and makes one sheet per hero.
 
 ## [game 0.1.0-alpha.7] — 2026-12-15

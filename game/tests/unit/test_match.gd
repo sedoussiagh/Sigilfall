@@ -28,6 +28,15 @@ func test_round_end_resets_and_helps_the_loser() -> void:
 	assert_eq(state.round_index, 2)
 
 
+func test_the_next_turn_says_how_many_points_were_kept() -> void:
+	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(2, 6), Vector2i(5, 6), Fixture.data().maps[&"graybox_01"])
+	engine.apply(state, Command.end_turn(0))
+	var events: Array[GameEvent] = engine.apply(state, Command.end_turn(1))
+	var ready: GameEvent = events.filter(func(event: GameEvent) -> bool: return event.type == &"TurnReady")[0]
+	assert_eq(ready.data["saved"], 2)
+	assert_eq(ready.data["ap"], engine.rules.ap_per_turn + 2)
+
+
 func test_match_ends_at_two_eliminations() -> void:
 	var state: MatchState = Fixture.duel([&"pyra", &"kael"], Vector2i(2, 4), Vector2i(5, 4))
 	state.score = [1, 1]
