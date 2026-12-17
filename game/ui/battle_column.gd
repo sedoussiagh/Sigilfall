@@ -238,6 +238,9 @@ func _change_hero(id: StringName) -> void:
 	add_child(portrait)
 	move_child(portrait, _plate.get_index() + 1)
 	_plate.change({"metal": Relief.GOLD.lerp(_accent, 0.35)})
+	# A button freed under the mouse never says it was left.
+	if not buttons.is_empty():
+		ability_hovered.emit(&"")
 	for button: SpellButton in buttons.values():
 		remove_child(button)
 		button.queue_free()

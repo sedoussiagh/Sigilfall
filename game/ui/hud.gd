@@ -266,9 +266,9 @@ func _hover_ability(ability_id: StringName) -> void:
 	_show_detail()
 
 
-## The spell under the mouse, or else the one being aimed: the card stays while the player looks for a target.
+## Only the spell under the mouse: the card goes as soon as the mouse leaves it, even while aiming.
 func _show_detail() -> void:
-	var looked: StringName = _hovered if _hovered != &"" else _selected
+	var looked: StringName = _hovered
 	detail.visible = ability_buttons.has(looked)
 	if not detail.visible:
 		return

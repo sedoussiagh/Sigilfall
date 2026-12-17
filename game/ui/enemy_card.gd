@@ -1,6 +1,6 @@
 class_name EnemyCard
 extends Control
-## Shown beside the other hero while the mouse is over it: HP, shield, AP and MP.
+## Shown beside the other hero while the mouse is over it: HP, shield, AP and MP, then its bonuses and statuses.
 
 const SIZE: Vector2 = Vector2(196, 96)
 const PADDING: float = 10.0
@@ -18,6 +18,8 @@ var _ap: int
 var _mp: int
 var _now: bool
 var _boons: Array = []
+## [text, color] of each status: shards and spells (Power, Haste...), and ice.
+var _statuses: Array = []
 
 
 func _init() -> void:
@@ -37,7 +39,8 @@ func show_unit(shown: MatchState, unit: UnitState, feet: Vector2, area: Rect2) -
 	_ap = shown.ap if _now else engine.ap_next_turn(unit)
 	_mp = shown.move_left if _now else engine.move_next_turn(unit)
 	_boons = shown.boons[unit.player]
-	size = SIZE + Vector2(0, LINE * _boons.size())
+	_statuses = statuses_of(unit)
+	size = SIZE + Vector2(0, LINE * (_boons.size() + _statuses.size()))
 	_plate.cover(Rect2(Vector2.ZERO, size))
 	_plate.change({"metal": Relief.GOLD.lerp(Palette.PLAYERS[unit.player], 0.6)})
 	_gauge.show_hp(unit, true)
@@ -64,6 +67,22 @@ func _draw() -> void:
 	_text(tr("UI_THIS_TURN" if _now else "UI_NEXT_TURN"), 85.0, inner, 12, Palette.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 	for i: int in _boons.size():
 		_text(BattleColumn.BOON_MARK + EventText.boon(_boons[i]), 85.0 + LINE * (i + 1), inner, 13, LaunchTheme.GOLD)
+	for i: int in _statuses.size():
+		_text(_statuses[i][0], 85.0 + LINE * (_boons.size() + i + 1), inner, 13, _statuses[i][1])
+
+
+static func statuses_of(unit: UnitState) -> Array:
+	var lines: Array = []
+	if unit.root > 0:
+		lines.append([TranslationServer.translate("STATUS_root") % unit.root, Palette.SHIELD.lightened(0.4)])
+	elif unit.chill > 0:
+		lines.append([TranslationServer.translate("STATUS_chill") % unit.chill, Palette.SHIELD.lightened(0.4)])
+	for status: String in BoardDisplay.STATUS_MARKS:
+		if unit.get(status) > 0:
+			lines.append([TranslationServer.translate("STATUS_" + status) % unit.get(status), BoardDisplay.STATUS_MARKS[status]])
+	if unit.next_basic_bonus > 0:
+		lines.append([TranslationServer.translate("STATUS_next_basic_bonus") % unit.next_basic_bonus, BoardDisplay.STATUS_MARKS["power"]])
+	return lines
 
 
 func _text(text: String, y: float, width: float, font_size: int, color: Color, side: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:

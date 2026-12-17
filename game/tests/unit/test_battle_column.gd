@@ -109,9 +109,9 @@ func test_points_of_the_spell_blink_only_if_it_can_be_cast() -> void:
 	assert_eq(column.cost, 2)
 
 
-func test_the_aimed_spell_keeps_its_card_and_a_line_under_the_board() -> void:
+func test_the_aimed_spell_shows_a_line_under_the_board_but_no_card() -> void:
 	screen.select(&"fireball")
-	assert_true(screen.hud.detail.visible, "chosen with a key, the mouse elsewhere")
+	assert_false(screen.hud.detail.visible, "chosen with a key, the mouse elsewhere: the card is only for the hover")
 	assert_true(screen.hud._aim.visible)
 	assert_string_contains(screen.hud._aim.text, screen.hud.ability_buttons[&"fireball"].key_text)
 	screen.select(&"fireball")
