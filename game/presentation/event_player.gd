@@ -9,6 +9,8 @@ signal event_started(event: GameEvent)
 
 const STEP: float = 0.24
 const DASH: float = 0.32
+## How long the winner of a round shows its joy, under the banner.
+const ROUND_CHEER: float = 1.6
 ## Tiles covered in that time; a longer slide takes longer.
 const DASH_TILES: float = 4.0
 ## Over everything: this long, and this much more per tile. Then a small shake where it lands.
@@ -97,6 +99,7 @@ func _show(event: GameEvent) -> void:
 		&"UnitSpawned":
 			unit.pos = data["tile"]
 			board.unit_tiles[unit.player] = Vector2(unit.pos)
+			board.face_foes()
 			board.shown.active_player = board.shown.first_player
 		&"TurnStarted":
 			board.shown.phase = MatchState.Phase.TURN
@@ -118,8 +121,6 @@ func _show(event: GameEvent) -> void:
 				if board.unit_tiles[unit.player] == Vector2(tile):
 					unit.pos = tile
 					continue
-				if not data["dash"] and tile == data["path"][0]:
-					board.float_text(unit.player, tr("UI_MP_CHANGE") % -data["path"].size(), Palette.MP, FLOAT * time_scale)
 				board.begin_move(unit.player, tile, HeroModel.Move.DASH if data["dash"] else HeroModel.Move.WALK)
 				var far: float = maxf(1.0, MapDef.distance(unit.pos, tile) / DASH_TILES)
 				if data.get("jump", false):
@@ -219,6 +220,7 @@ func _show(event: GameEvent) -> void:
 			if data["to"] != data["from"]:
 				_push_way = Vector2i((data["to"] - data["from"]).sign())
 			board.begin_move(unit.player, data["to"], HeroModel.Move.PUSH)
+			board.begin_push(unit.player, data["from"], data["to"], DASH * time_scale)
 			await _slide(unit, data["to"], DASH)
 		&"AbilityCast":
 			if board.shown.ap > data["ap"]:
@@ -351,6 +353,7 @@ func _show(event: GameEvent) -> void:
 		&"RoundEnded":
 			board.shown.score.assign(data["score"])
 			shown_changed.emit()
+			board.show_round_won(data["winner"], ROUND_CHEER * time_scale)
 			await _show_banner(tr("UI_ROUND_WON") % EventText.player_name(data["winner"]))
 
 

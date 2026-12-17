@@ -511,8 +511,17 @@ func begin_victory(player: int, duration: float) -> void:
 	camera.close_up(hero.position + camera.basis.x * ASIDE, duration)
 	hero.face(hero.position + camera.basis.z)
 	hero.cheer()
-	for i: int in 4:
-		_after(duration * (0.4 + i * 0.9), fx.celebrate.bind(hero.position, hero.accent(), duration * 1.6))
+	hero.jump(duration * 0.5, 0.8)
+	# A column of its light, then bursts of its color and gold, more and more spread, as fireworks.
+	fx.pillar(hero.position, hero.accent(), 0.5, duration * 3.0)
+	fx.light_up(hero.position, hero.accent(), 3.5, duration * 3.0)
+	fx.ring(hero.position, SpellFx.GOLD, 2.2, duration * 1.2)
+	for i: int in 6:
+		_after(duration * (0.3 + i * 0.6), fx.celebrate.bind(hero.position, hero.accent(), duration * 1.6))
+		var aside: Vector3 = Vector3(cos(i * 2.4), 0.0, sin(i * 2.4)) * (1.2 + i * 0.15)
+		_after(duration * (0.6 + i * 0.6), fx.burst.bind(hero.position + aside + Vector3.UP * (2.2 + 0.3 * (i % 2)),
+			SpellFx.GOLD if i % 2 == 0 else hero.accent(), SpellFx.Bit.SPARK, 1.3, 22, duration * 1.4))
+	fx.embers(hero.position + Vector3.UP * 0.4, SpellFx.GOLD, 1.6, 30, duration * 6.0)
 
 
 func begin_explosion(tile: Vector2i, duration: float) -> void:
@@ -608,6 +617,44 @@ func show_collision(player: int, way: Vector2i, duration: float) -> void:
 
 
 ## The hero sways over the edge; pebbles fall into the chasm.
+func begin_push(player: int, from: Vector2i, to: Vector2i, duration: float) -> void:
+	if duration <= 0.0 or not shown.units[player].is_placed():
+		return
+	var hero: HeroModel = _heroes[player]
+	var start: Vector3 = _spot(Vector2(from))
+	var way: Vector3 = _spot(Vector2(to)) - start
+	if way == Vector3.ZERO:
+		# Blocked at once: still thrown a little away from the enemy.
+		way = (start - _heroes[1 - player].position) * Vector3(1.0, 0.0, 1.0)
+	if way == Vector3.ZERO:
+		return
+	hero.shove(way, duration)
+	fx.burst(start + Vector3.UP * 0.15, SpellFx.DUST, SpellFx.Bit.PUFF, 0.7, 8, duration * 2.5)
+	if from == to:
+		return
+	# Skids on landing: a ring of dust and grit thrown ahead.
+	_after(duration * 0.85, func() -> void:
+		var landing: Vector3 = _spot(Vector2(to))
+		fx.ring(landing, SpellFx.DUST, 0.9, duration * 1.6)
+		fx.burst(landing + way.normalized() * 0.3 + Vector3.UP * 0.1, SpellFx.DUST, SpellFx.Bit.PUFF, 0.8, 9, duration * 3.0)
+		fx.burst(landing + Vector3.UP * 0.1, SpellFx.STONE, SpellFx.Bit.SHARD, 0.5, 5, duration * 2.0))
+
+
+func face_foes() -> void:
+	for player: int in 2:
+		if shown.units[player].is_placed() and shown.units[1 - player].is_placed():
+			_heroes[player].face_way(_spot(unit_tiles[1 - player]) - _spot(unit_tiles[player]))
+
+
+func show_round_won(player: int, duration: float) -> void:
+	if duration <= 0.0 or shown.units[player].hp <= 0:
+		return
+	var hero: HeroModel = _heroes[player]
+	hero.face(hero.position + camera.basis.z)
+	hero.cheer()
+	fx.celebrate(hero.position, hero.accent(), duration * 0.8)
+
+
 func show_brink(player: int, way: Vector2i, duration: float) -> void:
 	if duration <= 0.0:
 		return

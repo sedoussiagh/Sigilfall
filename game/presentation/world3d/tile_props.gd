@@ -5,15 +5,15 @@ extends Node3D
 const KIT: String = "res://assets/props/living/props_living.glb"
 const PILLAR_HEIGHT: float = 2.2
 const HEIGHTS: Dictionary[String, float] = {MapDef.BARREL: 0.8, MapDef.PILLAR: PILLAR_HEIGHT, MapDef.SLAB: 0.0}
-## In the tactical mode a slab is a plain tile of its own: sand, cracked.
-## Walkable like the floor, but not grey like it, and not black like a chasm.
-const PLAIN_SLAB: Color = Color("b8935a")
-const PLAIN_CRACK: Color = Color("3a2c1c")
+## In the tactical mode a slab is a floor tile, a little smaller (the dark of the chasm shows around it) and cracked all over.
+const PLAIN_CRACK: Color = Color("2b2f38")
+const PLAIN_CHIP: Color = Color("c3c8cf")
+const PLAIN_SLAB_SIZE: float = 0.86
 ## Just over the black square of the chasm that waits under it (TacticalMap), level with the floor.
 const PLAIN_SLAB_TOP: float = 0.015
-## Cracks of the plain slab: middle, length, angle.
-const PLAIN_CRACKS: Array[Vector3] = [Vector3(-0.08, 0.05, 0.62), Vector3(0.14, -0.1, 0.34), Vector3(-0.2, -0.16, 0.26)]
-const PLAIN_ANGLES: Array[float] = [0.6, -0.9, 1.9]
+## Cracks of the plain slab, from near the middle to the edges: angle of each branch, then its zigzag.
+const PLAIN_BRANCHES: Array[float] = [0.3, 1.5, 2.6, 3.7, 5.0]
+const PLAIN_ZIGZAG: Array[float] = [0.35, -0.45, 0.3]
 ## Where the ruins of a pillar go: under the floor.
 const DEEP: float = -1.6
 const SINK: float = 0.5
@@ -85,16 +85,34 @@ func _add(tile: Vector2i, kind: String) -> void:
 
 
 func _plain_slab(tile: Vector2i) -> MeshInstance3D:
-	var slab: MeshInstance3D = Toon.instance(Toon.box(Vector3(0.9, 0.12, 0.9)), Toon.material(PLAIN_SLAB),
+	var floor: Color = TacticalMap.FLOOR[(tile.x + tile.y) % 2]
+	var slab: MeshInstance3D = Toon.instance(Toon.box(Vector3(PLAIN_SLAB_SIZE, 0.12, PLAIN_SLAB_SIZE)), Toon.material(floor.darkened(0.06)),
 		WorldMap.place(tile, _size) + Vector3.UP * (PLAIN_SLAB_TOP - 0.06))
 	var crack: StandardMaterial3D = Toon.flat(PLAIN_CRACK)
-	for i: int in PLAIN_CRACKS.size():
-		var line: MeshInstance3D = Toon.instance(Toon.box(Vector3(PLAIN_CRACKS[i].z, 0.01, 0.035)), crack,
-			Vector3(PLAIN_CRACKS[i].x, 0.061, PLAIN_CRACKS[i].y))
-		line.rotation.y = PLAIN_ANGLES[i]
-		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		slab.add_child(line)
+	var chip: StandardMaterial3D = Toon.flat(PLAIN_CHIP)
+	var turn: float = float(posmod(tile.x * 5 + tile.y * 3, 8)) * 0.4
+	var heart: Vector2 = Vector2(0.06, -0.04).rotated(turn)
+	for i: int in PLAIN_BRANCHES.size():
+		# Each branch zigzags from the heart to the edge, thinner as it goes.
+		var way: float = PLAIN_BRANCHES[i] + turn
+		var from: Vector2 = heart
+		var reach: float = 0.44 if i % 2 == 0 else 0.34
+		for step: int in PLAIN_ZIGZAG.size():
+			var to: Vector2 = heart + Vector2.from_angle(way + PLAIN_ZIGZAG[step] * (1.0 if i % 2 == 0 else -1.0)) * reach * (step + 1) / PLAIN_ZIGZAG.size()
+			slab.add_child(_crack_line(from, to, 0.055 - step * 0.012, crack))
+			from = to
+	# Bright chips along the main branch: the edge of the broken stone catches the light.
+	for i: int in 2:
+		slab.add_child(_crack_line(heart + Vector2(0.03, 0.03), heart + Vector2.from_angle(PLAIN_BRANCHES[i * 2] + turn) * 0.2 + Vector2(0.03, 0.03), 0.012, chip))
 	return slab
+
+
+func _crack_line(from: Vector2, to: Vector2, width: float, look: Material) -> MeshInstance3D:
+	var middle: Vector2 = (from + to) * 0.5
+	var line: MeshInstance3D = Toon.instance(Toon.box(Vector3(from.distance_to(to) + width, 0.01, width)), look, Vector3(middle.x, 0.061, middle.y))
+	line.rotation.y = -(to - from).angle()
+	line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return line
 
 
 ## The slabs again, for the mode that is on now (tactical or not).

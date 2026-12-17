@@ -177,6 +177,21 @@ func begin_jump(_player: int, _duration: float, _tiles: int) -> void:
 	pass
 
 
+## Thrown (or pulled) from `from` to `to`, which may be the same tile if something was in the way.
+func begin_push(_player: int, _from: Vector2i, _to: Vector2i, _duration: float) -> void:
+	pass
+
+
+## Both heroes on the board turn to each other.
+func face_foes() -> void:
+	pass
+
+
+## The winner of a round is glad, a moment.
+func show_round_won(_player: int, _duration: float) -> void:
+	pass
+
+
 ## The unit lands after the jump of this spell: what the spell does there.
 func show_landing(_player: int, _ability_id: StringName, _duration: float) -> void:
 	pass

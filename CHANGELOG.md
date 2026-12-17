@@ -10,6 +10,20 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ### Added
 - **Mac build for testers**: `tools/export.sh` also makes `Sigilfall-<version>-macos.zip`, a universal app (Apple Silicon and Intel), ad-hoc signed but not notarized, with a French and English LISEZ-MOI on opening it past Gatekeeper. Mac and Windows players can play each other online.
+- **Enemy card lists the statuses**: hovering the other hero shows its Power, Haste, Energy, Slow, Chill or Root and the bonus of its next basic attack, under its bonuses.
+
+- **Winner celebration**: the winner of a round cheers under the banner; the winner of the match jumps, a column of its light rises and fireworks of its color and gold go off around it.
+- **Pushed and pulled heroes are thrown**: the body lags behind the feet, dust where they leave, then a skid on landing.
+
+### Changed
+- **No MP counter over a walking hero** (the HUD still shows the MP left).
+- **Tactical mode**: tall grass is a tuft of blades instead of a green box; a cracked slab is a floor tile (same grey-blue), a little smaller, with branching cracks.
+- **Dashes take the shards they cross** (Flame Dash, Bull Rush, Glide and the Morgrave dash), in order, before the landing tile. The shard under the enemy stays theirs. Docs 15 §9 and 03.
+
+### Fixed
+- **The spell card goes when the mouse leaves the spell**, also while aiming (the line under the board stays), and no longer sticks when the buttons are rebuilt under the mouse.
+- **Both heroes face each other** when they are put on the board, at the start of every round.
+- **A hero no longer turns its back** for the rest of the match after teetering on the edge of a chasm.
 
 ## [game 0.1.0-alpha.8] — 2026-12-16
 

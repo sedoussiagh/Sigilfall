@@ -7,10 +7,11 @@
 #        tools/shot.sh <name> figure [hero=pyra] [clip=fidget_pyra_1] [views=front,bust,back,side]   the hero alone
 #        tools/shot.sh <name> match result [hero=] [foe=]   the last screen of a lost match, made-up numbers
 #        tools/shot.sh <name> match  walk=x,y [wait=0.4]   the hero walking there, this many seconds after the click
-#        tools/shot.sh <name> match  hover=x,y   the mouse over that tile (path, enemy moves...)
+#        tools/shot.sh <name> match  hover=x,y   the mouse over that tile (path, enemy moves...); buffs=1 gives the enemy Power, Haste, Energy, Chill
 #        tools/shot.sh <name> match  shards=1   the five shards on the board and a beam (add hover=x,y on one)
 #        tools/shot.sh <name> match  kept=2 [wait=0.6] [round_turn=2]   the hero starts a turn with 2 AP kept (round_turn=1: the bonus of the loser)
 #        (any match option) wide=1   the wide column of the hero, tactical=1   the tactical mode
+#        tools/shot.sh <name> match  victory=1 [wait=1.5]   the camera on the winner, cheering
 #        tools/shot.sh <name> match  look=fireball   the mouse over that spell button: its range
 #        tools/shot.sh <name> match  lesson=0   a tutorial lesson (0 to 4)
 #        tools/shot.sh <name> launch friend=Bob   the launch screen after a match with a friend (rematch)

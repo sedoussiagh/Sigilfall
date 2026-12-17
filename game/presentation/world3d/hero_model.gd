@@ -82,6 +82,8 @@ var _body: Node3D
 var _recoil: Tween
 var _sway: Tween
 var _body_scale: Vector3 = Vector3.ONE
+## The body is turned to face -Z: a lean goes on top of that turn, never replaces it.
+var _body_rotation: Vector3 = Vector3.ZERO
 ## Dashed ring that turns under the hero whose turn it is.
 var _turn_ring: MeshInstance3D
 var _active: bool = false
@@ -102,6 +104,7 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 	hero.add_child(body)
 	hero._body = body
 	hero._body_scale = body.scale
+	hero._body_rotation = body.rotation
 	var skeletons: Array[Node] = body.find_children("*", "Skeleton3D", true, false)
 	if not skeletons.is_empty():
 		hero._hand = BoneAttachment3D.new()
@@ -172,7 +175,10 @@ func accent() -> Color:
 
 
 func face(to: Vector3) -> void:
-	var gap: Vector3 = to - position
+	face_way(to - position)
+
+
+func face_way(gap: Vector3) -> void:
 	if Vector2(gap.x, gap.z).length() > 0.01:
 		_facing = atan2(-gap.x, -gap.z)
 
@@ -384,14 +390,36 @@ func leap(duration: float) -> void:
 
 ## On the edge of a chasm: leans over it, catches itself, stands again. `toward` is in the world.
 func teeter(toward: Vector3, duration: float) -> void:
+	_lean(toward, [[0.38, 0.2], [-0.14, 0.25], [0.16, 0.2], [0.0, 0.35]], duration)
+
+
+## Thrown along `way` (in the world): the feet go first, the body lags behind, then it skids and stands again.
+func shove(way: Vector3, duration: float) -> void:
+	if not _alive or GameSettings.reduce_motion:
+		return
+	clips.play(&"hit_light", 0.05, clips.get_animation(&"hit_light").length / (duration * 1.4))
+	_lean(-way, [[0.42, 0.15], [0.36, 0.6], [-0.16, 0.35], [0.06, 0.3], [0.0, 0.3]], duration)
+	if _squash != null:
+		_squash.kill()
+	# Lands low on the skid, then up again.
+	_squash = create_tween()
+	_squash.tween_interval(duration * 0.75)
+	_squash.tween_property(_body, "scale", _body_scale * Vector3(1.12, 0.84, 1.12), duration * 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_squash.tween_property(_body, "scale", _body_scale, duration * 0.9).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## Tilts the body towards `toward` (in the world) by each [angle, share of the duration] in turn.
+func _lean(toward: Vector3, steps: Array, duration: float) -> void:
+	toward.y = 0.0
 	if not _alive or toward == Vector3.ZERO:
 		return
 	if _sway != null:
 		_sway.kill()
-	var axis: Vector3 = Vector3.UP.cross(basis.inverse() * toward.normalized())
+	# In the frame of the body, which is turned on the hero.
+	var axis: Vector3 = Basis.from_euler(_body_rotation).inverse() * Vector3.UP.cross(basis.inverse() * toward.normalized())
 	_sway = create_tween().set_trans(Tween.TRANS_SINE)
-	for lean: Array in [[0.38, 0.2], [-0.14, 0.25], [0.16, 0.2], [0.0, 0.35]]:
-		_sway.tween_property(_body, "rotation", axis * lean[0], duration * lean[1])
+	for lean: Array in steps:
+		_sway.tween_property(_body, "rotation", _body_rotation + axis * lean[0], duration * lean[1])
 
 
 func die(duration: float) -> void:

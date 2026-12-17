@@ -106,7 +106,7 @@ func _match(data: GameData) -> void:
 	root.add_child(screen)
 	screen.start(options, data, int(_text("seed", "5")))
 	# Without these, the picture shows the choice of the start tile.
-	if _given.has("from") or _given.has("spell") or _given.has("fx") or _given.has("walk") or _given.has("hover") or _given.has("look") or _given.has("kept") or _given.has("shards"):
+	if _given.has("from") or _given.has("spell") or _given.has("fx") or _given.has("walk") or _given.has("hover") or _given.has("look") or _given.has("kept") or _given.has("shards") or _given.has("victory"):
 		_place(screen)
 	await create_timer(0.8).timeout
 	if _given.has("result"):
@@ -127,6 +127,10 @@ func _match(data: GameData) -> void:
 	elif _given.has("kept"):
 		screen.controller.submit(Command.end_turn(1))
 		await create_timer(float(_text("wait", "0.6"))).timeout
+	elif _given.has("victory"):
+		screen.hud.hide()
+		screen.board.begin_victory(0, 0.6)
+		await create_timer(float(_text("wait", "1.5"))).timeout
 	elif _given.has("look"):
 		screen.hud._hover_ability(StringName(_given["look"]))
 		await create_timer(float(_text("wait", "0.4"))).timeout
@@ -181,6 +185,11 @@ func _place(screen: MatchScreen) -> void:
 		for i: int in types.size():
 			state.board.shards[Vector2i(4 + i * 2, 3 + i % 2 * 6)] = {"type": types[i], "greater": i == 4}
 		state.board.beam = {"pos": Vector2i(10, 7), "type": "power"}
+	if _given.has("buffs"):
+		state.units[1].power = 30
+		state.units[1].haste = 1
+		state.units[1].energy = 1
+		state.units[1].chill = 2
 	if _given.has("smoke"):
 		state.board.smoke[_tile("smoke", Vector2i(7, 6))] = {"owner": 1, "timer": 2, "reduction": 0}
 	if _given.has("kept"):
