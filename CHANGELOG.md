@@ -8,6 +8,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+## [game 0.1.0-alpha.9] — 2026-12-17
+
 ### Added
 - **Mac build for testers**: `tools/export.sh` also makes `Sigilfall-<version>-macos.zip`, a universal app (Apple Silicon and Intel), ad-hoc signed but not notarized, with a French and English LISEZ-MOI on opening it past Gatekeeper. Mac and Windows players can play each other online.
 - **Enemy card lists the statuses**: hovering the other hero shows its Power, Haste, Energy, Slow, Chill or Root and the bonus of its next basic attack, under its bonuses.

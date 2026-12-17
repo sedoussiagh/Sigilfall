@@ -653,7 +653,7 @@ Message to send and table of answers: `docs/playtests/M2.md`.
 Chosen: people next to the owner and far away, build on GitHub, questions in a message to copy.
 
 **Steps**
-- [x] Windows build to share, published: v0.1.0-alpha.2, then v0.1.0-alpha.3 (Nyra, Morgrave, balance, 3 computer levels), v0.1.0-alpha.4 (Pyra and Shade balance), v0.1.0-alpha.5 (effects, readable board, pushes and shields drawn, end-of-match report), v0.1.0-alpha.6 (names apart in melee, chill and buffs drawn on the board), v0.1.0-alpha.7 (tutorial, tackle, balance, rematch with other heroes, Nyra art), v0.1.0-alpha.8 (shards that explain themselves, Comet leaves fire, a real leap for Tyrant's Fall, higher jumps, kept AP shown, slabs in the tactical mode)
+- [x] Windows build to share, published: v0.1.0-alpha.2, then v0.1.0-alpha.3 (Nyra, Morgrave, balance, 3 computer levels), v0.1.0-alpha.4 (Pyra and Shade balance), v0.1.0-alpha.5 (effects, readable board, pushes and shields drawn, end-of-match report), v0.1.0-alpha.6 (names apart in melee, chill and buffs drawn on the board), v0.1.0-alpha.7 (tutorial, tackle, balance, rematch with other heroes, Nyra art), v0.1.0-alpha.8 (shards that explain themselves, Comet leaves fire, a real leap for Tyrant's Fall, higher jumps, kept AP shown, slabs in the tactical mode), v0.1.0-alpha.9 (Mac build, dashes take shards, enemy statuses, thrown heroes, winner celebration, tactical grass)
 - [ ] 5 people play at least 2 matches each, without help
 - [ ] One question at the end: "do you want to play again?"
 
