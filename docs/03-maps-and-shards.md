@@ -67,7 +67,7 @@ Giving the second player first access to new shards makes up for playing second.
 
 ### Picking up
 - **Enter the tile** → you take it: walking, landing from a dash, pushed or pulled. A walk goes on after it.
-- Dashes fly over shards. A shard that lands on a hero is taken at the end of that hero's own turn.
+- Dashes take the shards they cross (not the one under the enemy). A shard that lands on a hero is taken at the end of that hero's own turn.
 - Effect + **1 Sigil stack** (max 3, +10 damage per action for the rest of the round).
 - Stacks are lost at the end of the round.
 

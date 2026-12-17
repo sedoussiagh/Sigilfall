@@ -190,13 +190,22 @@ func _op_dash_to_target(effect: Dictionary) -> void:
 		trail.append_array(Targeting.line_tiles(
 			state, from, (target - from).sign(), MapDef.distance(from, target) - 1))
 		Combat.ignite(state, rules, caster.player, trail, events)
-	# Flies over shards and fire: only the landing tile counts.
+	# Flies over fire, takes the shards on the way: docs/15 section 9.
+	_take_crossed(from)
 	shards.enter(state, caster, events)
 	if caster.hp > 0 and effect.has("slow_if_adjacent") and MapDef.distance(caster.pos, enemy.pos) == 1:
 		Combat.apply_status(enemy, "slow", effect["slow_if_adjacent"], events)
 	if caster.hp > 0 and effect.has("thirst_if_adjacent") and MapDef.distance(caster.pos, enemy.pos) == 1:
 		Combat.feed(rules, caster, effect["thirst_if_adjacent"], events)
 	_shield_after_dash()
+
+
+## The shards on the tiles crossed by a dash, in order. Not the one under the enemy: it is theirs.
+func _take_crossed(from: Vector2i) -> void:
+	var way: Vector2i = (caster.pos - from).sign()
+	for tile: Vector2i in Targeting.line_tiles(state, from, way, MapDef.distance(from, caster.pos) - 1):
+		if tile != enemy.pos:
+			shards.collect_at(state, caster, tile, events)
 
 
 func _shield_after_dash() -> void:
@@ -286,7 +295,7 @@ func _op_gain_move(effect: Dictionary) -> void:
 
 ## Straight on, until something stops the unit.
 func _op_slide(_effect: Dictionary) -> void:
-	_dash_to(Targeting.slide_tiles(state, caster.pos, target - caster.pos).back())
+	_take_crossed(_dash_to(Targeting.slide_tiles(state, caster.pos, target - caster.pos).back()))
 	shards.enter(state, caster, events)
 
 

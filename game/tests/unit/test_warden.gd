@@ -211,7 +211,8 @@ func test_glide_goes_on_until_something_stops_it() -> void:
 	_use(&"glide", Vector2i(4, 4))
 	assert_eq(warden.pos, Vector2i(5, 4), "before the chasm")
 	assert_eq(warden.hp, 300, "over the fire")
-	assert_true(state.board.shards.has(Vector2i(4, 4)), "over the shard")
+	assert_false(state.board.shards.has(Vector2i(4, 4)), "the shard on the way is taken")
+	assert_gt(warden.power, 0)
 	warden.pos = A
 	warden.cooldowns[&"glide"] = 0
 	_use(&"glide", Vector2i(3, 3))

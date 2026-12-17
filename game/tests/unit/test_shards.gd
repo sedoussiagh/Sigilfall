@@ -77,12 +77,25 @@ func test_the_stack_counts_at_once() -> void:
 	assert_eq(state.units[1].hp, 300 - 23 - 10 - 20)
 
 
-func test_a_dash_takes_only_the_shard_it_lands_on() -> void:
-	for x: int in [3, 4]:
-		state.board.shards[Vector2i(x, 6)] = {"type": "energy", "greater": false}
-	engine.apply(state, Command.ability(0, &"flame_dash", Vector2i(4, 6)))
-	assert_eq(state.board.shards.keys(), [Vector2i(3, 6)])
-	assert_eq(state.units[0].energy, 2)
+func test_a_dash_takes_the_shards_on_the_way_in_order() -> void:
+	state.board.shards[Vector2i(3, 6)] = {"type": "energy", "greater": false}
+	state.board.shards[Vector2i(4, 6)] = {"type": "haste", "greater": false}
+	var events: Array[GameEvent] = engine.apply(state, Command.ability(0, &"flame_dash", Vector2i(4, 6)))
+	var taken: Array = events.filter(func(event: GameEvent) -> bool: return event.type == &"ShardCollected").map(
+		func(event: GameEvent) -> Vector2i: return event.data["tile"])
+	assert_eq(taken, [Vector2i(3, 6), Vector2i(4, 6)])
+	assert_eq(state.board.shards.size(), 0)
+	assert_gt(state.units[0].energy, 0)
+	assert_gt(state.units[0].haste, 0)
+	assert_eq(state.units[0].sigil_stacks, 2)
+
+
+func test_a_dash_leaves_the_shard_under_the_enemy() -> void:
+	state.units[1].pos = Vector2i(4, 6)
+	state.board.shards[Vector2i(4, 6)] = {"type": "energy", "greater": false}
+	engine.apply(state, Command.ability(0, &"flame_dash", Vector2i(5, 6)))
+	assert_eq(state.units[0].pos, Vector2i(5, 6))
+	assert_eq(state.board.shards.keys(), [Vector2i(4, 6)])
 
 
 func test_a_pushed_unit_takes_the_shard_before_the_fire_hurts() -> void:

@@ -39,12 +39,17 @@ func enter(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void
 
 
 func collect(state: MatchState, unit: UnitState, events: Array[GameEvent]) -> void:
-	if not state.board.shards.has(unit.pos):
+	collect_at(state, unit, unit.pos, events)
+
+
+## Also a tile crossed by a dash: docs/15 section 9.
+func collect_at(state: MatchState, unit: UnitState, tile: Vector2i, events: Array[GameEvent]) -> void:
+	if not state.board.shards.has(tile):
 		return
-	var shard: Dictionary = state.board.shards[unit.pos]
-	state.board.shards.erase(unit.pos)
+	var shard: Dictionary = state.board.shards[tile]
+	state.board.shards.erase(tile)
 	events.append(GameEvent.new(&"ShardCollected", {
-		"player": unit.player, "tile": unit.pos, "type": StringName(shard["type"]), "greater": shard["greater"]}))
+		"player": unit.player, "tile": tile, "type": StringName(shard["type"]), "greater": shard["greater"]}))
 	var def: ShardDef = data.shard(StringName(shard["type"]))
 	var amount: int = def.amount(shard["greater"])
 	match def.effect["op"]:

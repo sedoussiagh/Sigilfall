@@ -187,7 +187,7 @@ A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tith
 - **Quench** and **Crimson Harvest** spend the Thirst only if they hit the enemy. The heal of Crimson Harvest comes after its damage.
 - **Sentence:** marks 3 tiles in a straight line from the tile next to him (clipped to the map), seen by both players. It falls at step 3 of his next turn, wherever he is, through everything, and hurts only the enemy:
   not him, not walls, barrels or pillars. The damage is drawn when it is cast and shown on the board. Like a comet, it is not an attack and takes no Stacks or Power. Hit or missed: 1 Thirst, and it counts as a hit of that turn.
-- **Dashes** fly over fire and shards: only the landing tile counts.
+- **Dashes** fly over fire: only the landing tile burns. They take the shards on the tiles crossed, in order, and go on; the shard under the enemy stays theirs. Then the landing tile counts as usual.
 - **Flame Dash** crosses the enemy and chasms, not obstacles or walls, and must land on a free tile. It lights the tile she leaves
   and the tiles crossed, the enemy's included, not the landing tile.
 - **Bull Rush** crosses nothing. If it ends at distance 1 of the enemy, the enemy gets slow 1.
@@ -217,7 +217,7 @@ Shard step, at the start of the **second player's** turn:
 - The first type is always Power, without an RNG roll. Others: weighted draw from `shards.json`.
 - "The first type is Power" restarts every round.
 - List the tiles by y, then x, before drawing, so the result is deterministic.
-- **Taking:** whoever enters the tile, during any turn: walking, landing from a dash, pushed or pulled. Effect first, then +1 stack (max 3), then the fire of the tile if it burns, then the trap (§8).
+- **Taking:** whoever enters the tile, during any turn: walking, crossing or landing from a dash, pushed or pulled. Effect first, then +1 stack (max 3), then the fire of the tile if it burns, then the trap (§8).
 - A unit that starts its turn on a shard takes it at once, right after the shard step: haste and energy count for this turn. A shard that lands on the first player is taken at the start of their next turn, unless the enemy pushes them away first.
 
 ## 11. Random numbers and state hash
