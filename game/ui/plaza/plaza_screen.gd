@@ -454,6 +454,10 @@ func _gui_input(event: InputEvent) -> void:
 	if click == null or not click.pressed:
 		return
 	match click.button_index:
+		MOUSE_BUTTON_WHEEL_UP:
+			world.zoom_by(1)
+		MOUSE_BUTTON_WHEEL_DOWN:
+			world.zoom_by(-1)
 		MOUSE_BUTTON_LEFT:
 			click_at(click.position)
 		MOUSE_BUTTON_RIGHT:

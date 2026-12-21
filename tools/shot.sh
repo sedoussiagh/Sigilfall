@@ -4,7 +4,7 @@
 #        tools/shot.sh <name> match  [hero=] [foe=] [map=graybox_01] [seed=5]            choice of the start tiles
 #        tools/shot.sh <name> match  hero= spell=trap [from=5,6] [to=8,6] [at=x,y] [cast=0.6] [shadow=x,y] [spear=x,y] [smoke=x,y] [zoom=2]
 #              spell being aimed; with cast, the picture this many seconds after the click
-#        tools/shot.sh <name> plaza  [place=dummy|lectern] [walk=x,y] [ask=1] [say=1] [offline=1]   the plaza with made-up players
+#        tools/shot.sh <name> plaza  [zoom=1|2] [place=dummy|lectern] [walk=x,y] [ask=1] [say=1] [offline=1]   the plaza with made-up players
 #        tools/shot.sh <name> figure [hero=pyra] [clip=fidget_pyra_1] [views=front,bust,back,side]   the hero alone
 #        tools/shot.sh <name> match result [hero=] [foe=]   the last screen of a lost match, made-up numbers
 #        tools/shot.sh <name> match  walk=x,y [wait=0.4]   the hero walking there, this many seconds after the click

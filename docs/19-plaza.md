@@ -144,8 +144,9 @@ and `game/data/plaza.map.json`: 38×38 hidden tiles (the island turned 45° unde
 the ground (tried from inside it, so treetops and banners don't block), water, and the tiles of the places ("places": arrival,
 Sigil, Gate, dummy, lectern, fountain, statues). Change the layout in the script, never in the two files.
 
-- `SanctuaryScenery` loads the scene and gives its colors the two light bands of the game; `PlazaWorld` keeps one fixed view
-  (no zoom, no turn), farther back in a window narrower than 16:9.
+- `SanctuaryScenery` loads the scene and gives its colors the two light bands of the game; `PlazaWorld` shows the whole island
+  (no turn), farther back in a window narrower than 16:9; the wheel zooms in twice on one's hero and the view follows it.
+- A way of more than 3 tiles is run (dash clip, 5.5 tiles a second instead of 3). No ring under the mouse: only where one clicked.
 - Heroes come in at the arrival, top of the stairs. A click on the dummy or the lectern walks there, then opens its panel.
 - The game opens on the plaza when a name and hero are saved; the first start still goes through the launch screen.
 - Without the relay the plaza stays: the others go, one's hero still walks, the places still work, "Try again" reconnects.

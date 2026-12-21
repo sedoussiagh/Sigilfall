@@ -8,6 +8,9 @@ const PICTURE: Shader = preload("res://assets/shaders/picture.gdshader")
 const NO_TILE: Vector2i = Vector2i(-1, -1)
 ## Tiles per second.
 const WALK_SPEED: float = 3.0
+## A way longer than this many tiles is run, faster, with the clip of the dash.
+const RUN_FROM: int = 3
+const RUN_SPEED: float = 5.5
 ## Above the feet, where the name is written.
 const NAME_HEIGHT: float = 2.3
 const NAME_SIZE: int = 15
@@ -18,6 +21,9 @@ const PICK: Vector3 = Vector3(0.7, 1.7, 0.7)
 const DISTANCE: float = 45.0
 ## The view looks a little north of the middle of the island.
 const FOCUS: float = 0.3
+## Distance of the view at each zoom, and how fast it gets there.
+const ZOOMS: Array[float] = [1.0, 0.66, 0.42]
+const ZOOM_SPEED: float = 7.0
 ## Places one walks to and uses, and how near (pixels) a click must be to the middle of one.
 const USABLE: Array[String] = ["dummy", "lectern"]
 const PLACE_HEIGHT: float = 1.0
@@ -26,7 +32,6 @@ const PLACE_NAME_HEIGHT: float = 2.9
 const MINE: Color = Color("ffd86b")
 const OTHER: Color = Color("f3ecdc")
 const BUSY: Color = Color("a7b4c2")
-const HOVER: Color = Color(1.0, 1.0, 1.0, 0.55)
 ## Radius of the rings drawn on the ground, in tiles.
 const RING: float = 0.38
 const RING_POINTS: int = 28
@@ -36,13 +41,20 @@ var map: MapDef
 var camera: WorldCamera = WorldCamera.new()
 ## Id of the hero the camera follows when close, and that is drawn in gold.
 var mine: String = ""
+## The tile under the mouse (not drawn: the ring shows only once clicked).
 var hovered: Vector2i = NO_TILE
+## 0: the whole Sanctuary; higher: closer, following one's hero.
+var zoom: int = 0
 ## Id of the hero shown as selected, or "".
 var selected: String = ""
 ## name -> tile of the places of the map ("places" of plaza.map.json).
 var places: Dictionary[String, Vector2i] = {}
 ## The usable place under the mouse, or "".
 var hovered_place: String = ""
+var _scale: float = 1.0
+var _focus: Vector3 = Vector3.ZERO
+## Ids of the heroes who run on their way now.
+var _running: Dictionary[String, bool] = {}
 
 var _viewport: SubViewport = SubViewport.new()
 var _picture: ShaderMaterial = ShaderMaterial.new()
@@ -80,6 +92,7 @@ func _ready() -> void:
 
 func setup(layout: MapDef) -> void:
 	map = layout
+	_focus = _home()
 	_map = SanctuaryScenery.new()
 	_map.setup(layout)
 	_viewport.add_child(_map)
@@ -101,12 +114,32 @@ func _fit_resolution() -> void:
 	_frame()
 
 
-## One view of the whole Sanctuary; a narrower window steps back to keep its sides.
+## The whole Sanctuary at zoom 0; a narrower window steps back to keep its sides. Closer, the view follows one's hero.
 func _frame() -> void:
 	var aspect: float = size.x / maxf(size.y, 1.0)
 	camera.basis = Basis(Vector3.UP, WorldCamera.YAW_START) * Basis(Vector3.RIGHT, -WorldCamera.PITCH)
-	var ahead: Vector3 = Vector3(-camera.basis.z.x, 0.0, -camera.basis.z.z).normalized()
-	camera.position = ahead * FOCUS + camera.basis.z * DISTANCE * maxf(1.0, (16.0 / 9.0) / aspect)
+	camera.position = _focus + camera.basis.z * DISTANCE * maxf(1.0, (16.0 / 9.0) / aspect) * _scale
+
+
+## Where the whole view looks: a little north of the middle of the island.
+func _home() -> Vector3:
+	var turn: Basis = Basis(Vector3.UP, WorldCamera.YAW_START)
+	return -turn.z * FOCUS
+
+
+## step: +1 closer, -1 farther. animated false: at once (pictures).
+func zoom_by(step: int, animated: bool = true) -> void:
+	zoom = clampi(zoom + step, 0, ZOOMS.size() - 1)
+	if not animated:
+		_scale = ZOOMS[zoom]
+		_focus = _focus_wanted()
+		_frame()
+
+
+func _focus_wanted() -> Vector3:
+	if zoom == 0 or not _heroes.has(mine):
+		return _home()
+	return WorldMap.place(_at[mine], map.size) + Vector3.UP * 0.8
 
 
 func all_tiles() -> Array[Vector2i]:
@@ -173,7 +206,7 @@ func is_still(id: String) -> bool:
 func remove_hero(id: String) -> void:
 	if _heroes.has(id):
 		_heroes[id].queue_free()
-	for table: Dictionary in [_heroes, _at, _paths, _names, _busy, _said]:
+	for table: Dictionary in [_heroes, _at, _paths, _names, _busy, _said, _running]:
 		table.erase(id)
 	if selected == id:
 		selected = ""
@@ -235,6 +268,8 @@ func walk(id: String, to: Vector2i) -> void:
 	# The step under way is finished first.
 	var current: Array = _paths[id]
 	_paths[id] = ([current[0]] if not current.is_empty() else []) + steps
+	_running[id] = _paths[id].size() > RUN_FROM
+	_heroes[id].set_move(HeroModel.Move.DASH if _running[id] else HeroModel.Move.WALK)
 
 
 func _process(delta: float) -> void:
@@ -244,7 +279,7 @@ func _process(delta: float) -> void:
 			_said.erase(id)
 	for id: String in _heroes:
 		var steps: Array = _paths[id]
-		var budget: float = WALK_SPEED * delta
+		var budget: float = (RUN_SPEED if _running.get(id, false) else WALK_SPEED) * delta
 		while budget > 0.0 and not steps.is_empty():
 			var next: Vector2 = Vector2(steps[0])
 			var gap: Vector2 = next - _at[id]
@@ -258,6 +293,10 @@ func _process(delta: float) -> void:
 			if gap.length() > 0.0:
 				_heroes[id].face_way(Vector3(gap.x, 0.0, gap.y))
 		_place(id)
+	var weight: float = minf(1.0, delta * ZOOM_SPEED)
+	_scale = lerpf(_scale, ZOOMS[zoom], weight)
+	_focus = _focus.lerp(_focus_wanted(), weight)
+	_frame()
 	queue_redraw()
 
 
@@ -329,8 +368,6 @@ func _pixel(at: Vector3) -> Vector2:
 func _draw() -> void:
 	if map == null:
 		return
-	if is_walkable(hovered) and hovered_place == "":
-		_draw_ring(Vector2(hovered), HOVER, 2.0)
 	if _heroes.has(mine) and goal_of(mine) != tile_of(mine):
 		_draw_ring(Vector2(goal_of(mine)), MINE, 2.0)
 	var font: Font = get_theme_default_font()

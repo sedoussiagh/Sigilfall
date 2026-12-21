@@ -90,6 +90,28 @@ func test_click_walks_and_tells_the_relay() -> void:
 	assert_eq(screen.world.tile_of("ME"), Vector2i(20, 20))
 
 
+func test_far_runs_near_walks() -> void:
+	var hero: HeroModel = screen.world._heroes["ME"]
+	var from: Vector2i = screen.world.tile_of("ME")
+	screen.world.walk("ME", from + Vector2i(-2, 0))
+	assert_eq(hero.move_kind(), HeroModel.Move.WALK, "2 tiles: walks")
+	screen.world._process(10.0)
+	screen.world.walk("ME", Vector2i(20, 20))
+	assert_eq(hero.move_kind(), HeroModel.Move.DASH, "far: runs")
+	var start: Vector2 = screen.world._at["ME"]
+	screen.world._process(0.2)
+	assert_gt(screen.world._at["ME"].distance_to(start), PlazaWorld.WALK_SPEED * 0.2 * 1.5, "faster than walking")
+
+
+func test_zoom_follows_ones_hero() -> void:
+	screen.world.zoom_by(5, false)
+	assert_eq(screen.world.zoom, PlazaWorld.ZOOMS.size() - 1, "no closer than the last zoom")
+	var hero: Vector3 = screen.world._heroes["ME"].position
+	assert_almost_eq(screen.world.camera.unproject_position(hero), Vector2(screen.world._viewport.size) * 0.5, Vector2(80, 80), "in the middle")
+	screen.world.zoom_by(-5, false)
+	assert_eq(screen.world.zoom, 0)
+
+
 func test_dummy_starts_a_match_against_the_computer() -> void:
 	watch_signals(screen)
 	screen.go_to_place("dummy")

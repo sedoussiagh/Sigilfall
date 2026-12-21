@@ -75,6 +75,9 @@ func _plaza(data: GameData) -> void:
 		screen.use_place(_text("place", "dummy"))
 	if _given.has("walk"):
 		screen.world.walk("ME", _tile("walk", Vector2i(20, 20)))
+		screen.world._process(0.25)
+	if _given.has("zoom"):
+		screen.world.zoom_by(int(_text("zoom", "1")), false)
 	if _given.has("offline"):
 		link.closed.emit("PLAZA_LOST")
 	if _given.has("ask"):
