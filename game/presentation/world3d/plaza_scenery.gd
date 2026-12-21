@@ -4,6 +4,9 @@ extends ScenicMap
 ## open world. The tiles of the map are still there, unseen: walls block the way, ponds can't be walked on.
 
 const GROUND: Shader = preload("res://assets/shaders/plaza_ground.gdshader")
+const GROUND_BAKE: Shader = preload("res://assets/shaders/plaza_ground_bake.gdshader")
+## Pixels of the baked ground per world unit: the joints of the flagstones stay sharp.
+const GROUND_PIXELS: int = 64
 ## A tile of grass gets this many tufts, spread over it and a little beyond.
 const TUFTS: int = 5
 ## A pond is a disc on each of its tiles, wide enough to melt into one shape.
@@ -15,6 +18,7 @@ func _build_floor() -> void:
 	var ground: MeshInstance3D = Toon.instance(Toon.square(0.5), _ground_material())
 	ground.scale = Vector3(map.size.x + 0.9, 1.0, map.size.y + 0.9)
 	add_child(ground)
+	_bake(ground.material_override, Vector2(ground.scale.x, ground.scale.z))
 	var obstacles: Array = _colors["obstacles"]
 	var tufts: Dictionary[StringName, Array] = {&"grass_01": [], &"grass_02": []}
 	var water: ShaderMaterial = _water(POND_COLORS)
@@ -42,6 +46,33 @@ func _build_floor() -> void:
 	_grass = grass
 	for piece: StringName in tufts:
 		_add_many(_kit[piece], grass, _typed(tufts[piece]), [], true)
+
+
+## Paints the ground once into a picture, then draws the picture: the ground never changes, and painting it
+## again for each pixel of each frame cost 3 ms of the graphics chip. Until then, or without a screen, it is painted live.
+func _bake(ground: ShaderMaterial, extent: Vector2) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var canvas: SubViewport = SubViewport.new()
+	canvas.size = Vector2i(extent * GROUND_PIXELS)
+	canvas.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var paint: ColorRect = ColorRect.new()
+	paint.size = Vector2(canvas.size)
+	paint.material = ShaderMaterial.new()
+	(paint.material as ShaderMaterial).shader = GROUND_BAKE
+	(paint.material as ShaderMaterial).set_shader_parameter("extent", extent)
+	canvas.add_child(paint)
+	add_child(canvas)
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(canvas):
+		return
+	var picture: Image = canvas.get_texture().get_image()
+	canvas.queue_free()
+	if picture == null or picture.is_empty():
+		return
+	picture.generate_mipmaps()
+	ground.set_shader_parameter("baked", ImageTexture.create_from_image(picture))
+	ground.set_shader_parameter("use_baked", true)
 
 
 func _ground_material() -> ShaderMaterial:
