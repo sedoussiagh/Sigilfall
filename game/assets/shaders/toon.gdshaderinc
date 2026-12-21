@@ -14,6 +14,8 @@ instance uniform float fade : hint_range(0.0, 1.0), instance_index(0) = 1.0;
 instance uniform float flash : hint_range(0.0, 1.0), instance_index(1) = 0.0;
 // Color of the blow: the hero takes it on, its shading stays so its shape still reads.
 instance uniform vec4 flash_tint : source_color, instance_index(2) = vec4(1.0);
+// Color of the rim, alpha = how much of it: the heroes take their team's, so they stand out from the scenery.
+instance uniform vec4 rim_tint : source_color, instance_index(3) = vec4(0.0);
 
 const float BAYER[16] = { 0.03, 0.53, 0.16, 0.66, 0.78, 0.28, 0.91, 0.41, 0.22, 0.72, 0.09, 0.59, 0.97, 0.47, 0.84, 0.34 };
 
@@ -39,7 +41,8 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float rim = smoothstep(0.62, 0.72, edge);
-	EMISSION = glow.rgb * glow_energy + ALBEDO * rim * rim_strength + ALBEDO * (1.0 - COLOR.a) * 0.9 + flash_tint.rgb * flash * 0.3;
+	vec3 rim_light = mix(ALBEDO * rim_strength, rim_tint.rgb * 0.6, rim_tint.a);
+	EMISSION = glow.rgb * glow_energy + rim_light * rim + ALBEDO * (1.0 - COLOR.a) * 0.9 + flash_tint.rgb * flash * 0.3;
 #ifdef FADES
 	// A pale, cold light on what is see-through: it reads as "something is here", the hero behind stays readable.
 	float ghost = (1.0 - fade) * 1.6;

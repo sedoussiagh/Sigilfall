@@ -12,6 +12,11 @@ const SEE_THROUGH: float = 0.55
 const SUN: Vector2 = Vector2(-44.0, -58.0)
 ## What is left of the light while an ultimate is prepared.
 const GLOOM: float = 0.3
+## Haze over the surroundings: how much at most, and over how many units past the board it comes.
+const FOG: float = 0.7
+const FOG_DEPTH: float = 30.0
+## Half the width of the dark patch at the foot of each obstacle: it spills onto the tiles around.
+const CONTACT: float = 0.8
 
 var map: MapDef
 var _sun: DirectionalLight3D
@@ -26,6 +31,10 @@ var _obstacles: Dictionary[Vector2i, MeshInstance3D] = {}
 func setup(layout: MapDef) -> void:
 	map = layout
 	_build()
+	var feet: Array[Transform3D] = []
+	for tile: Vector2i in _obstacles:
+		feet.append(Transform3D(Basis(), place(tile, map.size) + Vector3.UP * Toon.CONTACT_HEIGHT))
+	_add_many(Toon.square(CONTACT), Toon.contact_material(true), feet)
 
 
 ## Middle of a tile, on the floor. Accepts positions between tiles.
@@ -37,6 +46,8 @@ static func place(tile: Vector2, size: Vector2i) -> Vector3:
 func reveal(points: Array[Vector3], camera: Vector3) -> void:
 	# No further than the board: the same shadow map gives finer shadows.
 	_sun.directional_shadow_max_distance = camera.length() + Vector2(map.size).length() * 0.5 + 1.0
+	_air.fog_depth_begin = _sun.directional_shadow_max_distance
+	_air.fog_depth_end = _air.fog_depth_begin + FOG_DEPTH
 	for tile: Vector2i in _obstacles:
 		Toon.fade(_obstacles[tile], SEE_THROUGH if hides(tile, map.size, OBSTACLE_HEIGHT, points, camera) else 1.0)
 
@@ -90,6 +101,13 @@ func _add_light(background: Color, sun_energy: float, ambient: Color, ambient_en
 	grade(settings)
 	# The match does it in picture.gdshader, with the corners: it costs less.
 	settings.adjustment_enabled = false
+	# Haze: from the far edge of the board on, the surroundings melt into the color of the sky, so the board stands out.
+	settings.fog_enabled = true
+	settings.fog_mode = Environment.FOG_MODE_DEPTH
+	settings.fog_light_color = background
+	settings.fog_density = FOG
+	settings.fog_depth_curve = 1.6
+	settings.fog_sky_affect = 0.0
 	_air = settings
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = settings
@@ -99,7 +117,7 @@ func _add_light(background: Color, sun_energy: float, ambient: Color, ambient_en
 
 ## What every 3D scene shares: what shines has a halo, the colors are a bit stronger.
 static func grade(settings: Environment) -> void:
-	settings.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	settings.tonemap_mode = Environment.TONE_MAPPER_AGX
 	settings.tonemap_white = 1.5
 	settings.adjustment_enabled = true
 	settings.adjustment_contrast = 1.06

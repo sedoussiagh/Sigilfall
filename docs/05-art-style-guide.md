@@ -69,9 +69,10 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 
 ## 5. Shading & lighting
 
-- Toon shader: **2 light bands + rim light**, dark outline (inverted hull, as a second pass of the toon material).
+- Toon shader: **2 light bands + rim light**, dark outline (inverted hull, as a second pass of the toon material). Heroes have a rim of their team color (`rim_tint`), so they read against the scenery.
+- Contact patches: a soft dark patch on the floor under heroes, obstacles, barrels and pillars (`contact.gdshader`), the ambient occlusion the Mobile renderer does not have.
 - One directional light (sun), warm and low (44°), with real long shadows, + colder ambient from map palette. One more light for the spell that strikes (not in low quality).
-- Post-processing: filmic tonemapping; stronger colors and darker corners in `picture.gdshader`, in the same pass as the display of the 3D picture. Halos on what shines: high quality only (they cost about 8 fps).
+- Post-processing: AgX tonemapping; a depth haze from the far edge of the board on, in the color of the sky; stronger colors and darker corners in `picture.gdshader`, in the same pass as the display of the 3D picture. Halos on what shines: high quality only (they cost about 8 fps).
 - **Around the board:** far rocks made in code for each theme (`Horizon`: mesas, snowy peaks, burnt spires) that melt into the mist. Those on the camera side are hidden.
 
 ## 6. Proportions & budgets

@@ -17,6 +17,8 @@ const PLAIN_ZIGZAG: Array[float] = [0.35, -0.45, 0.3]
 ## Where the ruins of a pillar go: under the floor.
 const DEEP: float = -1.6
 const SINK: float = 0.5
+## Half the width of the dark patch at the foot of a barrel or a pillar.
+const CONTACT: float = 0.6
 
 ## No animation: views opened in the middle of a match, and tests.
 var instant: bool = false
@@ -52,6 +54,8 @@ func topple(tile: Vector2i, direction: Vector2i, duration: float) -> void:
 	if not _nodes.has(tile) or duration <= 0.0:
 		return
 	var pillar: MeshInstance3D = _nodes[tile]
+	if pillar.has_node(^"Contact"):
+		pillar.get_node(^"Contact").hide()
 	_nodes.erase(tile)
 	_kinds.erase(tile)
 	var axis: Vector3 = Vector3.UP.cross(Vector3(direction.x, 0.0, direction.y)).normalized()
@@ -79,6 +83,8 @@ func _add(tile: Vector2i, kind: String) -> void:
 	var node: MeshInstance3D = _plain_slab(tile) if kind == MapDef.SLAB and GameSettings.tactical \
 		else Toon.instance(PropKit.load_kit(KIT)[piece], null, WorldMap.place(tile, _size))
 	node.rotation.y = PI / 2.0 * posmod(tile.x * 3 + tile.y, 4)
+	if HEIGHTS[kind] > 0.0:
+		node.add_child(Toon.contact(CONTACT))
 	add_child(node)
 	_nodes[tile] = node
 	_kinds[tile] = kind

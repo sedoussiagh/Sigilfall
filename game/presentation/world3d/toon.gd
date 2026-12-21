@@ -9,10 +9,15 @@ const SHELL: Shader = preload("res://assets/shaders/shell.gdshader")
 const FADING: Dictionary[Shader, Shader] = {
 	SHADER: preload("res://assets/shaders/toon_fade.gdshader"), SHELL: preload("res://assets/shaders/shell_fade.gdshader")}
 const FAR: Shader = preload("res://assets/shaders/far.gdshader")
+const CONTACT: Shader = preload("res://assets/shaders/contact.gdshader")
+## Just over the floor, under the rings of the heroes and the marks.
+const CONTACT_HEIGHT: float = 0.02
 const ARC_STEPS: int = 48
 
 static var _outline: ShaderMaterial
 static var _shell: ShaderMaterial
+## Round, then square.
+static var _contact: Array[ShaderMaterial] = [null, null]
 ## Solid material to fading one, and back.
 static var _twins: Dictionary[ShaderMaterial, ShaderMaterial] = {}
 
@@ -93,6 +98,23 @@ static func _twin(now: ShaderMaterial, fading: bool) -> ShaderMaterial:
 		_twins[now] = twin
 		_twins[twin] = now
 	return _twins[now]
+
+
+## Soft dark patch on the floor under what stands there (contact.gdshader). `half`: half its width.
+static func contact(half: float, boxy: bool = false) -> MeshInstance3D:
+	var node: MeshInstance3D = instance(square(half), contact_material(boxy), Vector3.UP * CONTACT_HEIGHT)
+	node.name = "Contact"
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
+static func contact_material(boxy: bool) -> ShaderMaterial:
+	var index: int = 1 if boxy else 0
+	if _contact[index] == null:
+		_contact[index] = ShaderMaterial.new()
+		_contact[index].shader = CONTACT
+		_contact[index].set_shader_parameter("square", float(index))
+	return _contact[index]
 
 
 static func instance(mesh: Mesh, mesh_material: Material, at: Vector3 = Vector3.ZERO) -> MeshInstance3D:

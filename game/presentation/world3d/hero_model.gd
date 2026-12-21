@@ -6,6 +6,10 @@ enum Move { WALK, DASH, PUSH }
 
 const BUBBLE: Shader = preload("res://assets/shaders/bubble.gdshader")
 const TEAM: Array[Color] = [Color("3fd0ff"), Color("ff6b5a")]
+## How much of the team's color is in the rim of the hero (toon.gdshaderinc).
+const TEAM_RIM: float = 0.8
+## Half the width of the dark patch under the feet.
+const CONTACT: float = 0.55
 const TURN_SPEED: float = 14.0
 const JUMP_HEIGHT: float = 1.5
 ## The leap of an ultimate (Tyrant's Fall), in parts of its time: crouched until LEAP_OFF, highest at LEAP_TOP,
@@ -86,6 +90,8 @@ var _body_scale: Vector3 = Vector3.ONE
 var _body_rotation: Vector3 = Vector3.ZERO
 ## Dashed ring that turns under the hero whose turn it is.
 var _turn_ring: MeshInstance3D
+## Dark patch on the floor under the feet: the hero stands on the board.
+var _contact: MeshInstance3D
 var _active: bool = false
 ## What always floats around the hero: embers, frost, smoke...
 var _aura: CPUParticles3D
@@ -113,6 +119,8 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 		hero._hand.bone_name = "socket_hand_r"
 	hero.clips = CharacterAssembler.animations_of(body)
 	hero._parts = CharacterAssembler.meshes_of(body)
+	for part: MeshInstance3D in hero._parts:
+		part.set_instance_shader_parameter("rim_tint", Color(TEAM[player], TEAM_RIM))
 	hero._ring = Toon.instance(Toon.ring(0.38, 0.47, 1 if player == 0 else 7), Toon.flat(TEAM[player]), Vector3.UP * 0.03)
 	hero._ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hero.add_child(hero._ring)
@@ -120,6 +128,8 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 	hero._turn_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hero._turn_ring.hide()
 	hero.add_child(hero._turn_ring)
+	hero._contact = Toon.contact(CONTACT)
+	hero.add_child(hero._contact)
 	if not is_ghost and AURAS.has(hero_class) and GameSettings.quality != GameSettings.Quality.LOW:
 		hero._aura = _make_aura(AURAS[hero_class])
 		hero.add_child(hero._aura)
@@ -156,6 +166,7 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 ## Dark see-through copy without the ring: what Shade leaves behind.
 func make_shadow(color: Color) -> void:
 	_ring.hide()
+	_contact.hide()
 	var dark: ShaderMaterial = Toon.material(color, 0.5, false)
 	for part: MeshInstance3D in _parts:
 		# Surface 0 is the body, surface 1 its outline.

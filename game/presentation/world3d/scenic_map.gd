@@ -11,6 +11,8 @@ const FLAKES: int = 90
 ## Neighbor on each side, in the order of the turns of 90°.
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]
 const LAKE_LEVEL: float = -0.32
+## The floor a bit darker than its model: the heroes stand out on it.
+const FLOOR_DIM: float = 0.07
 ## Chance of each plain tile, in 100.
 const PLAIN_CHANCE: Array[int] = [48, 24, 12, 16]
 ## Scenery higher than this is hidden while it is between the board and the camera.
@@ -122,7 +124,7 @@ func _build_floor() -> void:
 				floor_piece = &"tile_soil"
 				_put(spots, colors, &"grass_01" if _random.randf() < 0.5 else &"grass_02", at, _quarter())
 		# Light and dark tiles in turn, to count distances at a glance.
-		var tone: float = 0.0 if (tile.x + tile.y) % 2 == 0 else 0.12
+		var tone: float = FLOOR_DIM + (0.0 if (tile.x + tile.y) % 2 == 0 else 0.12)
 		if floor_piece == &"chasm":
 			_put(spots, colors, floor_piece, at, 0.0)
 		else:
