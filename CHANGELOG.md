@@ -26,6 +26,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - **Livelier board**: each floor stone is a little lighter or warmer than the next; tall grass bends away from the hero standing in it.
 - **Smoother**: medium quality smooths edges with FXAA instead of MSAA 2x (about 1 ms less per picture at 1080p); the patches under barrels and pillars are drawn in one go.
 - **No more stutter while a turn plays**: the beam of the coming shard made new materials at every step shown, 10 to 20 ms each time; frames over 33 ms went from about 25 to 5 in 30 s of play, the longest from 360 to 50 ms.
+- **Spells no longer make new materials when cast**: plain colors are shared, so a cast no longer pays for new ones.
 
 ## [game 0.1.0-alpha.9] — 2026-12-17
 
