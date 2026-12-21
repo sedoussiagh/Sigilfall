@@ -28,6 +28,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - **No more stutter while a turn plays**: the beam of the coming shard made new materials at every step shown, 10 to 20 ms each time; frames over 33 ms went from about 25 to 5 in 30 s of play, the longest from 360 to 50 ms.
 - **Spells no longer make new materials when cast**: plain colors are shared, so a cast no longer pays for new ones.
 - **Heroes lit by what is around them**: warm light back from the sunlit floor on their sides, cold from the sky on top; the board itself is unchanged.
+- **Lighter plaza**: its ground is painted once when it opens, not at every frame (about 2 ms less of graphics work).
 
 ## [game 0.1.0-alpha.9] — 2026-12-17
 
