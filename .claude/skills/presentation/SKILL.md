@@ -27,7 +27,7 @@ Read only when needed: layout `docs/10-ui-ux.md` §2–5, `docs/05-art-style-gui
 
 ## Speed (target: 60 fps at 1080p on Intel UHD 620)
 The sun doesn't move: what is far or flat is lit once (`Toon.far`, `Toon.light_far`), not per pixel. `SteadyFrames` shrinks the 3D picture when the chip is hot.
-After adding a light, a shader or large surfaces: `tools/fps.sh HEAD` before committing.
+After adding a light, a shader or large surfaces: `tools/fps.sh HEAD` before committing (compare the GPU ms: the FPS move with the heat). After a change to what a refresh or an event does: `tools/hitch.sh`. Never make materials in `refresh()`: keep them.
 
 ## Check
 `tools/shot.sh` takes a picture of the launch screen, the start of a match, or a spell aimed or cast, and prints script errors. Look at it once, cropped.
