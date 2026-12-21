@@ -192,7 +192,7 @@ def flagstones(m, points, width, z=0.0):
         turn = SQUARE + math.atan2(along.y, along.x)
         bed = [a - side * width * 0.56 - along * 0.2, b - side * width * 0.56 + along * 0.2,
                b + side * width * 0.56 + along * 0.2, a + side * width * 0.56 - along * 0.2]
-        m.flat([P(p.x, p.y, z + 0.004) for p in bed], SOIL_DARK)
+        m.flat([P(p.x, p.y, z + 0.02) for p in bed], SOIL_DARK)
         across = max(2, round(width / 0.62))
         step = 0.66
         for k in range(int(length / step) + 1):
@@ -203,7 +203,7 @@ def flagstones(m, points, width, z=0.0):
                 spot = a + along * (k * step + m.random.uniform(-0.05, 0.05)) + side * (t * width + m.random.uniform(-0.05, 0.05))
                 size = (step * m.random.uniform(0.78, 0.92), width / across * m.random.uniform(0.78, 0.92), 0.05)
                 color = MOSS if m.random.random() < 0.08 else m.random.choice(STONE)
-                m.box(P(spot.x, spot.y, z + 0.005), size, color, bevel=0.025, jitter=0.012,
+                m.box(P(spot.x, spot.y, z + 0.035), size, color, bevel=0.025, jitter=0.012,
                       turn=(0, 0, turn + m.random.uniform(-0.08, 0.08)), shade=0.3, shell=False)
 
 
@@ -244,25 +244,26 @@ def great_sigil():
         a0, a1 = math.tau * i / 28, math.tau * (i + 0.94) / 28
         rim = [center + Vector((math.cos(a), math.sin(a))) * r for a, r in ((a0, 2.75), (a1, 2.75), (a1, 3.45), (a0, 3.45))]
         color = STONE_DARK if i % 2 else STONE_DEEP
-        floor.flat([P(p.x, p.y, 0.045) for p in rim][::-1], color)
+        floor.flat([P(p.x, p.y, 0.09) for p in rim][::-1], color)
         for p0, p1 in ((rim[2], rim[3]),):
-            floor.flat([P(p1.x, p1.y, 0.0), P(p0.x, p0.y, 0.0), P(p0.x, p0.y, 0.045), P(p1.x, p1.y, 0.045)], STONE_DEEP)
+            floor.flat([P(p1.x, p1.y, 0.0), P(p0.x, p0.y, 0.0), P(p0.x, p0.y, 0.09), P(p1.x, p1.y, 0.09)], STONE_DEEP)
     for ring, count, r0, r1 in ((0, 8, 0.9, 1.75), (1, 16, 1.75, 2.75)):
         for i in range(count):
             a0, a1 = math.tau * (i + 0.04) / count + ring * 0.2, math.tau * (i + 0.96) / count + ring * 0.2
             stones = [center + Vector((math.cos(a), math.sin(a))) * r for a, r in ((a0, r0 + 0.03), (a1, r0 + 0.03), (a1, r1 - 0.03), (a0, r1 - 0.03))]
-            floor.flat([P(p.x, p.y, 0.03) for p in stones][::-1], floor.random.choice(STONE))
-    floor.tube(P(u0, v0, 0.015), 3.45, 3.45, 0.03, STONE_DEEP, sides=48, shell=False)
+            floor.flat([P(p.x, p.y, 0.05) for p in stones][::-1], floor.random.choice(STONE))
+    # Layers at least 2 cm apart: closer, the far camera mixes them up and they flicker.
+    floor.tube(P(u0, v0, 0.01), 3.45, 3.45, 0.02, STONE_DEEP, sides=48, shell=False)
     for i in range(48):
         if i % 6 == 0:
             continue
         a0, a1 = math.tau * i / 48, math.tau * (i + 0.6) / 48
         glyph = [center + Vector((math.cos(a), math.sin(a))) * r for a, r in ((a0, 2.18), (a1, 2.22), (a1, 2.36), (a0, 2.32))]
-        floor.flat([P(p.x, p.y, 0.036) for p in glyph][::-1], SIGIL_SOFT)
+        floor.flat([P(p.x, p.y, 0.07) for p in glyph][::-1], SIGIL_SOFT)
     for i in range(8):
         a = math.tau * i / 8
         spot = center + Vector((math.cos(a), math.sin(a))) * 3.1
-        floor.box(P(spot.x, spot.y, 0.05), (0.34, 0.34, 0.02), SIGIL, bevel=0, turn=(0, 0, SQUARE + a + math.pi / 4), shell=False)
+        floor.box(P(spot.x, spot.y, 0.1), (0.34, 0.34, 0.04), SIGIL, bevel=0, turn=(0, 0, SQUARE + a + math.pi / 4), shell=False)
     # Four standing stones with a glowing band.
     for i in range(4):
         a = math.radians(45 + 90 * i)
@@ -399,8 +400,8 @@ def training_ring():
     u0, v0 = PLACES["dummy"]
     m = Model("ring", 340, outline=0.022)
     floor = Model("ring_floor", 341, outline=0)
-    floor.tube(P(u0, v0, 0.006), 3.0, 3.0, 0.012, SOIL, sides=36, shell=False)
-    floor.tube(P(u0, v0, 0.013), 2.6, 2.6, 0.006, linear("9a7f58"), sides=36, shell=False)
+    floor.tube(P(u0, v0, 0.01), 3.0, 3.0, 0.02, SOIL, sides=36, shell=False)
+    floor.tube(P(u0, v0, 0.025), 2.6, 2.6, 0.03, linear("9a7f58"), sides=36, shell=False)
     for _ in range(40):
         a, r = floor.random.uniform(0, math.tau), floor.random.uniform(0.3, 2.8)
         s = floor.random.uniform(0.04, 0.09)
