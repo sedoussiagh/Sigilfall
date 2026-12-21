@@ -6,6 +6,7 @@ extends WorldMap
 const KIT: String = "res://assets/props/temple/props_temple.glb"
 const WATER_LEVEL: float = -0.95
 const WATER_SHADER: Shader = preload("res://assets/shaders/water.gdshader")
+const FOAM_SHADER: Shader = preload("res://assets/shaders/foam.gdshader")
 const DRIFT_SHADER: Shader = preload("res://assets/shaders/drift.gdshader")
 const FLAKES: int = 90
 ## Neighbor on each side, in the order of the turns of 90°.
@@ -14,6 +15,8 @@ const LAKE_LEVEL: float = -0.32
 ## Scenery at least this high gets foam around it, at most this many pieces (water.gdshader).
 const ROCK: float = 0.25
 const ROCKS: int = 12
+## How far the foam goes past the edge of a rock.
+const FOAM_REACH: float = 0.3
 ## The floor a bit darker than its model: the heroes stand out on it.
 const FLOOR_DIM: float = 0.07
 ## How much one stone of the floor differs from the next, in light and warmth.
@@ -223,8 +226,7 @@ func _build_water() -> void:
 	water.set_shader_parameter("haze", _colors["haze"])
 	water.set_shader_parameter("board", half + Vector2.ONE * 0.35)
 	water.set_shader_parameter("foam", _colors["foam"])
-	water.set_shader_parameter("rocks", _rocks)
-	water.set_shader_parameter("rock_count", _rocks.size())
+	_build_foam()
 	for side: float in [-1.0, 1.0]:
 		for sheet: Array in [
 			[Vector2(far * 2.0, far), Vector3(0, WATER_LEVEL, side * (half.y + far * 0.5))],
@@ -234,6 +236,32 @@ func _build_water() -> void:
 			var node: MeshInstance3D = Toon.instance(mesh, water, sheet[1])
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(node)
+
+
+## A ring of foam around each rock standing in the water.
+func _build_foam() -> void:
+	if _rocks.is_empty() or _colors["foam"] <= 0.0:
+		return
+	var many: MultiMesh = MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = true
+	many.mesh = Toon.square(1.0)
+	many.instance_count = _rocks.size()
+	for i: int in _rocks.size():
+		var rock: Vector3 = _rocks[i]
+		var half: float = rock.z + FOAM_REACH
+		many.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * half), Vector3(rock.x, WATER_LEVEL + 0.01, rock.y)))
+		many.set_instance_custom_data(i, Color(rock.z, half, 0.0, 0.0))
+	var look: ShaderMaterial = ShaderMaterial.new()
+	look.shader = FOAM_SHADER
+	var band: Color = _colors["water"][1]
+	look.set_shader_parameter("color", band.lightened(0.35))
+	look.set_shader_parameter("strength", 0.55 * _colors["foam"])
+	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = look
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
 
 
 func _water(tones: Array) -> ShaderMaterial:
