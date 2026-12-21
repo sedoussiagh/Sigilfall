@@ -80,6 +80,10 @@ func _build_version() -> void:
 
 
 func cards_playable() -> Array[StringName]:
+	return playable(data)
+
+
+static func playable(data: GameData) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for id: StringName in data.classes:
 		if AbilityResolver.supports(data.classes[id]):
@@ -391,18 +395,23 @@ func change_level(step: int) -> void:
 
 
 func play_against_computer() -> void:
-	if not _keep_choices():
-		return
-	var rivals: Array[StringName] = cards_playable().filter(func(id: StringName) -> bool: return id != GameSettings.hero)
+	if _keep_choices():
+		match_requested.emit(computer_options(data))
+
+
+## A match against the computer with the chosen hero, level and map; the rival is another hero, any style.
+static func computer_options(data: GameData) -> MatchOptions:
+	var rivals: Array[StringName] = playable(data).filter(func(id: StringName) -> bool: return id != GameSettings.hero)
 	var options: MatchOptions = MatchOptions.new()
 	options.opponent = MatchOptions.Opponent.COMPUTER
 	options.local_player = 0
 	options.class_ids = [GameSettings.hero_key(data), data.styles_of(rivals.pick_random()).pick_random().key]
 	options.bot_level = GameSettings.bot_level
-	options.names = [GameSettings.player_name, tr("UI_COMPUTER_LEVEL") % tr("UI_LEVEL_" + BotLevel.NAMES[GameSettings.bot_level])]
+	var level: String = TranslationServer.translate("UI_LEVEL_" + BotLevel.NAMES[GameSettings.bot_level])
+	options.names = [GameSettings.player_name, TranslationServer.translate("UI_COMPUTER_LEVEL") % level]
 	options.map_id = GameSettings.map
 	options.use_timer = GameSettings.use_timer
-	match_requested.emit(options)
+	return options
 
 
 func open_world() -> void:

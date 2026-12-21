@@ -19,7 +19,7 @@ func _run() -> void:
 	_plaza = PlazaLink.new()
 	_plaza.relay_url = args[1]
 	root.add_child(_plaza)
-	var me: PlazaPlayer = PlazaPlayer.create("", "Alice" if _side == "a" else "Bobby", StringName(args[2]), Vector2i(10, 7))
+	var me: PlazaPlayer = PlazaPlayer.create("", "Alice" if _side == "a" else "Bobby", StringName(args[2]), Vector2i(25, 25))
 	_plaza.closed.connect(func(reason: String) -> void: _end("CLOSED " + reason))
 	_plaza.player_came.connect(func(player: PlazaPlayer) -> void: _challenge(player.id))
 	_plaza.entered.connect(func(_id: String) -> void:

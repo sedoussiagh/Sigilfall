@@ -118,4 +118,6 @@ and the code are checked against what it is waiting for. Nothing is stored or lo
 Check: `node relay/check.mjs <address>` (rooms and plaza), then `tools/plaza_online.sh [address]`: two games meet, one challenges, both start the match.
 Chat: lines are cleaned the same way on both sides (`ChatText.clean()`), shown as a bubble over the hero and in the chat box (Enter to write). "Hide their messages" on a player's card hides them in this window only, until the game is closed. During a match with a friend, `{"type":"say","text"}` goes through the room of §10 like the other messages; a bad line is dropped and never stops the match (`MatchChat`).
 The plaza has no visible tiles: its map only says where one can walk, heroes walk in 8 directions (never across a corner).
+Its scene and map are made in Blender ([19 §8c](19-plaza.md)); tiles stay between 0 and 63. Without the relay the plaza stays,
+alone, and its places for solo play still work.
 Code: `game/net/plaza_link.gd`, `game/ui/plaza/plaza_screen.gd`, `game/presentation/world3d/plaza_world.gd`, map `game/data/plaza.map.json`.

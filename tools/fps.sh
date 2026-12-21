@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Frames per second at 1920x1080 on the three maps, the plaza (far and near) and the launch screen.
+# Frames per second at 1920x1080 on the three maps, the plaza and the launch screen.
 # Usage: tools/fps.sh [commit]   with a commit, it is measured just before, to compare in the same minute:
 #        this laptop drops from 80 to 40 fps when it is hot, so two measures far apart can't be compared.
 set -uo pipefail

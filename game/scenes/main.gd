@@ -1,5 +1,5 @@
 extends Control
-## Entry point: launch screen, then match, then back.
+## Entry point: the plaza once the player has a name (doc 19), else the launch screen; then a match, then back.
 
 var _screen: Control
 ## Connection to a friend's window. Lives as long as the friend plays, rematches included.
@@ -15,7 +15,10 @@ func _ready() -> void:
 	if GameSettings.locale in Strings.LOCALES:
 		TranslationServer.set_locale(GameSettings.locale)
 	GameSettings.apply_window(get_window())
-	_show_launch()
+	if PlayerName.is_valid(GameSettings.player_name) and LaunchScreen.playable(Data.game).has(GameSettings.hero):
+		_show_plaza()
+	else:
+		_show_launch()
 
 
 ## `keep_friend`: after a match with a friend, who stays connected for a rematch with other heroes.
@@ -49,7 +52,7 @@ func _show_plaza() -> void:
 		_leave_plaza()
 		_plaza = PlazaLink.new()
 		add_child(_plaza)
-		var at: Vector2i = _plaza_me.tile if _plaza_me != null else Vector2i(10, 7)
+		var at: Vector2i = _plaza_me.tile if _plaza_me != null else PlazaScreen.load_places().get("arrival", Vector2i.ZERO)
 		_plaza_me = PlazaPlayer.create("", GameSettings.player_name, GameSettings.hero_key(Data.game), at)
 		if not _plaza.enter(MatchLink.version_of(Data.game), _plaza_me):
 			_plaza.closed.emit.call_deferred("PLAZA_NO_RELAY")
@@ -63,6 +66,12 @@ func _show_plaza() -> void:
 		_leave_plaza()
 		_show_launch())
 	screen.link_created.connect(_keep_link)
+	screen.match_requested.connect(func(options: MatchOptions) -> void:
+		options.entrance = true
+		_start_match(options, randi()))
+	screen.reconnect_requested.connect(func() -> void:
+		_leave_plaza()
+		_show_plaza())
 
 
 func _leave_plaza() -> void:

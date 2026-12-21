@@ -137,6 +137,20 @@ wide and 1.9 tall. Nothing here is a final shape or color: only places, sizes, p
 To check: are the places where they should be, is the Sigil the center of the picture, is there room for 20 players,
 do the paths lead the eye from the Arrival to the Gate.
 
+## 8c. In the game (M2-23)
+
+`tools/blender/plaza.sh game` builds the scene of the sheet and writes, from the same shapes, `game/assets/props/plaza/sanctuary.glb`
+and `game/data/plaza.map.json`: 38×38 hidden tiles (the island turned 45° under the camera), walls where a thing stands on
+the ground (tried from inside it, so treetops and banners don't block), water, and the tiles of the places ("places": arrival,
+Sigil, Gate, dummy, lectern, fountain, statues). Change the layout in the script, never in the two files.
+
+- `SanctuaryScenery` loads the scene and gives its colors the two light bands of the game; `PlazaWorld` keeps one fixed view
+  (no zoom, no turn), farther back in a window narrower than 16:9.
+- Heroes come in at the arrival, top of the stairs. A click on the dummy or the lectern walks there, then opens its panel.
+- The game opens on the plaza when a name and hero are saved; the first start still goes through the launch screen.
+- Without the relay the plaza stays: the others go, one's hero still walks, the places still work, "Try again" reconnects.
+- Cost on the UHD 620 at 1080p, medium quality, six heroes: **12.7 ms** of the graphics chip, 63 fps (before: 14.3 ms).
+
 ## 9. Plan (cards M2-22 to M2-29 in [18](18-backlog.md))
 
 | Step | Content | Size |

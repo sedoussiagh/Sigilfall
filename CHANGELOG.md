@@ -12,6 +12,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - **Chat**: on the plaza, press Enter to write; the line shows as a bubble over your hero and in the chat box at the bottom left, with who came and who left. "Hide their messages" on a player's card. During a match with a friend, the same box and bubbles over the heroes, and the lines in the match log. 120 letters at most, one line per second; the relay must be published again.
 
 ### Changed
+- **Sanctuary of Sigils** (M2-23): the plaza becomes the first place of the game, in plain blocks for now: an island above the sea with the Great Sigil in the middle, the Gate of Duels, the six hero statues, a fountain, a pond, the training dummy (a match against the computer) and the lectern (tutorial, how to play, last match), all in one fixed view. The game opens there once you have a name; "Heroes and menu" leads to the old screen. Without internet you stay on the plaza alone, and the dummy and the lectern still work.
 - **Plaza without tiles**: the plaza is one painted ground (meadow, worn paths, flagstones in the middle, round ponds, ruins set freely), with no squares; heroes walk in 8 directions, never across the corner of a ruin or a pond; rings on the ground show where the mouse points, where the hero goes and who is selected.
 - **Each map its own grade**: cold shadows and warm lights on the temple, blue on the frozen pass, violet shadows in the ashen ruins; the water foams around the rocks standing in it.
 

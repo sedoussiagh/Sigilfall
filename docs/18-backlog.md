@@ -870,7 +870,7 @@ Asked on 2026-12-21: the plaza in HD, entry point of the game.
 
 **Steps**
 - [x] Block-out in Blender at the final size, from the game camera and from above, each place named (doc 19 §8b)
-- [ ] Approved by the owner before any modeling
+- [x] Approved by the owner before any modeling (2026-12-21)
 
 **Read:** doc 19
 
@@ -883,10 +883,10 @@ P1 · M · After: M2-22
 Asked on 2026-12-21: the plaza in HD, entry point of the game.
 
 **Steps**
-- [ ] The scene in plain blocks, its walk mask, the fixed camera of one screen
-- [ ] The game opens on the plaza after the name; the launch screen becomes the "change hero" panel
-- [ ] Dummy (match against the computer) and lectern (tutorial, how to play, last replay) as places to walk to
-- [ ] Without internet: the plaza opens alone, the solo places work, a line says it is offline
+- [x] The scene in plain blocks, its walk mask, the fixed camera of one screen (`tools/blender/plaza.sh game`, doc 19 §8c)
+- [x] The game opens on the plaza once a name is saved; "Heroes and menu" shows the launch screen (as a panel: M2-28)
+- [x] Dummy (match against the computer) and lectern (tutorial, how to play, last replay) as places to walk to
+- [x] Without internet: the plaza opens alone, the solo places work, a line says it is offline, "Try again"
 
 **Read:** doc 19
 

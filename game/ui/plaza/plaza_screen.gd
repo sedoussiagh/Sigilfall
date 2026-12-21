@@ -1,9 +1,15 @@
 class_name PlazaScreen
 extends Control
-## The plaza: walk by clicking a tile, see who is online, challenge them (docs/09 §11).
+## The plaza: walk by clicking the ground, see who is online, challenge them (docs/09 §11), and the places of the
+## Sanctuary (doc 19): the dummy for a match against the computer, the lectern for the tutorial. Without the relay the
+## plaza stays, alone: the places still work.
 ## The connection lives in main.gd, so it stays open during a match; the match itself starts from MatchLink.started.
 
 signal menu_requested
+## From a place: against the computer, the tutorial, a replay.
+signal match_requested(options: MatchOptions)
+## Offline, the player asks to try again.
+signal reconnect_requested
 ## The new link must be added to the tree by whoever keeps it during the match.
 signal link_created(link: MatchLink)
 
@@ -15,6 +21,8 @@ const CODE_SECONDS: float = 20.0
 const SIDE: float = 250.0
 const MARGIN: float = 16.0
 const MAP_FILE: String = "res://data/plaza.map.json"
+## One's own hero before the relay gives an id, or without the relay.
+const LOCAL: String = "local"
 
 var data: GameData
 var plaza: PlazaLink
@@ -38,6 +46,9 @@ var _popup: LaunchDialog
 var _refuse: Button
 var _clock: float = 0.0
 var _link: MatchLink
+var _retry: Button
+## The place one's hero walks to, to use it on arrival; "" when none.
+var _going_to: String = ""
 
 
 static func load_map(rules: RulesDef) -> MapDef:
@@ -45,6 +56,19 @@ static func load_map(rules: RulesDef) -> MapDef:
 	var source: Variant = JsonReader.parse(FileAccess.get_file_as_string(MAP_FILE), MAP_FILE, errors)
 	# The plaza has no start tiles: only the checks of a duel map fail.
 	return MapDef.from_dict(source if source is Dictionary else {}, rules, errors)
+
+
+## name -> tile of the places of the Sanctuary.
+static func load_places() -> Dictionary[String, Vector2i]:
+	var places: Dictionary[String, Vector2i] = {}
+	var source: Variant = JSON.parse_string(FileAccess.get_file_as_string(MAP_FILE))
+	if source is Dictionary:
+		var found: Variant = source.get("places", {})
+		for place: Variant in found if found is Dictionary else {}:
+			var at: Variant = found[place]
+			if at is Array and at.size() == 2:
+				places[str(place)] = Vector2i(int(at[0]), int(at[1]))
+	return places
 
 
 func setup(game_data: GameData, link: PlazaLink, player: PlazaPlayer) -> void:
@@ -56,8 +80,12 @@ func setup(game_data: GameData, link: PlazaLink, player: PlazaPlayer) -> void:
 	world.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(world)
 	world.setup(load_map(data.rules))
-	world.mine = me.id
+	world.places = load_places()
 	me.tile = world.free_tile(me.tile)
+	if me.id == "":
+		me.id = LOCAL
+	world.mine = me.id
+	world.add_hero(me.id, _hero(me.hero), me.name, me.tile, false)
 	_build_bar()
 	_build_side()
 	_build_card()
@@ -85,9 +113,16 @@ func setup(game_data: GameData, link: PlazaLink, player: PlazaPlayer) -> void:
 
 
 func _on_entered() -> void:
-	me.id = plaza.my_id
-	world.mine = me.id
-	world.add_hero(me.id, _hero(me.hero), me.name, me.tile, false)
+	if me.id != plaza.my_id:
+		# Walked before the relay answered: the hero takes its id, and the others learn where it went.
+		var at: Vector2i = world.goal_of(me.id)
+		world.remove_hero(me.id)
+		me.id = plaza.my_id
+		world.mine = me.id
+		world.add_hero(me.id, _hero(me.hero), me.name, at, false)
+		if at != me.tile:
+			plaza.move_to(at)
+	_retry.visible = false
 	for player: PlazaPlayer in plaza.players.values():
 		_show_player(player)
 	_fill_list()
@@ -112,11 +147,20 @@ func _build_bar() -> void:
 	status.size = Vector2(size.x - SIDE - MARGIN * 3.0, 30)
 	add_child(status)
 	var leave: Button = Button.new()
-	leave.text = tr("PLAZA_LEAVE")
+	leave.text = tr("PLAZA_MENU")
 	leave.position = Vector2(size.x - SIDE - MARGIN, MARGIN)
 	leave.size = Vector2(SIDE, 40)
 	leave.pressed.connect(func() -> void: menu_requested.emit())
 	add_child(leave)
+	_retry = Button.new()
+	_retry.text = tr("PLAZA_RETRY")
+	_retry.position = Vector2(size.x - SIDE * 2.0 - MARGIN * 2.0, MARGIN)
+	_retry.size = Vector2(SIDE, 40)
+	_retry.visible = false
+	_retry.pressed.connect(func() -> void:
+		me.tile = world.goal_of(me.id)
+		reconnect_requested.emit())
+	add_child(_retry)
 
 
 func _build_side() -> void:
@@ -251,7 +295,9 @@ func _on_challenged(from: String) -> void:
 		return
 	asking = from
 	_clock = ANSWER_SECONDS
+	_going_to = ""
 	var player: PlazaPlayer = plaza.players[from]
+	_close_popup()
 	_popup = LaunchDialog.new()
 	add_child(_popup)
 	_popup.build(size, tr("PLAZA_CHALLENGED") % player.name)
@@ -357,17 +403,28 @@ func _on_left(id: String) -> void:
 			status.text = tr("PLAZA_GONE") % player_name
 
 
+## The plaza stays, alone: one's hero still walks, the places still work.
 func _on_closed(reason: String) -> void:
-	_close_popup()
-	status.text = tr(reason)
-	var retry: LaunchDialog = LaunchDialog.new()
-	add_child(retry)
-	retry.build(size, tr("PLAZA_TITLE"))
-	retry.add_text(tr(reason), LaunchTheme.IVORY)
-	retry.add_button(tr("PLAZA_LEAVE"), func() -> void: menu_requested.emit())
+	if asking != "" or asked != "" or code_from != "":
+		_close_popup()
+		asking = ""
+		asked = ""
+		code_from = ""
+	for id: String in plaza.players:
+		world.remove_hero(id)
+	plaza.players.clear()
+	_fill_list()
+	_fill_card()
+	status.text = tr(reason) + " " + tr("PLAZA_OFFLINE")
+	_retry.visible = true
 
 
 func _process(delta: float) -> void:
+	if _going_to != "" and world.is_still(me.id):
+		var place: String = _going_to
+		_going_to = ""
+		if world.tile_of(me.id) == world.near_place(place):
+			use_place(place)
 	if _clock <= 0.0:
 		return
 	_clock -= delta
@@ -390,32 +447,91 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var tile: Vector2i = world.tile_at(event.position)
 		world.hovered = tile if world.hero_at(event.position) == "" else PlazaWorld.NO_TILE
+		world.hovered_place = world.place_at(event.position) if world.hovered == tile else ""
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if world.hovered_place != "" else Control.CURSOR_ARROW
 		return
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click == null or not click.pressed:
 		return
 	match click.button_index:
-		MOUSE_BUTTON_WHEEL_UP:
-			world.zoom_in(true)
-		MOUSE_BUTTON_WHEEL_DOWN:
-			world.zoom_in(false)
 		MOUSE_BUTTON_LEFT:
 			click_at(click.position)
 		MOUSE_BUTTON_RIGHT:
 			select("")
 
 
-## A hero: select it. A tile: walk there.
+## A hero: select it. A place: go and use it. The ground: walk there.
 func click_at(pixel: Vector2) -> void:
 	var id: String = world.hero_at(pixel)
 	if id != "":
 		select(id)
 		return
-	var tile: Vector2i = world.tile_at(pixel)
+	_going_to = ""
+	var place: String = world.place_at(pixel)
+	if place != "":
+		go_to_place(place)
+		return
+	_walk(world.tile_at(pixel))
+
+
+func _walk(tile: Vector2i) -> void:
 	if not world.has_hero(me.id) or not world.is_walkable(tile) or me.busy:
 		return
 	world.walk(me.id, tile)
-	plaza.move_to(world.goal_of(me.id))
+	if plaza.state == PlazaLink.State.IN:
+		plaza.move_to(world.goal_of(me.id))
+
+
+## Walks next to a place, then uses it (_process).
+func go_to_place(place: String) -> void:
+	var tile: Vector2i = world.near_place(place)
+	if tile == PlazaWorld.NO_TILE or me.busy:
+		return
+	_going_to = place
+	_walk(tile)
+
+
+func use_place(place: String) -> void:
+	_close_popup()
+	_popup = LaunchDialog.new()
+	add_child(_popup)
+	_popup.build(size, tr("PLAZA_PLACE_" + place.to_upper()))
+	match place:
+		"dummy":
+			_popup.add_text(tr("PLAZA_DUMMY_TEXT"), LaunchTheme.IVORY)
+			var level: Button = _popup.add_button("", func() -> void: pass)
+			var show_level: Callable = func() -> void:
+				level.text = tr("LAUNCH_LEVEL") % tr("UI_LEVEL_" + BotLevel.NAMES[GameSettings.bot_level])
+			show_level.call()
+			level.pressed.connect(func() -> void:
+				GameSettings.bot_level = posmod(GameSettings.bot_level + 1, BotLevel.NAMES.size())
+				GameSettings.write()
+				show_level.call())
+			_popup.add_button(tr("PLAZA_FIGHT"), func() -> void: _start(LaunchScreen.computer_options(data)))
+		"lectern":
+			_popup.add_text(tr("PLAZA_LECTERN_TEXT"), LaunchTheme.IVORY)
+			_popup.add_button(tr("UI_TUTORIAL"), func() -> void: _start(Lessons.options(0, GameSettings.player_name)))
+			var last: Replay = ReplayFile.load_last(data.rules.rules_version)
+			if last != null:
+				_popup.add_button(tr("UI_WATCH"), func() -> void:
+					var options: MatchOptions = MatchOptions.new()
+					options.replay = last
+					_start(options))
+			_popup.add_button(tr("UI_HOW_TO_PLAY"), func() -> void:
+				_close_popup()
+				_popup = LaunchDialog.new()
+				add_child(_popup)
+				_popup.build(size, tr("UI_HOW_TO_PLAY"))
+				_popup.add_text(tr("UI_HOW_TO"), LaunchTheme.IVORY).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+				_popup.add_button(tr("UI_CLOSE"), _close_popup))
+	_popup.add_button(tr("UI_CLOSE"), _close_popup)
+
+
+func _start(options: MatchOptions) -> void:
+	_close_popup()
+	if asked != "" or asking != "" or code_from != "":
+		return
+	match_requested.emit(options)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -424,5 +540,3 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		select("")
-	elif event is InputEventKey and event.pressed and event.keycode in [KEY_Q, KEY_E]:
-		world.turn_camera(-1 if event.keycode == KEY_Q else 1)

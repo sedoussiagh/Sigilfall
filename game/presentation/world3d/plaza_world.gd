@@ -1,7 +1,7 @@
 class_name PlazaWorld
 extends Control
-## The plaza in 3D: its ground and the hero of everyone online. The tiles of its map are not drawn: they only say
-## where one can walk. Heroes walk in 8 directions, never across the corner of a wall or a pond.
+## The plaza in 3D: the Sanctuary of Sigils (doc 19) and the hero of everyone online, in one fixed view, as a map of
+## Dofus. The tiles of its map are not drawn: they only say where one can walk. Heroes walk in 8 directions, never across the corner of a wall or a pond.
 ## Names are drawn in 2D on top. Nothing here talks to the relay: PlazaScreen does.
 
 const PICTURE: Shader = preload("res://assets/shaders/picture.gdshader")
@@ -14,8 +14,15 @@ const NAME_SIZE: int = 15
 ## Part of a hero that catches the mouse.
 const PICK: Vector3 = Vector3(0.7, 1.7, 0.7)
 ## Zoom levels of WorldCamera used here: the whole plaza, or close to one's own hero.
-const ZOOM_FAR: int = 0
-const ZOOM_NEAR: int = 2
+## The fixed view: the island fills a 16:9 window from this far (the camera of tools/blender/plaza_blockout.py).
+const DISTANCE: float = 45.0
+## The view looks a little north of the middle of the island.
+const FOCUS: float = 0.3
+## Places one walks to and uses, and how near (pixels) a click must be to the middle of one.
+const USABLE: Array[String] = ["dummy", "lectern"]
+const PLACE_HEIGHT: float = 1.0
+const PLACE_REACH: float = 46.0
+const PLACE_NAME_HEIGHT: float = 2.9
 const MINE: Color = Color("ffd86b")
 const OTHER: Color = Color("f3ecdc")
 const BUSY: Color = Color("a7b4c2")
@@ -32,6 +39,10 @@ var mine: String = ""
 var hovered: Vector2i = NO_TILE
 ## Id of the hero shown as selected, or "".
 var selected: String = ""
+## name -> tile of the places of the map ("places" of plaza.map.json).
+var places: Dictionary[String, Vector2i] = {}
+## The usable place under the mouse, or "".
+var hovered_place: String = ""
 
 var _viewport: SubViewport = SubViewport.new()
 var _picture: ShaderMaterial = ShaderMaterial.new()
@@ -69,7 +80,7 @@ func _ready() -> void:
 
 func setup(layout: MapDef) -> void:
 	map = layout
-	_map = PlazaScenery.new()
+	_map = SanctuaryScenery.new()
 	_map.setup(layout)
 	_viewport.add_child(_map)
 	_grid.region = Rect2i(Vector2i.ZERO, layout.size)
@@ -79,8 +90,7 @@ func setup(layout: MapDef) -> void:
 	_grid.update()
 	for tile: Vector2i in all_tiles():
 		_grid.set_point_solid(tile, not layout.is_floor(tile))
-	camera.setup(layout.size, size, Rect2(Vector2.ZERO, size))
-	camera.set_zoom(ZOOM_FAR, false)
+	_frame()
 
 
 ## Renders at the real size of the window.
@@ -88,8 +98,15 @@ func _fit_resolution() -> void:
 	if not is_inside_tree():
 		return
 	_viewport.size = Vector2i((size * get_window().get_screen_transform().get_scale().abs()).max(Vector2.ONE * 2.0))
-	if map != null:
-		camera.setup(map.size, size, Rect2(Vector2.ZERO, size))
+	_frame()
+
+
+## One view of the whole Sanctuary; a narrower window steps back to keep its sides.
+func _frame() -> void:
+	var aspect: float = size.x / maxf(size.y, 1.0)
+	camera.basis = Basis(Vector3.UP, WorldCamera.YAW_START) * Basis(Vector3.RIGHT, -WorldCamera.PITCH)
+	var ahead: Vector3 = Vector3(-camera.basis.z.x, 0.0, -camera.basis.z.z).normalized()
+	camera.position = ahead * FOCUS + camera.basis.z * DISTANCE * maxf(1.0, (16.0 / 9.0) / aspect)
 
 
 func all_tiles() -> Array[Vector2i]:
@@ -116,8 +133,16 @@ func path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 
 
 ## The free tile nearest to `around`, for a hero coming in (a wrong tile from someone else included).
+## Where heroes come in: the top of the stairs.
+func arrival() -> Vector2i:
+	return places.get("arrival", map.center)
+
+
+## Off the island: the arrival.
 func free_tile(around: Vector2i) -> Vector2i:
-	var best: Vector2i = map.center
+	var best: Vector2i = arrival()
+	if not is_walkable(around):
+		around = arrival()
 	var distance: int = 1 << 30
 	for tile: Vector2i in all_tiles():
 		var gap: Vector2i = (tile - around).abs()
@@ -138,6 +163,11 @@ func add_hero(id: String, hero: ClassDef, player_name: String, tile: Vector2i, b
 	model.face_way(Vector3(0, 0, 1))
 	_viewport.add_child(model)
 	_place(id)
+
+
+## Not walking: arrived, or never left.
+func is_still(id: String) -> bool:
+	return _paths.get(id, []).is_empty()
 
 
 func remove_hero(id: String) -> void:
@@ -228,11 +258,6 @@ func _process(delta: float) -> void:
 			if gap.length() > 0.0:
 				_heroes[id].face_way(Vector3(gap.x, 0.0, gap.y))
 		_place(id)
-	if _heroes.has(mine):
-		var spot: Vector3 = WorldMap.place(_at[mine], map.size)
-		if camera.zoom == ZOOM_NEAR:
-			camera.look(spot, false)
-		_map.reveal([spot], camera.global_position)
 	queue_redraw()
 
 
@@ -240,14 +265,28 @@ func _place(id: String) -> void:
 	_heroes[id].position = WorldMap.place(_at[id], map.size)
 
 
-func zoom_in(near: bool) -> void:
-	if _heroes.has(mine):
-		camera.look(WorldMap.place(_at[mine], map.size), false)
-	camera.set_zoom(ZOOM_NEAR if near else ZOOM_FAR, true)
+## The usable place drawn at this pixel, or "".
+func place_at(pixel: Vector2) -> String:
+	for place: String in USABLE:
+		if places.has(place) and pixel.distance_to(_pixel(_place_point(place, PLACE_HEIGHT))) < PLACE_REACH:
+			return place
+	return ""
 
 
-func turn_camera(steps: int) -> void:
-	camera.turn(steps, true)
+func _place_point(place: String, height: float) -> Vector3:
+	return WorldMap.place(Vector2(places[place]), map.size) + Vector3.UP * height
+
+
+## The walkable tile nearest to a place, from where one uses it.
+func near_place(place: String) -> Vector2i:
+	var best: Vector2i = PlazaWorld.NO_TILE
+	var distance: float = INF
+	for tile: Vector2i in all_tiles():
+		var gap: float = Vector2(tile - places[place]).length()
+		if is_walkable(tile) and gap < distance:
+			best = tile
+			distance = gap
+	return best
 
 
 ## The hero under the mouse, or "". One's own hero is never picked.
@@ -290,7 +329,7 @@ func _pixel(at: Vector3) -> Vector2:
 func _draw() -> void:
 	if map == null:
 		return
-	if is_walkable(hovered):
+	if is_walkable(hovered) and hovered_place == "":
 		_draw_ring(Vector2(hovered), HOVER, 2.0)
 	if _heroes.has(mine) and goal_of(mine) != tile_of(mine):
 		_draw_ring(Vector2(goal_of(mine)), MINE, 2.0)
@@ -305,6 +344,12 @@ func _draw() -> void:
 		var spot: Vector2 = head - Vector2(width * 0.5, 0.0)
 		draw_rect(Rect2(spot + Vector2(-6, -NAME_SIZE - 2), Vector2(width + 12, NAME_SIZE + 9)), Color(0.02, 0.05, 0.07, 0.62))
 		draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, color)
+	if hovered_place != "":
+		var text: String = tr("PLAZA_PLACE_" + hovered_place.to_upper())
+		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE + 3).x
+		var spot: Vector2 = _pixel(_place_point(hovered_place, PLACE_NAME_HEIGHT)) - Vector2(width * 0.5, 0.0)
+		draw_rect(Rect2(spot + Vector2(-8, -NAME_SIZE - 5), Vector2(width + 16, NAME_SIZE + 13)), Color(0.02, 0.05, 0.07, 0.75))
+		draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE + 3, MINE)
 	# Bubbles last, over every name.
 	for id: String in _said:
 		var head: Vector2 = _pixel(_heroes[id].position + Vector3.UP * NAME_HEIGHT)

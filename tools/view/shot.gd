@@ -56,26 +56,31 @@ func _plaza(data: GameData) -> void:
 	var link: PlazaLink = PlazaLink.new()
 	root.add_child(link)
 	link.state = PlazaLink.State.ENTERING
-	var me: PlazaPlayer = PlazaPlayer.create("", _text("name", "Alice"), StringName(_text("hero", "pyra")), Vector2i(10, 7))
+	var me: PlazaPlayer = PlazaPlayer.create("", _text("name", "Alice"), StringName(_text("hero", "pyra")), Vector2i(25, 25))
 	link._me = me
 	var screen: PlazaScreen = PlazaScreen.new()
 	screen.size = Vector2(1280, 720)
 	root.add_child(screen)
 	screen.setup(data, link, me)
 	link.handle({"type": "welcome", "id": "ME", "players": [
-		{"id": "B", "name": "Bastien", "hero": "kael", "x": 6, "y": 9, "busy": false},
-		{"id": "C", "name": "Chloe", "hero": "shade", "x": 14, "y": 5, "busy": true},
-		{"id": "D", "name": "Dimitri", "hero": "warden", "x": 16, "y": 11, "busy": false},
-		{"id": "E", "name": "Elise", "hero": "nyra", "x": 4, "y": 3, "busy": false}]})
+		{"id": "B", "name": "Bastien", "hero": "kael", "x": 16, "y": 21, "busy": false},
+		{"id": "C", "name": "Chloe", "hero": "shade", "x": 20, "y": 16, "busy": true},
+		{"id": "D", "name": "Dimitri", "hero": "warden", "x": 24, "y": 20, "busy": false},
+		{"id": "E", "name": "Elise", "hero": "nyra", "x": 13, "y": 24, "busy": false}]})
 	screen.select("B")
-	if _given.has("zoom"):
-		screen.world.zoom_in(true)
+	if _given.has("place"):
+		screen.world.hovered_place = _text("place", "dummy")
+		screen.world.walk("ME", screen.world.near_place(_text("place", "dummy")))
+		screen.world._process(30.0)
+		screen.use_place(_text("place", "dummy"))
 	if _given.has("walk"):
-		screen.world.walk("ME", _tile("walk", Vector2i(10, 7)))
+		screen.world.walk("ME", _tile("walk", Vector2i(20, 20)))
+	if _given.has("offline"):
+		link.closed.emit("PLAZA_LOST")
 	if _given.has("ask"):
 		link.handle({"type": "challenge", "from": "D"})
 	if _given.has("say"):
-		link.handle({"type": "came", "player": {"id": "F", "name": "Fanny", "hero": "morgrave", "x": 12, "y": 11}})
+		link.handle({"type": "came", "player": {"id": "F", "name": "Fanny", "hero": "morgrave", "x": 20, "y": 22}})
 		screen.say("Quelqu'un pour un duel ?")
 		link.handle({"type": "said", "id": "B", "text": "Moi ! Je t'attends au centre, prépare-toi."})
 		link.handle({"type": "said", "id": "E", "text": "gg pour tout à l'heure"})

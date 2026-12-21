@@ -1,19 +1,22 @@
 """Block-out of the Sanctuary of Sigils (doc 19 §4, card M2-22): plain shapes in function colors, seen from the game camera
 and from above, each place named. Not a game asset: two pictures to approve before any modeling.
 
-Run in an open Blender (Text editor, or exec(open(path).read())), or headless:
-    blender -b -P tools/blender/plaza_blockout.py -- <output folder>
-Writes sheet_game.jpg and sheet_top.jpg in the output folder (default: docs/plaza).
+Run: tools/blender/plaza.sh sheet|game
+    sheet: two pictures in docs/plaza
+    game:  the scene and its walk mask for the game, game/assets/props/plaza/sanctuary.glb and game/data/plaza.map.json
 
 Layout in screen axes of the fixed game camera: u to the right of the screen, v up the screen (north, away from the camera).
 One unit = one tile of a duel map; a hero is 1.9 units tall.
 """
+import json
 import math
 import os
 import sys
 
+import bmesh
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 # Game camera (doc 05 §3): pitch 45°, vertical field 30°, yaw 45°.
 PITCH = math.radians(45.0)
@@ -21,9 +24,19 @@ FOV = math.radians(30.0)
 YAW = math.radians(45.0)
 # Distance from the middle of the plaza: the island fills the screen between the panels of the interface.
 DISTANCE = 45.0
-# Screen axes on the ground.
-RIGHT = Vector((math.cos(YAW), -math.sin(YAW), 0.0))
-UP = Vector((math.sin(YAW), math.cos(YAW), 0.0))
+# Screen axes on the ground, as the game camera sees them once exported (glTF: Godot x = Blender x, Godot z = -Blender y).
+RIGHT = Vector((math.cos(YAW), math.sin(YAW), 0.0))
+UP = Vector((-math.sin(YAW), math.cos(YAW), 0.0))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+# What a hero may do on a thing, read by the walk mask: walk on it, not in it (water), or go around it (anything else).
+FLOOR = "floor"
+WATER = "water"
+# Rays of the walk mask look this high: only what stands on the ground blocks, not treetops or banners.
+REACH = 0.8
+# A thing standing on the ground is tried at this height: is the point inside it.
+PROBE = 0.3
+# Points of a tile tried by the walk mask, from its middle: a thin post still blocks.
+SAMPLES = [(0.0, 0.0), (0.3, 0.3), (-0.3, 0.3), (0.3, -0.3), (-0.3, -0.3)]
 
 COLORS = {
     "grass": "6f9a45", "grass_dark": "557a36", "stone": "cdbb94", "stone_dark": "a8986f", "path": "b39a72",
@@ -68,7 +81,9 @@ def material(name, glow=0.0):
     return _materials[key]
 
 
-def put(obj, color, glow=0.0, collection=None):
+def put(obj, color, glow=0.0, collection=None, walk=None):
+    if walk is not None:
+        obj["walk"] = walk
     obj.data.materials.clear()
     obj.data.materials.append(material(color, glow))
     if collection is not None:
@@ -78,22 +93,23 @@ def put(obj, color, glow=0.0, collection=None):
     return obj
 
 
-def box(u, v, size, color, z=0.0, turn=0.0, glow=0.0):
+def box(u, v, size, color, z=0.0, turn=0.0, glow=0.0, walk=None):
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=at(u, v, z + size[2] * 0.5))
     obj = bpy.context.object
     obj.scale = size
-    obj.rotation_euler.z = YAW * 0.0 + turn
-    return put(obj, color, glow)
+    obj.rotation_euler.z = turn
+    return put(obj, color, glow, walk=walk)
 
 
-def cylinder(u, v, radius, height, color, z=0.0, sides=24, glow=0.0, top=None):
+def cylinder(u, v, radius, height, color, z=0.0, sides=24, glow=0.0, top=None, walk=None):
     bpy.ops.mesh.primitive_cone_add(vertices=sides, radius1=radius, radius2=radius if top is None else top, depth=height,
                                     location=at(u, v, z + height * 0.5))
-    return put(bpy.context.object, color, glow)
+    return put(bpy.context.object, color, glow, walk=walk)
 
 
 def disc(u, v, radius, color, z=0.0, sides=48):
-    return cylinder(u, v, radius, 0.04, color, z, sides)
+    """Flat on the ground: walked on, or water."""
+    return cylinder(u, v, radius, 0.04, color, z, sides, walk=WATER if color == "water" else FLOOR)
 
 
 def strip(points, width, color, z=0.0):
@@ -105,7 +121,7 @@ def strip(points, width, color, z=0.0):
         obj = bpy.context.object
         obj.scale = (length + width * 0.9, width, 0.04)
         obj.rotation_euler.z = math.atan2((b - a).y, (b - a).x)
-        put(obj, color)
+        put(obj, color, walk=FLOOR)
         disc(u1, v1, width * 0.5, color, z + 0.0)
 
 
@@ -158,13 +174,20 @@ def island():
     faces = [list(range(count))[::-1]]
     faces += [[i, (i + 1) % count, count + (i + 1) % count, count + i] for i in range(count)]
     mesh.from_pydata(top + bottom, [], faces)
+    # Faces outward: the game lights one side only.
+    shape = bmesh.new()
+    shape.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(shape, faces=shape.faces)
+    shape.to_mesh(mesh)
+    shape.free()
     mesh.update()
     obj = bpy.data.objects.new("island", mesh)
+    obj["walk"] = FLOOR
     bpy.context.collection.objects.link(obj)
     obj.data.materials.append(material("grass"))
     obj.data.materials.append(material("cliff"))
     for poly in obj.data.polygons:
-        poly.material_index = 0 if poly.index == 0 else 1
+        poly.material_index = 0 if poly.normal.z > 0.9 else 1
     # The sea far below, and a few rocks in it.
     bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, -8.0))
     put(bpy.context.object, "sea")
@@ -189,10 +212,11 @@ def great_sigil():
     disc(0, 0.3, 2.6, "stone", z=0.05)
     for i in range(8):
         a = i * math.tau / 8
-        box(2.9 * math.cos(a), 0.3 + 2.9 * math.sin(a), (0.35, 0.35, 0.12), "sigil", z=0.06, glow=3.0)
+        box(2.9 * math.cos(a), 0.3 + 2.9 * math.sin(a), (0.35, 0.35, 0.06), "sigil", z=0.04, glow=3.0, walk=FLOOR)
     for i in range(4):
         a = math.radians(45 + 90 * i)
         cylinder(3.6 * math.cos(a), 0.3 + 3.6 * math.sin(a), 0.32, 1.6, "block", sides=6)
+    cylinder(0, 0.3, 0.7, 1.1, "stone_dark", sides=8, top=0.45)  # its foot: nobody walks through the crystal
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.8, location=at(0, 0.3, 2.6))
     crystal = put(bpy.context.object, "crystal", glow=8.0)
     crystal.scale.z = 1.6
@@ -205,15 +229,16 @@ def great_sigil():
 
 
 def gate_of_duels():
-    box(0, 7.6, (6.5, 3.0, 0.5), "stone_dark")  # dais, three steps
-    box(0, 7.9, (5.5, 2.4, 0.5), "stone", z=0.5)
+    # A low dais: heroes walk on it to the passage.
+    box(0, 7.6, (6.5, 3.0, 0.06), "stone_dark", walk=FLOOR)
+    box(0, 7.9, (5.5, 2.4, 0.06), "stone", z=0.06, walk=FLOOR)
     for side in (-1, 1):
-        box(side * 2.1, 8.2, (0.9, 0.9, 4.6), "gate", z=0.5)
+        box(side * 2.1, 8.2, (0.9, 0.9, 4.6), "gate", z=0.12)
         brazier(side * 3.9, 6.6)
-    box(0, 8.2, (5.2, 1.0, 0.8), "gate", z=5.1)
-    box(0, 8.2, (1.2, 0.3, 1.2), "fire", z=4.0, glow=2.0)  # the sigil above the passage, lit when a duel starts
+    box(0, 8.2, (5.2, 1.0, 0.8), "gate", z=4.72)
+    box(0, 8.2, (1.2, 0.3, 1.2), "fire", z=3.6, glow=2.0)  # the sigil above the passage, lit when a duel starts
     for side in (-1, 1):
-        box(side * 1.0, 8.6, (0.5, 0.08, 2.6), "banner", z=2.2)
+        box(side * 1.0, 8.6, (0.5, 0.08, 2.6), "banner", z=1.9)
 
 
 def hero_statues():
@@ -229,13 +254,14 @@ def hero_statues():
 
 
 def training_ring():
-    disc(10.5, 0.5, 3.0, "path", z=0.02)
+    disc(10.5, 0.5, 3.0, "path", z=0.0)
     for i in range(12):
         a = i * math.tau / 12
         if abs(math.sin(a)) < 0.3 and math.cos(a) < 0:
             continue  # the opening toward the Sigil
         cylinder(10.5 + 3.0 * math.cos(a), 0.5 + 3.0 * math.sin(a), 0.12, 0.9, "wood", sides=6)
-    cylinder(10.5, 0.5, 0.15, 1.9, "wood", sides=8)  # the dummy
+    cylinder(10.5, 0.5, 0.45, 0.3, "wood", sides=8)  # the dummy on its stand
+    cylinder(10.5, 0.5, 0.15, 1.9, "wood", sides=8)
     box(10.5, 0.5, (1.4, 0.2, 0.2), "wood", z=1.4)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.3, location=at(10.5, 0.5, 2.1))
     put(bpy.context.object, "wood")
@@ -325,7 +351,7 @@ def setup_world():
     sun.color = (1.0, 0.88, 0.68)
     sun.angle = math.radians(3)
     holder = bpy.data.objects.new("sun", sun)
-    holder.rotation_euler = (math.radians(46), 0.0, math.radians(-44 + 45))
+    holder.rotation_euler = (math.radians(46), 0.0, math.atan2(UP.y, UP.x) - math.pi / 2 + math.radians(46))
     scene.collection.objects.link(holder)
 
 
@@ -360,7 +386,7 @@ def render(cam, path):
     bpy.ops.render.render(write_still=True)
 
 
-def build(out_dir):
+def build_scene():
     # A scene of its own: the open file and its other scenes are left as they are.
     old = bpy.data.scenes.get("plaza_blockout")
     if old is not None:
@@ -382,6 +408,10 @@ def build(out_dir):
     arrival()
     pond()
     framing()
+
+
+def sheet(out_dir):
+    build_scene()
     players()
     game = game_camera()
     top = top_camera()
@@ -402,7 +432,100 @@ def build(out_dir):
         obj.hide_render = False
 
 
+# --- For the game -------------------------------------------------------------------------------------------------------
+
+# Places a hero can walk to and use, by their screen position; the arrival is where heroes come in.
+PLACES = {"sigil": (0, 0.3), "gate": (0, 8.2), "dummy": (10.5, 0.5), "lectern": (9.0, -4.2), "fountain": (-10.5, -6.0),
+          "statues": (-8.0, 4.5), "arrival": (0, -8.5)}
+
+
+def grid_size():
+    """Tiles of the walk mask: the island and one tile around, centered on the middle of the plaza."""
+    reach = max(max(abs(p.x), abs(p.y)) for p in (at(u, v) for u, v in ISLAND))
+    side = 2 * math.ceil(reach + 1.0)
+    return side, side
+
+
+def tile_of(point, size):
+    """Tile under a point of Blender, as Godot counts it (WorldMap.place)."""
+    return (round(point.x + (size[0] - 1) * 0.5), round(-point.y + (size[1] - 1) * 0.5))
+
+
+def inside(solid, point):
+    """Odd crossings along a ray: the point is inside the closed shape. The tree counts in the shape's own space."""
+    tree, back = solid
+    point = back @ point
+    crossings = 0
+    way = Vector((0.6, 0.48, 0.64))
+    while crossings < 64:
+        hit = tree.ray_cast(point, way)[0]
+        if hit is None:
+            break
+        crossings += 1
+        point = hit + way * 1e-4
+    return crossings % 2 == 1
+
+
+def walk_mask(size):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    scene = bpy.context.scene
+    # What stands on the ground and is not walked on: tried from inside, since its base touches the floor.
+    solids = []
+    for obj in scene.objects:
+        if obj.type != "MESH" or obj.get("walk") is not None:
+            continue
+        low = min((obj.matrix_world @ Vector(c)).z for c in obj.bound_box)
+        if -1.0 < low < REACH:
+            tree = BVHTree.FromObject(obj, depsgraph)
+            solids.append((tree, obj.matrix_world.inverted(), min(max(low + 0.1, PROBE), REACH)))
+    rows = []
+    for j in range(size[1]):
+        row = ""
+        for i in range(size[0]):
+            kinds = []
+            for dx, dz in SAMPLES:
+                x, z = i - (size[0] - 1) * 0.5 + dx, j - (size[1] - 1) * 0.5 + dz
+                hit, where, _normal, _index, obj, _matrix = scene.ray_cast(depsgraph, Vector((x, -z, REACH)), Vector((0, 0, -1)),
+                                                                          distance=REACH + 0.3)
+                if not hit or where.z < -0.1:
+                    kinds.append("void")
+                else:
+                    kinds.append(obj.get("walk", "solid"))
+                if any(inside(solid, Vector((x, -z, height))) for *solid, height in solids):
+                    kinds.append("solid")
+            if "solid" in kinds:
+                row += "#"
+            elif "void" in kinds or kinds[0] == WATER:
+                row += "~"
+            else:
+                row += "."
+        rows.append(row)
+    return rows
+
+
+def export_game():
+    build_scene()
+    size = grid_size()
+    rows = walk_mask(size)
+    places = {name: list(tile_of(at(u, v), size)) for name, (u, v) in PLACES.items()}
+    layout = {"id": "plaza", "name": "Sanctuary of Sigils", "version": 2, "size": list(size), "theme": "temple",
+              "tiles": rows, "places": places, "decor_seed": 2112}
+    with open(os.path.join(ROOT, "game", "data", "plaza.map.json"), "w", encoding="utf-8", newline="\n") as file:
+        file.write(json.dumps(layout, indent=2) + "\n")
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in bpy.context.scene.objects:
+        obj.select_set(obj.type == "MESH")
+    glb = os.path.join(ROOT, "game", "assets", "props", "plaza", "sanctuary.glb")
+    os.makedirs(os.path.dirname(glb), exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", use_selection=True, export_yup=True, export_cameras=False,
+                              export_lights=False, export_texcoords=False, export_normals=True, export_tangents=False)
+    triangles = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.context.scene.objects if o.type == "MESH")
+    print("plaza: %dx%d tiles, %d walkable, %d triangles" % (size[0], size[1], sum(r.count(".") for r in rows), triangles))
+
+
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    default = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "plaza")
-    build(os.path.abspath(argv[0] if argv else default))
+    if argv and argv[0] == "game":
+        export_game()
+    else:
+        sheet(os.path.join(ROOT, "docs", "plaza"))
