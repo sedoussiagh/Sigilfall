@@ -29,6 +29,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - **Spells no longer make new materials when cast**: plain colors are shared, so a cast no longer pays for new ones.
 - **Heroes lit by what is around them**: warm light back from the sunlit floor on their sides, cold from the sky on top; the board itself is unchanged.
 - **Lighter plaza**: its ground is painted once when it opens, not at every frame (about 2 ms less of graphics work).
+- **Smoother in medium quality**: shadows with hard edges, about 1.3 ms less per picture; high quality keeps them soft.
 
 ## [game 0.1.0-alpha.9] — 2026-12-17
 
