@@ -843,6 +843,23 @@ Asked on 2026-12-12: 40 fps measured once on the owner's laptop.
 **Accept**
 - 60 fps at 1080p in medium quality during a whole match on Intel UHD 620
 
+### M2-21 The plaza: see everyone online and challenge them
+P1 · L · After: M2-15
+
+Asked on 2026-12-21: after choosing a name and a hero, walk on a shared map, see the other players and challenge them,
+without sending a code. Inspired by the maps of Dofus, in the look of Sigilfall.
+
+**Steps**
+- [x] One plaza in the relay: who is there, where, busy or not; challenge, answer, code passed on (doc 09 §11)
+- [x] Plaza screen: the map in 3D, click a tile and the hero walks there, the others with their name, list of who is online
+- [x] Click a player, Challenge; the other accepts or refuses (30 s); the match starts by itself through the relay
+- [x] After the match, back on the plaza where the hero stood; players in a match show ⚔ and can't be challenged
+
+**Read:** doc 09 §10–11
+
+**Accept**
+- Two exported games on two networks see each other on the plaza, one challenges, the match is played, both come back
+
 ---
 
 ## M3 — Full roster & maps

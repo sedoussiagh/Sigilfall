@@ -5,6 +5,8 @@ extends Control
 
 signal match_requested(options: MatchOptions)
 signal link_created(link: MatchLink)
+## Go to the plaza, where everyone online walks and challenges (docs/09 §11).
+signal world_requested
 signal language_changed
 ## The player left the friend kept after a match.
 signal session_left
@@ -24,6 +26,8 @@ var spells: HeroSpells
 var name_field: LineEdit
 var play_button: Button
 var friend_button: Button
+## Under friend_button: a match with a code, without the plaza.
+var code_button: Button
 ## The friend kept after a match, for a rematch with other heroes; null otherwise.
 var friend: MatchLink
 var _waiting: bool = false
@@ -276,10 +280,20 @@ func _build_start() -> void:
 	add_child(name_field)
 	play_button = _start_button("LAUNCH_PLAY", Vector2(left, DOCK + 82.0), 146.0, play_against_computer)
 	play_button.add_theme_font_size_override("font_size", 25)
-	friend_button = _start_button("LAUNCH_FRIEND", Vector2(left + 152.0, DOCK + 82.0), SIDE - 152.0, open_friend)
+	friend_button = _start_button("LAUNCH_WORLD", Vector2(left + 152.0, DOCK + 82.0), SIDE - 152.0, open_world)
 	friend_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	friend_button.add_theme_font_size_override("font_size", 14)
 	friend_button.size = Vector2(SIDE - 152.0, 56)
+	LaunchTheme.make_primary(friend_button, LaunchTheme.GOLD)
+	code_button = Button.new()
+	code_button.text = tr("LAUNCH_FRIEND")
+	code_button.flat = true
+	code_button.focus_mode = Control.FOCUS_NONE
+	code_button.add_theme_font_size_override("font_size", 11)
+	code_button.position = friend_button.position + Vector2(0, friend_button.size.y + 2.0)
+	code_button.size = Vector2(friend_button.size.x, 18)
+	code_button.pressed.connect(open_friend)
+	add_child(code_button)
 	level_label = LaunchTheme.label("", 11, LaunchTheme.MIST)
 	level_label.position = Vector2(left + 14.0, DOCK + 140.0)
 	level_label.size = Vector2(120, 18)
@@ -316,6 +330,7 @@ func _update_name() -> void:
 	var valid: bool = PlayerName.is_valid(name_field.text.strip_edges())
 	play_button.disabled = not valid
 	friend_button.disabled = not valid or _waiting
+	code_button.disabled = not valid
 	var wrong: bool = not valid and name_field.text != ""
 	_name_hint.text = tr("LAUNCH_NAME_RULE" if wrong else "LAUNCH_NAME") % ([PlayerName.MIN, PlayerName.MAX] if wrong else [])
 	_name_hint.add_theme_color_override("font_color", Palette.DANGER.lightened(0.3) if wrong else LaunchTheme.GOLD)
@@ -334,7 +349,8 @@ func offer_rematch(link: MatchLink) -> void:
 	friend = link
 	friend_button.text = tr("LAUNCH_REMATCH") % link.friend_name()
 	LaunchTheme.make_primary(friend_button, LaunchTheme.GOLD)
-	friend_button.pressed.disconnect(open_friend)
+	friend_button.pressed.disconnect(open_world)
+	code_button.hide()
 	friend_button.pressed.connect(ask_rematch)
 	var leave: Button = Button.new()
 	leave.text = tr("LAUNCH_LEAVE_FRIEND")
@@ -387,6 +403,11 @@ func play_against_computer() -> void:
 	options.map_id = GameSettings.map
 	options.use_timer = GameSettings.use_timer
 	match_requested.emit(options)
+
+
+func open_world() -> void:
+	if _keep_choices():
+		world_requested.emit()
 
 
 func open_friend() -> void:

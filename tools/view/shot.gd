@@ -17,6 +17,8 @@ func _run() -> void:
 	var data: GameData = GameData.load_all()
 	if _given.has("launch"):
 		await _launch(data)
+	elif _given.has("plaza"):
+		await _plaza(data)
 	elif _given.has("figure"):
 		await _figure()
 	else:
@@ -46,6 +48,32 @@ func _launch(data: GameData) -> void:
 		link._friend_name = _given["friend"]
 		screen.add_child(link)
 		screen.offer_rematch(link)
+	await create_timer(float(_text("wait", "1.5"))).timeout
+
+
+## The plaza with made-up players, no relay. One of them in a match, one selected, a challenge received with ask=1.
+func _plaza(data: GameData) -> void:
+	var link: PlazaLink = PlazaLink.new()
+	root.add_child(link)
+	link.state = PlazaLink.State.ENTERING
+	var me: PlazaPlayer = PlazaPlayer.create("", _text("name", "Alice"), StringName(_text("hero", "pyra")), Vector2i(10, 7))
+	link._me = me
+	var screen: PlazaScreen = PlazaScreen.new()
+	screen.size = Vector2(1280, 720)
+	root.add_child(screen)
+	screen.setup(data, link, me)
+	link.handle({"type": "welcome", "id": "ME", "players": [
+		{"id": "B", "name": "Bastien", "hero": "kael", "x": 6, "y": 9, "busy": false},
+		{"id": "C", "name": "Chloe", "hero": "shade", "x": 14, "y": 5, "busy": true},
+		{"id": "D", "name": "Dimitri", "hero": "warden", "x": 16, "y": 11, "busy": false},
+		{"id": "E", "name": "Elise", "hero": "nyra", "x": 4, "y": 3, "busy": false}]})
+	screen.select("B")
+	if _given.has("zoom"):
+		screen.world.zoom_in(true)
+	if _given.has("walk"):
+		screen.world.walk("ME", _tile("walk", Vector2i(10, 7)))
+	if _given.has("ask"):
+		link.handle({"type": "challenge", "from": "D"})
 	await create_timer(float(_text("wait", "1.5"))).timeout
 
 

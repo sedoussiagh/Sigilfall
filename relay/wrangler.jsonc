@@ -4,6 +4,6 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-06-01",
   "send_metrics": false,
-  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "PLAZAS", "class_name": "Plaza" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Plaza"] }]
 }

@@ -89,3 +89,30 @@ Home routers refuse incoming connections, so both games call a relay: `relay/wor
 - `ping` every 10 s; after 45 s without any message, the friend is considered gone. No reconnection yet: a cut ends the match.
 - Both must have the same rules version **and** the same game version: change `config/version` for every build given to players.
 - Publish: `cd relay && npx wrangler@4 deploy`. Check: `node relay/check.mjs wss://<address>`. Measured on 2026-12-12: about 50 ms per message.
+
+## 11. The plaza: everyone online, no code (M2-21)
+
+A shared map where players walk and challenge each other. The relay keeps one Durable Object `Plaza` per game version:
+`/plaza/<version>` (`MatchLink._version()`, `/` written `_`), so players who could not play together never meet. At most 50 players;
+the 51st is closed with 4009. The plaza passes no match message: the match itself still goes through a room of §10.
+
+Every message is one JSON text, checked by the relay (the bad ones are dropped; too many or too long close with 4008).
+
+| From the game | Relay does |
+|---|---|
+| `{"type":"enter","name","hero","x","y"}`, first and once | answers `welcome` to it, sends `came` to the others |
+| `{"type":"move","x","y"}` (only when a tile is clicked) | `moved` to everyone else |
+| `{"type":"busy","busy":true}` (in a match or not) | `busy` to everyone else |
+| `{"type":"challenge","to"}` | `challenge` with `from` to that player, if neither is busy |
+| `{"type":"answer","to","yes"}` | `answer` with `from` to that player |
+| `{"type":"code","to","code"}` | `code` with `from` to that player (code of 5 letters, §10) |
+
+The relay sends `{"type":"welcome","id","players":[{id,name,hero,x,y,busy}]}`, `came` (one player), `moved`, `busy`, `left` (`id`).
+Names: 1 to 16 letters, heroes: `[a-z0-9_]`, tiles: 0 to 63. `{"type":"beat"}` is answered without waking the object.
+
+A challenge: A sends `challenge`; B accepts within 30 s (`answer` yes); A opens a room (§10) and sends its `code` to B, who joins it.
+Both set `busy` while they play and come back to the same tile. The game trusts nothing it receives: who challenged, who accepted
+and the code are checked against what it is waiting for. Nothing is stored or logged.
+
+Check: `node relay/check.mjs <address>` (rooms and plaza), then `tools/plaza_online.sh [address]`: two games meet, one challenges, both start the match.
+Code: `game/net/plaza_link.gd`, `game/ui/plaza/plaza_screen.gd`, `game/presentation/world3d/plaza_world.gd`, map `game/data/plaza.map.json`.

@@ -8,6 +8,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Added
+- **The plaza** (M2-21): "Online world" on the launch screen puts your hero on a shared map. Click a tile and the hero walks there; everyone online is shown with their name and in a list. Click a player, Challenge: they have 30 s to accept, then the match starts by itself through the relay, with no code to send. Players in a match show ⚔; after the match both come back where they stood. "With a code" stays under the button. The relay has a new `Plaza` object: publish it before testers can use it.
+
 ### Changed
 - **Clearer board**: heroes' rims take their team's color (blue or red), so they stand out from the stones; heroes, obstacles, barrels and pillars sit on a soft dark patch instead of floating over the floor; the floor of the decorated maps is a little darker.
 - **Picture**: AgX tonemapping in place of Filmic (bright floor no longer burnt out), and a haze past the far edge of the board that melts the surroundings into the sky.

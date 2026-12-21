@@ -224,7 +224,12 @@ func _greet() -> void:
 
 ## Two builds with different numbers would not agree: both the rules and the game must be the same.
 func _version() -> String:
-	return "%s/%s" % [_data.rules.rules_version, ProjectSettings.get_setting("application/config/version", "")]
+	return version_of(_data)
+
+
+## Two games can play together only with the same rules and the same build.
+static func version_of(data: GameData) -> String:
+	return "%s/%s" % [data.rules.rules_version, ProjectSettings.get_setting("application/config/version", "")]
 
 
 func _is_open() -> bool:
