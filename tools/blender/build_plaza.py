@@ -114,7 +114,8 @@ def ground_color(co):
 def ground(radii):
     """The top of the island: rings from the middle to the edge, colored by soft patches of noise."""
     m = Model("ground", 301, outline=0)
-    rings = 18
+    # Fine enough for the shade baked under trees and pieces.
+    rings = 30
     import bmesh
     part = bmesh.new()
     middle = part.verts.new((0, 0, 0))
@@ -635,8 +636,32 @@ def arrival():
     return m.build()
 
 
+def mark(kind, point):
+    """An empty the game finds by its name (mark_<kind>_<n>) to put life there: fire, motes, spray, fireflies."""
+    import bpy
+    count = sum(1 for o in bpy.context.scene.objects if o.name.startswith("mark_" + kind + "_"))
+    holder = bpy.data.objects.new("mark_%s_%d" % (kind, count), None)
+    holder.location = point
+    bpy.context.scene.collection.objects.link(holder)
+
+
+def marks():
+    gate, sigil, fountain = PLACES["gate"], PLACES["sigil"], PLACES["fountain"]
+    for side in (-1, 1):
+        mark("fire", at(gate[0] + side * 3.9, gate[1] - 1.6, 1.3))
+    mark("sigil", at(sigil[0], sigil[1], 0.1))
+    mark("crystal", at(sigil[0], sigil[1], 2.6))
+    mark("spray", at(fountain[0], fountain[1], 2.2))
+    mark("pond", at(10.7, 6.6, 0.4))
+    for u, v, s in TREES:
+        mark("tree", at(u, v, 2.9 * s))
+    for u, v in [(-12, -6.5), (6.5, -7.5), (-9, 7.5), (13.5, -3.5)]:
+        mark("meadow", at(u, v, 0.5))
+
+
 def build_all():
     radii = outline()
+    marks()
     ground(radii)
     cliff(radii)
     paths()
@@ -649,3 +674,56 @@ def build_all():
     pond()
     greenery()
     arrival()
+
+
+# --- Light, computed once -----------------------------------------------------------------------------------------------
+
+# Where warm or magic light falls: (u, v, height, color, reach, strength).
+LIGHTS = [(PLACES["gate"][0] - 3.9, PLACES["gate"][1] - 1.6, 1.4, "ffa040", 4.2, 1.8),
+          (PLACES["gate"][0] + 3.9, PLACES["gate"][1] - 1.6, 1.4, "ffa040", 4.2, 1.8),
+          (PLACES["sigil"][0], PLACES["sigil"][1], 2.6, "b48cff", 5.5, 1.3),
+          (PLACES["fountain"][0], PLACES["fountain"][1], 2.1, "c9a6ff", 2.6, 0.8),
+          (PLACES["lectern"][0], PLACES["lectern"][1], 0.6, "ffc46b", 1.3, 0.6),
+          (-2.2, -9.55, 1.6, "ffcf6b", 1.6, 0.6), (2.2, -9.55, 1.6, "ffcf6b", 1.6, 0.6)]
+# How dark the corners get: 1 = as Cycles says, 0 = no shade.
+SHADE = 0.45
+
+
+def bake_light():
+    """Ambient occlusion from Cycles into the colors, then pools of warm light: soft shade under trees, around feet and
+    in corners, light around the braziers and the Sigil, all for nothing at each frame."""
+    import bpy
+    scene = bpy.context.scene
+    try:
+        scene.render.engine = "CYCLES"
+    except TypeError:
+        return
+    scene.cycles.samples = 24
+    scene.cycles.device = "CPU"
+    world = scene.world or bpy.data.worlds.new("World")
+    scene.world = world
+    world.light_settings.distance = 1.6
+    lights = [(at(u, v, z), Vector(linear(c)[:3]), reach, strength) for u, v, z, c, reach, strength in LIGHTS]
+    for obj in list(scene.objects):
+        if obj.type != "MESH" or obj.name.startswith(("water", "spin")):
+            continue
+        mesh = obj.data
+        bake = mesh.color_attributes.new("Bake", "FLOAT_COLOR", "CORNER")
+        mesh.color_attributes.active_color = bake
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
+        paint = mesh.color_attributes["Color"]
+        for loop in mesh.loops:
+            shade = 1.0 - SHADE * (1.0 - bake.data[loop.index].color[0])
+            spot = obj.matrix_world @ mesh.vertices[loop.vertex_index].co
+            warm = Vector((1.0, 1.0, 1.0))
+            for where, color, reach, strength in lights:
+                near = max(0.0, 1.0 - (spot - where).length / reach)
+                warm += color * strength * near * near
+            c = paint.data[loop.index].color
+            paint.data[loop.index].color = (min(1.0, c[0] * shade * warm.x), min(1.0, c[1] * shade * warm.y),
+                                            min(1.0, c[2] * shade * warm.z), c[3])
+        mesh.color_attributes.remove(bake)
+        mesh.color_attributes.active_color = mesh.color_attributes["Color"]
