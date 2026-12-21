@@ -26,6 +26,8 @@ var _air_energy: float
 ## Lit by hand: see Toon.light_far.
 var _far: Array[ShaderMaterial] = []
 var _obstacles: Dictionary[Vector2i, MeshInstance3D] = {}
+## The grass that bends away from the heroes, if it moves at all.
+var _grass: ShaderMaterial
 
 
 func setup(layout: MapDef) -> void:
@@ -56,6 +58,12 @@ func reveal(points: Array[Vector3], camera: Vector3) -> void:
 static func hides(tile: Vector2i, size: Vector2i, height: float, points: Array[Vector3], camera: Vector3) -> bool:
 	var bounds: AABB = AABB(place(tile, size) - Vector3(0.5, 0.0, 0.5), Vector3(1.0, height, 1.0))
 	return points.any(func(at: Vector3) -> bool: return bounds.intersects_segment(at, camera) != null)
+
+
+## The grass bends away from these points (the heroes).
+func push_grass(points: PackedVector3Array) -> void:
+	if _grass != null:
+		_grass.set_shader_parameter("pushers", points)
 
 
 ## 0 = normal light, 1 = dark world: only what shines stays bright.

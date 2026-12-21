@@ -136,6 +136,7 @@ func _build_floor() -> void:
 			_put(spots, colors, floor_piece, at, _quarter(), Color(stone.r, stone.g, stone.b * (1.0 - wear * FLOOR_WEAR)))
 	var grass: ShaderMaterial = Toon.material(Color.WHITE, 0.0, false)
 	grass.set_shader_parameter("sway", 0.08)
+	_grass = grass
 	for piece: StringName in spots:
 		var is_grass: bool = piece.begins_with("grass")
 		_add_many(_kit[piece], grass if is_grass else null, _typed(spots[piece]), _typed_colors(colors[piece]), is_grass)

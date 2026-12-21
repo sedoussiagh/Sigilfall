@@ -716,6 +716,15 @@ func begin_turn(_player: int) -> void:
 
 
 ## Dust under the feet every few steps; nothing for a hero put somewhere else at once.
+func _bend_grass() -> void:
+	var feet: PackedVector3Array = [Vector3.ONE * 1000.0, Vector3.ONE * 1000.0]
+	for player: int in mini(_heroes.size(), 2):
+		if _heroes[player].visible:
+			feet[player] = _heroes[player].position
+	if _map != null:
+		_map.push_grass(feet)
+
+
 func _leave_footsteps() -> void:
 	for player: int in _heroes.size():
 		var hero: HeroModel = _heroes[player]
@@ -952,6 +961,7 @@ func _process(delta: float) -> void:
 	_turn_runes(delta)
 	_shake_camera(delta)
 	_leave_footsteps()
+	_bend_grass()
 	_bend_picture(delta)
 	if camera.is_moving() and shown != null:
 		_reveal()

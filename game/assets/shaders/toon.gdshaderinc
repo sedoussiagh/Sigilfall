@@ -7,6 +7,8 @@ uniform float glow_energy = 0.0;
 uniform float rim_strength = 0.35;
 // Grass bends with the wind: 0 = rigid.
 uniform float sway = 0.0;
+// Where the heroes stand (xz, y unused): the grass bends away from them. Only with sway.
+uniform vec3 pushers[2];
 // All the materials of one mesh share these numbered places: the same name must keep the same one everywhere.
 #ifdef FADES
 instance uniform float fade : hint_range(0.0, 1.0), instance_index(0) = 1.0;
@@ -24,6 +26,14 @@ void vertex() {
 		vec3 base = MODEL_MATRIX[3].xyz;
 		float height = max(0.0, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y);
 		VERTEX.x += sin(TIME * 1.7 + base.x * 1.3 + base.z) * sway * height;
+		vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 push = vec3(0.0);
+		for (int i = 0; i < 2; i++) {
+			vec2 away = world.xz - pushers[i].xz;
+			float near = 1.0 - smoothstep(0.15, 0.75, length(away));
+			push += vec3(normalize(away + vec2(0.0001)).x, -0.5, normalize(away + vec2(0.0001)).y) * near * height * 0.45;
+		}
+		VERTEX += inverse(mat3(MODEL_MATRIX)) * push;
 	}
 }
 
