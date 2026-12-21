@@ -10,8 +10,9 @@ const PLAYER: String = "player"
 const SPEEDS: Array[float] = [1.0, 0.6, 0.35]
 ## Per quality. Costs measured in docs/17, M2-02 and M2-20: shadows first, then resolution.
 const SHADOW_SIZE: Array[int] = [1024, 1536, 4096]
+## Medium: hard edges too. Soft ones cost 1.2 to 2 ms of the graphics chip, for a difference hard to see at 1536.
 const SHADOW_FILTER: Array[RenderingServer.ShadowQuality] = [
-	RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_HIGH]
+	RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_HIGH]
 ## Medium smooths the edges with FXAA, after the picture: at 1080p MSAA 2x cost 3 ms of the graphics chip, FXAA about 2.
 const SMOOTHING: Array[Viewport.MSAA] = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_4X]
 const SCREEN_SMOOTHING: Array[Viewport.ScreenSpaceAA] = [
