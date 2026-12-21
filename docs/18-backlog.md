@@ -914,9 +914,9 @@ P1 · L · After: M2-22
 Asked on 2026-12-21: the plaza in HD, entry point of the game.
 
 **Steps**
-- [ ] Great Sigil and its crystal, Gate of Duels, six hero statues, fountain
-- [ ] Training ring and dummy, lectern, braziers, banners, trees and bushes
-- [ ] Each piece ≤ 2k triangles, colors on the vertices (doc 05 §6)
+- [x] Great Sigil and its crystal, Gate of Duels, six hero statues, fountain (first pass, doc 19 §8d)
+- [x] Training ring and dummy, lectern, braziers, banners, trees and bushes (first pass)
+- [ ] Each piece ≤ 2k triangles, colors on the vertices (doc 05 §6): colors yes; the gate is 3.8k with its shell
 
 **Read:** doc 19
 

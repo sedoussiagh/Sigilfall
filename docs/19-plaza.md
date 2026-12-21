@@ -152,6 +152,20 @@ Sigil, Gate, dummy, lectern, fountain, statues). Change the layout in the script
 - Without the relay the plaza stays: the others go, one's hero still walks, the places still work, "Try again" reconnects.
 - Cost on the UHD 620 at 1080p, medium quality, six heroes: **12.7 ms** of the graphics chip, 63 fps (before: 14.3 ms).
 
+## 8d. First models (2026-12-21)
+
+`tools/blender/build_plaza.py` replaces the plain shapes in the game (the walk mask still comes from them): colors on the
+vertices and the dark shell of `kit.py`, as every prop. 65k triangles in all, 12.7 ms as before.
+
+- Ground in rings from the middle to an uneven edge, grass in soft patches; a cliff in strata down to the sea; rocks.
+- Flagstones of uneven size on a bed of earth, a few mossy or missing; earth trails.
+- Great Sigil: a round of stones, a ring of runes that glow, four standing stones, a stepped foot, the crystal and three
+  shards that turn and float (`spin_*`). Gate of blocks with its keystone, banners, braziers with fire.
+- Six statues in stone, each with a mantle, a plaque and a gem of its class color; the training ring with posts, rope,
+  a straw dummy and its target, barrels; the lectern with its book and candle; the fountain; the pond with sand, reeds and
+  lilies (`water_*` gets the water of the maps); trees, bushes, flowers; the stairs and their banners.
+- Still to come (M2-24 to M2-26): relief, painted textures, foam on the shores, baked light, life (particles, birds).
+
 ## 9. Plan (cards M2-22 to M2-29 in [18](18-backlog.md))
 
 | Step | Content | Size |

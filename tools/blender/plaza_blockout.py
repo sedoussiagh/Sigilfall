@@ -512,13 +512,23 @@ def export_game():
               "tiles": rows, "places": places, "decor_seed": 2112}
     with open(os.path.join(ROOT, "game", "data", "plaza.map.json"), "w", encoding="utf-8", newline="\n") as file:
         file.write(json.dumps(layout, indent=2) + "\n")
+    # The plain shapes gave the walk mask; the game gets the models of build_plaza.py, at the same places.
+    for obj in list(bpy.context.scene.objects):
+        bpy.data.objects.remove(obj)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import build_plaza
+    build_plaza.build_all()
     bpy.ops.object.select_all(action="DESELECT")
     for obj in bpy.context.scene.objects:
         obj.select_set(obj.type == "MESH")
     glb = os.path.join(ROOT, "game", "assets", "props", "plaza", "sanctuary.glb")
     os.makedirs(os.path.dirname(glb), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", use_selection=True, export_yup=True, export_cameras=False,
-                              export_lights=False, export_texcoords=False, export_normals=True, export_tangents=False)
+                              export_lights=False, export_texcoords=False, export_normals=True, export_tangents=False,
+                              export_vertex_color="ACTIVE", export_all_vertex_colors=False)
+    for obj in bpy.context.scene.objects:
+        if obj.type == "MESH":
+            print("%-16s %6d triangles" % (obj.name, len(obj.data.polygons)))
     triangles = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.context.scene.objects if o.type == "MESH")
     print("plaza: %dx%d tiles, %d walkable, %d triangles" % (size[0], size[1], sum(r.count(".") for r in rows), triangles))
 
