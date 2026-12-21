@@ -80,6 +80,8 @@ var _beam_sparks: Node3D
 var _beam_ghost: MeshInstance3D
 ## Where the beam stands now, and since when: it comes down again when it moves.
 var _beam_tile: Vector2i = Vector2i(-99, -99)
+## Kind of shard the beam has the colors of: &"" before the first one.
+var _beam_kind: StringName = &""
 var _beam_since: float = -10.0
 var _bolt: MeshInstance3D
 var _fly_from: Vector3
@@ -834,24 +836,30 @@ func _place_shards() -> void:
 	if not _beam.visible:
 		_beam_tile = Vector2i(-99, -99)
 		return
-	var color: Color = Palette.SHARDS[StringName(board.beam["type"])]
 	_beam.position = _spot(Vector2(board.beam["pos"]))
+	if board.beam["pos"] != _beam_tile:
+		_beam_tile = board.beam["pos"]
+		_beam_since = _time
+	# New materials only for a new kind of shard: making them took 10 to 20 ms, at every step of a turn.
+	var kind: StringName = StringName(board.beam["type"])
+	if kind == _beam_kind:
+		return
+	_beam_kind = kind
+	var color: Color = Palette.SHARDS[kind]
 	_beam_shaft.material_override = Toon.flat(Color(color, 0.32), true)
 	_beam_core.material_override = Toon.flat(Color(color.lightened(0.5), 0.45), true)
 	_beam_disc.material_override = Toon.flat(Color(color.darkened(0.1), 0.35))
 	_beam_ring.material_override = Toon.flat(color.darkened(0.25))
 	_beam_wave.material_override = Toon.flat(Color(color.lightened(0.3), 0.8), true)
 	# Surface 0 is the crystal, surface 1 its outline: the same crystal as the shard that will land.
-	_beam_ghost.set_surface_override_material(0, _shard_material(StringName(board.beam["type"])))
+	_beam_ghost.set_surface_override_material(0, _shard_material(kind))
 	var spark: StandardMaterial3D = Toon.flat(color.lightened(0.6), true)
 	for bit: Node in _beam_sparks.get_children():
 		(bit as MeshInstance3D).material_override = spark
-	if board.beam["pos"] != _beam_tile:
-		_beam_tile = board.beam["pos"]
-		_beam_since = _time
 
 
 func _make_beam() -> void:
+	_beam_kind = &""
 	_beam = Node3D.new()
 	_beam.hide()
 	_beam_shaft = Toon.instance(Toon.cylinder(0.36, 0.22, BEAM_HIGH), null)
