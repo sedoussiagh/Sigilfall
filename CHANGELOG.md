@@ -11,6 +11,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ### Changed
 - **Clearer board**: heroes' rims take their team's color (blue or red), so they stand out from the stones; heroes, obstacles, barrels and pillars sit on a soft dark patch instead of floating over the floor; the floor of the decorated maps is a little darker.
 - **Picture**: AgX tonemapping in place of Filmic (bright floor no longer burnt out), and a haze past the far edge of the board that melts the surroundings into the sky.
+- **Livelier board**: each floor stone is a little lighter or warmer than the next; tall grass bends away from the hero standing in it.
+- **Smoother**: medium quality smooths edges with FXAA instead of MSAA 2x (about 1 ms less per picture at 1080p); the patches under barrels and pillars are drawn in one go.
 
 ## [game 0.1.0-alpha.9] — 2026-12-17
 
