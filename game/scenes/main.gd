@@ -102,6 +102,8 @@ func _start_match(options: MatchOptions, match_seed: int) -> void:
 		else:
 			_start_match(options, randi()))
 	screen.start(options, Data.game, match_seed)
+	if options.opponent == MatchOptions.Opponent.FRIEND and is_instance_valid(_link):
+		MatchChat.attach(screen, _link)
 
 
 func _replace(screen: Control) -> void:

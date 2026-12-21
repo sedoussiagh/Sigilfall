@@ -72,6 +72,11 @@ func fit(_area: Rect2) -> void:
 
 
 ## Pixel of the center of a tile, on the ground.
+## Over the name of the hero: where a speech bubble points (MatchChat).
+func head_of(player: int) -> Vector2:
+	return _above(unit_tiles[player]) - Vector2(0, 30)
+
+
 func center_of(_tile: Vector2) -> Vector2:
 	return Vector2.ZERO
 

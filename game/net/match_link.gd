@@ -10,6 +10,8 @@ signal started(options: MatchOptions, match_seed: int)
 signal command_received(cmd: Command, state_hash: int)
 ## The friend wants to play again.
 signal rematch_asked
+## A chat line of the friend, already cleaned (ChatText).
+signal said(text: String)
 ## The relay has opened a match: the friend needs this code.
 signal code_received(code: String)
 ## `reason` is a key of strings.json.
@@ -137,6 +139,11 @@ func send_command(cmd: Command, state_hash: int) -> void:
 
 
 ## `my_hero`: a ClassDef.key, maybe another one than in the last match.
+## `text` must come from ChatText.clean().
+func say(text: String) -> void:
+	_send({"type": "say", "text": text})
+
+
 func ask_rematch(my_hero: StringName = hero) -> void:
 	hero = my_hero
 	_wants_again = true
@@ -281,6 +288,12 @@ func _handle(message: Dictionary) -> bool:
 			if state != State.READY or cmd == null or cmd.player != friend_player():
 				return false
 			command_received.emit(cmd, int(_number(message.get("hash"))))
+			return true
+		"say":
+			# A bad line is dropped, never a reason to stop the match.
+			var text: String = ChatText.clean(str(message.get("text", "")))
+			if state == State.READY and text != "":
+				said.emit(text)
 			return true
 		"again":
 			if state != State.READY:

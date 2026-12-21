@@ -215,3 +215,23 @@ func test_names() -> void:
 	for wrong: String in ["", "ab", "a  b", " abc", "<b>abc</b>", "12345678901234567"]:
 		assert_false(PlayerName.is_valid(wrong), wrong)
 	assert_eq(PlayerName.clean("  [b]Bob[/b]  \n"), "bBobb")
+
+
+func test_chat_between_two_windows() -> void:
+	await _connect()
+	var chats: Array[MatchChat] = [MatchChat.attach(screens[0], host), MatchChat.attach(screens[1], guest)]
+	chats[0].say("Bonne\nchance [b]toi[/b]")
+	assert_true(chats[0].is_saying(0), "one's own bubble at once")
+	await wait_until(func() -> bool: return chats[1].is_saying(0), 2.0)
+	assert_true(chats[1].is_saying(0), "the friend sees it over the hero who spoke")
+	assert_false(chats[1].is_saying(1))
+	var line: RichTextLabel = chats[1].chat._history.get_child(0)
+	assert_string_contains(line.get_parsed_text(), "[b]toi[/b]", "never read as markup")
+	chats[1].chat.open()
+	await wait_frames(1)
+	assert_false(screens[1].is_processing_input(), "no shortcut while writing")
+	chats[1].chat.field.release_focus()
+	await wait_frames(1)
+	assert_true(screens[1].is_processing_input())
+	guest._handle({"type": "say", "text": "\u0007\t  "})
+	assert_true(host.state == MatchLink.State.READY and guest.state == MatchLink.State.READY, "a bad line doesn't stop the match")

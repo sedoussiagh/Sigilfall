@@ -44,6 +44,8 @@ var _at: Dictionary[String, Vector2] = {}
 var _paths: Dictionary[String, Array] = {}
 var _names: Dictionary[String, String] = {}
 var _busy: Dictionary[String, bool] = {}
+## Per hero, what it says now and for how many seconds more.
+var _said: Dictionary[String, Array] = {}
 
 
 func _ready() -> void:
@@ -141,7 +143,7 @@ func add_hero(id: String, hero: ClassDef, player_name: String, tile: Vector2i, b
 func remove_hero(id: String) -> void:
 	if _heroes.has(id):
 		_heroes[id].queue_free()
-	for table: Dictionary in [_heroes, _at, _paths, _names, _busy]:
+	for table: Dictionary in [_heroes, _at, _paths, _names, _busy, _said]:
 		table.erase(id)
 	if selected == id:
 		selected = ""
@@ -149,6 +151,20 @@ func remove_hero(id: String) -> void:
 
 func has_hero(id: String) -> bool:
 	return _heroes.has(id)
+
+
+## A bubble over the hero, for a few seconds. A new line replaces the last one.
+func say(id: String, text: String) -> void:
+	if _heroes.has(id):
+		_said[id] = [text, ChatText.bubble_seconds(text)]
+
+
+func hush(id: String) -> void:
+	_said.erase(id)
+
+
+func is_saying(id: String) -> bool:
+	return _said.has(id)
 
 
 func name_of(id: String) -> String:
@@ -192,6 +208,10 @@ func walk(id: String, to: Vector2i) -> void:
 
 
 func _process(delta: float) -> void:
+	for id: String in _said.keys():
+		_said[id][1] -= delta
+		if _said[id][1] <= 0.0:
+			_said.erase(id)
 	for id: String in _heroes:
 		var steps: Array = _paths[id]
 		var budget: float = WALK_SPEED * delta
@@ -285,6 +305,10 @@ func _draw() -> void:
 		var spot: Vector2 = head - Vector2(width * 0.5, 0.0)
 		draw_rect(Rect2(spot + Vector2(-6, -NAME_SIZE - 2), Vector2(width + 12, NAME_SIZE + 9)), Color(0.02, 0.05, 0.07, 0.62))
 		draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, color)
+	# Bubbles last, over every name.
+	for id: String in _said:
+		var head: Vector2 = _pixel(_heroes[id].position + Vector3.UP * NAME_HEIGHT)
+		SpeechBubble.draw(self, head - Vector2(0, NAME_SIZE + 6), _said[id][0], clampf(_said[id][1] * 2.0, 0.0, 1.0))
 
 
 ## A ring on the ground: where the mouse points, where one's hero goes, who is selected. Never a square: no tiles here.

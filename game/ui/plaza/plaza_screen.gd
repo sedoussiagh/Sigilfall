@@ -22,6 +22,8 @@ var me: PlazaPlayer
 var world: PlazaWorld = PlazaWorld.new()
 var status: Label
 var challenge_button: Button
+var mute_button: Button
+var chat: ChatBox = ChatBox.new()
 ## Who we challenged and wait for, who challenged us, whose code we wait for. "" when none.
 var asked: String = ""
 var asking: String = ""
@@ -59,9 +61,11 @@ func setup(game_data: GameData, link: PlazaLink, player: PlazaPlayer) -> void:
 	_build_bar()
 	_build_side()
 	_build_card()
+	_build_chat()
 	plaza.entered.connect(func(_id: String) -> void: _on_entered())
 	plaza.player_came.connect(func(player_in: PlazaPlayer) -> void:
 		_show_player(player_in)
+		chat.add_line("", tr("CHAT_CAME") % player_in.name)
 		_fill_list())
 	plaza.player_moved.connect(world.walk)
 	plaza.player_busy.connect(func(id: String, busy: bool) -> void:
@@ -72,6 +76,7 @@ func setup(game_data: GameData, link: PlazaLink, player: PlazaPlayer) -> void:
 	plaza.challenged.connect(_on_challenged)
 	plaza.answered.connect(_on_answered)
 	plaza.code_received.connect(_on_code)
+	plaza.player_said.connect(_on_said)
 	plaza.closed.connect(_on_closed)
 	if plaza.state == PlazaLink.State.IN:
 		_on_entered()
@@ -167,6 +172,12 @@ func _build_card() -> void:
 	LaunchTheme.make_primary(challenge_button, LaunchTheme.GOLD)
 	challenge_button.pressed.connect(challenge)
 	column.add_child(challenge_button)
+	mute_button = Button.new()
+	mute_button.flat = true
+	mute_button.focus_mode = Control.FOCUS_NONE
+	mute_button.add_theme_font_size_override("font_size", 12)
+	mute_button.pressed.connect(toggle_mute)
+	column.add_child(mute_button)
 
 
 ## Shows the card of this player, with "Challenge". "" hides it.
@@ -183,7 +194,44 @@ func _fill_card() -> void:
 	_card_name.text = player.name
 	_card_hero.text = tr("PLAZA_IN_MATCH") if player.busy else _hero(player.hero).display_name
 	challenge_button.disabled = player.busy or me.busy or asked != "" or asking != "" or code_from != ""
+	mute_button.text = tr("CHAT_UNMUTE" if plaza.muted.has(player.id) else "CHAT_MUTE")
 	_card.position = Vector2(size.x - SIDE - MARGIN, size.y - 210.0)
+
+
+func _build_chat() -> void:
+	add_child(chat)
+	chat.position = Vector2(MARGIN, size.y - 52.0 - 230.0)
+	chat.size = Vector2(ChatBox.WIDTH, 230.0)
+	chat.alignment = BoxContainer.ALIGNMENT_END
+	chat.sent.connect(say)
+
+
+## One's own line: shown at once, then sent.
+func say(text: String) -> void:
+	if not world.has_hero(me.id):
+		return
+	world.say(me.id, text)
+	chat.add_line(me.name, text, PlazaWorld.MINE)
+	plaza.say(text)
+
+
+func _on_said(id: String, text: String) -> void:
+	var player: PlazaPlayer = plaza.players[id]
+	world.say(id, text)
+	chat.add_line(player.name, text, PlazaWorld.OTHER if not player.busy else PlazaWorld.BUSY)
+
+
+## Lines and bubbles of the selected player are hidden, or shown again. Only in this window.
+func toggle_mute() -> void:
+	var id: String = world.selected
+	if id == "":
+		return
+	if plaza.muted.has(id):
+		plaza.muted.erase(id)
+	else:
+		plaza.muted[id] = true
+		world.hush(id)
+	_fill_card()
 
 
 func challenge() -> void:
@@ -296,6 +344,7 @@ func _set_busy(busy: bool) -> void:
 
 func _on_left(id: String) -> void:
 	var player_name: String = world.name_of(id)
+	chat.add_line("", tr("CHAT_LEFT") % player_name)
 	world.remove_hero(id)
 	_fill_list()
 	_fill_card()
@@ -370,7 +419,10 @@ func click_at(pixel: Vector2) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		chat.open()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel"):
 		select("")
 	elif event is InputEventKey and event.pressed and event.keycode in [KEY_Q, KEY_E]:
 		world.turn_camera(-1 if event.keycode == KEY_Q else 1)

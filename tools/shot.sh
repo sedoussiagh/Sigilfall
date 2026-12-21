@@ -4,11 +4,12 @@
 #        tools/shot.sh <name> match  [hero=] [foe=] [map=graybox_01] [seed=5]            choice of the start tiles
 #        tools/shot.sh <name> match  hero= spell=trap [from=5,6] [to=8,6] [at=x,y] [cast=0.6] [shadow=x,y] [spear=x,y] [smoke=x,y] [zoom=2]
 #              spell being aimed; with cast, the picture this many seconds after the click
-#        tools/shot.sh <name> plaza  [zoom=1] [walk=x,y] [ask=1]   the plaza with made-up players
+#        tools/shot.sh <name> plaza  [zoom=1] [walk=x,y] [ask=1] [say=1]   the plaza with made-up players
 #        tools/shot.sh <name> figure [hero=pyra] [clip=fidget_pyra_1] [views=front,bust,back,side]   the hero alone
 #        tools/shot.sh <name> match result [hero=] [foe=]   the last screen of a lost match, made-up numbers
 #        tools/shot.sh <name> match  walk=x,y [wait=0.4]   the hero walking there, this many seconds after the click
 #        tools/shot.sh <name> match  hover=x,y   the mouse over that tile (path, enemy moves...); buffs=1 gives the enemy Power, Haste, Energy, Chill
+#        tools/shot.sh <name> match  chat=1   two chat lines, bubbles over both heroes
 #        tools/shot.sh <name> match  shards=1   the five shards on the board and a beam (add hover=x,y on one)
 #        tools/shot.sh <name> match  kept=2 [wait=0.6] [round_turn=2]   the hero starts a turn with 2 AP kept (round_turn=1: the bonus of the loser)
 #        (any match option) wide=1   the wide column of the hero, tactical=1   the tactical mode

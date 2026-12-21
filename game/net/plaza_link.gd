@@ -11,6 +11,8 @@ signal player_left(id: String)
 signal challenged(from_id: String)
 signal answered(from_id: String, yes: bool)
 signal code_received(from_id: String, code: String)
+## A chat line of someone else, already cleaned. Never sent for a muted player.
+signal player_said(id: String, text: String)
 ## `reason` is a key of strings.json.
 signal closed(reason: String)
 
@@ -28,6 +30,8 @@ var state: State = State.IDLE
 var my_id: String = ""
 ## Everyone else on the plaza, by id.
 var players: Dictionary[String, PlazaPlayer] = {}
+## Ids of the players whose lines are not shown. Kept here so it lasts through a match.
+var muted: Dictionary[String, bool] = {}
 var relay_url: String = ProjectSettings.get_setting("network/relay_url", "")
 
 var _socket: WebSocketPeer
@@ -60,6 +64,11 @@ func move_to(tile: Vector2i) -> void:
 func set_busy(busy: bool) -> void:
 	_me.busy = busy
 	_send({"type": "busy", "busy": busy})
+
+
+## `text` must come from ChatText.clean().
+func say(text: String) -> void:
+	_send({"type": "say", "text": text})
 
 
 func challenge(id: String) -> void:
@@ -156,6 +165,10 @@ func handle(message: Dictionary) -> void:
 		"answer":
 			if players.has(str(id)) and message.get("yes") is bool:
 				answered.emit(id, message["yes"])
+		"said":
+			var text: String = ChatText.clean(str(message.get("text", "")))
+			if players.has(str(id)) and text != "" and not muted.has(str(id)):
+				player_said.emit(id, text)
 		"code":
 			var code: String = MatchLink.read_code(str(message.get("code", "")))
 			if players.has(str(id)) and code != "":

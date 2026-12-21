@@ -20,6 +20,9 @@ const VERSION = /^[\w.-]{1,40}$/;
 // Same letters as PlayerName.clean() in the game.
 const NAME = /^[\p{L}\p{N} _-]{3,16}$/u;
 const HERO = /^[a-z0-9_]{1,24}$/;
+// A chat line: 1 to 120 letters, no control character (same as ChatText.clean() in the game); one per second per player.
+const SAY = /^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]{1,120}$/u;
+const SAY_GAP_MS = 1000;
 
 const newCode = () => [...crypto.getRandomValues(new Uint32Array(5))].map((n) => LETTERS[n % LETTERS.length]).join('');
 
@@ -140,6 +143,12 @@ export class Plaza extends DurableObject {
         if (typeof message.busy === 'boolean' && message.busy !== me.busy) {
           me.busy = message.busy;
           send(others, { type: 'busy', id: me.id, busy: me.busy });
+        }
+        break;
+      case 'say':
+        if (typeof message.text === 'string' && SAY.test(message.text) && message.text.trim() !== '' && Date.now() - (me.said ?? 0) >= SAY_GAP_MS) {
+          me.said = Date.now();
+          send(others, { type: 'said', id: me.id, text: message.text });
         }
         break;
       case 'challenge':

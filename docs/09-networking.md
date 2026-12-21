@@ -103,6 +103,7 @@ Every message is one JSON text, checked by the relay (the bad ones are dropped; 
 | `{"type":"enter","name","hero","x","y"}`, first and once | answers `welcome` to it, sends `came` to the others |
 | `{"type":"move","x","y"}` (only when a tile is clicked) | `moved` to everyone else |
 | `{"type":"busy","busy":true}` (in a match or not) | `busy` to everyone else |
+| `{"type":"say","text"}` (1 to 120 letters, no control character; one per second) | `said` with `id` to everyone else |
 | `{"type":"challenge","to"}` | `challenge` with `from` to that player, if neither is busy |
 | `{"type":"answer","to","yes"}` | `answer` with `from` to that player |
 | `{"type":"code","to","code"}` | `code` with `from` to that player (code of 5 letters, §10) |
@@ -115,5 +116,6 @@ Both set `busy` while they play and come back to the same tile. The game trusts 
 and the code are checked against what it is waiting for. Nothing is stored or logged.
 
 Check: `node relay/check.mjs <address>` (rooms and plaza), then `tools/plaza_online.sh [address]`: two games meet, one challenges, both start the match.
+Chat: lines are cleaned the same way on both sides (`ChatText.clean()`), shown as a bubble over the hero and in the chat box (Enter to write). "Hide their messages" on a player's card hides them in this window only, until the game is closed. During a match with a friend, `{"type":"say","text"}` goes through the room of §10 like the other messages; a bad line is dropped and never stops the match (`MatchChat`).
 The plaza has no visible tiles: its map only says where one can walk, heroes walk in 8 directions (never across a corner).
 Code: `game/net/plaza_link.gd`, `game/ui/plaza/plaza_screen.gd`, `game/presentation/world3d/plaza_world.gd`, map `game/data/plaza.map.json`.

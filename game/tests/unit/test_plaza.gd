@@ -143,3 +143,21 @@ func test_launch_has_the_world_button() -> void:
 	launch.friend_button.pressed.emit()
 	assert_signal_emitted(launch, "world_requested")
 	assert_true(launch.code_button.visible)
+
+
+func test_chat_on_the_plaza() -> void:
+	screen.say("Qui veut se battre ?")
+	assert_eq(plaza.last(), {"type": "say", "text": "Qui veut se battre ?"})
+	assert_true(screen.world.is_saying("ME"))
+	plaza.handle({"type": "said", "id": "BOB", "text": "Moi !"})
+	assert_true(screen.world.is_saying("BOB"))
+	plaza.handle({"type": "said", "id": "NOBODY", "text": "hé"})
+	assert_eq(screen.chat._history.get_child_count(), 2, "only players on the plaza")
+	screen.select("BOB")
+	screen.toggle_mute()
+	assert_false(screen.world.is_saying("BOB"), "muted: the bubble goes")
+	plaza.handle({"type": "said", "id": "BOB", "text": "encore"})
+	assert_false(screen.world.is_saying("BOB"))
+	assert_eq(screen.chat._history.get_child_count(), 2)
+	screen.world._process(ChatText.bubble_seconds("Qui veut se battre ?") + 0.1)
+	assert_false(screen.world.is_saying("ME"), "the bubble goes after a while")

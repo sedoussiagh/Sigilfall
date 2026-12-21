@@ -74,6 +74,11 @@ func _plaza(data: GameData) -> void:
 		screen.world.walk("ME", _tile("walk", Vector2i(10, 7)))
 	if _given.has("ask"):
 		link.handle({"type": "challenge", "from": "D"})
+	if _given.has("say"):
+		link.handle({"type": "came", "player": {"id": "F", "name": "Fanny", "hero": "morgrave", "x": 12, "y": 11}})
+		screen.say("Quelqu'un pour un duel ?")
+		link.handle({"type": "said", "id": "B", "text": "Moi ! Je t'attends au centre, prépare-toi."})
+		link.handle({"type": "said", "id": "E", "text": "gg pour tout à l'heure"})
 	await create_timer(float(_text("wait", "1.5"))).timeout
 
 
@@ -134,9 +139,13 @@ func _match(data: GameData) -> void:
 	root.add_child(screen)
 	screen.start(options, data, int(_text("seed", "5")))
 	# Without these, the picture shows the choice of the start tile.
-	if _given.has("from") or _given.has("spell") or _given.has("fx") or _given.has("walk") or _given.has("hover") or _given.has("look") or _given.has("kept") or _given.has("shards") or _given.has("victory"):
+	if _given.has("from") or _given.has("spell") or _given.has("fx") or _given.has("walk") or _given.has("hover") or _given.has("look") or _given.has("kept") or _given.has("shards") or _given.has("victory") or _given.has("chat"):
 		_place(screen)
 	await create_timer(0.8).timeout
+	if _given.has("chat"):
+		var chat: MatchChat = MatchChat.attach(screen, MatchLink.new())
+		chat.hear(0, "Bien joué pour la comète !")
+		chat.hear(1, "Profite, au prochain tour je te pousse dans le vide.")
 	if _given.has("result"):
 		_result(screen, data)
 		await create_timer(0.6).timeout
