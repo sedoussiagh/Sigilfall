@@ -13,6 +13,8 @@ const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1),
 const LAKE_LEVEL: float = -0.32
 ## The floor a bit darker than its model: the heroes stand out on it.
 const FLOOR_DIM: float = 0.07
+## How much one stone of the floor differs from the next, in light and warmth.
+const FLOOR_WEAR: float = 0.08
 ## Chance of each plain tile, in 100.
 const PLAIN_CHANCE: Array[int] = [48, 24, 12, 16]
 ## Scenery higher than this is hidden while it is between the board and the camera.
@@ -128,7 +130,10 @@ func _build_floor() -> void:
 		if floor_piece == &"chasm":
 			_put(spots, colors, floor_piece, at, 0.0)
 		else:
-			_put(spots, colors, floor_piece, at, _quarter(), Color.WHITE.darkened(tone))
+			# Each stone a little lighter or darker, a little warmer or colder: laid by hand, not printed.
+			var wear: float = float(hash(tile) % 1000) / 1000.0 - 0.5
+			var stone: Color = Color.WHITE.darkened(tone + wear * FLOOR_WEAR)
+			_put(spots, colors, floor_piece, at, _quarter(), Color(stone.r, stone.g, stone.b * (1.0 - wear * FLOOR_WEAR)))
 	var grass: ShaderMaterial = Toon.material(Color.WHITE, 0.0, false)
 	grass.set_shader_parameter("sway", 0.08)
 	for piece: StringName in spots:
