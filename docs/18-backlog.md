@@ -854,6 +854,7 @@ without sending a code. Inspired by the maps of Dofus, in the look of Sigilfall.
 - [x] Plaza screen: the map in 3D, click a tile and the hero walks there, the others with their name, list of who is online
 - [x] Click a player, Challenge; the other accepts or refuses (30 s); the match starts by itself through the relay
 - [x] After the match, back on the plaza where the hero stood; players in a match show ⚔ and can't be challenged
+- [x] Asked on 2026-12-21: no tiles on the plaza, one plain ground; walking in 8 directions
 
 **Read:** doc 09 §10–11
 

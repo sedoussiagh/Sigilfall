@@ -84,7 +84,7 @@
   "PLAZA_TITLE": {"en": "The plaza", "fr": "La place"},
   "PLAZA_ONLINE": {"en": "Online (%d)", "fr": "Connectés (%d)"},
   "PLAZA_CONNECTING": {"en": "Joining the plaza…", "fr": "Connexion à la place…"},
-  "PLAZA_HELP": {"en": "Click a tile to walk there. Click a player to challenge them.", "fr": "Clique sur une case pour y marcher. Clique sur un joueur pour le défier."},
+  "PLAZA_HELP": {"en": "Click the ground to walk there. Click a player to challenge them.", "fr": "Clique sur le sol pour y marcher. Clique sur un joueur pour le défier."},
   "PLAZA_ALONE": {"en": "Nobody else is here yet.", "fr": "Personne d'autre pour l'instant."},
   "PLAZA_LEAVE": {"en": "Leave", "fr": "Quitter"},
   "PLAZA_CHALLENGE": {"en": "Challenge", "fr": "Défier"},

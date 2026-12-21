@@ -47,9 +47,18 @@ func test_map_has_room_to_walk() -> void:
 	assert_eq(map.size, Vector2i(21, 15))
 	assert_true(screen.world.is_walkable(map.center))
 	var steps: Array[Vector2i] = screen.world.path(Vector2i(0, 0), Vector2i(20, 14))
-	assert_gt(steps.size(), 33, "goes around ruins and ponds")
+	assert_between(steps.size(), 20, 26, "in 8 directions, around ruins and ponds")
+	var from: Vector2i = Vector2i(0, 0)
+	var diagonals: int = 0
 	for step: Vector2i in steps:
 		assert_true(map.is_floor(step))
+		var gap: Vector2i = step - from
+		assert_true(gap.abs().x <= 1 and gap.abs().y <= 1, "one step at a time")
+		if gap.x != 0 and gap.y != 0:
+			diagonals += 1
+			assert_true(map.is_floor(from + Vector2i(gap.x, 0)) and map.is_floor(from + Vector2i(0, gap.y)), "never across a corner")
+		from = step
+	assert_gt(diagonals, 0)
 	assert_eq(screen.world.path(Vector2i(0, 0), Vector2i(1, 1)), [] as Array[Vector2i], "no way onto a wall")
 	assert_true(map.is_floor(screen.world.free_tile(Vector2i(1, 1))))
 

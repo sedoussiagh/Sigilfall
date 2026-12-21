@@ -1,6 +1,7 @@
 class_name PlazaWorld
 extends Control
-## The plaza in 3D: its map and the hero of everyone online, who walk from tile to tile.
+## The plaza in 3D: its ground and the hero of everyone online. The tiles of its map are not drawn: they only say
+## where one can walk. Heroes walk in 8 directions, never across the corner of a wall or a pond.
 ## Names are drawn in 2D on top. Nothing here talks to the relay: PlazaScreen does.
 
 const PICTURE: Shader = preload("res://assets/shaders/picture.gdshader")
@@ -19,6 +20,9 @@ const MINE: Color = Color("ffd86b")
 const OTHER: Color = Color("f3ecdc")
 const BUSY: Color = Color("a7b4c2")
 const HOVER: Color = Color(1.0, 1.0, 1.0, 0.55)
+## Radius of the rings drawn on the ground, in tiles.
+const RING: float = 0.38
+const RING_POINTS: int = 28
 const SELECTED: Color = Color("ffd86b")
 
 var map: MapDef
@@ -63,11 +67,13 @@ func _ready() -> void:
 
 func setup(layout: MapDef) -> void:
 	map = layout
-	_map = TacticalMap.new() if GameSettings.tactical else ScenicMap.new()
+	_map = PlazaScenery.new()
 	_map.setup(layout)
 	_viewport.add_child(_map)
 	_grid.region = Rect2i(Vector2i.ZERO, layout.size)
-	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_EUCLIDEAN
+	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.update()
 	for tile: Vector2i in all_tiles():
 		_grid.set_point_solid(tile, not layout.is_floor(tile))
@@ -206,8 +212,7 @@ func _process(delta: float) -> void:
 		var spot: Vector3 = WorldMap.place(_at[mine], map.size)
 		if camera.zoom == ZOOM_NEAR:
 			camera.look(spot, false)
-		if _map is ScenicMap:
-			(_map as ScenicMap).reveal([spot], camera.global_position)
+		_map.reveal([spot], camera.global_position)
 	queue_redraw()
 
 
@@ -266,14 +271,14 @@ func _draw() -> void:
 	if map == null:
 		return
 	if is_walkable(hovered):
-		_draw_tile(hovered, HOVER, 2.0)
+		_draw_ring(Vector2(hovered), HOVER, 2.0)
 	if _heroes.has(mine) and goal_of(mine) != tile_of(mine):
-		_draw_tile(goal_of(mine), MINE, 2.0)
+		_draw_ring(Vector2(goal_of(mine)), MINE, 2.0)
 	var font: Font = get_theme_default_font()
 	for id: String in _heroes:
 		var color: Color = MINE if id == mine else (BUSY if _busy[id] else OTHER)
 		if id == selected:
-			_draw_tile(Vector2i(_at[id].round()), SELECTED, 3.0)
+			_draw_ring(_at[id], SELECTED, 3.0)
 		var text: String = ("⚔ " if _busy[id] else "") + _names[id]
 		var head: Vector2 = _pixel(_heroes[id].position + Vector3.UP * NAME_HEIGHT)
 		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x
@@ -282,8 +287,10 @@ func _draw() -> void:
 		draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, color)
 
 
-func _draw_tile(tile: Vector2i, color: Color, width: float) -> void:
-	var corners: PackedVector2Array = []
-	for corner: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5), Vector2(-0.5, -0.5)]:
-		corners.append(_pixel(WorldMap.place(Vector2(tile) + corner * 0.92, map.size) + Vector3.UP * 0.05))
-	draw_polyline(corners, color, width, true)
+## A ring on the ground: where the mouse points, where one's hero goes, who is selected. Never a square: no tiles here.
+func _draw_ring(at: Vector2, color: Color, width: float) -> void:
+	var points: PackedVector2Array = []
+	for i: int in RING_POINTS + 1:
+		var turn: float = TAU * i / RING_POINTS
+		points.append(_pixel(WorldMap.place(at + Vector2(cos(turn), sin(turn)) * RING, map.size) + Vector3.UP * 0.05))
+	draw_polyline(points, color, width, true)

@@ -9,6 +9,7 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Changed
+- **Plaza without tiles**: the plaza is one painted ground (meadow, worn paths, flagstones in the middle, round ponds, ruins set freely), with no squares; heroes walk in 8 directions, never across the corner of a ruin or a pond; rings on the ground show where the mouse points, where the hero goes and who is selected.
 - **Each map its own grade**: cold shadows and warm lights on the temple, blue on the frozen pass, violet shadows in the ashen ruins; the water foams around the rocks standing in it.
 
 ## [game 0.1.0-alpha.10] — 2026-12-21

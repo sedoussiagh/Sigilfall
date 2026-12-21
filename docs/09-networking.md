@@ -115,4 +115,5 @@ Both set `busy` while they play and come back to the same tile. The game trusts 
 and the code are checked against what it is waiting for. Nothing is stored or logged.
 
 Check: `node relay/check.mjs <address>` (rooms and plaza), then `tools/plaza_online.sh [address]`: two games meet, one challenges, both start the match.
+The plaza has no visible tiles: its map only says where one can walk, heroes walk in 8 directions (never across a corner).
 Code: `game/net/plaza_link.gd`, `game/ui/plaza/plaza_screen.gd`, `game/presentation/world3d/plaza_world.gd`, map `game/data/plaza.map.json`.
