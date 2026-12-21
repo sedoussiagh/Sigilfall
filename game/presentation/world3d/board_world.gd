@@ -191,6 +191,7 @@ func _build(state: MatchState) -> void:
 	_bolt.hide()
 	for unit: UnitState in state.units:
 		_heroes.append(HeroModel.create(unit.class_id, unit.player))
+		_heroes.back().set_bounce(_map.bounce())
 		_runes[unit.player] = []
 		for i: int in 3:
 			var rune: MeshInstance3D = SpellFx.mote(SpellFx.VIOLET)
@@ -215,6 +216,8 @@ func _build_map(layout: MapDef) -> void:
 	_map = TacticalMap.new() if GameSettings.tactical else ScenicMap.new()
 	_map.setup(layout)
 	_viewport.add_child(_map)
+	for hero: HeroModel in _heroes:
+		hero.set_bounce(_map.bounce())
 	var tints: Array[Color] = _map.grade_tints()
 	_picture.set_shader_parameter("shadow_tint", Vector3(tints[0].r, tints[0].g, tints[0].b))
 	_picture.set_shader_parameter("light_tint", Vector3(tints[1].r, tints[1].g, tints[1].b))

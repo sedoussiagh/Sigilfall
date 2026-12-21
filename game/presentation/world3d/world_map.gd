@@ -17,6 +17,8 @@ const FOG: float = 0.7
 const FOG_DEPTH: float = 30.0
 ## Half the width of the dark patch at the foot of each obstacle: it spills onto the tiles around.
 const CONTACT: float = 0.8
+## Light sent back onto the heroes: share of the sun sent back by the floor, share of the ambient light from the sky.
+const BOUNCE: Vector2 = Vector2(0.25, 0.12)
 
 var map: MapDef
 var _sun: DirectionalLight3D
@@ -63,6 +65,13 @@ static func hides(tile: Vector2i, size: Vector2i, height: float, points: Array[V
 ## What the dark and the bright parts of the picture lean to on this map (picture.gdshader). White: none.
 func grade_tints() -> Array[Color]:
 	return [Color.WHITE, Color.WHITE]
+
+
+## Light the heroes get back from the floor and from the sky (toon.gdshaderinc), linear: warm from the sunlit floor, cold from the sky.
+func bounce() -> Array[Vector3]:
+	var floor: Color = _sun.light_color.srgb_to_linear() * _sun.light_energy * BOUNCE.x
+	var sky: Color = _air.ambient_light_color.srgb_to_linear() * _air.ambient_light_energy * BOUNCE.y
+	return [Vector3(floor.r, floor.g * 0.9, floor.b * 0.7), Vector3(sky.r, sky.g, sky.b)]
 
 
 ## The grass bends away from these points (the heroes).

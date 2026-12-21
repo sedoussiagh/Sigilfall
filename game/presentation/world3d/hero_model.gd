@@ -448,6 +448,13 @@ func revive() -> void:
 		clips.play(&"idle_ready")
 
 
+## Light sent back by the floor and the sky, from WorldMap.bounce.
+func set_bounce(light: Array[Vector3]) -> void:
+	for part: MeshInstance3D in _parts:
+		part.set_instance_shader_parameter("bounce_ground", light[0])
+		part.set_instance_shader_parameter("bounce_sky", light[1])
+
+
 func _set_flash(weight: float) -> void:
 	for part: MeshInstance3D in _parts:
 		part.set_instance_shader_parameter("flash", weight * weight)
