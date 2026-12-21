@@ -5,13 +5,13 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 godot="${GODOT:-godot}"; root="$(pwd -W 2>/dev/null || pwd)"
-measure() { timeout 120 "$godot" --path "$1" --resolution 1920x1080 -s "$root/tools/view/fps.gd" 2>&1 | grep -E "^FPS|SCRIPT ERROR"; }
+measure() { timeout 120 "$godot" --path "$1" --resolution 1920x1080 -s "$root/tools/view/fps.gd" 2>&1 | grep -E "^FPS|^GPU|SCRIPT ERROR"; }
 if [ $# -gt 0 ]; then
   old="$root/game/build/old"; mkdir -p game/build; touch game/build/.gdignore
   git worktree add -q --force --detach "$old" "$1" || exit 1
   trap 'git worktree remove --force "$old"' EXIT
   cp -r game/.godot "$old/game/"; "$godot" --headless --path "$old/game" --import >/dev/null 2>&1
-  echo "$1: $(measure "$old/game")"
+  echo "$1:"; measure "$old/game"
 fi
 "$godot" --headless --path game --import >/dev/null 2>&1
-echo "now: $(measure game)"
+echo "now:"; measure game

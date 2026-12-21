@@ -1,7 +1,11 @@
 extends SceneTree
 ## Frames per second without the limit of the screen: the three maps, then the launch screen. Run with tools/fps.sh.
+## Also the time the graphics chip spends on the 3D pictures, in ms: it moves much less with the heat than the frames per second.
 
 const FRAMES: int = 150
+
+## Mean time of the graphics chip on the 3D pictures during the last measure, in ms.
+var _gpu: float = 0.0
 
 
 func _initialize() -> void:
@@ -14,6 +18,7 @@ func _run() -> void:
 	Strings.install()
 	var data: GameData = GameData.load_all()
 	var line: PackedStringArray = []
+	var gpu: PackedStringArray = []
 	for id: StringName in data.maps:
 		var options: MatchOptions = MatchOptions.new()
 		options.class_ids = [&"shade", &"pyra"]
@@ -25,6 +30,7 @@ func _run() -> void:
 		root.add_child(screen)
 		screen.start(options, data, 5)
 		line.append("%s %d" % [id, await _measure()])
+		gpu.append("%s %.2f" % [id, _gpu])
 		screen.queue_free()
 		await process_frame
 	var launch: LaunchScreen = LaunchScreen.new()
@@ -32,13 +38,23 @@ func _run() -> void:
 	root.add_child(launch)
 	launch.setup(data)
 	line.append("launch %d" % await _measure())
+	gpu.append("launch %.2f" % _gpu)
 	print("FPS ", ", ".join(line))
+	print("GPU ms ", ", ".join(gpu))
 	quit()
 
 
 func _measure() -> float:
+	var views: Array[Node] = root.find_children("*", "SubViewport", true, false)
+	for view: Node in views:
+		RenderingServer.viewport_set_measure_render_time((view as Viewport).get_viewport_rid(), true)
 	await create_timer(1.5).timeout
 	var start: int = Time.get_ticks_usec()
+	var total: float = 0.0
 	for i: int in FRAMES:
 		await process_frame
+		for view: Node in views:
+			if is_instance_valid(view):
+				total += RenderingServer.viewport_get_measured_render_time_gpu((view as Viewport).get_viewport_rid())
+	_gpu = total / FRAMES
 	return FRAMES * 1.0e6 / (Time.get_ticks_usec() - start)
