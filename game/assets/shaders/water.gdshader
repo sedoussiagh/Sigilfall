@@ -10,6 +10,9 @@ uniform vec4 haze : source_color = vec4(0.2, 0.4, 0.45, 1.0);
 uniform vec2 board = vec2(0.0);
 uniform float foam = 0.0;
 uniform vec3 light = vec3(1.0);
+// Rocks standing in the water: x, z, radius. The water foams around them too.
+uniform vec3 rocks[12];
+uniform int rock_count = 0;
 varying vec3 place;
 
 float noise(vec2 p) {
@@ -32,6 +35,11 @@ void fragment() {
 		float away = length(max(abs(place.xz) - board, 0.0));
 		float edge = 0.28 + 0.12 * sin(place.x * 2.1 + place.z * 1.7 + TIME * 0.9);
 		color = mix(color, light_band.rgb * 1.5, foam * (1.0 - smoothstep(edge, edge + 0.06, away)));
+		for (int i = 0; i < rock_count; i++) {
+			float near = length(place.xz - rocks[i].xy) - rocks[i].z;
+			float ring = 0.08 + 0.05 * sin(atan(place.z - rocks[i].y, place.x - rocks[i].x) * 5.0 + TIME * 1.3 + float(i));
+			color = mix(color, light_band.rgb * 1.5, foam * 0.7 * (1.0 - smoothstep(ring, ring + 0.05, near)) * smoothstep(-0.3, -0.05, near));
+		}
 		float bump = sin(place.x * 1.9 - TIME * 0.2) * sin(place.z * 1.6 + TIME * 0.15);
 		float cloud = noise(place.xz * 0.24 + vec2(TIME * 0.05, TIME * 0.03)) * 0.85 + 0.08 + bump * 0.06;
 		float mist = smoothstep(0.42, 0.62, cloud) * 0.45 * smoothstep(1.0, 5.0, away) + smoothstep(3.0, 13.0, away) * 0.9;

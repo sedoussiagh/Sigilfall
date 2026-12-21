@@ -11,6 +11,9 @@ const FLAKES: int = 90
 ## Neighbor on each side, in the order of the turns of 90°.
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]
 const LAKE_LEVEL: float = -0.32
+## Scenery at least this high gets foam around it, at most this many pieces (water.gdshader).
+const ROCK: float = 0.25
+const ROCKS: int = 12
 ## The floor a bit darker than its model: the heroes stand out on it.
 const FLOOR_DIM: float = 0.07
 ## How much one stone of the floor differs from the next, in light and warmth.
@@ -78,6 +81,8 @@ const ASH_SCENERY: Array[Array] = [
 
 var _kit: Dictionary
 var _colors: Dictionary
+## Scenery standing out of the water (x, z, radius): the water foams around it.
+var _rocks: PackedVector3Array = []
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Tall things around the board, hidden while they are between it and the camera.
 var _tall: Array[MeshInstance3D] = []
@@ -185,6 +190,9 @@ func _add_scenery(piece: StringName, side: int, along: float, distance: float, s
 	node.rotation.y = _random.randf() * TAU
 	node.scale = Vector3.ONE * size
 	add_child(node)
+	var bounds: AABB = (_kit[piece] as Mesh).get_aabb()
+	if bounds.end.y * size > ROCK and _rocks.size() < ROCKS:
+		_rocks.append(Vector3(node.position.x, node.position.z, minf(bounds.size.x, bounds.size.z) * 0.5 * size * 0.85))
 	if (_kit[piece] as Mesh).get_aabb().end.y * size > TALL:
 		_tall.append(node)
 	else:
@@ -215,6 +223,8 @@ func _build_water() -> void:
 	water.set_shader_parameter("haze", _colors["haze"])
 	water.set_shader_parameter("board", half + Vector2.ONE * 0.35)
 	water.set_shader_parameter("foam", _colors["foam"])
+	water.set_shader_parameter("rocks", _rocks)
+	water.set_shader_parameter("rock_count", _rocks.size())
 	for side: float in [-1.0, 1.0]:
 		for sheet: Array in [
 			[Vector2(far * 2.0, far), Vector3(0, WATER_LEVEL, side * (half.y + far * 0.5))],
