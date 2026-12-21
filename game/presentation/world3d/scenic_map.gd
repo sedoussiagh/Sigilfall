@@ -21,25 +21,26 @@ const PLAIN_CHANCE: Array[int] = [48, 24, 12, 16]
 const TALL: float = 1.8
 ## "sky": surroundings. "ambient": light of the shadows. "water": around the board. "lake": in the holes, which then form one lake.
 ## "peaks": shape of the far rocks (Horizon), their color in the mist, on the sides, on the top. "haze": the mist.
+## "grade": what the dark, then the bright parts of the picture lean to.
 ## "drift": what falls from the sky. "scenery": see the arrays below.
 const THEMES: Dictionary[StringName, Dictionary] = {
 	&"temple": {
 		"kit": KIT, "sky": Color("173d43"), "ambient": Color("7f9fc4"), "sun": Color("ffe0ac"),
-		"peaks": [&"mesa", Color("2f666c"), Color("6f7d6c"), Color("6d9150")], "haze": Color("3f7c80"), "foam": 1.0,
+		"peaks": [&"mesa", Color("2f666c"), Color("6f7d6c"), Color("6d9150")], "haze": Color("3f7c80"), "foam": 1.0, "grade": [Color(0.9, 1.0, 1.06), Color(1.05, 1.0, 0.93)],
 		"water": [Color("1a474f"), Color("337375")],
 		"plain": [&"tile_plain_01", &"tile_plain_02", &"tile_cracked", &"tile_mossy"],
 		"obstacles": [&"obstacle_blocks", &"obstacle_pillar", &"obstacle_obelisk", &"obstacle_idol"],
 		"scenery": TEMPLE_SCENERY},
 	&"frost": {
 		"kit": "res://assets/props/frost/props_frost.glb", "sky": Color("2b4760"), "ambient": Color("8fabd8"), "sun": Color("ffe9cf"),
-		"peaks": [&"peak", Color("7b9dbb"), Color("5d7390"), Color("eef5fb")], "haze": Color("7b9dbb"), "foam": 0.6,
+		"peaks": [&"peak", Color("7b9dbb"), Color("5d7390"), Color("eef5fb")], "haze": Color("7b9dbb"), "foam": 0.6, "grade": [Color(0.9, 0.97, 1.1), Color(1.02, 1.01, 0.98)],
 		"water": [Color("2f506b"), Color("4a7390")], "lake": [Color("0d2c42"), Color("1c4a66")], "drift": Color("f4f8fb"),
 		"plain": [&"tile_plain_01", &"tile_plain_02", &"tile_plain_03", &"tile_plain_04"],
 		"obstacles": [&"obstacle_rock", &"obstacle_pine", &"obstacle_waystone", &"obstacle_logs"],
 		"scenery": FROST_SCENERY},
 	&"ash": {
 		"kit": "res://assets/props/ash/props_ash.glb", "sky": Color("241b1a"), "ambient": Color("8f86a8"), "sun": Color("ffc890"),
-		"peaks": [&"spire", Color("6a4a42"), Color("5a4748"), Color("6b5450")], "haze": Color("6a4a42"), "foam": 0.0,
+		"peaks": [&"spire", Color("6a4a42"), Color("5a4748"), Color("6b5450")], "haze": Color("6a4a42"), "foam": 0.0, "grade": [Color(0.94, 0.92, 1.08), Color(1.0, 0.99, 0.97)],
 		"water": [Color("2b2120"), Color("41201a")], "drift": Color("8d8580"),
 		"plain": [&"tile_plain_01", &"tile_plain_02", &"tile_plain_03", &"tile_plain_04"],
 		"obstacles": [&"obstacle_corner", &"obstacle_wall", &"obstacle_pillar", &"obstacle_beams"],
@@ -86,6 +87,11 @@ func reveal(points: Array[Vector3], camera: Vector3) -> void:
 	super.reveal(points, camera)
 	for node: MeshInstance3D in _tall:
 		node.visible = Vector2(node.position.x, node.position.z).dot(Vector2(camera.x, camera.z).normalized()) < 0.0
+
+
+func grade_tints() -> Array[Color]:
+	var tints: Array = _colors["grade"]
+	return [tints[0], tints[1]]
 
 
 func _build() -> void:

@@ -213,6 +213,9 @@ func _build_map(layout: MapDef) -> void:
 	_map = TacticalMap.new() if GameSettings.tactical else ScenicMap.new()
 	_map.setup(layout)
 	_viewport.add_child(_map)
+	var tints: Array[Color] = _map.grade_tints()
+	_picture.set_shader_parameter("shadow_tint", Vector3(tints[0].r, tints[0].g, tints[0].b))
+	_picture.set_shader_parameter("light_tint", Vector3(tints[1].r, tints[1].g, tints[1].b))
 
 
 ## Tactical mode on or off, from GameSettings. The heroes and the marks stay.
