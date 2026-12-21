@@ -16,6 +16,8 @@ const ARC_STEPS: int = 48
 
 static var _outline: ShaderMaterial
 static var _shell: ShaderMaterial
+## Flat materials already made, by [color, additive].
+static var _flats: Dictionary = {}
 ## Round, then square.
 static var _contact: Array[ShaderMaterial] = [null, null]
 ## Solid material to fading one, and back.
@@ -65,7 +67,12 @@ static func light_far(materials: Array[ShaderMaterial], sun: DirectionalLight3D,
 
 
 ## Flat color, not affected by light.
+## Shared by all who ask for the same color: a new material costs 1 to 3 ms the first time it is drawn,
+## and spells ask for theirs at every cast. Change it only on a copy (duplicate()).
 static func flat(color: Color, additive: bool = false) -> StandardMaterial3D:
+	var key: Array = [color, additive]
+	if _flats.has(key):
+		return _flats[key]
 	var result: StandardMaterial3D = StandardMaterial3D.new()
 	result.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	result.albedo_color = color
@@ -74,6 +81,7 @@ static func flat(color: Color, additive: bool = false) -> StandardMaterial3D:
 		result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	if additive:
 		result.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_flats[key] = result
 	return result
 
 

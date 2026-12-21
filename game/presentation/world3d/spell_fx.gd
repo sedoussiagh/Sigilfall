@@ -921,7 +921,8 @@ func cracks(at: Vector3, color: Color, radius: float, duration: float, glow: Col
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	var holder: Node3D = Node3D.new()
 	add_child(holder)
-	var paint: StandardMaterial3D = Toon.flat(Color(glow, 0.0))
+	# Its own copy: its color changes while the cracks open.
+	var paint: StandardMaterial3D = Toon.flat(Color(glow, 0.0)).duplicate()
 	var lines: Array[Array] = []
 	var width: float = clampf(0.07 + radius * 0.025, 0.08, 0.15)
 	var count: int = rng.randi_range(7, 9) + roundi(radius * 1.5)
