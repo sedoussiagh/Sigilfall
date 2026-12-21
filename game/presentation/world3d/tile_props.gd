@@ -27,12 +27,21 @@ var _size: Vector2i
 var _theme: StringName
 var _nodes: Dictionary[Vector2i, MeshInstance3D] = {}
 var _kinds: Dictionary[Vector2i, String] = {}
+## The dark patches at the foot of the barrels and pillars: one draw for all.
+var _contacts: MultiMeshInstance3D
 
 
 static func create(map: MapDef) -> TileProps:
 	var props: TileProps = TileProps.new()
 	props._size = map.size
 	props._theme = map.theme
+	props._contacts = MultiMeshInstance3D.new()
+	props._contacts.multimesh = MultiMesh.new()
+	props._contacts.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	props._contacts.multimesh.mesh = Toon.square(CONTACT)
+	props._contacts.material_override = Toon.contact_material(false)
+	props._contacts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	props.add_child(props._contacts)
 	return props
 
 
@@ -43,6 +52,7 @@ func update(board: BoardState) -> void:
 	for tile: Vector2i in board.props:
 		if not _nodes.has(tile):
 			_add(tile, board.props[tile]["kind"])
+	_place_contacts()
 
 
 func count(kind: String) -> int:
@@ -54,10 +64,9 @@ func topple(tile: Vector2i, direction: Vector2i, duration: float) -> void:
 	if not _nodes.has(tile) or duration <= 0.0:
 		return
 	var pillar: MeshInstance3D = _nodes[tile]
-	if pillar.has_node(^"Contact"):
-		pillar.get_node(^"Contact").hide()
 	_nodes.erase(tile)
 	_kinds.erase(tile)
+	_place_contacts()
 	var axis: Vector3 = Vector3.UP.cross(Vector3(direction.x, 0.0, direction.y)).normalized()
 	var foot: Vector3 = pillar.position + Vector3(direction.x, 0.0, direction.y) * 0.3
 	var start: Transform3D = pillar.transform
@@ -83,8 +92,6 @@ func _add(tile: Vector2i, kind: String) -> void:
 	var node: MeshInstance3D = _plain_slab(tile) if kind == MapDef.SLAB and GameSettings.tactical \
 		else Toon.instance(PropKit.load_kit(KIT)[piece], null, WorldMap.place(tile, _size))
 	node.rotation.y = PI / 2.0 * posmod(tile.x * 3 + tile.y, 4)
-	if HEIGHTS[kind] > 0.0:
-		node.add_child(Toon.contact(CONTACT))
 	add_child(node)
 	_nodes[tile] = node
 	_kinds[tile] = kind
@@ -119,6 +126,16 @@ func _crack_line(from: Vector2, to: Vector2, width: float, look: Material) -> Me
 	line.rotation.y = -(to - from).angle()
 	line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return line
+
+
+func _place_contacts() -> void:
+	var feet: Array[Vector2i] = []
+	for tile: Vector2i in _nodes:
+		if HEIGHTS[_kinds[tile]] > 0.0:
+			feet.append(tile)
+	_contacts.multimesh.instance_count = feet.size()
+	for i: int in feet.size():
+		_contacts.multimesh.set_instance_transform(i, Transform3D(Basis(), WorldMap.place(feet[i], _size) + Vector3.UP * Toon.CONTACT_HEIGHT))
 
 
 ## The slabs again, for the mode that is on now (tactical or not).
