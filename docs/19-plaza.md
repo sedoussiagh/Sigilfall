@@ -1,6 +1,6 @@
 # 19 — The plaza: analysis and plan for a high-definition hub
 
-> **Doc version:** 0.1.0 · **Status:** Draft, decisions pending (§8) · **Last updated:** 2026-12-21
+> **Doc version:** 0.2.0 · **Status:** Draft, decisions of §8 taken · **Last updated:** 2026-12-21
 
 Asked on 2026-12-21: analyze the plaza from scratch, every graphic aspect and effect included. The goal is a main lobby
 in high definition that becomes **the entry point of the game**. Inspiration: the maps of Dofus, in the look of Sigilfall
@@ -113,13 +113,31 @@ Rule of each step: `tools/fps.sh` before and after; the plaza must stay **≤ 14
 
 ## 8. Decisions for the owner
 
+**Decided on 2026-12-21: the five recommendations.** One screen composed by hand; the game opens on the plaza after the name;
+solo and tutorial from places in the plaza; the plaza opens without internet with its solo places; pieces modeled here in Blender,
+after a sheet approved by the owner.
+
+
 1. **Size:** one screen composed by hand (Dofus; recommended) or a bigger plaza where the camera follows the hero.
 2. **Entry point:** the game opens on the plaza after the name (recommended), the launch screen becomes the "change hero" panel.
 3. **Solo:** play against the computer and the tutorial from places in the plaza (recommended), or keep buttons.
 4. **Without internet:** the plaza opens alone with its places for solo (recommended), or a message and the old menu.
 5. **Making the pieces:** modeled here in Blender to the art guide, a sheet approved first (as M3-01); or bought kits reworked.
 
-## 9. Plan (cards to write once §8 is decided)
+## 8b. Sheet (M2-22, to approve)
+
+Block-out in plain shapes and function colors, at its final size, from the game camera and from above. Made by
+`tools/blender/plaza_blockout.py` (Blender in the background, 1.5 minutes); the colored columns stand for players, one tile
+wide and 1.9 tall. Nothing here is a final shape or color: only places, sizes, paths and light.
+
+![The Sanctuary from the game camera](plaza/sheet_game.jpg)
+
+![The Sanctuary from above](plaza/sheet_top.jpg)
+
+To check: are the places where they should be, is the Sigil the center of the picture, is there room for 20 players,
+do the paths lead the eye from the Arrival to the Gate.
+
+## 9. Plan (cards M2-22 to M2-29 in [18](18-backlog.md))
 
 | Step | Content | Size |
 |---|---|---|

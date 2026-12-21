@@ -856,12 +856,132 @@ without sending a code. Inspired by the maps of Dofus, in the look of Sigilfall.
 - [x] After the match, back on the plaza where the hero stood; players in a match show ⚔ and can't be challenged
 - [x] Asked on 2026-12-21: no tiles on the plaza, one plain ground; walking in 8 directions
 - [x] Asked on 2026-12-21: chat on the plaza (bubble over the hero, chat box, hide a player's messages) and during a match
-- [ ] Asked on 2026-12-21: a plaza in HD, entry point of the game: analysis and plan in doc 19, decisions of §8 pending
+- [x] Asked on 2026-12-21: a plaza in HD, entry point of the game: analysis and plan in doc 19, cards M2-22 to M2-29
 
 **Read:** doc 09 §10–11
 
 **Accept**
 - Two exported games on two networks see each other on the plaza, one challenges, the match is played, both come back
+
+### M2-22 Plaza sheet: places, paths, light
+P1 · S · After: M2-21
+
+Asked on 2026-12-21: the plaza in HD, entry point of the game.
+
+**Steps**
+- [x] Block-out in Blender at the final size, from the game camera and from above, each place named (doc 19 §8b)
+- [ ] Approved by the owner before any modeling
+
+**Read:** doc 19
+
+**Accept**
+- The owner approves the layout of doc 19 §4 from two pictures
+
+### M2-23 Plaza block-out in the game, entry point
+P1 · M · After: M2-22
+
+Asked on 2026-12-21: the plaza in HD, entry point of the game.
+
+**Steps**
+- [ ] The scene in plain blocks, its walk mask, the fixed camera of one screen
+- [ ] The game opens on the plaza after the name; the launch screen becomes the "change hero" panel
+- [ ] Dummy (match against the computer) and lectern (tutorial, how to play, last replay) as places to walk to
+- [ ] Without internet: the plaza opens alone, the solo places work, a line says it is offline
+
+**Read:** doc 19
+
+**Accept**
+- A new player goes from the name to a match against the computer without a menu
+
+### M2-24 Plaza ground, cliff and water
+P1 · M · After: M2-23
+
+Asked on 2026-12-21: the plaza in HD, entry point of the game.
+
+**Steps**
+- [ ] Ground with gentle relief and an irregular cliff edge
+- [ ] Painted tileable textures mixed by a painted map; the noise ground removed
+- [ ] Ponds with shores, depth, foam, lilies and reeds
+
+**Read:** doc 19
+
+**Accept**
+- ≤ 14 ms on the UHD 620 in medium quality (tools/fps.sh)
+
+### M2-25 Plaza landmark pieces
+P1 · L · After: M2-22
+
+Asked on 2026-12-21: the plaza in HD, entry point of the game.
+
+**Steps**
+- [ ] Great Sigil and its crystal, Gate of Duels, six hero statues, fountain
+- [ ] Training ring and dummy, lectern, braziers, banners, trees and bushes
+- [ ] Each piece ≤ 2k triangles, colors on the vertices (doc 05 §6)
+
+**Read:** doc 19
+
+**Accept**
+- Each place of doc 19 §4 is recognized without its name
+
+### M2-26 Plaza light and life
+P1 · M · After: M2-24, M2-25
+
+Asked on 2026-12-21: the plaza in HD, entry point of the game.
+
+**Steps**
+- [ ] Light baked (LightmapGI) for what doesn't move; braziers and Sigil light
+- [ ] Pollen, leaves, birds, butterflies, cloud shadows, fountain and Sigil effects
+- [ ] Low, medium, high quality
+
+**Read:** doc 19
+
+**Accept**
+- ≤ 14 ms on the UHD 620 in medium quality
+
+### M2-27 Heroes on the plaza: rings, feedback, emotes
+P1 · M · After: M2-23
+
+Asked on 2026-12-21: the plaza in HD, entry point of the game.
+
+**Steps**
+- [ ] No team rim or red ring on the plaza: a soft gold ring under oneself only
+- [ ] A sigil ripples where one clicks; dust at the first steps; double-click runs
+- [ ] Emotes: wave, bow, cheer, sit; names on hover and near one's hero
+- [ ] Challenge staged: face to face, then through the Gate of Duels
+
+**Read:** doc 19
+
+**Accept**
+- A player says hello and challenges without typing
+
+### M2-28 Plaza interface in HD
+P1 · M · After: M2-23
+
+Asked on 2026-12-21: the plaza in HD, entry point of the game.
+
+**Steps**
+- [ ] Frame of doc 05 §8; one's own card top left (portrait, change hero)
+- [ ] Chat in a panel with tabs; online list with search and status; challenge panel with both heroes
+- [ ] Settings and Leave from icons; no menu screen
+
+**Read:** doc 19
+
+**Accept**
+- Every action of the old launch screen is reachable from the plaza
+
+### M2-29 Plaza check
+P1 · S · After: M2-26, M2-27, M2-28
+
+Asked on 2026-12-21: the plaza in HD, entry point of the game.
+
+**Steps**
+- [ ] fps on the UHD 620 in the three qualities
+- [ ] Two testers go through the whole flow on two networks
+
+**Read:** doc 19
+
+**Accept**
+- No frame over 16.6 ms in medium quality; both testers play a match from the plaza
 
 ---
 
