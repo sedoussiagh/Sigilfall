@@ -33,6 +33,28 @@ func _run() -> void:
 		gpu.append("%s %.2f" % [id, _gpu])
 		screen.queue_free()
 		await process_frame
+	# The plaza with six heroes, from far, then close to one's own hero.
+	var link: PlazaLink = PlazaLink.new()
+	root.add_child(link)
+	link.state = PlazaLink.State.ENTERING
+	var me: PlazaPlayer = PlazaPlayer.create("", "Alice", &"pyra", Vector2i(10, 7))
+	link._me = me
+	var plaza: PlazaScreen = PlazaScreen.new()
+	plaza.size = Vector2(1280, 720)
+	root.add_child(plaza)
+	plaza.setup(data, link, me)
+	var others: Array = []
+	for hero: String in ["kael", "shade", "warden", "nyra", "morgrave"]:
+		others.append({"id": hero, "name": hero.capitalize(), "hero": hero, "x": 4 + others.size() * 3, "y": 5 + others.size() % 2 * 4})
+	link.handle({"type": "welcome", "id": "ME", "players": others})
+	line.append("plaza %d" % await _measure())
+	gpu.append("plaza %.2f" % _gpu)
+	plaza.world.zoom_in(true)
+	line.append("plaza_near %d" % await _measure())
+	gpu.append("plaza_near %.2f" % _gpu)
+	plaza.queue_free()
+	link.queue_free()
+	await process_frame
 	var launch: LaunchScreen = LaunchScreen.new()
 	launch.size = Vector2(1280, 720)
 	root.add_child(launch)

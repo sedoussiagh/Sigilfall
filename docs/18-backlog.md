@@ -856,6 +856,7 @@ without sending a code. Inspired by the maps of Dofus, in the look of Sigilfall.
 - [x] After the match, back on the plaza where the hero stood; players in a match show ⚔ and can't be challenged
 - [x] Asked on 2026-12-21: no tiles on the plaza, one plain ground; walking in 8 directions
 - [x] Asked on 2026-12-21: chat on the plaza (bubble over the hero, chat box, hide a player's messages) and during a match
+- [ ] Asked on 2026-12-21: a plaza in HD, entry point of the game: analysis and plan in doc 19, decisions of §8 pending
 
 **Read:** doc 09 §10–11
 

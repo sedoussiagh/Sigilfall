@@ -73,6 +73,7 @@ which docs version it implements in `CHANGELOG.md`.
 | 16 | [M0 tasks](16-m0-tasks.md) | Approved for prototype |
 | 17 | [M2 tasks](17-m2-tasks.md) | Draft |
 | 18 | [Backlog](18-backlog.md): open tasks | Draft |
+| 19 | [Plaza](19-plaza.md): analysis and plan for the HD hub | Draft |
 
 ## Decisions (ADRs)
 
