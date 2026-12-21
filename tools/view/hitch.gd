@@ -42,7 +42,7 @@ func _run() -> void:
 		screen.size = Vector2(1280, 720)
 		root.add_child(screen)
 		screen.start(options, data, 5)
-		lines.append("%s %s" % [id, await _watch(float(_args["seconds"]))])
+		lines.append("%s %s" % [id, await _watch(screen, float(_args["seconds"]))])
 		screen.queue_free()
 		await process_frame
 	print("HITCH ", ", ".join(lines))
@@ -62,9 +62,16 @@ func _bot_match(data: GameData, map: StringName, classes: Array[StringName], cou
 	return replay
 
 
-## Frames over 33 ms, the longest, and the frames per second, while the match plays.
-func _watch(seconds: float) -> String:
+## Frames over 33 ms, the longest, and the frames per second, while the match plays. Then the 3D picture alone:
+## its longest time on the graphics chip and its frames over 16 ms there, to tell the chip from the rest.
+func _watch(screen: Node, seconds: float) -> String:
 	await create_timer(0.5).timeout
+	var views: Array[RID] = []
+	for view: Node in screen.find_children("*", "SubViewport", true, false):
+		views.append((view as Viewport).get_viewport_rid())
+		RenderingServer.viewport_set_measure_render_time(views.back(), true)
+	var gpu_longest: float = 0.0
+	var gpu_late: int = 0
 	var late: int = 0
 	var longest: float = 0.0
 	var frames: int = 0
@@ -79,4 +86,11 @@ func _watch(seconds: float) -> String:
 		longest = maxf(longest, frame)
 		if frame > LATE:
 			late += 1
-	return "late %d, longest %d ms, %d fps" % [late, roundi(longest * 1000.0), roundi(frames / seconds)]
+		var gpu: float = 0.0
+		for view: RID in views:
+			gpu += RenderingServer.viewport_get_measured_render_time_gpu(view)
+		gpu_longest = maxf(gpu_longest, gpu)
+		if gpu > 16.0:
+			gpu_late += 1
+	return "late %d, longest %d ms, %d fps, 3D on the chip: longest %.1f ms, %d over 16" % [
+		late, roundi(longest * 1000.0), roundi(frames / seconds), gpu_longest, gpu_late]
