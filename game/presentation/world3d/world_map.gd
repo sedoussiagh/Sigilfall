@@ -60,6 +60,11 @@ static func hides(tile: Vector2i, size: Vector2i, height: float, points: Array[V
 	return points.any(func(at: Vector3) -> bool: return bounds.intersects_segment(at, camera) != null)
 
 
+## What the dark and the bright parts of the picture lean to on this map (picture.gdshader). White: none.
+func grade_tints() -> Array[Color]:
+	return [Color.WHITE, Color.WHITE]
+
+
 ## The grass bends away from these points (the heroes).
 func push_grass(points: PackedVector3Array) -> void:
 	if _grass != null:

@@ -6,11 +6,17 @@ extends WorldMap
 const KIT: String = "res://assets/props/temple/props_temple.glb"
 const WATER_LEVEL: float = -0.95
 const WATER_SHADER: Shader = preload("res://assets/shaders/water.gdshader")
+const FOAM_SHADER: Shader = preload("res://assets/shaders/foam.gdshader")
 const DRIFT_SHADER: Shader = preload("res://assets/shaders/drift.gdshader")
 const FLAKES: int = 90
 ## Neighbor on each side, in the order of the turns of 90°.
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]
 const LAKE_LEVEL: float = -0.32
+## Scenery at least this high gets foam around it, at most this many pieces (water.gdshader).
+const ROCK: float = 0.25
+const ROCKS: int = 12
+## How far the foam goes past the edge of a rock.
+const FOAM_REACH: float = 0.3
 ## The floor a bit darker than its model: the heroes stand out on it.
 const FLOOR_DIM: float = 0.07
 ## How much one stone of the floor differs from the next, in light and warmth.
@@ -21,25 +27,26 @@ const PLAIN_CHANCE: Array[int] = [48, 24, 12, 16]
 const TALL: float = 1.8
 ## "sky": surroundings. "ambient": light of the shadows. "water": around the board. "lake": in the holes, which then form one lake.
 ## "peaks": shape of the far rocks (Horizon), their color in the mist, on the sides, on the top. "haze": the mist.
+## "grade": what the dark, then the bright parts of the picture lean to.
 ## "drift": what falls from the sky. "scenery": see the arrays below.
 const THEMES: Dictionary[StringName, Dictionary] = {
 	&"temple": {
 		"kit": KIT, "sky": Color("173d43"), "ambient": Color("7f9fc4"), "sun": Color("ffe0ac"),
-		"peaks": [&"mesa", Color("2f666c"), Color("6f7d6c"), Color("6d9150")], "haze": Color("3f7c80"), "foam": 1.0,
+		"peaks": [&"mesa", Color("2f666c"), Color("6f7d6c"), Color("6d9150")], "haze": Color("3f7c80"), "foam": 1.0, "grade": [Color(0.9, 1.0, 1.06), Color(1.05, 1.0, 0.93)],
 		"water": [Color("1a474f"), Color("337375")],
 		"plain": [&"tile_plain_01", &"tile_plain_02", &"tile_cracked", &"tile_mossy"],
 		"obstacles": [&"obstacle_blocks", &"obstacle_pillar", &"obstacle_obelisk", &"obstacle_idol"],
 		"scenery": TEMPLE_SCENERY},
 	&"frost": {
 		"kit": "res://assets/props/frost/props_frost.glb", "sky": Color("2b4760"), "ambient": Color("8fabd8"), "sun": Color("ffe9cf"),
-		"peaks": [&"peak", Color("7b9dbb"), Color("5d7390"), Color("eef5fb")], "haze": Color("7b9dbb"), "foam": 0.6,
+		"peaks": [&"peak", Color("7b9dbb"), Color("5d7390"), Color("eef5fb")], "haze": Color("7b9dbb"), "foam": 0.6, "grade": [Color(0.9, 0.97, 1.1), Color(1.02, 1.01, 0.98)],
 		"water": [Color("2f506b"), Color("4a7390")], "lake": [Color("0d2c42"), Color("1c4a66")], "drift": Color("f4f8fb"),
 		"plain": [&"tile_plain_01", &"tile_plain_02", &"tile_plain_03", &"tile_plain_04"],
 		"obstacles": [&"obstacle_rock", &"obstacle_pine", &"obstacle_waystone", &"obstacle_logs"],
 		"scenery": FROST_SCENERY},
 	&"ash": {
 		"kit": "res://assets/props/ash/props_ash.glb", "sky": Color("241b1a"), "ambient": Color("8f86a8"), "sun": Color("ffc890"),
-		"peaks": [&"spire", Color("6a4a42"), Color("5a4748"), Color("6b5450")], "haze": Color("6a4a42"), "foam": 0.0,
+		"peaks": [&"spire", Color("6a4a42"), Color("5a4748"), Color("6b5450")], "haze": Color("6a4a42"), "foam": 0.0, "grade": [Color(0.94, 0.92, 1.08), Color(1.0, 0.99, 0.97)],
 		"water": [Color("2b2120"), Color("41201a")], "drift": Color("8d8580"),
 		"plain": [&"tile_plain_01", &"tile_plain_02", &"tile_plain_03", &"tile_plain_04"],
 		"obstacles": [&"obstacle_corner", &"obstacle_wall", &"obstacle_pillar", &"obstacle_beams"],
@@ -77,6 +84,8 @@ const ASH_SCENERY: Array[Array] = [
 
 var _kit: Dictionary
 var _colors: Dictionary
+## Scenery standing out of the water (x, z, radius): the water foams around it.
+var _rocks: PackedVector3Array = []
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Tall things around the board, hidden while they are between it and the camera.
 var _tall: Array[MeshInstance3D] = []
@@ -86,6 +95,11 @@ func reveal(points: Array[Vector3], camera: Vector3) -> void:
 	super.reveal(points, camera)
 	for node: MeshInstance3D in _tall:
 		node.visible = Vector2(node.position.x, node.position.z).dot(Vector2(camera.x, camera.z).normalized()) < 0.0
+
+
+func grade_tints() -> Array[Color]:
+	var tints: Array = _colors["grade"]
+	return [tints[0], tints[1]]
 
 
 func _build() -> void:
@@ -179,6 +193,9 @@ func _add_scenery(piece: StringName, side: int, along: float, distance: float, s
 	node.rotation.y = _random.randf() * TAU
 	node.scale = Vector3.ONE * size
 	add_child(node)
+	var bounds: AABB = (_kit[piece] as Mesh).get_aabb()
+	if bounds.end.y * size > ROCK and _rocks.size() < ROCKS:
+		_rocks.append(Vector3(node.position.x, node.position.z, minf(bounds.size.x, bounds.size.z) * 0.5 * size * 0.85))
 	if (_kit[piece] as Mesh).get_aabb().end.y * size > TALL:
 		_tall.append(node)
 	else:
@@ -209,6 +226,7 @@ func _build_water() -> void:
 	water.set_shader_parameter("haze", _colors["haze"])
 	water.set_shader_parameter("board", half + Vector2.ONE * 0.35)
 	water.set_shader_parameter("foam", _colors["foam"])
+	_build_foam()
 	for side: float in [-1.0, 1.0]:
 		for sheet: Array in [
 			[Vector2(far * 2.0, far), Vector3(0, WATER_LEVEL, side * (half.y + far * 0.5))],
@@ -218,6 +236,32 @@ func _build_water() -> void:
 			var node: MeshInstance3D = Toon.instance(mesh, water, sheet[1])
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(node)
+
+
+## A ring of foam around each rock standing in the water.
+func _build_foam() -> void:
+	if _rocks.is_empty() or _colors["foam"] <= 0.0:
+		return
+	var many: MultiMesh = MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = true
+	many.mesh = Toon.square(1.0)
+	many.instance_count = _rocks.size()
+	for i: int in _rocks.size():
+		var rock: Vector3 = _rocks[i]
+		var half: float = rock.z + FOAM_REACH
+		many.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * half), Vector3(rock.x, WATER_LEVEL + 0.01, rock.y)))
+		many.set_instance_custom_data(i, Color(rock.z, half, 0.0, 0.0))
+	var look: ShaderMaterial = ShaderMaterial.new()
+	look.shader = FOAM_SHADER
+	var band: Color = _colors["water"][1]
+	look.set_shader_parameter("color", band.lightened(0.35))
+	look.set_shader_parameter("strength", 0.55 * _colors["foam"])
+	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = look
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
 
 
 func _water(tones: Array) -> ShaderMaterial:

@@ -8,6 +8,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+### Changed
+- **Each map its own grade**: cold shadows and warm lights on the temple, blue on the frozen pass, violet shadows in the ashen ruins; the water foams around the rocks standing in it.
+
 ## [game 0.1.0-alpha.10] — 2026-12-21
 
 ### Added
