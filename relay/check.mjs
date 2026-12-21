@@ -15,7 +15,8 @@ function open(path) {
   };
 }
 
-setTimeout(() => { console.error('Too slow'); process.exit(1); }, 30_000).unref();
+// Kept (not unref): an open socket alone did not always keep Node waiting.
+setTimeout(() => { console.error('Too slow'); process.exit(1); }, 30_000);
 
 const host = open('/host');
 const { type, code } = JSON.parse(await host.next());
