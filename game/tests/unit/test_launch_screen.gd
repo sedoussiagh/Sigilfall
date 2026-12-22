@@ -82,8 +82,9 @@ func test_a_click_on_a_card_or_a_style_is_enough() -> void:
 	await wait_process_frames(2)
 	_click(launch.spells.style_buttons[1])
 	assert_eq(GameSettings.hero_key(Fixture.data()), &"shade:illusionist")
-	_click(launch.soon_cards[0])
-	assert_eq(GameSettings.hero, &"shade", "nothing to choose there yet")
+	if not launch.soon_cards.is_empty():
+		_click(launch.soon_cards[0])
+		assert_eq(GameSettings.hero, &"shade", "nothing to choose there yet")
 	GameSettings.styles = {}
 
 

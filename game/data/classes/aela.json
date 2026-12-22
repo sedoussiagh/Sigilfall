@@ -1,0 +1,40 @@
+{
+  "id": "aela", "name": "Aëla", "hp": 290, "move": 4,
+  "styles": ["scout", "volley", "sentinel"],
+  "abilities": [
+    { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
+      "targeting": { "type": "unit", "range": [2, 5], "los": true },
+      "effects": [ { "op": "damage", "amount": [22, 28] }, { "op": "gain_move", "amount": 2 } ] },
+    { "id": "heavy_arrow", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10,
+      "targeting": { "type": "unit", "range": [3, 6], "los": true },
+      "effects": [ { "op": "damage", "amount": [46, 58] }, { "op": "push", "tiles": 1 } ] },
+    { "id": "hobbling_arrow", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
+      "targeting": { "type": "unit", "range": [2, 5], "los": true },
+      "effects": [ { "op": "damage", "amount": [18, 24] }, { "op": "apply_status", "status": "slow", "amount": 2 } ] },
+    { "id": "hawk_eye", "kind": "spell", "cost": 2, "cooldown": 3,
+      "targeting": { "type": "self" },
+      "effects": [ { "op": "self_status", "status": "power", "amount": 15 }, { "op": "gain_move", "amount": 2 } ] },
+    { "id": "leap", "kind": "spell", "cost": 2, "cooldown": 2,
+      "targeting": { "type": "free_tile", "range": [1, 3] },
+      "effects": [ { "op": "jump" } ] },
+    { "id": "hawk_arrow", "kind": "ultimate", "cost": 6, "cooldown": 4, "crit": 5, "start_cooldown": 3,
+      "targeting": { "type": "direction", "length": 16 },
+      "effects": [ { "op": "damage_line", "amount": [58, 74] } ] }
+  ],
+  "second_style": [
+    { "id": "arrow_rain", "replaces": "heavy_arrow", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
+      "targeting": { "type": "tile", "range": [3, 6] },
+      "effects": [ { "op": "damage_around", "amount": [22, 28], "radius": 1 } ] },
+    { "id": "net_arrow", "replaces": "hobbling_arrow", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
+      "targeting": { "type": "unit", "range": [2, 5], "los": true },
+      "effects": [ { "op": "damage", "amount": [14, 20] }, { "op": "apply_status", "status": "root", "amount": 1 } ] }
+  ],
+  "third_style": [
+    { "id": "fire_arrow", "replaces": "heavy_arrow", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10,
+      "targeting": { "type": "tile", "range": [2, 5], "los": true },
+      "effects": [ { "op": "damage", "amount": [22, 28] }, { "op": "ignite", "shape": "cross" } ] },
+    { "id": "wolf_trap", "replaces": "hawk_eye", "kind": "spell", "cost": 2, "cooldown": 2,
+      "targeting": { "type": "free_tile", "range": [1, 4] },
+      "effects": [ { "op": "set_trap", "damage": 40, "move_loss": 2, "max": 2 } ] }
+  ]
+}

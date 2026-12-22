@@ -1,5 +1,5 @@
 extends GutTest
-## Docs/15 sections 8 and 9: the eight spells of the second styles. Player 0 plays them, and is active.
+## Docs/15 sections 8 and 9: the spells of the second styles. Player 0 plays them, and is active.
 
 const A: Vector2i = Vector2i(3, 4)
 
@@ -37,16 +37,17 @@ func _walk(path: Array[Vector2i]) -> Array[GameEvent]:
 
 func test_a_style_changes_two_spells_in_their_place() -> void:
 	var data: GameData = Fixture.data()
-	assert_eq(data.heroes.size(), 12)
+	assert_eq(data.heroes.size(), 24)
 	for first: ClassDef in data.classes.values():
 		var styles: Array[ClassDef] = data.styles_of(first.id)
-		assert_eq(styles.size(), 2)
-		assert_eq([styles[0], styles[1].id, styles[1].hp, styles[1].move], [first, first.id, first.hp, first.move])
-		var changed: int = 0
-		for i: int in first.abilities.size():
-			changed += int(first.abilities[i] != styles[1].abilities[i])
-		assert_eq(changed, 2, first.id)
-		assert_true(AbilityResolver.supports(styles[1]))
+		assert_eq(styles.size(), 3)
+		for style: ClassDef in styles.slice(1):
+			assert_eq([styles[0], style.id, style.hp, style.move], [first, first.id, first.hp, first.move])
+			var changed: int = 0
+			for i: int in first.abilities.size():
+				changed += int(first.abilities[i] != style.abilities[i])
+			assert_eq(changed, 2, style.key)
+			assert_true(AbilityResolver.supports(style))
 
 
 func test_the_style_stays_in_copies_files_and_next_rounds() -> void:

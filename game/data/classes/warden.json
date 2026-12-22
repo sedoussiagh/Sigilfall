@@ -1,6 +1,6 @@
 {
   "id": "warden", "name": "Warden", "hp": 300, "move": 4,
-  "styles": ["builder", "frost"],
+  "styles": ["builder", "frost", "glacier"],
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
       "targeting": { "type": "unit", "range": [1, 4], "los": true },
@@ -28,5 +28,13 @@
     { "id": "ice_lance", "replaces": "shatter", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10,
       "targeting": { "type": "unit", "range": [1, 5], "los": true },
       "effects": [ { "op": "damage", "amount": [26, 34], "bonus_on_chill": 10, "chill_needed": 2 } ] }
+  ],
+  "third_style": [
+    { "id": "ice_prison", "replaces": "frost_ward", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
+      "targeting": { "type": "unit", "range": [1, 4], "los": true },
+      "effects": [ { "op": "damage", "amount": [14, 20] }, { "op": "apply_status", "status": "root", "amount": 1 } ] },
+    { "id": "frost_step", "replaces": "glide", "kind": "spell", "cost": 2, "cooldown": 2,
+      "targeting": { "type": "free_tile", "range": [1, 3] },
+      "effects": [ { "op": "jump" } ] }
   ]
 }

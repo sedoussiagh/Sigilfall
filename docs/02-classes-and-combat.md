@@ -43,6 +43,8 @@ Every class has:
 | 🗡️ Shade | Assassin | 300 | 5 | A shadow to swap with | Playable |
 | 🔱 Nyra | Lancer | 300 | 4 | A spear that stays planted and comes back | First version |
 | 🩸 Morgrave | Cursed knight | 335 | 4 | A sword that drinks: Thirst, from 0 to 3 | First version |
+| 🏹 Aëla | Archer (beginner) | 290 | 4 | Each shot puts her back on the move | First version |
+| ⚔️ Ren | Ronin (beginner) | 310 | 4 | Cuts through the enemy and lands behind | First version |
 
 ---
 
@@ -136,9 +138,45 @@ Every class has:
 
 ---
 
-## Two styles per hero
+### 🏹 Aëla — Archer
+*Shoots, steps back, shoots again. Each arrow puts her back on the move. Nothing at contact, no shield.*
 
-Nyra has only her first style, Skylancer, for now. Chosen on the launch screen. The second style changes two spells; HP, Move and the other four are the same. Rulings: [15](15-rules-reference.md) §9.
+290 HP, 4 Move. First version: the numbers are provisional, the model is Nyra's without the spear for now. Styles: Scout (below), Volley and Sentinel (styles table).
+
+| Ability | AP | Effect | Cooldown |
+|---------|----|--------|----------|
+| Shot (basic) | 2 | 22–28 dmg, range 2–5, LoS, **then +2 Move this turn** | once per turn |
+| Heavy Arrow | 3 | 46–58 dmg, range 3–6, LoS, push 1 (+13–17 if stopped) | 2 |
+| Hobbling Arrow | 3 | 18–24 dmg, range 2–5, LoS, slow 2 | 3 |
+| Hawk Eye | 2 | Power 15 and +2 Move this turn | 3 |
+| Leap | 2 | Jumps to a free tile within 3, over everything | 2 |
+| **Falcon Arrow (Ult)** | 6 | 58–74 dmg on a line to the edge of the map, through everything | 4, ready on turn 3 |
+
+- **Combos:** Hobbling Arrow, then Shot and two steps back: the enemy can't catch up. Hawk Eye, then Heavy Arrow.
+- **Answers:** corner her against a wall or the edge; a dash catches her. She can't shoot at distance 1.
+
+### ⚔️ Ren — Ronin
+*Cuts through the enemy in one stroke and stands behind them. His wind blades push the other way.*
+
+330 HP, 4 Move. First version: the numbers are provisional, the model is a placeholder. Styles: Ronin (below), Whirlwind and Iaido (styles table).
+
+| Ability | AP | Effect | Cooldown |
+|---------|----|--------|----------|
+| Cut (basic) | 2 | 28–36 dmg, range 1 | once per turn |
+| Wind Blade | 3 | Line of 3 tiles through everything: 32–40 dmg, push 1 (+13–17 if stopped) | 2 |
+| Dance of Three Blades | 3 | Range 1: **3 blows** of 14–18 | 2 |
+| Sheath Guard | 2 | Shield 25–45 | 3 |
+| Crossing | 2 | Dash up to 3 tiles in a line **through the enemy**: 28–36 dmg if crossed | 2 |
+| **Last Breath (Ult)** | 6 | Dash 2–5 tiles in a line through the enemy and chasms: 62–78 dmg if crossed | 4, ready on turn 3 |
+
+- **Combos:** Crossing to get behind, then Wind Blade pushes the enemy into a rock, a fire or a chasm.
+- **Answers:** stand with your back to an obstacle: with no free tile behind you, he can't cross.
+
+---
+
+## Three styles per hero
+
+Chosen on the launch screen. The second and the third style each change two spells; HP, Move and the other four are the same. Rulings: [15](15-rules-reference.md) §9.
 
 | Hero | Styles | Instead of | Spell | AP | Effect | Cooldown |
 |------|--------|------------|-------|----|--------|----------|
@@ -154,6 +192,26 @@ Nyra has only her first style, Skylancer, for now. Chosen on the launch screen. 
 | | | Quench | Crimson Harvest | 2 | Range 1: 30–38 dmg, **heals 15 per Thirst**, then the Thirst is 0 | 2 |
 | Nyra | Skylancer / **Tempest** | High Guard | Lightning Rod | 2 | Lightning on the planted spear: 46–58 dmg on its tile and the 8 around, barrels and pillars too | 1 |
 | | | Recall | Arc | 1 | Lightning from Nyra to the planted spear, on the way of the Recall: 44–56 dmg. **The spear stays** | 2 |
+| Aëla | Scout / **Volley** | Heavy Arrow | Arrow Rain | 3 | 3×3 at range 3–6, no LoS: 22–28 dmg | 3 |
+|  |  | Hobbling Arrow | Net Arrow | 3 | Range 2–5, LoS: 14–20 dmg, **root** | 3 |
+|  | **Sentinel** | Heavy Arrow | Fire Arrow | 3 | Tile at range 2–5, LoS: 22–28 dmg, the tile and its 4 neighbors burn | 2 |
+|  |  | Hawk Eye | Wolf Trap | 2 | Hidden, within 4 tiles: 40 dmg, −2 MP, stops the walk. Two at most | 2 |
+| Ren | Ronin / **Whirlwind** | Blade Dance | Whirlwind | 3 | 44–56 dmg on the 8 tiles around him | 2 |
+|  |  | Sheath Guard | Gale Step | 2 | Shield 20–30, +2 MP this turn | 3 |
+|  | **Iaido** | Wind Blade | Flying Slash | 3 | Range 2–4, LoS: 40–50 dmg | 2 |
+|  |  | Sheath Guard | Focus | 1 | Power 30 | 3 |
+| Pyra | **Ash** | Comet | Ember Rain | 3 | 3×3 at range 2–5, LoS: 20–26 dmg, then the middle and its 4 neighbors burn | 3 |
+|  |  | Ember Shield | Fire Wall | 2 | The 3 tiles in front of her burn | 3 |
+| Kael | **Colossus** | Shield Bash | Maul | 3 | Range 1: 30–38 dmg, slow 2 | 1 |
+|  |  | Bull Rush | Ground Slam | 2 | Jump within 3 over anything, 20–26 dmg all around the landing | 3 |
+| Warden | **Glacier** | Frost Ward | Ice Prison | 3 | Range 1–4, LoS: 14–20 dmg, **root** | 3 |
+|  |  | Glide | Frost Step | 2 | Jump within 3 over anything | 2 |
+| Shade | **Blades** | Smoke Bomb | Knife Fan | 2 | Range 2–4, LoS: 34–42 dmg, slow 2 | 2 |
+|  |  | Shadow Swap | Quickstep | 1 | +3 MP this turn | 2 |
+| Nyra | **Tide** | High Guard | Tidal Wave | 3 | Line of 3 tiles through everything: 36–46 dmg, push 1 (+13–17 if stopped) | 2 |
+|  |  | Vault | Surf | 2 | Slides in a line until something stops her | 2 |
+| Morgrave | **Jailer** | Black Rush | Chains 🩸 | 3 | Straight line, range 2–4, LoS: 17–23 dmg, pulls the enemy next to him | 3 |
+|  |  | Red Waltz | Bloodletting 🩸 | 3 | Range 1: 30–38 dmg, heals 20 | 2 |
 
 The numbers are placeholders too.
 

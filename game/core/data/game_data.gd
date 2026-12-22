@@ -2,7 +2,7 @@ class_name GameData
 extends RefCounted
 ## Every definition the engine needs. Check `errors` after loading.
 
-const CLASS_IDS: Array[String] = ["pyra", "warden", "shade", "kael", "nyra", "morgrave"]
+const CLASS_IDS: Array[String] = ["pyra", "warden", "shade", "kael", "nyra", "morgrave", "aela", "ren"]
 const MAP_IDS: Array[String] = ["graybox_01", "frozen_pass", "ashen_ruins"]
 
 var rules: RulesDef
@@ -30,9 +30,9 @@ static func load_all(root: String = "res://data") -> GameData:
 		data.classes[StringName(class_id)] = def
 		if def.key != &"":
 			data.heroes[def.key] = def
-			if source["styles"].size() > 1:
-				var second: ClassDef = ClassDef.second_style(def, source, data.errors)
-				data.heroes[second.key] = second
+			for index: int in range(1, mini(source["styles"].size(), ClassDef.STYLE_LISTS.size() + 1)):
+				var other: ClassDef = ClassDef.other_style(def, source, index, data.errors)
+				data.heroes[other.key] = other
 	for map_id: String in MAP_IDS:
 		var source: Dictionary = data._read("%s/maps/%s.map.json" % [root, map_id])
 		data.maps[StringName(map_id)] = MapDef.from_dict(source, data.rules, data.errors)

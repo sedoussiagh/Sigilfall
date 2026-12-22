@@ -163,7 +163,20 @@ A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tith
 
 ## 9. Ability rulings
 
-- **Styles:** each class has two (Nyra only one for now). The second one replaces two spells of the first one, everything else is the same. The style is chosen before the match, seen by both players and kept until the end.
+- **Styles:** each class has three. Each style after the first replaces two spells of the first one, everything else is the same. The style is chosen before the match, seen by both players and kept until the end.
+- **Shot** (Aëla): the damage, then +2 MP this turn (none if rooted), hit or not. Not at distance 1.
+- **Falcon Arrow** goes through everything to the edge of the map, like Inferno, and leaves Frozen Walls alone.
+- **Leap** (Aëla), **Ground Slam** (Kael) and **Frost Step** (Warden) are jumps, like Blast Jump. Ground Slam then hits around the landing tile ("Around a tile").
+- **Arrow Rain** needs no LoS and hits around its tile ("Around a tile"). **Fire Arrow** is a Fireball: damage to the enemy on the tile, then the tile and its 4 neighbors burn.
+- **Wolf Trap** is a trap of Shade's Trap (§8): two at most, the oldest goes.
+- **Crossing** and **Last Breath** (Ren) are dashes in a straight line that cross the enemy (Last Breath chasms too), never obstacles or walls, and land on a free tile.
+  If the enemy stood on a tile crossed, they are hit after the landing: an attack, Stacks and Power count. A dash that crosses nobody hurts nobody.
+- **Dance of Three Blades:** 3 blows, each drawn apart; one critical draw for the spell. Stacks and Power count on the first blow only. The blows stop when the enemy is eliminated.
+- **Whirlwind** follows "Around a tile", around Ren; he is never hurt. **Gale Step** gives the shield, then +2 MP (none if rooted). **Focus** gives Power like War Cry.
+- **Fire Wall** (Pyra) lights the 3 walkable tiles in front of her, in a straight line, through everything, nobody hurt yet. **Ember Rain** follows "Around a tile", then lights the middle tile and its 4 neighbors.
+- **Ice Prison** and **Net Arrow:** damage, then root (§7). **Maul**, **Knife Fan** and **Hobbling Arrow:** damage, then slow.
+- **Surf** (Nyra) is a Glide. **Tidal Wave** is a Shockwave. **Quickstep** (Shade): +2 MP this turn, none if rooted.
+- **Chains** (Morgrave) is a Chain Hook that feeds the sword. **Bloodletting:** damage, then the heal, then 1 Thirst if it hit.
 - **Detonation:** damage, then push 1 (§6), collision 13–17 (§6). No fire.
 - **Blast Jump** flies over everything, obstacles and walls included, to a free tile. Landing: shard, fire, trap, Shielding Dash, then the damage, if she is still alive.
 - **Around a tile** (Blast Jump, Exploding Shadow): the 3×3 tiles around the landing tile or the shadow, through everything. One draw for all: the enemy, then each barrel, pillar and Frozen Wall (by y, then x).

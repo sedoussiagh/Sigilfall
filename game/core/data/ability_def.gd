@@ -7,12 +7,12 @@ const TARGETINGS: Array[String] = [
 	"unit", "self", "tile", "line_tile", "direction", "enemy_within", "free_tile", "tile_pair", "own_wall", "own_shadow", "own_spear",
 ]
 ## Ops whose damage is drawn between two numbers.
-const DAMAGE_OPS: Array[String] = ["damage", "damage_line", "mark_strike", "shatter_wall", "damage_around", "recall_spear", "mark_line"]
+const DAMAGE_OPS: Array[String] = ["damage", "damage_line", "mark_strike", "shatter_wall", "damage_around", "recall_spear", "mark_line", "strike_crossed"]
 const OPS: Array[String] = [
 	"damage", "damage_line", "shield", "heal", "push", "pull", "dash_to_target", "apply_status",
 	"ignite", "mark_strike", "teleport", "swap_shadow", "slide", "raise_wall", "shatter_wall", "create_smoke",
 	"jump", "damage_around", "set_trap", "clear_shadow", "self_status", "gain_move",
-	"plant_spear", "recall_spear", "mark_line", "gain_thirst", "spend_thirst",
+	"plant_spear", "recall_spear", "mark_line", "gain_thirst", "spend_thirst", "strike_crossed",
 ]
 
 var id: StringName

@@ -6,10 +6,10 @@ const SUPPORTED_OPS: Array[String] = [
 	"damage", "damage_line", "shield", "heal", "push", "pull", "dash_to_target", "apply_status",
 	"ignite", "mark_strike", "raise_wall", "shatter_wall", "slide", "teleport", "swap_shadow", "create_smoke",
 	"jump", "damage_around", "set_trap", "clear_shadow", "self_status", "gain_move",
-	"plant_spear", "recall_spear", "mark_line", "gain_thirst", "spend_thirst",
+	"plant_spear", "recall_spear", "mark_line", "gain_thirst", "spend_thirst", "strike_crossed",
 ]
 ## Ops that act on the enemy: skipped once it is eliminated.
-const ENEMY_OPS: Array[String] = ["damage", "damage_line", "push", "pull", "apply_status"]
+const ENEMY_OPS: Array[String] = ["damage", "damage_line", "push", "pull", "apply_status", "strike_crossed"]
 
 var state: MatchState
 var shards: ShardSystem
@@ -25,6 +25,8 @@ var events: Array[GameEvent]
 var critical: bool = false
 ## Place in `events` of the first event of this cast.
 var _start: int
+## Where the caster stood before a dash of this cast.
+var _dash_from: Vector2i = UnitState.NO_POS
 
 
 func _init(match_state: MatchState, shard_system: ShardSystem, unit: UnitState, def: AbilityDef, cmd: Command,
@@ -94,6 +96,11 @@ func _op_damage(effect: Dictionary) -> void:
 		amount += caster.next_basic_bonus
 		caster.next_basic_bonus = 0
 	_hit(amount)
+	# More blows: each drawn apart, without the bonuses of the first (docs/15 section 9).
+	for i: int in range(1, int(effect.get("hits", 1))):
+		if enemy.hp <= 0 or caster.hp <= 0:
+			return
+		Combat.deal(state, caster, enemy, _draw(effect["amount"]), ability.id, events, true, critical)
 
 
 func _op_damage_line(effect: Dictionary) -> void:
@@ -185,6 +192,7 @@ func _op_spend_thirst(effect: Dictionary) -> void:
 
 func _op_dash_to_target(effect: Dictionary) -> void:
 	var from: Vector2i = _dash_to(target)
+	_dash_from = from
 	if effect.get("fire_trail", false):
 		var trail: Array[Vector2i] = [from]
 		trail.append_array(Targeting.line_tiles(
@@ -211,6 +219,15 @@ func _take_crossed(from: Vector2i) -> void:
 func _shield_after_dash() -> void:
 	if caster.hp > 0 and caster.boost(&"dash_shield") > 0:
 		Combat.give_shield(rules, caster, caster.boost(&"dash_shield"), {}, events)
+
+
+## After a dash: hurts the enemy if the dash went through their tile (docs/15 section 9).
+func _op_strike_crossed(effect: Dictionary) -> void:
+	if _dash_from == UnitState.NO_POS:
+		return
+	var way: Vector2i = (caster.pos - _dash_from).sign()
+	if enemy.pos in Targeting.line_tiles(state, _dash_from, way, MapDef.distance(_dash_from, caster.pos) - 1):
+		_hit(_draw(effect["amount"]))
 
 
 ## Over everything. Only the landing tile counts.

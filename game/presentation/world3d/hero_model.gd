@@ -30,11 +30,13 @@ const PAUSE: float = 0.08
 ## Tiles a hero is thrown back by the hardest blow, before coming back.
 const RECOIL: float = 0.34
 const ACCENT: Dictionary[StringName, Color] = {&"pyra": Color("ffd27a"), &"kael": Color("fff1c9"),
-	&"warden": Color("dff6ff"), &"shade": Color("ff3d6e"), &"nyra": Color("5fe6d6"), &"morgrave": Color("ff4a55")}
+	&"warden": Color("dff6ff"), &"shade": Color("ff3d6e"), &"nyra": Color("5fe6d6"), &"morgrave": Color("ff4a55"),
+	&"aela": Color("c8f07a"), &"ren": Color("ffb3c8")}
 const SELF_CLIP: StringName = &"cast_self"
 ## Clip per class, then per ability when it isn't the usual one.
 const ATTACKS: Dictionary[StringName, StringName] = {
-	&"pyra": &"cast_ranged", &"kael": &"melee_light", &"warden": &"cast_ranged", &"shade": &"melee_light", &"nyra": &"cast_ranged", &"morgrave": &"cleave"}
+	&"pyra": &"cast_ranged", &"kael": &"melee_light", &"warden": &"cast_ranged", &"shade": &"melee_light", &"nyra": &"cast_ranged", &"morgrave": &"cleave",
+	&"aela": &"cast_ranged", &"ren": &"melee_light"}
 const ABILITIES: Dictionary[StringName, StringName] = {
 	&"shield_bash": &"shield_bash", &"earthbreaker": &"ult_kael", &"inferno": &"ult_pyra",
 	&"chain_hook": &"cast_ranged", &"comet": &"cast_self",
@@ -43,6 +45,11 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 	&"blast_jump": &"cast_self", &"nova": &"cast_self", &"trap": &"cast_self", &"shadow_burst": &"cast_self", &"shockwave": &"shield_bash",
 	&"recall": &"cast_self", &"lightning_rod": &"cast_self", &"arc": &"cast_self", &"vault": &"cast_self", &"skylance": &"ult_nyra",
 	&"red_waltz": &"waltz", &"sentence": &"cast_self", &"blood_tithe": &"cast_self", &"tyrants_fall": &"ult_morgrave",
+	&"hawk_eye": &"cast_self", &"leap": &"cast_self", &"hawk_arrow": &"ult_aela", &"wolf_trap": &"cast_self",
+	&"sheath_guard": &"cast_self", &"crossing": &"melee_light", &"last_breath": &"ult_ren", &"whirlwind": &"waltz",
+	&"gale_step": &"cast_self", &"focus": &"cast_self", &"blade_dance": &"waltz",
+	&"fire_wall": &"cast_self", &"ground_slam": &"cast_self", &"maul": &"shield_bash", &"frost_step": &"cast_self",
+	&"quickstep": &"cast_self", &"surf": &"cast_self", &"chains": &"cast_ranged", &"bloodletting": &"cleave",
 }
 
 const CHEERS: Dictionary[StringName, StringName] = {&"shade": &"victory_shade"}
@@ -50,7 +57,8 @@ const CHEERS: Dictionary[StringName, StringName] = {&"shade": &"victory_shade"}
 const SHIELDS: Dictionary[StringName, Array] = {
 	&"kael": [SpellFx.GOLD, SpellFx.YOLK, 1, SpellFx.Bit.SHARD], &"pyra": [SpellFx.EMBER, SpellFx.YOLK, 2, SpellFx.Bit.FLAME],
 	&"warden": [SpellFx.ICE, SpellFx.FROST, 3, SpellFx.Bit.SHARD], &"nyra": [SpellFx.SEA, SpellFx.FOAM, 4, SpellFx.Bit.PUFF],
-	&"shade": [SpellFx.VIOLET, SpellFx.VIOLET, 5, SpellFx.Bit.PUFF], &"morgrave": [SpellFx.BLOOD, Color("ff9aa8"), 6, SpellFx.Bit.SPARK]}
+	&"shade": [SpellFx.VIOLET, SpellFx.VIOLET, 5, SpellFx.Bit.PUFF], &"morgrave": [SpellFx.BLOOD, Color("ff9aa8"), 6, SpellFx.Bit.SPARK],
+	&"aela": [Color("9ed35a"), Color("e6ffc0"), 4, SpellFx.Bit.PUFF], &"ren": [Color("ffb3c8"), Color("fff0f5"), 5, SpellFx.Bit.PUFF]}
 ## Aura of each hero: color, kind of bits, number, height, how it moves (up or down), radius.
 const AURAS: Dictionary[StringName, Array] = {
 	&"pyra": [SpellFx.YOLK, SpellFx.Bit.EMBER, 12, 1.7, 0.5, 0.3],
@@ -59,6 +67,8 @@ const AURAS: Dictionary[StringName, Array] = {
 	&"morgrave": [SpellFx.BLOOD, SpellFx.Bit.EMBER, 9, 0.4, 0.35, 0.45],
 	&"kael": [SpellFx.GOLD, SpellFx.Bit.EMBER, 7, 0.8, 0.15, 0.45],
 	&"nyra": [SpellFx.FOAM, SpellFx.Bit.EMBER, 9, 0.5, 0.25, 0.45],
+	&"aela": [Color("c8f07a"), SpellFx.Bit.EMBER, 8, 0.6, 0.2, 0.45],
+	&"ren": [Color("ffb3c8"), SpellFx.Bit.EMBER, 9, 1.2, -0.25, 0.5],
 }
 ## Size of the bits of an aura against those of a spell.
 const AURA_SIZE: float = 1.9

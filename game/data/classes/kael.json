@@ -1,6 +1,6 @@
 {
   "id": "kael", "name": "Kael", "hp": 300, "move": 3,
-  "styles": ["guardian", "breaker"],
+  "styles": ["guardian", "breaker", "colossus"],
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
       "targeting": { "type": "unit", "range": [1, 1], "los": true },
@@ -28,5 +28,13 @@
     { "id": "shockwave", "replaces": "chain_hook", "kind": "spell", "cost": 3, "cooldown": 3, "crit": 10,
       "targeting": { "type": "direction", "length": 3 },
       "effects": [ { "op": "damage_line", "amount": [40, 50] }, { "op": "push", "tiles": 1 } ] }
+  ],
+  "third_style": [
+    { "id": "maul", "replaces": "shield_bash", "kind": "spell", "cost": 3, "cooldown": 1, "crit": 10,
+      "targeting": { "type": "unit", "range": [1, 1], "los": true },
+      "effects": [ { "op": "damage", "amount": [30, 38] }, { "op": "apply_status", "status": "slow", "amount": 2 } ] },
+    { "id": "ground_slam", "replaces": "bull_rush", "kind": "spell", "cost": 2, "cooldown": 3, "crit": 10,
+      "targeting": { "type": "free_tile", "range": [1, 3] },
+      "effects": [ { "op": "jump" }, { "op": "damage_around", "amount": [20, 26], "radius": 1 } ] }
   ]
 }

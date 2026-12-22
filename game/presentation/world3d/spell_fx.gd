@@ -18,6 +18,8 @@ const BLOOD: Color = Color("ff2f55")
 const SEA: Color = Color("35d0c0")
 const FOAM: Color = Color("c9fff5")
 const SEA_DEEP: Color = Color("1d5f68")
+const LEAF: Color = Color("9ed35a")
+const PETAL: Color = Color("ffb3c8")
 
 enum Bit { SPARK, SHARD, PUFF, FLAME, FLAKE, EMBER }
 ## Shapes of the shader.
@@ -132,17 +134,56 @@ const HIT: Dictionary[StringName, Array] = {
 	&"nyra_arc": [["lightning", "line", YOLK, 0.26], ["flash", "target", YOLK, 1.0], ["sparks", "target", YOLK, 1.2, 18], ["flash", "self", FOAM, 1.0], ["sparks", "self", YOLK, 0.9, 12]],
 	&"nyra_high_guard": [["ring", "self", SEA, 1.3], ["ring", "self", GOLD, 0.8], ["pillar", "self", GOLD, 0.5], ["flash", "self", SEA, 1.0], ["flakes", "self", FOAM, 1.3, 18], ["sparks", "self", GOLD, 1.0, 14]],
 	&"nyra_skylance": [["skylance", "line", FOAM, 1.0]],
+	&"aela_basic": [["flash", "target", LEAF, 0.9], ["sparks", "target", LEAF, 1.0, 12]],
+	&"aela_heavy_arrow": [["flash", "target", LEAF, 1.5], ["star", "target", GOLD, 1.5], ["sparks", "target", LEAF, 1.5, 22], ["dust", "target", DUST, 1.0, 10]],
+	&"aela_hobbling_arrow": [["flash", "target", LEAF, 1.0], ["ring", "target", LEAF, 0.9], ["sparks", "target", DUST, 1.0, 12]],
+	&"aela_hawk_eye": [["ring", "self", LEAF, 1.4], ["pillar", "self", GOLD, 0.4], ["sparks", "self", LEAF, 1.1, 16]],
+	&"aela_leap": [["dust", "self", DUST, 1.0, 10], ["ring", "self", LEAF, 1.0]],
+	&"aela_hawk_arrow": [["beam", "line", LEAF, 0.35], ["flash", "target", GOLD, 2.0], ["star", "target", LEAF, 2.0], ["sparks", "target", GOLD, 2.0, 34]],
+	&"aela_arrow_rain": [["ring", "target", LEAF, 2.0], ["sparks", "target", LEAF, 2.0, 36], ["dust", "target", DUST, 1.6, 18], ["scorch", "target", SOOT, 1.2]],
+	&"aela_net_arrow": [["flash", "target", LEAF, 1.0], ["ring", "target", DUST, 1.3], ["ring", "target", LEAF, 0.9]],
+	&"aela_fire_arrow": [["flash", "target", EMBER, 1.4], ["flames", "target", EMBER, 1.2, 16], ["sparks", "target", YOLK, 1.2, 18], ["scorch", "target", SOOT, 1.0]],
+	&"aela_wolf_trap": [["dust", "self", DUST, 0.8, 8], ["dust", "target", DUST, 0.6, 6]],
+	&"ren_basic": [["cut", "target", FROST, 1.3], ["flash", "target", PETAL, 0.9], ["sparks", "target", PETAL, 1.0, 12]],
+	&"ren_wind_blade": [["shockwave", "line", FROST, 1.0], ["flash", "target", FROST, 1.2]],
+	&"ren_blade_dance": [["cut", "target", FROST, 1.4], ["cut_back", "target", PETAL, 1.4], ["cut", "target", PETAL, 1.1], ["sparks", "target", PETAL, 1.4, 24]],
+	&"ren_sheath_guard": [["ring", "self", PETAL, 1.3], ["pillar", "self", FROST, 0.5], ["sparks", "self", PETAL, 1.1, 16]],
+	&"ren_crossing": [["beam", "line", FROST, 0.25], ["cut", "target", FROST, 1.4], ["sparks", "target", PETAL, 1.2, 18]],
+	&"ren_last_breath": [["beam", "line", PETAL, 0.4], ["cut", "target", FROST, 2.2], ["cut_back", "target", PETAL, 2.2], ["flash", "target", FROST, 2.2],
+		["sparks", "target", PETAL, 2.2, 44]],
+	&"ren_whirlwind": [["ring", "self", FROST, 2.1], ["ring", "self", PETAL, 1.6], ["sparks", "self", PETAL, 2.0, 34], ["dust", "self", DUST, 1.4, 12]],
+	&"ren_gale_step": [["ring", "self", FROST, 1.2], ["dust", "self", DUST, 1.0, 10], ["sparks", "self", PETAL, 1.0, 14]],
+	&"ren_flying_slash": [["cut", "target", FROST, 1.7], ["flash", "target", PETAL, 1.2], ["sparks", "target", PETAL, 1.3, 18]],
+	&"ren_focus": [["pillar", "self", PETAL, 0.4], ["ring", "self", FROST, 1.0], ["sparks", "self", PETAL, 1.0, 14]],
+	&"pyra_ember_rain": [["flash", "target", EMBER, 2.0], ["ring", "target", EMBER, 2.0], ["flames", "target", EMBER, 1.6, 24], ["sparks", "target", YOLK, 1.8, 30],
+		["scorch", "target", SOOT, 1.6]],
+	&"pyra_fire_wall": [["shockwave", "line", EMBER, 1.0], ["flames", "self", EMBER, 1.0, 12]],
+	&"kael_maul": [["flash", "target", GOLD, 1.5], ["star", "target", YOLK, 1.5], ["cracks", "target", STONE, 1.0, GOLD], ["dust", "target", DUST, 1.2, 14]],
+	&"kael_ground_slam": [["flash", "self", GOLD, 1.8], ["ring", "self", GOLD, 2.0], ["cracks", "self", STONE, 1.2, GOLD], ["dust", "self", DUST, 1.6, 20]],
+	&"warden_ice_prison": [["flash", "target", ICE, 1.3], ["shards", "target", ICE, 1.4, 24], ["flakes", "target", FROST, 1.2, 16], ["scorch", "target", FROST, 1.0]],
+	&"warden_frost_step": [["flakes", "self", FROST, 1.1, 14], ["ring", "self", ICE, 1.0]],
+	&"shade_knife_fan": [["cut", "target", VIOLET, 1.2], ["flash", "target", VIOLET, 0.9], ["sparks", "target", VIOLET, 1.1, 16]],
+	&"shade_quickstep": [["dust", "self", DARK, 1.0, 12], ["sparks", "self", VIOLET, 0.9, 10]],
+	&"nyra_tidal_wave": [["shockwave", "line", SEA, 1.0], ["flakes", "target", FOAM, 1.4, 20], ["flash", "target", SEA, 1.2]],
+	&"nyra_surf": [["flakes", "self", FOAM, 1.2, 16], ["ring", "self", SEA, 1.1]],
+	&"morgrave_chains": [["beam", "line", STONE, 0.3], ["flash", "target", BLOOD, 1.1], ["sparks", "target", BLOOD, 1.0, 14]],
+	&"morgrave_bloodletting": [["cut", "target", BLOOD, 1.4], ["sparks", "target", BLOOD, 1.2, 18], ["pillar", "self", BLOOD, 0.4]],
 }
 ## Size of what flies to the target, height of its curve, color of its trail, and what the trail is made of.
 ## The others fly straight, small.
 ## What flies, when it isn't a ball: radius at the back, at the front, length.
 const POINTED: Dictionary[StringName, Vector3] = {&"warden_ice_lance": Vector3(0.28, 0.0, 2.1), &"warden_basic": Vector3(0.11, 0.0, 0.62), &"shade_basic": Vector3(0.06, 0.0, 0.5),
-	&"nyra_spear_throw": Vector3(0.07, 0.0, 1.7), &"nyra_basic": Vector3(0.06, 0.0, 1.2)}
+	&"nyra_spear_throw": Vector3(0.07, 0.0, 1.7), &"nyra_basic": Vector3(0.06, 0.0, 1.2),
+	&"aela_basic": Vector3(0.04, 0.0, 0.9), &"aela_heavy_arrow": Vector3(0.07, 0.0, 1.2), &"aela_hobbling_arrow": Vector3(0.04, 0.0, 0.9),
+	&"aela_net_arrow": Vector3(0.04, 0.0, 0.9), &"aela_fire_arrow": Vector3(0.05, 0.0, 1.0), &"shade_knife_fan": Vector3(0.06, 0.0, 0.5)}
 const BOLTS: Dictionary[StringName, Array] = {
 	&"pyra_basic": [1.1, 0.15, EMBER, Bit.FLAME], &"pyra_fireball": [2.0, 1.5, EMBER, Bit.FLAME],
 	&"pyra_detonation": [1.6, 0.4, YOLK, Bit.FLAME], &"warden_ice_lance": [1.4, 0.0, FROST, Bit.SHARD],
 	&"kael_chain_hook": [1.0, 0.0, STONE, Bit.SPARK], &"warden_basic": [1.0, 0.1, FROST, Bit.FLAKE],
-	&"nyra_spear_throw": [1.0, 0.25, SEA, Bit.SPARK], &"nyra_basic": [1.0, 0.0, SEA, Bit.SPARK]}
+	&"nyra_spear_throw": [1.0, 0.25, SEA, Bit.SPARK], &"nyra_basic": [1.0, 0.0, SEA, Bit.SPARK],
+	&"aela_basic": [0.9, 0.3, LEAF, Bit.SPARK], &"aela_heavy_arrow": [1.2, 0.2, LEAF, Bit.SPARK], &"aela_hobbling_arrow": [0.9, 0.3, LEAF, Bit.SPARK],
+	&"aela_net_arrow": [0.9, 0.3, DUST, Bit.SPARK], &"aela_fire_arrow": [1.0, 0.6, EMBER, Bit.FLAME], &"shade_knife_fan": [0.8, 0.0, VIOLET, Bit.SPARK],
+	&"ren_flying_slash": [1.4, 0.0, FROST, Bit.SPARK], &"morgrave_chains": [1.0, 0.0, STONE, Bit.SPARK]}
 
 static var _looks: Dictionary[Shape, ShaderMaterial] = {}
 static var _quad: QuadMesh

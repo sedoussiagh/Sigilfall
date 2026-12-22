@@ -1,6 +1,6 @@
 # Sigilfall
 
-1v1 turn-based tactical duel on a grid. Godot 4.7, statically typed GDScript. 6 heroes (2 styles each, Nyra 1 for now), 3 maps, 3D, online play: all playable.
+1v1 turn-based tactical duel on a grid. Godot 4.7, statically typed GDScript. 8 heroes (3 styles each), 3 maps, 3D, online play: all playable.
 Now: testers try the published build (`docs/playtests/M2.md`). Gameplay and feel come first; bot and sound later.
 
 ## Where things are

@@ -6,9 +6,11 @@ extends RefCounted
 const PARTS: String = "res://assets/characters/heroes.glb"
 const BODY: StringName = &"body_a"
 ## Heroes with a face of their own.
-const BODIES: Dictionary[StringName, StringName] = {&"nyra": &"body_nyra"}
+const BODIES: Dictionary[StringName, StringName] = {&"nyra": &"body_nyra", &"aela": &"body_nyra"}
 ## Their clothes hide everything: the body would only come through.
 const COVERED: Array[StringName] = [&"kael", &"warden", &"shade", &"morgrave"]
+## Clips of heroes who have none of their own yet, made from the clip of another (backlog M1-28).
+const BORROWED: Dictionary[StringName, StringName] = {&"ult_aela": &"ult_nyra", &"ult_ren": &"ult_shade"}
 const IDLE: StringName = &"idle_ready"
 const LOOPS: Array[StringName] = [IDLE, &"walk", &"dash"]
 ## Classes that stand in their own way: this clip takes the place of IDLE.
@@ -17,7 +19,7 @@ const IDLES: Dictionary[StringName, StringName] = {&"kael": &"idle_kael", &"ward
 ## Per class: the clothes that bend with the body, and the rigid parts with their socket bone.
 const OUTFITS: Dictionary[StringName, StringName] = {
 	&"pyra": &"outfit_pyra", &"kael": &"outfit_kael", &"warden": &"outfit_warden", &"shade": &"outfit_shade", &"nyra": &"outfit_nyra",
-	&"morgrave": &"outfit_morgrave"}
+	&"morgrave": &"outfit_morgrave", &"aela": &"outfit_nyra", &"ren": &"outfit_shade"}
 const ACCESSORIES: Dictionary[StringName, Dictionary] = {
 	&"pyra": {&"acc_staff": &"socket_hand_r"},
 	&"kael": {&"acc_helmet": &"socket_head", &"acc_hammer": &"socket_hand_r", &"acc_shield": &"socket_hand_l"},
@@ -25,6 +27,9 @@ const ACCESSORIES: Dictionary[StringName, Dictionary] = {
 	&"shade": {&"acc_hood": &"socket_head", &"acc_dagger_r": &"socket_hand_r", &"acc_dagger_l": &"socket_hand_l"},
 	&"nyra": {&"acc_spear": &"socket_hand_r"},
 	&"morgrave": {&"acc_greathelm": &"socket_head", &"acc_greatsword": &"socket_hand_r"},
+	# Parts of other heroes until they have their own (backlog).
+	&"aela": {},
+	&"ren": {&"acc_dagger_r": &"socket_hand_r"},
 }
 
 
@@ -44,6 +49,10 @@ static func build(class_id: StringName) -> Node3D:
 		else:
 			part.free()
 	var player: AnimationPlayer = animations_of(character)
+	var shared: AnimationLibrary = player.get_animation_library(&"")
+	for clip: StringName in BORROWED:
+		if not shared.has_animation(clip):
+			shared.add_animation(clip, shared.get_animation(BORROWED[clip]))
 	if IDLES.has(class_id):
 		# A copy: the library of the file is shared by every hero.
 		var library: AnimationLibrary = player.get_animation_library(&"").duplicate()

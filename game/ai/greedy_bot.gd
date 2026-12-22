@@ -35,7 +35,7 @@ const BOONS: Array[StringName] = [
 	&"biting_cold", &"brutal_impact", &"light_boots", &"lasting_shadow", &"lasting_embers", &"thick_ice", &"tough_skin",
 	&"reserve", &"opening_guard", &"keen_eye", &"long_chain", &"dense_smoke", &"shielding_dash", &"shard_hunter"]
 ## Distance to the enemy each class likes.
-const DISTANCE: Dictionary[StringName, int] = {&"pyra": 5, &"kael": 1, &"warden": 3, &"shade": 1, &"nyra": 2, &"morgrave": 1}
+const DISTANCE: Dictionary[StringName, int] = {&"pyra": 5, &"kael": 1, &"warden": 3, &"shade": 1, &"nyra": 2, &"morgrave": 1, &"aela": 4, &"ren": 1}
 
 ## An ultimate that kills with more damage than this to spare is wasted: with spare_ultimate, the bot keeps it.
 const OVERKILL: int = 5

@@ -13,7 +13,7 @@ const BUTTON: Color = Color("10212b")
 
 ## Color of each hero on this screen.
 const ACCENTS: Dictionary[StringName, Color] = {
-	&"pyra": Color("ff8a3c"), &"kael": Color("e6bd5c"), &"warden": Color("79c9f2"), &"shade": Color("a98bea"), &"nyra": Color("4fd6c6"), &"morgrave": Color("e0404f")}
+	&"pyra": Color("ff8a3c"), &"kael": Color("e6bd5c"), &"warden": Color("79c9f2"), &"shade": Color("a98bea"), &"nyra": Color("4fd6c6"), &"morgrave": Color("e0404f"), &"aela": Color("9ed35a"), &"ren": Color("d9d2f5")}
 
 static var _title_font: SystemFont
 

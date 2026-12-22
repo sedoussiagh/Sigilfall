@@ -1,6 +1,6 @@
 {
   "id": "nyra", "name": "Nyra", "hp": 300, "move": 4,
-  "styles": ["skylancer", "tempest"],
+  "styles": ["skylancer", "tempest", "tide"],
   "abilities": [
     { "id": "basic", "kind": "spell", "cost": 2, "cooldown": 0, "crit": 15, "per_turn": 1,
       "targeting": { "type": "unit", "range": [1, 3], "range_without_spear": [1, 2], "los": true },
@@ -28,5 +28,13 @@
     { "id": "arc", "replaces": "recall", "kind": "spell", "cost": 1, "cooldown": 2, "crit": 10,
       "targeting": { "type": "own_spear" },
       "effects": [ { "op": "recall_spear", "amount": [44, 56], "keep": true } ] }
+  ],
+  "third_style": [
+    { "id": "tidal_wave", "replaces": "high_guard", "kind": "spell", "cost": 3, "cooldown": 2, "crit": 10,
+      "targeting": { "type": "direction", "length": 3 },
+      "effects": [ { "op": "damage_line", "amount": [36, 46] }, { "op": "push", "tiles": 1 } ] },
+    { "id": "surf", "replaces": "vault", "kind": "spell", "cost": 2, "cooldown": 2,
+      "targeting": { "type": "direction", "length": 17 },
+      "effects": [ { "op": "slide" } ] }
   ]
 }
