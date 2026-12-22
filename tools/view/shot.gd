@@ -97,7 +97,15 @@ func _figure() -> void:
 	row.size = Vector2(1280, 720)
 	row.add_theme_constant_override("separation", 0)
 	root.add_child(row)
-	for view: String in _text("views", "front,bust,back").split(","):
+	var panels: Array[PackedStringArray] = []
+	if _given.has("heroes"):
+		for one: String in _text("heroes", "").split(","):
+			panels.append(PackedStringArray([one, "front"]))
+	else:
+		for one: String in _text("views", "front,bust,back").split(","):
+			panels.append(PackedStringArray([_text("hero", "pyra"), one]))
+	for panel: PackedStringArray in panels:
+		var view: String = panel[1]
 		var holder: SubViewportContainer = SubViewportContainer.new()
 		holder.stretch = true
 		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -109,7 +117,8 @@ func _figure() -> void:
 		var air: WorldEnvironment = WorldEnvironment.new()
 		air.environment = Environment.new()
 		air.environment.background_mode = Environment.BG_COLOR
-		air.environment.background_color = Color("3b5a5a")
+		var stage: bool = _given.has("stage")
+		air.environment.background_color = Color("16191e") if stage else Color("3b5a5a")
 		air.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		air.environment.ambient_light_color = Color("6f9fb8")
 		air.environment.ambient_light_energy = 0.55
@@ -118,14 +127,34 @@ func _figure() -> void:
 		sun.rotation = Vector3(deg_to_rad(-38.0), deg_to_rad(24.0), 0.0)
 		sun.light_color = Color("fff0d8")
 		port.add_child(sun)
-		var figure: HeroFigure = HeroFigure.create(StringName(_text("hero", "pyra")))
+		if stage:
+			sun.light_energy = 0.8
+			var rim: DirectionalLight3D = DirectionalLight3D.new()
+			rim.rotation = Vector3(deg_to_rad(-12.0), deg_to_rad(125.0), 0.0)
+			rim.light_color = Color("9fd6ff")
+			rim.light_energy = 1.6
+			port.add_child(rim)
+			var stone: MeshInstance3D = MeshInstance3D.new()
+			var block: CylinderMesh = CylinderMesh.new()
+			block.top_radius = 0.62
+			block.bottom_radius = 0.7
+			block.height = 0.3
+			block.radial_segments = 8
+			var rock: StandardMaterial3D = StandardMaterial3D.new()
+			rock.albedo_color = Color("4a4c50")
+			rock.roughness = 0.95
+			block.material = rock
+			stone.mesh = block
+			stone.position.y = -0.15
+			port.add_child(stone)
+		var figure: HeroFigure = HeroFigure.create(StringName(panel[0]))
 		port.add_child(figure)
 		if _given.has("clip"):
 			figure.play(StringName(_given["clip"]))
 		var camera: Camera3D = Camera3D.new()
 		camera.fov = 28.0
 		port.add_child(camera)
-		camera.look_at_from_position(views[view], Vector3(0, 1.45 if view == "bust" else 1.0, 0))
+		camera.look_at_from_position(views[view] * (1.75 if _given.has("heroes") else 1.0), Vector3(0, 1.45 if view == "bust" else 1.0, 0))
 	await create_timer(float(_text("wait", "1.0"))).timeout
 
 

@@ -214,3 +214,26 @@ func test_chat_on_the_plaza() -> void:
 	assert_eq(screen.chat._history.get_child_count(), 2)
 	screen.world._process(ChatText.bubble_seconds("Qui veut se battre ?") + 0.1)
 	assert_false(screen.world.is_saying("ME"), "the bubble goes after a while")
+
+
+func test_life_follows_quality() -> void:
+	var quality: GameSettings.Quality = GameSettings.quality
+	var calm: bool = GameSettings.reduce_motion
+	var marks: Dictionary[String, Array] = {"fire": [Vector3.ZERO], "sigil": [Vector3.ZERO], "meadow": [Vector3.ZERO]}
+	var counts: Array[int] = []
+	for level: GameSettings.Quality in [GameSettings.Quality.LOW, GameSettings.Quality.MEDIUM, GameSettings.Quality.HIGH]:
+		GameSettings.quality = level
+		var life: PlazaLife = PlazaLife.new()
+		add_child_autofree(life)
+		life.setup(marks)
+		counts.append(life.get_child_count())
+	GameSettings.reduce_motion = true
+	var still: PlazaLife = PlazaLife.new()
+	add_child_autofree(still)
+	still.setup(marks)
+	GameSettings.quality = quality
+	GameSettings.reduce_motion = calm
+	assert_eq(counts[0], 1, "low: the fire only")
+	assert_gt(counts[1], counts[0])
+	assert_gt(counts[2], counts[1], "high: more of it")
+	assert_eq(still.get_child_count(), 0, "less motion: nothing moves")

@@ -518,9 +518,10 @@ def export_game():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import build_plaza
     build_plaza.build_all()
+    build_plaza.bake_light()
     bpy.ops.object.select_all(action="DESELECT")
     for obj in bpy.context.scene.objects:
-        obj.select_set(obj.type == "MESH")
+        obj.select_set(obj.type in ("MESH", "EMPTY"))
     glb = os.path.join(ROOT, "game", "assets", "props", "plaza", "sanctuary.glb")
     os.makedirs(os.path.dirname(glb), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", use_selection=True, export_yup=True, export_cameras=False,

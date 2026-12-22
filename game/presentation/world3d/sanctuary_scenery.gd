@@ -17,6 +17,7 @@ const SEA_SIZE: float = 420.0
 const SPIN: float = 0.35
 const FLOAT: float = 0.12
 
+var life: PlazaLife = PlazaLife.new()
 var _spinning: Array[Node3D] = []
 var _clock: float = 0.0
 
@@ -29,6 +30,15 @@ func _build() -> void:
 		add_child(root)
 		for part: Node in root.find_children("*", "MeshInstance3D", true, false):
 			_dress(part)
+		# Where life goes: mark_<kind>_<n>, empties of the scene.
+		var marks: Dictionary[String, Array] = {}
+		for node: Node in root.find_children("mark_*", "Node3D", true, false):
+			var kind: String = String(node.name).get_slice("_", 1)
+			if not marks.has(kind):
+				marks[kind] = []
+			marks[kind].append((node as Node3D).global_transform.origin if node.is_inside_tree() else (node as Node3D).position)
+		add_child(life)
+		life.setup(marks)
 	var sea: PlaneMesh = PlaneMesh.new()
 	sea.size = Vector2.ONE * SEA_SIZE
 	var water: MeshInstance3D = Toon.instance(sea, _water(SEA_TONES), Vector3(0.0, SEA_LEVEL, 0.0))

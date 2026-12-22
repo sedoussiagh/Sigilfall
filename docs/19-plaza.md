@@ -164,7 +164,20 @@ vertices and the dark shell of `kit.py`, as every prop. 65k triangles in all, 12
 - Six statues in stone, each with a mantle, a plaque and a gem of its class color; the training ring with posts, rope,
   a straw dummy and its target, barrels; the lectern with its book and candle; the fountain; the pond with sand, reeds and
   lilies (`water_*` gets the water of the maps); trees, bushes, flowers; the stairs and their banners.
-- Still to come (M2-24 to M2-26): relief, painted textures, foam on the shores, baked light, life (particles, birds).
+- Still to come (M2-24, M2-26): relief, painted textures, foam on the shores.
+
+## 8e. Light and life (2026-12-21)
+
+- **Light computed once** (`bake_light` in build_plaza.py): Cycles bakes the ambient occlusion of the whole scene into the
+  colors of the vertices (`SHADE` 0.45: soft dark under trees, at feet, in corners), then pools of warm or violet light
+  around the braziers, the crystal, the fountain, the lectern and the lanterns (`LIGHTS`). Nothing to pay at each frame.
+  Godot's LightmapGI was set aside: it needs second UVs and a bake in the editor.
+- **Life** (`PlazaLife`, places from the `mark_<kind>_<n>` empties of the scene): fire and embers on the braziers, motes
+  rising from the ring of runes, sparkles round the crystal, the spray of the fountain, fireflies over the pond, leaves
+  falling from the trees, butterflies over the meadows, birds circling the island, clouds drifting under it. Bits of the
+  spells (`SpellFx`) made 1.9 times bigger.
+- **Quality:** low keeps the fire; medium all; high 1.6 times as many. "Less motion": nothing moves.
+- Cost: 13.0 ms of the graphics chip, 62 fps, medium quality (before: 12.7 ms).
 
 ## 9. Plan (cards M2-22 to M2-29 in [18](18-backlog.md))
 

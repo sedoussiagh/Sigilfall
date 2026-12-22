@@ -114,7 +114,8 @@ def ground_color(co):
 def ground(radii):
     """The top of the island: rings from the middle to the edge, colored by soft patches of noise."""
     m = Model("ground", 301, outline=0)
-    rings = 18
+    # Fine enough for the shade baked under trees and pieces.
+    rings = 30
     import bmesh
     part = bmesh.new()
     middle = part.verts.new((0, 0, 0))
@@ -191,7 +192,7 @@ def flagstones(m, points, width, z=0.0):
         turn = SQUARE + math.atan2(along.y, along.x)
         bed = [a - side * width * 0.56 - along * 0.2, b - side * width * 0.56 + along * 0.2,
                b + side * width * 0.56 + along * 0.2, a + side * width * 0.56 - along * 0.2]
-        m.flat([P(p.x, p.y, z + 0.004) for p in bed], SOIL_DARK)
+        m.flat([P(p.x, p.y, z + 0.02) for p in bed], SOIL_DARK)
         across = max(2, round(width / 0.62))
         step = 0.66
         for k in range(int(length / step) + 1):
@@ -202,7 +203,7 @@ def flagstones(m, points, width, z=0.0):
                 spot = a + along * (k * step + m.random.uniform(-0.05, 0.05)) + side * (t * width + m.random.uniform(-0.05, 0.05))
                 size = (step * m.random.uniform(0.78, 0.92), width / across * m.random.uniform(0.78, 0.92), 0.05)
                 color = MOSS if m.random.random() < 0.08 else m.random.choice(STONE)
-                m.box(P(spot.x, spot.y, z + 0.005), size, color, bevel=0.025, jitter=0.012,
+                m.box(P(spot.x, spot.y, z + 0.035), size, color, bevel=0.025, jitter=0.012,
                       turn=(0, 0, turn + m.random.uniform(-0.08, 0.08)), shade=0.3, shell=False)
 
 
@@ -243,25 +244,26 @@ def great_sigil():
         a0, a1 = math.tau * i / 28, math.tau * (i + 0.94) / 28
         rim = [center + Vector((math.cos(a), math.sin(a))) * r for a, r in ((a0, 2.75), (a1, 2.75), (a1, 3.45), (a0, 3.45))]
         color = STONE_DARK if i % 2 else STONE_DEEP
-        floor.flat([P(p.x, p.y, 0.045) for p in rim][::-1], color)
+        floor.flat([P(p.x, p.y, 0.09) for p in rim][::-1], color)
         for p0, p1 in ((rim[2], rim[3]),):
-            floor.flat([P(p1.x, p1.y, 0.0), P(p0.x, p0.y, 0.0), P(p0.x, p0.y, 0.045), P(p1.x, p1.y, 0.045)], STONE_DEEP)
+            floor.flat([P(p1.x, p1.y, 0.0), P(p0.x, p0.y, 0.0), P(p0.x, p0.y, 0.09), P(p1.x, p1.y, 0.09)], STONE_DEEP)
     for ring, count, r0, r1 in ((0, 8, 0.9, 1.75), (1, 16, 1.75, 2.75)):
         for i in range(count):
             a0, a1 = math.tau * (i + 0.04) / count + ring * 0.2, math.tau * (i + 0.96) / count + ring * 0.2
             stones = [center + Vector((math.cos(a), math.sin(a))) * r for a, r in ((a0, r0 + 0.03), (a1, r0 + 0.03), (a1, r1 - 0.03), (a0, r1 - 0.03))]
-            floor.flat([P(p.x, p.y, 0.03) for p in stones][::-1], floor.random.choice(STONE))
-    floor.tube(P(u0, v0, 0.015), 3.45, 3.45, 0.03, STONE_DEEP, sides=48, shell=False)
+            floor.flat([P(p.x, p.y, 0.05) for p in stones][::-1], floor.random.choice(STONE))
+    # Layers at least 2 cm apart: closer, the far camera mixes them up and they flicker.
+    floor.tube(P(u0, v0, 0.01), 3.45, 3.45, 0.02, STONE_DEEP, sides=48, shell=False)
     for i in range(48):
         if i % 6 == 0:
             continue
         a0, a1 = math.tau * i / 48, math.tau * (i + 0.6) / 48
         glyph = [center + Vector((math.cos(a), math.sin(a))) * r for a, r in ((a0, 2.18), (a1, 2.22), (a1, 2.36), (a0, 2.32))]
-        floor.flat([P(p.x, p.y, 0.036) for p in glyph][::-1], SIGIL_SOFT)
+        floor.flat([P(p.x, p.y, 0.07) for p in glyph][::-1], SIGIL_SOFT)
     for i in range(8):
         a = math.tau * i / 8
         spot = center + Vector((math.cos(a), math.sin(a))) * 3.1
-        floor.box(P(spot.x, spot.y, 0.05), (0.34, 0.34, 0.02), SIGIL, bevel=0, turn=(0, 0, SQUARE + a + math.pi / 4), shell=False)
+        floor.box(P(spot.x, spot.y, 0.1), (0.34, 0.34, 0.04), SIGIL, bevel=0, turn=(0, 0, SQUARE + a + math.pi / 4), shell=False)
     # Four standing stones with a glowing band.
     for i in range(4):
         a = math.radians(45 + 90 * i)
@@ -398,8 +400,8 @@ def training_ring():
     u0, v0 = PLACES["dummy"]
     m = Model("ring", 340, outline=0.022)
     floor = Model("ring_floor", 341, outline=0)
-    floor.tube(P(u0, v0, 0.006), 3.0, 3.0, 0.012, SOIL, sides=36, shell=False)
-    floor.tube(P(u0, v0, 0.013), 2.6, 2.6, 0.006, linear("9a7f58"), sides=36, shell=False)
+    floor.tube(P(u0, v0, 0.01), 3.0, 3.0, 0.02, SOIL, sides=36, shell=False)
+    floor.tube(P(u0, v0, 0.025), 2.6, 2.6, 0.03, linear("9a7f58"), sides=36, shell=False)
     for _ in range(40):
         a, r = floor.random.uniform(0, math.tau), floor.random.uniform(0.3, 2.8)
         s = floor.random.uniform(0.04, 0.09)
@@ -635,8 +637,32 @@ def arrival():
     return m.build()
 
 
+def mark(kind, point):
+    """An empty the game finds by its name (mark_<kind>_<n>) to put life there: fire, motes, spray, fireflies."""
+    import bpy
+    count = sum(1 for o in bpy.context.scene.objects if o.name.startswith("mark_" + kind + "_"))
+    holder = bpy.data.objects.new("mark_%s_%d" % (kind, count), None)
+    holder.location = point
+    bpy.context.scene.collection.objects.link(holder)
+
+
+def marks():
+    gate, sigil, fountain = PLACES["gate"], PLACES["sigil"], PLACES["fountain"]
+    for side in (-1, 1):
+        mark("fire", at(gate[0] + side * 3.9, gate[1] - 1.6, 1.3))
+    mark("sigil", at(sigil[0], sigil[1], 0.1))
+    mark("crystal", at(sigil[0], sigil[1], 2.6))
+    mark("spray", at(fountain[0], fountain[1], 2.2))
+    mark("pond", at(10.7, 6.6, 0.4))
+    for u, v, s in TREES:
+        mark("tree", at(u, v, 2.9 * s))
+    for u, v in [(-12, -6.5), (6.5, -7.5), (-9, 7.5), (13.5, -3.5)]:
+        mark("meadow", at(u, v, 0.5))
+
+
 def build_all():
     radii = outline()
+    marks()
     ground(radii)
     cliff(radii)
     paths()
@@ -649,3 +675,56 @@ def build_all():
     pond()
     greenery()
     arrival()
+
+
+# --- Light, computed once -----------------------------------------------------------------------------------------------
+
+# Where warm or magic light falls: (u, v, height, color, reach, strength).
+LIGHTS = [(PLACES["gate"][0] - 3.9, PLACES["gate"][1] - 1.6, 1.4, "ffa040", 4.2, 1.8),
+          (PLACES["gate"][0] + 3.9, PLACES["gate"][1] - 1.6, 1.4, "ffa040", 4.2, 1.8),
+          (PLACES["sigil"][0], PLACES["sigil"][1], 2.6, "b48cff", 5.5, 1.3),
+          (PLACES["fountain"][0], PLACES["fountain"][1], 2.1, "c9a6ff", 2.6, 0.8),
+          (PLACES["lectern"][0], PLACES["lectern"][1], 0.6, "ffc46b", 1.3, 0.6),
+          (-2.2, -9.55, 1.6, "ffcf6b", 1.6, 0.6), (2.2, -9.55, 1.6, "ffcf6b", 1.6, 0.6)]
+# How dark the corners get: 1 = as Cycles says, 0 = no shade.
+SHADE = 0.45
+
+
+def bake_light():
+    """Ambient occlusion from Cycles into the colors, then pools of warm light: soft shade under trees, around feet and
+    in corners, light around the braziers and the Sigil, all for nothing at each frame."""
+    import bpy
+    scene = bpy.context.scene
+    try:
+        scene.render.engine = "CYCLES"
+    except TypeError:
+        return
+    scene.cycles.samples = 24
+    scene.cycles.device = "CPU"
+    world = scene.world or bpy.data.worlds.new("World")
+    scene.world = world
+    world.light_settings.distance = 1.6
+    lights = [(at(u, v, z), Vector(linear(c)[:3]), reach, strength) for u, v, z, c, reach, strength in LIGHTS]
+    for obj in list(scene.objects):
+        if obj.type != "MESH" or obj.name.startswith(("water", "spin")):
+            continue
+        mesh = obj.data
+        bake = mesh.color_attributes.new("Bake", "FLOAT_COLOR", "CORNER")
+        mesh.color_attributes.active_color = bake
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
+        paint = mesh.color_attributes["Color"]
+        for loop in mesh.loops:
+            shade = 1.0 - SHADE * (1.0 - bake.data[loop.index].color[0])
+            spot = obj.matrix_world @ mesh.vertices[loop.vertex_index].co
+            warm = Vector((1.0, 1.0, 1.0))
+            for where, color, reach, strength in lights:
+                near = max(0.0, 1.0 - (spot - where).length / reach)
+                warm += color * strength * near * near
+            c = paint.data[loop.index].color
+            paint.data[loop.index].color = (min(1.0, c[0] * shade * warm.x), min(1.0, c[1] * shade * warm.y),
+                                            min(1.0, c[2] * shade * warm.z), c[3])
+        mesh.color_attributes.remove(bake)
+        mesh.color_attributes.active_color = mesh.color_attributes["Color"]

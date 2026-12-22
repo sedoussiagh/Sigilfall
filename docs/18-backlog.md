@@ -945,9 +945,9 @@ P1 · M · After: M2-24, M2-25
 Asked on 2026-12-21: the plaza in HD, entry point of the game.
 
 **Steps**
-- [ ] Light baked (LightmapGI) for what doesn't move; braziers and Sigil light
-- [ ] Pollen, leaves, birds, butterflies, cloud shadows, fountain and Sigil effects
-- [ ] Low, medium, high quality
+- [x] Light baked for what doesn't move; braziers and Sigil light (in the colors of the vertices, doc 19 §8e)
+- [x] Pollen, leaves, birds, butterflies, fountain and Sigil effects; clouds under the island (no cloud shadows yet)
+- [x] Low, medium, high quality
 
 **Read:** doc 19
 

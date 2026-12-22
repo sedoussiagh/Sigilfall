@@ -74,6 +74,9 @@ var _said: Dictionary[String, Array] = {}
 func _ready() -> void:
 	_viewport.own_world_3d = true
 	GameSettings.apply(_viewport)
+	# The camera stays 19 m away or more: a near plane far out keeps the depth fine enough
+	# for the flat layers of the ground (the Sigil flickered with the default 0.05).
+	camera.near = 2.0
 	_viewport.add_child(camera)
 	SteadyFrames.watch(_viewport)
 	add_child(_viewport)
