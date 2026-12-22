@@ -8,7 +8,7 @@ const POSES: Dictionary[StringName, Array] = {
 	&"warden": [&"cast_self", &"cast_ranged", &"ult_warden"], &"shade": [&"melee_light", &"ult_shade", &"cast_self"],
 	&"nyra": [&"cast_ranged", &"ult_nyra", &"cast_self"],
 	&"morgrave": [&"cleave", &"ult_morgrave", &"waltz"],
-	&"aela": [&"cast_ranged", &"cast_self", &"ult_aela"], &"ren": [&"melee_light", &"waltz", &"ult_ren"]}
+	&"aela": [&"bow_shot", &"bow_sky", &"ult_aela"], &"ren": [&"iai", &"flurry", &"ult_ren"]}
 const BLEND: float = 0.2
 
 var hero: StringName

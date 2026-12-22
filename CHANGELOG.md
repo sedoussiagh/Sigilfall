@@ -9,7 +9,9 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 ## [Unreleased]
 
 ### Added
-- **Two new heroes**: Aëla the archer (290 HP; every Shot gives her 2 more steps; styles Scout, Volley, Sentinel) and Ren the ronin (330 HP; Crossing dashes through the enemy and lands behind; Dance of Three Blades; styles Ronin, Whirlwind, Iaido). Placeholder models for now.
+- **Two new heroes**: Aëla the archer (290 HP; every Shot gives her 2 more steps; styles Scout, Volley, Sentinel) and Ren the ronin (330 HP; Crossing dashes through the enemy and lands behind; Dance of Three Blades; styles Ronin, Whirlwind, Iaido).
+- **Looks of their own for Aëla and Ren**: Aëla is a falcon (hood with a golden beak, mantle and cape of feathers, recurved bow, quiver), Ren a cherry tree in the wind (straw hat in bloom, white kimono off one shoulder, black lacquer arm, hakama dyed pink, katana and sheath). Their own faces, way of standing, attacks, ultimates and gestures.
+- **Effects of their own for the spells of Aëla and Ren**: a rain of real arrows, a net that opens on the enemy, a falcon of light, iron jaws for the wolf trap; flying crescents, petals, one cut per hit of the Dance of Three Blades, a stroke then a burst for Crossing and Last Breath. Ren has his own Whirlwind move.
 - **A third style for every hero**: Pyra Ash (Ember Rain, Fire Wall), Kael Colossus (Maul, Ground Slam), Warden Glacier (Ice Prison, Frost Step), Shade Blades (Knife Fan, Quickstep), Nyra Tide (Tidal Wave, Surf), Morgrave Jailer (Chains, Bloodletting). Rules 0.19.0, rulings in doc 15 §9.
 - **The style is chosen in the match**: before each round, with the start tile, once the enemy hero is seen. Hidden like the tile until both are ready, then shown in the log; the default is the style of the last round (the launch screen gives the first one). Bonuses for a spell of any style of the hero can be offered; one for a spell the current style lacks is kept and marked "not in this style". The computer tries another style after a lost round.
 - **Balance of the new spells** with the bots (about 2,000 matches): every new style between 41% and 59% of wins against all 24 heroes and styles, Morgrave Jailer at 59–65%. Main changes from the first numbers: Ember Rain 34–44 → 20–26, Arrow Rain 28–36 → 22–28 (cooldown 3), Wolf Trap 50 → 40, Fire Arrow 26–34 → 22–28, Heavy Arrow 40–50 → 46–58, Ren 310 → 330 HP, Crossing 20–26 → 28–36, Whirlwind 36–46 → 44–56, Flying Slash 34–42 → 40–50, Focus 20 → 30, Knife Fan 28–36 → 34–42 and slow 2, Quickstep +3 MP.
@@ -53,6 +55,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 - **Dashes take the shards they cross** (Flame Dash, Bull Rush, Glide and the Morgrave dash), in order, before the landing tile. The shard under the enemy stays theirs. Docs 15 §9 and 03.
 
 ### Fixed
+- **Icons missing after an update**: `play.cmd` imports the new pictures and models before it starts the game, only when some have come.
+- **Effects of Aëla and Ren**: the enemy no longer sees where a Wolf Trap is laid; Crossing and Last Breath cut the enemy once Ren is behind them, not the landing tile before he moves; the Falcon Arrow and the other lines strike the enemy, not the tile clicked; no more ball flying ahead of a leap, a trap, a rain or a wave.
 - **The spell card goes when the mouse leaves the spell**, also while aiming (the line under the board stays), and no longer sticks when the buttons are rebuilt under the mouse.
 - **Both heroes face each other** when they are put on the board, at the start of every round.
 - **A hero no longer turns its back** for the rest of the match after teetering on the edge of a chasm.

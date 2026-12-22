@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Matrix, Vector
 
+import aela_ren
 import heroes
 import kit
 
@@ -144,6 +145,28 @@ def stance_morgrave(breath=0.0):
                leg("Left", -16, 18, 13), leg("Right", 12, 14, 13), move=(0, 0, -0.03 - breath * 0.012))
 
 
+def stance_aela(breath=0.0):
+    """Half turned, the bow ahead of her, the other hand ready to reach for the quiver."""
+    return mix(torso(2 + breath * 3, -16, 0), arm("Left", 58 - breath * 3, -22, 58, -36), arm("Right", 62 - breath * 4, 16, 58, 0),
+               leg("Left", -18, 18, 9), leg("Right", 12, 14, 11), move=(0, 0, -0.03 - breath * 0.012)) | {"Head": (0, 0, 12)}
+
+
+def stance_ren(breath=0.0):
+    """One foot far ahead, the blade low behind him, the free hand near the sheath."""
+    return mix(torso(9 + breath * 3, 18, -2), arm("Right", 56 - breath * 3, 20, 44, -58), arm("Left", 58 - breath * 3, -6, 78, 0),
+               leg("Left", -34, 40, 9), leg("Right", 20, 24, 13), move=(0, 0, -0.08 - breath * 0.014))
+
+
+def draw_bow(pull, up=0.0, low=0.0, lean=0.0, drop=0.0):
+    """Side on, the left arm towards the enemy. pull: 0 = hand on the string, 1 = at the cheek. up: aims higher."""
+    return mix({"Hips": (0, 0, -38), "Spine": (0, lean - up * 0.25, -18), "Chest": (0, lean - up * 0.25, -24), "Head": (0, 0, 74)},
+               {"LeftUpperArm": (-90, 0, 0), "LeftLowerArm": (0, 0, -up * 0.5), "LeftHand": (0, 0, 0)},
+               {"RightUpperArm": (-10, -4 - 14 * pull, 150 * (1 - pull)), "RightLowerArm": (0, 0, 22 + 122 * pull), "RightHand": (0, 0, 0)},
+               {"LeftUpperLeg": (-10 - low, -20 - low * 0.4, 0), "LeftLowerLeg": (12 + low * 1.6, 0, 0), "LeftFoot": (-2 - low * 0.6, 0, 0)},
+               {"RightUpperLeg": (4 - low * 0.4, 18 + low * 0.5, 0), "RightLowerLeg": (8 + low * 1.7, 0, 0), "RightFoot": (-10 - low, 0, 0)},
+               move=(0, 0.02, -0.05 - drop))
+
+
 def stride(front, back, lean, lift, swing):
     """front and back: which leg is where."""
     pose = mix(torso(lean, 10 if front == "Left" else -10), leg(front, -42, 12, 2, foot=14), leg(back, 34, 34, 2, foot=10), move=(0, 0, lift))
@@ -162,6 +185,8 @@ CLIPS = {
     "idle_kael": [(0, stance_kael()), (36, stance_kael(1.0)), (72, stance_kael())],
     "idle_warden": [(0, stance_warden()), (45, stance_warden(1.0)), (90, stance_warden())],
     "idle_shade": [(0, stance_shade()), (22, stance_shade(1.0)), (44, stance_shade())],
+    "idle_aela": [(0, stance_aela()), (34, stance_aela(1.0)), (68, stance_aela())],
+    "idle_ren": [(0, stance_ren()), (38, stance_ren(1.0)), (76, stance_ren())],
     "idle_morgrave": [(0, stance_morgrave()), (40, stance_morgrave(1.0)), (80, stance_morgrave())],
     # Pyra waits: a flame grows in her free hand, she looks at it and blows it away.
     "fidget_pyra_1": [
@@ -171,6 +196,16 @@ CLIPS = {
         (56, mix(torso(-7, -14, 0), arm("Right", 68, 2, 72), arm("Left", 30, -22, 72, -74), leg("Left", -14, 20, 8), leg("Right", 8, 14, 8), move=(0, 0.02, -0.015))),
         (64, mix(torso(12, -18, 6), arm("Right", 72, -2, 72), arm("Left", 24, -18, 30, -50), leg("Left", -18, 24, 8), leg("Right", 10, 16, 8), move=(0, -0.03, -0.05))),
         (86, stance())],
+    # Aëla: draws her bow without an arrow, listens to the string, lowers it.
+    "fidget_aela_1": [
+        (0, stance_aela()), (12, draw_bow(0.0)), (26, draw_bow(0.8, 6)), (44, draw_bow(0.85, 8)), (48, draw_bow(0.45, 6)), (56, draw_bow(0.3, 2)), (72, stance_aela())],
+    # Ren: takes the edge of his hat between two fingers and lowers his head.
+    "fidget_ren_1": [
+        (0, stance_ren()),
+        (14, mix(torso(2, 6, 6), arm("Right", 62, 18, 40, -58), arm("Left", 20, -62, 118, 0), leg("Left", -20, 22, 9), leg("Right", 12, 16, 11), move=(0, 0, -0.04))),
+        (24, mix(torso(6, 4, 18), arm("Right", 62, 18, 40, -58), arm("Left", 24, -62, 116, 0), leg("Left", -20, 22, 9), leg("Right", 12, 16, 11), move=(0, 0, -0.045))),
+        (46, mix(torso(6, 4, 20), arm("Right", 62, 18, 40, -58), arm("Left", 24, -62, 116, 0), leg("Left", -20, 22, 9), leg("Right", 12, 16, 11), move=(0, 0, -0.045))),
+        (64, stance_ren())],
     # Kael: strikes his shield twice with his hammer.
     "fidget_kael_1": [
         (0, stance_kael()),
@@ -271,6 +306,51 @@ CLIPS = {
         (42, mix(torso(28, 18), arm("Right", 78, -80, 8, 28), arm("Left", 74, -78, 10), leg("Left", -50, 54, 10), leg("Right", 38, 8, 10),
                  move=(0, -0.18, -0.15))),
         (54, stance())],
+    # Reaches for an arrow, draws, lets go.
+    "bow_shot": [
+        (0, stance_aela()), (4, draw_bow(0.0)), (9, draw_bow(1.0)), (11, draw_bow(1.05)), (IMPACT, draw_bow(1.25, -2, lean=-3)), (17, draw_bow(1.2, -2, lean=-2)), (28, stance_aela())],
+    # The same towards the sky.
+    "bow_sky": [
+        (0, stance_aela()), (4, draw_bow(0.0, 20)), (9, draw_bow(1.0, 62, 6)), (11, draw_bow(1.05, 64, 6)), (IMPACT, draw_bow(1.25, 60, 4)), (18, draw_bow(1.2, 56, 4)), (30, stance_aela())],
+    # Goes down on one knee, holds the arrow until the whole bow trembles, lets go.
+    "ult_aela": [
+        (0, stance_aela()), (7, draw_bow(0.0, 26, 4)), (15, draw_bow(0.95, 10, 34, drop=0.16)), (19, draw_bow(1.02, 2, 38, drop=0.19)), (22, draw_bow(1.0, 1, 38, drop=0.186)),
+        (25, draw_bow(1.06, 0, 38, drop=0.19)), (ULTIMATE, draw_bow(1.4, -3, 32, lean=-7, drop=0.15)), (40, draw_bow(1.35, -3, 33, lean=-6, drop=0.155)), (54, stance_aela())],
+    # The blade leaves the hip and opens the air from left to right.
+    "iai": [
+        (0, stance_ren()),
+        (7, mix(torso(30, 46, -6), arm("Right", 42, -5, 106, 60), arm("Left", 58, 14, 70, 0), leg("Left", -52, 66, 10), leg("Right", 14, 50, 13), move=(0, 0.08, -0.2))),
+        (10, mix(torso(32, 48, -6), arm("Right", 40, -5, 110, 60), arm("Left", 58, 16, 72, 0), leg("Left", -54, 70, 10), leg("Right", 14, 52, 13), move=(0, 0.1, -0.22))),
+        (IMPACT, mix(torso(20, -28, 0), arm("Right", 12, -26, 6, 0), arm("Left", 56, 34, 40, 0), leg("Left", -56, 58, 10), leg("Right", 42, 12, 10), move=(0, -0.22, -0.19))),
+        (18, mix(torso(16, -40, 0), arm("Right", 14, 6, 8, 0), arm("Left", 56, 36, 40, 0), leg("Left", -54, 58, 10), leg("Right", 42, 12, 10), move=(0, -0.22, -0.18))),
+        (30, stance_ren())],
+    # Two full turns, low, the blade held straight out.
+    "cyclone": [
+        (0, stance_ren()),
+        (4, mix(torso(22, 34, 0), arm("Right", 40, -5, 90, 40), arm("Left", 58, 14, 70, 0), leg("Left", -40, 56, 14), leg("Right", 20, 48, 14), {"Hips": (0, 0, 40)}, move=(0, 0, -0.18))),
+        (8, mix(torso(18, -14, 0), arm("Right", 10, -14, 4, 0), arm("Left", 30, 40, 20, 0), leg("Left", -34, 58, 18), leg("Right", 26, 48, 18), {"Hips": (0, 0, -80)}, move=(0, 0, -0.2))),
+        (IMPACT, mix(torso(16, -18, 0), arm("Right", 8, -10, 2, 0), arm("Left", 26, 40, 16, 0), leg("Left", -30, 56, 20), leg("Right", 30, 46, 20), {"Hips": (0, 0, -220)}, move=(0, 0, -0.2))),
+        (16, mix(torso(16, -18, 0), arm("Right", 8, -10, 2, 0), arm("Left", 26, 40, 16, 0), leg("Left", -34, 56, 20), leg("Right", 26, 46, 20), {"Hips": (0, 0, -370)}, move=(0, 0, -0.18))),
+        (20, mix(torso(16, -20, 0), arm("Right", 10, -6, 4, 0), arm("Left", 30, 40, 20, 0), leg("Left", -40, 54, 18), leg("Right", 28, 40, 18), {"Hips": (0, 0, -510)}, move=(0, 0, -0.17))),
+        (25, mix(torso(14, -26, 0), arm("Right", 16, 4, 10, 0), arm("Left", 50, 30, 40, 0), leg("Left", -46, 54, 12), leg("Right", 34, 24, 12), {"Hips": (0, 0, -650)}, move=(0, -0.1, -0.17))),
+        (36, mix(stance_ren(), {"Hips": (0, 0, -720)}))],
+    # Three cuts: down, back up, across.
+    "flurry": [
+        (0, stance_ren()),
+        (8, mix(torso(-10, -30, 6), arm("Right", 60, -156, 50, 0), arm("Left", 58, -30, 60, 0), leg("Left", -26, 22, 8), leg("Right", 18, 20, 10), move=(0, 0.06, -0.02))),
+        (IMPACT, mix(torso(28, 34), arm("Right", 80, -50, 10, 16), arm("Left", 58, 24, 66, 0), leg("Left", -44, 52, 8), leg("Right", 36, 10, 8), move=(0, -0.18, -0.14))),
+        (17, mix(torso(4, -34, 0), arm("Right", 10, -60, 10, 0), arm("Left", 56, 30, 60, 0), leg("Left", -36, 40, 9), leg("Right", 30, 16, 9), move=(0, -0.18, -0.08))),
+        (22, mix(torso(24, 44, 0), arm("Right", 40, -96, 30, 10), arm("Left", 56, 30, 66, 0), leg("Left", -48, 56, 9), leg("Right", 38, 10, 9), move=(0, -0.22, -0.16))),
+        (26, mix(torso(22, 40, 0), arm("Right", 44, -90, 34, 10), arm("Left", 56, 30, 66, 0), leg("Left", -48, 56, 9), leg("Right", 38, 10, 9), move=(0, -0.22, -0.16))),
+        (38, stance_ren())],
+    # Kneels over the sheath, does not move, then a single cut that ends far behind.
+    "ult_ren": [
+        (0, stance_ren()),
+        (9, mix(torso(38, 50, -4), arm("Right", 42, -15, 106, 60), arm("Left", 58, 14, 72, 0), leg("Left", -66, 92, 12), leg("Right", 0, 84, 14, foot=20), move=(0, 0.1, -0.34))),
+        (23, mix(torso(42, 54, -6), arm("Right", 40, -15, 110, 60), arm("Left", 58, 16, 74, 0), leg("Left", -68, 98, 12), leg("Right", -2, 90, 14, foot=20), move=(0, 0.13, -0.37))),
+        (ULTIMATE, mix(torso(26, -34, 0), arm("Right", 6, -20, 2, 0), arm("Left", 50, 46, 30, 0), leg("Left", -66, 64, 10), leg("Right", 50, 8, 10), move=(0, -0.36, -0.22))),
+        (42, mix(torso(22, -46, 4), arm("Right", 8, 14, 4, 0), arm("Left", 50, 48, 30, 0), leg("Left", -64, 64, 10), leg("Right", 50, 8, 10), move=(0, -0.36, -0.21))),
+        (56, stance_ren())],
     # Leaps, the spear far behind her, and throws it with her whole body.
     "ult_nyra": [
         (0, stance()),
@@ -438,10 +518,11 @@ def animate(armature):
 
 kit.start()
 rig = skeleton()
-for thing in heroes.clothes():
+for thing in heroes.clothes() + aela_ren.clothes():
     thing.parent = rig
     thing.modifiers.new("Skeleton", "ARMATURE").object = rig
 heroes.accessories()
+aela_ren.accessories()
 animate(rig)
 kit.finish("art/characters/heroes.blend", "game/assets/characters/heroes.glb", export_animations=True,
            export_animation_mode="ACTIONS", export_force_sampling=True, export_skins=True, export_def_bones=False,

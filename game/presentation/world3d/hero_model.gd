@@ -36,7 +36,7 @@ const SELF_CLIP: StringName = &"cast_self"
 ## Clip per class, then per ability when it isn't the usual one.
 const ATTACKS: Dictionary[StringName, StringName] = {
 	&"pyra": &"cast_ranged", &"kael": &"melee_light", &"warden": &"cast_ranged", &"shade": &"melee_light", &"nyra": &"cast_ranged", &"morgrave": &"cleave",
-	&"aela": &"cast_ranged", &"ren": &"melee_light"}
+	&"aela": &"bow_shot", &"ren": &"iai"}
 const ABILITIES: Dictionary[StringName, StringName] = {
 	&"shield_bash": &"shield_bash", &"earthbreaker": &"ult_kael", &"inferno": &"ult_pyra",
 	&"chain_hook": &"cast_ranged", &"comet": &"cast_self",
@@ -45,9 +45,9 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 	&"blast_jump": &"cast_self", &"nova": &"cast_self", &"trap": &"cast_self", &"shadow_burst": &"cast_self", &"shockwave": &"shield_bash",
 	&"recall": &"cast_self", &"lightning_rod": &"cast_self", &"arc": &"cast_self", &"vault": &"cast_self", &"skylance": &"ult_nyra",
 	&"red_waltz": &"waltz", &"sentence": &"cast_self", &"blood_tithe": &"cast_self", &"tyrants_fall": &"ult_morgrave",
-	&"hawk_eye": &"cast_self", &"leap": &"cast_self", &"hawk_arrow": &"ult_aela", &"wolf_trap": &"cast_self",
-	&"sheath_guard": &"cast_self", &"crossing": &"melee_light", &"last_breath": &"ult_ren", &"whirlwind": &"waltz",
-	&"gale_step": &"cast_self", &"focus": &"cast_self", &"blade_dance": &"waltz",
+	&"hawk_eye": &"cast_self", &"leap": &"cast_self", &"hawk_arrow": &"ult_aela", &"wolf_trap": &"cast_self", &"arrow_rain": &"bow_sky",
+	&"sheath_guard": &"cast_self", &"crossing": &"iai", &"last_breath": &"ult_ren", &"whirlwind": &"cyclone",
+	&"gale_step": &"cast_self", &"focus": &"cast_self", &"blade_dance": &"flurry",
 	&"fire_wall": &"cast_self", &"ground_slam": &"cast_self", &"maul": &"shield_bash", &"frost_step": &"cast_self",
 	&"quickstep": &"cast_self", &"surf": &"cast_self", &"chains": &"cast_ranged", &"bloodletting": &"cleave",
 }
@@ -67,8 +67,8 @@ const AURAS: Dictionary[StringName, Array] = {
 	&"morgrave": [SpellFx.BLOOD, SpellFx.Bit.EMBER, 9, 0.4, 0.35, 0.45],
 	&"kael": [SpellFx.GOLD, SpellFx.Bit.EMBER, 7, 0.8, 0.15, 0.45],
 	&"nyra": [SpellFx.FOAM, SpellFx.Bit.EMBER, 9, 0.5, 0.25, 0.45],
-	&"aela": [Color("c8f07a"), SpellFx.Bit.EMBER, 8, 0.6, 0.2, 0.45],
-	&"ren": [Color("ffb3c8"), SpellFx.Bit.EMBER, 9, 1.2, -0.25, 0.5],
+	&"aela": [SpellFx.FEATHER, SpellFx.Bit.FEATHER, 4, 0.6, 0.2, 0.45],
+	&"ren": [SpellFx.PETAL, SpellFx.Bit.PETAL, 7, 1.2, -0.25, 0.5],
 }
 ## Size of the bits of an aura against those of a spell.
 const AURA_SIZE: float = 1.9
@@ -106,7 +106,7 @@ var _active: bool = false
 ## What always floats around the hero: embers, frost, smoke...
 var _aura: CPUParticles3D
 var _squash: Tween
-## Right hand, where spells leave from.
+## The hand spells leave from: the right one, the one of the bow for Aëla.
 var _hand: BoneAttachment3D
 ## One ice crystal at the feet per point of chill (3 = rooted): seen on the board, not only in the HUD.
 var _frost: Array[MeshInstance3D] = []
@@ -126,7 +126,7 @@ static func create(hero_class: StringName, player: int, is_ghost: bool = false) 
 		hero._hand = BoneAttachment3D.new()
 		hero._hand.name = "Hand"
 		skeletons[0].add_child(hero._hand)
-		hero._hand.bone_name = "socket_hand_r"
+		hero._hand.bone_name = "socket_hand_l" if hero_class == &"aela" else "socket_hand_r"
 	hero.clips = CharacterAssembler.animations_of(body)
 	hero._parts = CharacterAssembler.meshes_of(body)
 	for part: MeshInstance3D in hero._parts:
@@ -306,8 +306,10 @@ static func _make_aura(look: Array) -> CPUParticles3D:
 	bits.damping_min = 0.0
 	bits.damping_max = 0.1
 	# Bigger than the bits of a spell: they must read at the distance of the board.
-	bits.scale_amount_min *= AURA_SIZE
-	bits.scale_amount_max *= AURA_SIZE
+	# Petals and feathers are bigger already.
+	var size: float = AURA_SIZE * (0.45 if look[1] in [SpellFx.Bit.PETAL, SpellFx.Bit.FEATHER] else 1.0)
+	bits.scale_amount_min *= size
+	bits.scale_amount_max *= size
 	return bits
 
 

@@ -179,18 +179,21 @@ def face(m, look=PYRA_FACE):
             for k in range(2):
                 line([((0.1 + 0.022 * k) * way, 1.432 - 0.004 * k), ((0.112 + 0.022 * k) * way, 1.408 - 0.004 * k)], (0.0062, 0.005, 0.0), linear(look["paint"]), 0.006, 5)
     # Nose: only its tip and the shadow under it.
-    m.ball(on_face(0, 1.437, 0.002), (0.0125, 0.0125, 0.011), linear("eeb98f"), rows=6, sides=9, smooth=True, **plain)
+    m.ball(on_face(0, 1.437, 0.002), (0.0125, 0.0125, 0.011), linear(look.get("nose", "eeb98f")), rows=6, sides=9, smooth=True, **plain)
     line([(-0.01, 1.426), (0.0, 1.4225), (0.01, 1.426)], (0.0, 0.0034, 0.0), linear("c88058"), 0.007, 5)
     # Lips: a slight smile, one corner higher; without smile, a firm straight mouth.
     line([(-0.034, 1.387 + 0.002 * (1 - smile)), (-0.012, 1.3865), (0.0, 1.384 + 0.002 * (1 - smile)), (0.014, 1.387), (0.039, 1.394 - 0.006 * (1 - smile))], (0.0, 0.0055, 0.0045, 0.0058, 0.0), lip, 0.003, 10)
     line([(-0.02, 1.3775), (0.002, 1.3735), (0.024, 1.379)], (0.0, 0.0065, 0.0), lip_light, 0.002, 6)
 
 
-def body(name="body_a", number=1, look=PYRA_FACE, skin=SKIN):
+def body(name="body_a", number=1, look=PYRA_FACE, skin=SKIN, covered=False):
+    """covered: the clothes hide all but the head, the rest would only come through."""
     m = Model(name, number, outline=0.013)
     m.loft([(z, a, b, 0, shift) for z, a, b, shift in HEAD], skin, sides=20, weights={"Head": 1}, vary=0.0)
     face(m, look)
     m.loft([(1.2, 0.075, 0.07), (1.3, 0.062, 0.06)], linear(look["skin"]), sides=10, weights=trunk)
+    if covered:
+        return m.build()
     m.loft([(0.68, 0.14, 0.12), (0.78, 0.165, 0.135), (0.9, 0.14, 0.115), (1.02, 0.165, 0.13), (1.15, 0.185, 0.135), (1.24, 0.13, 0.1), (1.26, 0.07, 0.06)],
            CLOTH, weights=trunk)
     for side, way in SIDES:

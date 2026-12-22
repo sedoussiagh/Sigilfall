@@ -173,7 +173,7 @@ func begin_spear_back(_player: int, _from: Vector2i, _duration: float) -> void:
 	pass
 
 
-func begin_trap(_tile: Vector2i, _duration: float) -> void:
+func begin_trap(_tile: Vector2i, _player: int, _duration: float) -> void:
 	pass
 
 
@@ -199,6 +199,11 @@ func show_round_won(_player: int, _duration: float) -> void:
 
 ## The unit lands after the jump of this spell: what the spell does there.
 func show_landing(_player: int, _ability_id: StringName, _duration: float) -> void:
+	pass
+
+
+## The dash of this spell went through `target`: the cut opens on them, once the caster is behind.
+func show_cut(_player: int, _target: int, _ability_id: StringName, _duration: float) -> void:
 	pass
 
 

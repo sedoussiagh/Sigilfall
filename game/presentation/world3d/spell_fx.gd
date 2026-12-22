@@ -20,14 +20,19 @@ const FOAM: Color = Color("c9fff5")
 const SEA_DEEP: Color = Color("1d5f68")
 const LEAF: Color = Color("9ed35a")
 const PETAL: Color = Color("ffb3c8")
+const FEATHER: Color = Color("d8f0a0")
+const THORN: Color = Color("4f7a34")
+const ROPE: Color = Color("eadbab")
+const STEEL: Color = Color("8d97a8")
 
-enum Bit { SPARK, SHARD, PUFF, FLAME, FLAKE, EMBER }
+enum Bit { SPARK, SHARD, PUFF, FLAME, FLAKE, EMBER, PETAL, FEATHER }
 ## Shapes of the shader.
-enum Shape { HALO, PUFF, FLAME, STREAK, STAR, WAVE, CUT, STAIN, COLUMN, SIGIL }
+enum Shape { HALO, PUFF, FLAME, STREAK, STAR, WAVE, CUT, STAIN, COLUMN, SIGIL, PETAL, FEATHER }
 
 ## How much each one hides what is behind: 0 = only adds light, 1 = matter.
 const SOLID: Dictionary[Shape, float] = {Shape.HALO: 0.0, Shape.PUFF: 1.0, Shape.FLAME: 1.0, Shape.STREAK: 0.6, Shape.STAR: 0.3,
-	Shape.WAVE: 0.75, Shape.CUT: 0.75, Shape.STAIN: 1.0, Shape.COLUMN: 0.4, Shape.SIGIL: 0.0}
+	Shape.WAVE: 0.75, Shape.CUT: 0.75, Shape.STAIN: 1.0, Shape.COLUMN: 0.4, Shape.SIGIL: 0.0,
+	Shape.PETAL: 1.0, Shape.FEATHER: 1.0}
 
 ## Height of the middle of a hero, where most hits land.
 const CHEST: float = 1.0
@@ -43,11 +48,18 @@ const FLASH_STRENGTH: float = 0.6
 ## Cracks reach their tips in x + radius × y seconds, then their light goes in this time.
 const CRACK_SPREAD: Vector2 = Vector2(0.14, 0.05)
 const CRACK_GLOW: float = 0.4
+## Two for each of the nine tiles.
+const RAIN_ARROWS: int = 18
 
 ## Per spell ("class_ability"): steps while it is prepared, then when it hits. First the kind of effect, then
 ## where: "self", "target" or "line" (from the hero to the last tile), then its color, size and number of bits.
 const PREPARE: Dictionary[StringName, Array] = {
 	&"pyra_basic": [["gather", "self", EMBER, 0.5, 8]],
+	&"aela_arrow_rain": [["volley", "self", LEAF, 1.0]],
+	&"aela_hawk_arrow": [["rune", "self", LEAF, 1.7], ["gather", "self", YOLK, 2.0, 40]],
+	&"ren_flying_slash": [["air_slash", "self", FROST, 1.0]],
+	&"ren_last_breath": [["rune", "self", PETAL, 1.7], ["petals", "self", PETAL, 1.2, 16]],
+	&"ren_focus": [["gather", "self", PETAL, 1.2, 24]],
 	&"pyra_fireball": [["gather", "self", EMBER, 0.9, 14]],
 	&"pyra_comet": [["rune", "self", EMBER, 1.2], ["gather", "self", YOLK, 1.0, 14]],
 	&"pyra_inferno": [["rune", "self", EMBER, 1.7], ["gather", "self", EMBER, 2.2, 46], ["flames", "self", EMBER, 1.2, 16]],
@@ -136,25 +148,27 @@ const HIT: Dictionary[StringName, Array] = {
 	&"nyra_skylance": [["skylance", "line", FOAM, 1.0]],
 	&"aela_basic": [["flash", "target", LEAF, 0.9], ["sparks", "target", LEAF, 1.0, 12]],
 	&"aela_heavy_arrow": [["flash", "target", LEAF, 1.5], ["star", "target", GOLD, 1.5], ["sparks", "target", LEAF, 1.5, 22], ["dust", "target", DUST, 1.0, 10]],
-	&"aela_hobbling_arrow": [["flash", "target", LEAF, 1.0], ["ring", "target", LEAF, 0.9], ["sparks", "target", DUST, 1.0, 12]],
-	&"aela_hawk_eye": [["ring", "self", LEAF, 1.4], ["pillar", "self", GOLD, 0.4], ["sparks", "self", LEAF, 1.1, 16]],
-	&"aela_leap": [["dust", "self", DUST, 1.0, 10], ["ring", "self", LEAF, 1.0]],
-	&"aela_hawk_arrow": [["beam", "line", LEAF, 0.35], ["flash", "target", GOLD, 2.0], ["star", "target", LEAF, 2.0], ["sparks", "target", GOLD, 2.0, 34]],
-	&"aela_arrow_rain": [["ring", "target", LEAF, 2.0], ["sparks", "target", LEAF, 2.0, 36], ["dust", "target", DUST, 1.6, 18], ["scorch", "target", SOOT, 1.2]],
-	&"aela_net_arrow": [["flash", "target", LEAF, 1.0], ["ring", "target", DUST, 1.3], ["ring", "target", LEAF, 0.9]],
+	&"aela_hobbling_arrow": [["flash", "target", LEAF, 1.0], ["thorns", "target", THORN, 0.4], ["ring", "target", LEAF, 0.9], ["sparks", "target", LEAF, 1.0, 12]],
+	&"aela_hawk_eye": [["falcon_watch", "self", YOLK, 1.0], ["ring", "self", LEAF, 1.4], ["pillar", "self", LEAF, 0.4], ["feathers", "self", FEATHER, 1.0, 8]],
+	&"aela_leap": [["dust", "self", DUST, 1.0, 10], ["ring", "self", LEAF, 1.0], ["feathers", "self", FEATHER, 1.2, 12]],
+	&"aela_leap_lands": [["dust", "self", DUST, 0.9, 8], ["feathers", "self", FEATHER, 0.8, 6]],
+	&"aela_hawk_arrow": [["falcon_dive", "line", LEAF, 1.0], ["flash", "target", YOLK, 1.8], ["star", "target", LEAF, 2.0], ["feathers", "target", FEATHER, 1.8, 16], ["sparks", "target", YOLK, 2.0, 30]],
+	&"aela_arrow_rain": [["arrow_rain", "target", LEAF, 1.0], ["ring", "target", LEAF, 1.6]],
+	&"aela_net_arrow": [["net", "target", ROPE, 1.0], ["flash", "target", LEAF, 0.8], ["sparks", "target", LEAF, 0.8, 8]],
 	&"aela_fire_arrow": [["flash", "target", EMBER, 1.4], ["flames", "target", EMBER, 1.2, 16], ["sparks", "target", YOLK, 1.2, 18], ["scorch", "target", SOOT, 1.0]],
 	&"aela_wolf_trap": [["dust", "self", DUST, 0.8, 8], ["dust", "target", DUST, 0.6, 6]],
-	&"ren_basic": [["cut", "target", FROST, 1.3], ["flash", "target", PETAL, 0.9], ["sparks", "target", PETAL, 1.0, 12]],
-	&"ren_wind_blade": [["shockwave", "line", FROST, 1.0], ["flash", "target", FROST, 1.2]],
-	&"ren_blade_dance": [["cut", "target", FROST, 1.4], ["cut_back", "target", PETAL, 1.4], ["cut", "target", PETAL, 1.1], ["sparks", "target", PETAL, 1.4, 24]],
-	&"ren_sheath_guard": [["ring", "self", PETAL, 1.3], ["pillar", "self", FROST, 0.5], ["sparks", "self", PETAL, 1.1, 16]],
-	&"ren_crossing": [["beam", "line", FROST, 0.25], ["cut", "target", FROST, 1.4], ["sparks", "target", PETAL, 1.2, 18]],
-	&"ren_last_breath": [["beam", "line", PETAL, 0.4], ["cut", "target", FROST, 2.2], ["cut_back", "target", PETAL, 2.2], ["flash", "target", FROST, 2.2],
-		["sparks", "target", PETAL, 2.2, 44]],
-	&"ren_whirlwind": [["ring", "self", FROST, 2.1], ["ring", "self", PETAL, 1.6], ["sparks", "self", PETAL, 2.0, 34], ["dust", "self", DUST, 1.4, 12]],
-	&"ren_gale_step": [["ring", "self", FROST, 1.2], ["dust", "self", DUST, 1.0, 10], ["sparks", "self", PETAL, 1.0, 14]],
-	&"ren_flying_slash": [["cut", "target", FROST, 1.7], ["flash", "target", PETAL, 1.2], ["sparks", "target", PETAL, 1.3, 18]],
-	&"ren_focus": [["pillar", "self", PETAL, 0.4], ["ring", "self", FROST, 1.0], ["sparks", "self", PETAL, 1.0, 14]],
+	&"ren_basic": [["cut", "target", FROST, 1.3], ["flash", "target", PETAL, 0.7], ["petals", "target", PETAL, 1.0, 7], ["sparks", "target", FROST, 1.0, 8]],
+	&"ren_wind_blade": [["wind_blade", "line", FROST, 1.0]],
+	&"ren_blade_dance": [["three_blades", "target", PETAL, 1.4]],
+	&"ren_sheath_guard": [["petal_guard", "self", PETAL, 1.3], ["ring", "self", PETAL, 1.3], ["pillar", "self", FROST, 0.5]],
+	&"ren_crossing": [["beam", "line", FROST, 0.25], ["petal_wake", "line", PETAL, 1.0]],
+	&"ren_crossing_cuts": [["cut_through", "target", PETAL, 1.0]],
+	&"ren_last_breath": [["beam", "line", FROST, 0.4], ["petal_wake", "line", PETAL, 1.0]],
+	&"ren_last_breath_cuts": [["cut_through", "target", PETAL, 2.0]],
+	&"ren_whirlwind": [["whirlwind", "self", PETAL, 1.6]],
+	&"ren_gale_step": [["petal_guard", "self", PETAL, 1.0], ["ring", "self", FROST, 1.4], ["dust", "self", DUST, 1.0, 10]],
+	&"ren_flying_slash": [["cut", "target", FROST, 1.7], ["flash", "target", PETAL, 1.0], ["petals", "target", PETAL, 1.4, 14], ["sparks", "target", FROST, 1.3, 12]],
+	&"ren_focus": [["pillar", "self", PETAL, 0.5], ["star", "self", FROST, 1.2], ["ring", "self", PETAL, 1.0], ["petals", "self", PETAL, 1.0, 10]],
 	&"pyra_ember_rain": [["flash", "target", EMBER, 2.0], ["ring", "target", EMBER, 2.0], ["flames", "target", EMBER, 1.6, 24], ["sparks", "target", YOLK, 1.8, 30],
 		["scorch", "target", SOOT, 1.6]],
 	&"pyra_fire_wall": [["shockwave", "line", EMBER, 1.0], ["flames", "self", EMBER, 1.0, 12]],
@@ -182,8 +196,8 @@ const BOLTS: Dictionary[StringName, Array] = {
 	&"kael_chain_hook": [1.0, 0.0, STONE, Bit.SPARK], &"warden_basic": [1.0, 0.1, FROST, Bit.FLAKE],
 	&"nyra_spear_throw": [1.0, 0.25, SEA, Bit.SPARK], &"nyra_basic": [1.0, 0.0, SEA, Bit.SPARK],
 	&"aela_basic": [0.9, 0.3, LEAF, Bit.SPARK], &"aela_heavy_arrow": [1.2, 0.2, LEAF, Bit.SPARK], &"aela_hobbling_arrow": [0.9, 0.3, LEAF, Bit.SPARK],
-	&"aela_net_arrow": [0.9, 0.3, DUST, Bit.SPARK], &"aela_fire_arrow": [1.0, 0.6, EMBER, Bit.FLAME], &"shade_knife_fan": [0.8, 0.0, VIOLET, Bit.SPARK],
-	&"ren_flying_slash": [1.4, 0.0, FROST, Bit.SPARK], &"morgrave_chains": [1.0, 0.0, STONE, Bit.SPARK]}
+	&"aela_net_arrow": [0.9, 0.3, ROPE, Bit.SPARK], &"aela_fire_arrow": [1.0, 0.6, EMBER, Bit.FLAME], &"shade_knife_fan": [0.8, 0.0, VIOLET, Bit.SPARK],
+	&"morgrave_chains": [1.0, 0.0, STONE, Bit.SPARK]}
 
 static var _looks: Dictionary[Shape, ShaderMaterial] = {}
 static var _quad: QuadMesh
@@ -192,6 +206,10 @@ static var _floor: PlaneMesh
 ## Bits still flying. They slow down with the final blow.
 var _bits: Array[CPUParticles3D] = []
 static var _box: BoxMesh
+## Meshes drawn once: arrow, net, jaw, crescent, wing, falcon.
+static var _shapes: Dictionary[StringName, ArrayMesh] = {}
+## Lit colors of these, made once: a new material costs 1 to 3 ms.
+static var _paints: Dictionary[Color, ShaderMaterial] = {}
 ## One light for all the spells: the last one to strike has it.
 var _light: OmniLight3D
 var _fading: Tween
@@ -566,6 +584,21 @@ func _run(steps: Array, path: Array[Vector3], target: Vector3, duration: float) 
 			"shards": burst(middle + Vector3.DOWN * 0.2, color, Bit.SHARD, size, step[4], duration * 2.0)
 			"dust": burst(at + Vector3.UP * 0.25, color, Bit.PUFF, size, step[4], duration * 2.0)
 			"smoke": burst(at + Vector3.UP * 0.5, color, Bit.PUFF, size, step[4], duration * 3.0)
+			"petals": burst(middle, color, Bit.PETAL, size, step[4], duration * 3.5)
+			"feathers": burst(middle, color, Bit.FEATHER, size, step[4], duration * 3.5)
+			"thorns": spikes(at, color, size, duration * 3.0, 7)
+			"volley": _volley(at, target, duration)
+			"arrow_rain": _arrow_rain(at, duration)
+			"net": _throw_net(at, duration)
+			"falcon_dive": _falcon_dive(path, duration)
+			"falcon_watch": _falcon_watch(at, duration)
+			"air_slash": _later(duration * 0.6, _air_slash.bind(path[0], target, 0.95, 0.9, duration * 0.42))
+			"wind_blade": _wind_blade(path, duration)
+			"three_blades": _three_blades(at, duration)
+			"cut_through": _cut_through(path[0], at, size, duration)
+			"petal_wake": _petal_wake(path, duration)
+			"petal_guard": _orbit(at + Vector3.UP * 0.9, Bit.PETAL, color, 0.75, 1.3, roundi(22 * size), 1.25, duration * 4.0)
+			"whirlwind": _whirlwind(at, duration)
 			"inferno": _inferno(path, duration)
 			"shockwave": _shockwave(path, duration)
 			"earthbreaker": _earthbreaker(at, duration)
@@ -717,6 +750,372 @@ func _lightning_rod(at: Vector3, duration: float) -> void:
 			var angle: float = TAU * k / 8.0 + 0.3
 			var away: Vector3 = Vector3(sin(angle), 0.0, cos(angle)) * (1.0 + 0.35 * (k % 2))
 			lightning(at + Vector3.UP * 0.25, at + away + Vector3.UP * 0.1, YOLK, 0.16, duration * 0.6))
+
+
+# --- Aëla and Ren ----------------------------------------------------------------
+
+## Arrows fall from the sky on the 3×3 tiles the spell strikes, two on each, stay planted a moment, then go.
+func _arrow_rain(at: Vector3, duration: float) -> void:
+	for i: int in RAIN_ARROWS:
+		# The middle first, then the tiles around in no clear order.
+		var tile: int = (i * 5 + 4) % 9
+		var spot: Vector3 = at + Vector3(tile % 3 - 1.0 + 0.3 * sin(i * 2.4), 0.0, floorf(tile / 3.0) - 1.0 + 0.3 * cos(i * 3.1))
+		_later(duration * 0.05 * i, _falling_arrow.bind(spot, 0.1 + 0.12 * sin(i * 1.7), duration))
+
+
+func _falling_arrow(at: Vector3, lean: float, duration: float) -> void:
+	var way: Vector3 = Vector3(lean, -1.0, lean * 0.6).normalized()
+	var shaft: MeshInstance3D = _simple(arrow(), Toon.flat(LEAF.lerp(Color.WHITE, 0.35)), at - way * 6.0)
+	shaft.basis = Basis(Quaternion(Vector3.UP, way))
+	_streak(at - way * 5.0, at, LEAF, 0.16, 0.02, duration * 0.8)
+	var tween: Tween = shaft.create_tween()
+	tween.tween_property(shaft, "position", at - way * 0.42, duration * 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(burst.bind(at + Vector3.UP * 0.1, DUST, Bit.PUFF, 0.4, 3, duration * 1.6))
+	tween.tween_callback(burst.bind(at + Vector3.UP * 0.2, LEAF, Bit.SPARK, 0.6, 4, duration))
+	tween.tween_interval(duration * 2.5)
+	tween.tween_property(shaft, "scale", Vector3.ONE * 0.01, duration * 0.5)
+	tween.tween_callback(shaft.queue_free)
+
+
+## Arrows that leave towards the sky just before the rain.
+func _volley(at: Vector3, target: Vector3, duration: float) -> void:
+	var flat: Vector3 = (target - at) * Vector3(1.0, 0.0, 1.0)
+	for i: int in 3:
+		_later(duration * (0.66 + 0.08 * i), func() -> void:
+			var from: Vector3 = at + Vector3.UP * 1.4
+			_streak(from, from + flat * 0.35 + Vector3(0.25 * (i - 1), 6.0, 0.0), LEAF, 0.3, 0.05, duration * 0.4))
+
+
+## The net opens over the enemy, falls on him and holds him to the ground.
+func _throw_net(at: Vector3, duration: float) -> void:
+	var net: MeshInstance3D = _simple(_net_mesh(), _paint(ROPE), at + Vector3.UP * 1.2)
+	net.scale = Vector3.ONE * 0.1
+	var tween: Tween = net.create_tween()
+	tween.tween_property(net, "scale", Vector3(1.25, 0.8, 1.25), duration * 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(net, "position", at + Vector3.UP * 0.5, duration * 0.35)
+	tween.tween_property(net, "scale", Vector3.ONE, duration * 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(net, "position", at, duration * 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(ring.bind(at, DUST, 1.0, duration))
+	tween.tween_callback(burst.bind(at + Vector3.UP * 0.1, DUST, Bit.PUFF, 0.9, 8, duration * 2.0))
+	tween.tween_interval(duration * 3.0)
+	tween.tween_property(net, "scale", Vector3(1.15, 0.02, 1.15), duration * 0.6)
+	tween.tween_callback(net.queue_free)
+
+
+## A falcon of light rushes down the line and leaves feathers on every tile.
+func _falcon_dive(path: Array[Vector3], duration: float) -> void:
+	var from: Vector3 = path[0] + Vector3.UP * CHEST
+	var to: Vector3 = path.back() + Vector3.UP * CHEST
+	if from.distance_to(to) < 0.1:
+		return
+	flash(from, LEAF, 1.6, duration)
+	_streak(from, to, LEAF, 0.7, 0.1, duration * 1.6)
+	_streak(from, to, YOLK, 0.22, 0.05, duration * 1.2)
+	var bird: Node3D = _falcon(2.1)
+	bird.position = from
+	bird.basis = Basis.looking_at(to - from)
+	var tween: Tween = bird.create_tween()
+	tween.tween_method(func(weight: float) -> void:
+		bird.position = from.lerp(to, weight)
+		_flap(bird, 0.25 + sin(weight * 9.0) * 0.4), 0.0, 1.0, duration * 1.1)
+	tween.tween_property(bird, "scale", Vector3.ONE * 0.01, duration * 0.3)
+	tween.tween_callback(bird.queue_free)
+	for i: int in range(1, path.size()):
+		_later(duration * 1.1 * i / path.size(), func() -> void:
+			ring(path[i], LEAF, 0.7, duration)
+			burst(path[i] + Vector3.UP * CHEST, FEATHER, Bit.FEATHER, 1.1, 5, duration * 3.5)
+			burst(path[i] + Vector3.UP * CHEST, YOLK, Bit.SPARK, 1.0, 5, duration * 1.4))
+
+
+## A small falcon turns above her head, then goes up.
+func _falcon_watch(at: Vector3, duration: float) -> void:
+	var bird: Node3D = _falcon(0.7)
+	var fly: Callable = func(weight: float) -> void:
+		var angle: float = weight * TAU * 1.5
+		bird.position = at + Vector3(sin(angle) * 0.8, 2.1 + weight * weight * 0.9, cos(angle) * 0.8)
+		bird.basis = Basis(Vector3.UP, angle - PI * 0.5) * Basis(Vector3.BACK, 0.35)
+		bird.scale = Vector3.ONE * 0.7 * minf(1.0, minf(weight * 8.0, (1.0 - weight) * 5.0) + 0.01)
+		_flap(bird, sin(weight * 26.0) * 0.5)
+	fly.call(0.0)
+	var tween: Tween = bird.create_tween()
+	tween.tween_method(fly, 0.0, 1.0, duration * 4.0)
+	tween.tween_callback(bird.queue_free)
+
+
+## Iron jaws that close on whoever walks on the wolf trap.
+func jaws_close(at: Vector3, duration: float) -> void:
+	for side: float in [0.0, PI]:
+		var jaw: MeshInstance3D = _simple(_jaw_mesh(), _paint(STEEL), at + Vector3.UP * 0.06)
+		var turn: Basis = Basis(Vector3.UP, side)
+		jaw.basis = turn
+		var tween: Tween = jaw.create_tween()
+		tween.tween_method(func(angle: float) -> void: jaw.basis = turn * Basis(Vector3.RIGHT, -angle), 0.0, 0.85, duration * 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_interval(duration * 2.5)
+		tween.tween_property(jaw, "position:y", at.y - 1.0, duration * 0.8)
+		tween.tween_callback(jaw.queue_free)
+	flash(at + Vector3.UP * 0.4, LEAF, 1.0, duration)
+	star(at + Vector3.UP * 0.6, FROST, 1.4, duration)
+	burst(at + Vector3.UP * 0.4, YOLK, Bit.SPARK, 1.2, 16, duration * 1.6)
+	burst(at + Vector3.UP * 0.1, DUST, Bit.PUFF, 0.9, 8, duration * 2.2)
+
+
+## A crescent of wind that flies from one place to the other, a pink one in its wake.
+func _air_slash(from: Vector3, to: Vector3, size: float, tilt: float, duration: float) -> void:
+	var gap: Vector3 = (to - from) * Vector3(1.0, 0.0, 1.0)
+	if gap.length() < 0.1:
+		return
+	var ahead: Vector3 = gap.normalized()
+	var side: Vector3 = ahead.cross(Vector3.UP).normalized().rotated(ahead, tilt)
+	for i: int in 2:
+		var blade: MeshInstance3D = _simple(_crescent_mesh(), Toon.flat(Color.WHITE.lerp(FROST, 0.4) if i == 0 else PETAL), from)
+		var turn: Basis = Basis(side, ahead, side.cross(ahead))
+		var wide: float = size * (1.0 - 0.18 * i)
+		var fly: Callable = func(weight: float) -> void:
+			# Opens at once, thins out at the end.
+			var open: float = minf(1.0, 0.35 + weight * 3.0)
+			blade.position = from.lerp(to, weight) + Vector3.UP * CHEST * 0.9 - ahead * 0.3 * i
+			blade.basis = turn * Basis.from_scale(Vector3(wide * open, wide * minf(open, (1.0 - weight) * 4.0 + 0.02), 1.0))
+		fly.call(0.0)
+		var tween: Tween = blade.create_tween()
+		tween.tween_method(fly, 0.0, 1.0, duration)
+		tween.tween_callback(blade.queue_free)
+
+
+## The slash crosses the tiles and lifts petals and dust off each.
+func _wind_blade(path: Array[Vector3], duration: float) -> void:
+	_air_slash(path[0], path.back() + (path.back() - path[0]).normalized() * 0.4, 1.15, 0.35, duration * 0.9)
+	flash(path[0] + Vector3.UP * CHEST, FROST, 1.0, duration)
+	for i: int in range(1, path.size()):
+		_later(duration * 0.8 * i / path.size(), func() -> void:
+			ring(path[i], FROST, 0.8, duration)
+			burst(path[i] + Vector3.UP * 0.5, PETAL, Bit.PETAL, 1.3, 7, duration * 3.5)
+			burst(path[i] + Vector3.UP * 0.2, DUST, Bit.PUFF, 0.7, 5, duration * 2.0))
+
+
+## Down, back up, across: one cut for each hit of the dance, with the sword of the clip.
+func _three_blades(at: Vector3, duration: float) -> void:
+	var middle: Vector3 = at + Vector3.UP * CHEST
+	for i: int in 3:
+		_later(duration * 0.42 * i, func() -> void:
+			cut(middle, [FROST, PETAL, FROST][i], 1.3 + 0.2 * i, [-0.7, 2.3, -1.5][i], duration)
+			burst(middle, PETAL, Bit.PETAL, 1.1 + 0.3 * i, 6 + 3 * i, duration * 3.0)
+			burst(middle, FROST, Bit.SPARK, 1.0 + 0.2 * i, 8, duration * 1.3)
+			flash(middle, PETAL, 0.6 + 0.3 * i, duration * 0.7))
+
+
+## A stroke of light through the enemy; nothing moves; then everything opens at once.
+func _cut_through(from: Vector3, at: Vector3, power: float, duration: float) -> void:
+	var middle: Vector3 = at + Vector3.UP * CHEST
+	var way: Vector3 = ((at - from) * Vector3(1.0, 0.0, 1.0)).normalized() * (0.9 + power * 0.7)
+	_streak(middle - way, middle + way, Color.WHITE, 0.12 + 0.08 * power, 0.03, duration * (0.6 + power * 0.4))
+	_later(duration * 0.3 * power, func() -> void:
+		cut(middle, FROST, 1.1 + 0.6 * power, -0.7, duration)
+		cut(middle, PETAL, 1.1 + 0.6 * power, 2.3, duration)
+		flash(middle, PETAL, 0.7 + 0.8 * power, duration)
+		burst(middle, PETAL, Bit.PETAL, 1.2 + 0.7 * power, roundi(12 + 18 * power), duration * 4.0)
+		burst(middle, FROST, Bit.SPARK, 1.1 + 0.6 * power, roundi(10 + 12 * power), duration * 1.5)
+		if power > 1.0:
+			star(middle, FROST, 2.4, duration)
+			ring(at, PETAL, 2.2, duration * 1.4)
+			stain(at, PETAL.darkened(0.25), 1.2, duration * 7.0))
+
+
+## Petals lifted all along a dash.
+func _petal_wake(path: Array[Vector3], duration: float) -> void:
+	var count: int = maxi(1, roundi(path[0].distance_to(path.back()) / 0.6))
+	for i: int in count + 1:
+		burst(path[0].lerp(path.back(), float(i) / count) + Vector3.UP * 0.6, PETAL, Bit.PETAL, 0.7, 4, duration * 3.5)
+
+
+## The sword draws a full circle and the petals turn with it.
+func _whirlwind(at: Vector3, duration: float) -> void:
+	for i: int in 3:
+		_later(duration * 0.3 * i, func() -> void:
+			var circle: MeshInstance3D = _piece(Shape.WAVE, FROST if i != 1 else PETAL, at + Vector3.UP * (1.0 - 0.3 * i))
+			_grow(circle, Vector3.ONE * 1.4, Vector3.ONE * 3.2, duration * 1.1))
+	ring(at, DUST, 1.7, duration * 1.4)
+	flash(at + Vector3.UP * CHEST, PETAL, 1.4, duration)
+	_orbit(at + Vector3.UP * 0.7, Bit.PETAL, PETAL, 1.25, 1.2, 34, 1.6, duration * 3.5)
+	burst(at + Vector3.UP * 0.2, DUST, Bit.PUFF, 1.5, 12, duration * 2.2)
+
+
+## Bits that turn together around a point, `turns` times.
+func _orbit(at: Vector3, kind: Bit, color: Color, radius: float, height: float, count: int, turns: float, duration: float) -> void:
+	var bits: CPUParticles3D = _make_bits(color, kind, 1.0, count, duration)
+	bits.local_coords = true
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	bits.emission_ring_axis = Vector3.UP
+	bits.emission_ring_radius = radius
+	bits.emission_ring_inner_radius = radius * 0.75
+	bits.emission_ring_height = height
+	bits.gravity = Vector3.UP * 0.4
+	bits.initial_velocity_min = 0.0
+	bits.initial_velocity_max = 0.15
+	bits.explosiveness = 0.8
+	_release(bits, at)
+	bits.create_tween().tween_property(bits, "rotation:y", -TAU * turns, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## What flies for a spell of POINTED: an arrow for Aëla, a plain point for the others.
+static func pointed(key: StringName) -> Mesh:
+	if key.begins_with("aela_"):
+		return arrow()
+	var point: Vector3 = POINTED[key]
+	return Toon.cylinder(point.x, point.y, point.z, 5)
+
+
+## Arrow with its head and feathers, pointing up, 1 long.
+static func arrow() -> ArrayMesh:
+	if not _shapes.has(&"arrow"):
+		var tool: SurfaceTool = _drawing()
+		_put(tool, Toon.cylinder(0.022, 0.022, 0.8, 5).get_faces(), Transform3D(Basis.IDENTITY, Vector3.DOWN * 0.05))
+		_put(tool, Toon.cylinder(0.075, 0.0, 0.2, 4).get_faces(), Transform3D(Basis.IDENTITY, Vector3.UP * 0.42))
+		var fin: PackedVector3Array = Toon.box(Vector3(0.11, 0.2, 0.012)).get_faces()
+		for i: int in 3:
+			var turn: Basis = Basis(Vector3.UP, TAU * i / 3.0)
+			_put(tool, fin, Transform3D(turn, turn * Vector3(0.05, -0.38, 0.0)))
+		_shapes[&"arrow"] = _drawn(tool)
+	return _shapes[&"arrow"]
+
+
+## Dome of rope: eight spokes, three rings, a weight at the end of each spoke.
+static func _net_mesh() -> ArrayMesh:
+	if not _shapes.has(&"net"):
+		var tool: SurfaceTool = _drawing()
+		var knot: Callable = func(spoke: int, step: int) -> Vector3:
+			var out: float = step / 4.0
+			var angle: float = TAU * spoke / 8.0
+			return Vector3(cos(angle) * out * 0.78, 2.05 * pow(1.0 - out * out, 0.6) + 0.05, sin(angle) * out * 0.78)
+		var bar: PackedVector3Array = _unit_box().get_faces()
+		var weight: PackedVector3Array = Toon.sphere(0.07, 6).get_faces()
+		for spoke: int in 8:
+			for step: int in 4:
+				_rope(tool, bar, knot.call(spoke, step), knot.call(spoke, step + 1))
+				_rope(tool, bar, knot.call(spoke, step + 1), knot.call(spoke + 1, step + 1))
+			_put(tool, weight, Transform3D(Basis.IDENTITY, knot.call(spoke, 4)))
+		_shapes[&"net"] = _drawn(tool)
+	return _shapes[&"net"]
+
+
+static func _rope(tool: SurfaceTool, bar: PackedVector3Array, from: Vector3, to: Vector3) -> void:
+	var gap: Vector3 = to - from
+	var turn: Basis = Basis(Quaternion(Vector3.UP, gap.normalized())) * Basis.from_scale(Vector3(0.028, gap.length(), 0.028))
+	_put(tool, bar, Transform3D(turn, (from + to) * 0.5))
+
+
+## Half a circle of iron lying on the ground, its teeth pointing out: it closes by turning around its hinge.
+static func _jaw_mesh() -> ArrayMesh:
+	if not _shapes.has(&"jaw"):
+		var tool: SurfaceTool = _drawing()
+		var last: Vector3 = Vector3(0.6, 0.0, 0.0)
+		var iron: PackedVector3Array = _unit_box().get_faces()
+		var tooth: PackedVector3Array = Toon.cylinder(0.075, 0.0, 0.36, 4).get_faces()
+		for i: int in range(1, 9):
+			var angle: float = PI * i / 8.0
+			var next: Vector3 = Vector3(cos(angle) * 0.6, 0.0, sin(angle) * 0.8)
+			var gap: Vector3 = next - last
+			var bar: Basis = Basis(Quaternion(Vector3.UP, gap.normalized())) * Basis.from_scale(Vector3(0.08, gap.length() * 1.1, 0.08))
+			_put(tool, iron, Transform3D(bar, (last + next) * 0.5))
+			if i < 8:
+				_put(tool, tooth, Transform3D(Basis.IDENTITY, next + Vector3.UP * 0.2))
+			last = next
+		_shapes[&"jaw"] = _drawn(tool)
+	return _shapes[&"jaw"]
+
+
+## Blade of wind, its back towards +Y, 2 wide.
+static func _crescent_mesh() -> ArrayMesh:
+	if not _shapes.has(&"crescent"):
+		var tool: SurfaceTool = _drawing()
+		var points: Array[Vector3] = []
+		for i: int in 17:
+			var angle: float = lerpf(-1.35, 1.35, i / 16.0)
+			var thick: float = 0.34 * cos(angle * 1.16)
+			points.append(Vector3(sin(angle), cos(angle) - 0.6, 0.0))
+			points.append(Vector3(sin(angle) * (1.0 - thick * 0.4), cos(angle) - 0.6 - thick, 0.0))
+		for i: int in range(0, 32, 2):
+			for corner: int in [0, 1, 2, 2, 1, 3]:
+				tool.add_vertex(points[i + corner])
+		_shapes[&"crescent"] = _drawn(tool)
+	return _shapes[&"crescent"]
+
+
+## Builds what the spells of this hero throw before the match starts: 45 ms for Aëla, too long in the middle of a shot.
+static func make_shapes(hero: StringName) -> void:
+	match hero:
+		&"aela":
+			arrow()
+			_net_mesh()
+			_jaw_mesh()
+			_falcon_meshes()
+		&"ren":
+			_crescent_mesh()
+
+
+static func _falcon_meshes() -> void:
+	if not _shapes.has(&"wing"):
+		var rim: PackedVector3Array = [Vector3(0, 0, -0.15), Vector3(0.45, 0, -0.32), Vector3(0.8, 0, -0.2), Vector3(1.15, 0, 0.2), Vector3(0.88, 0, 0.12),
+			Vector3(0.9, 0, 0.38), Vector3(0.66, 0, 0.18), Vector3(0.62, 0, 0.44), Vector3(0.42, 0, 0.2), Vector3(0.34, 0, 0.42), Vector3(0.16, 0, 0.2), Vector3(0, 0, 0.3)]
+		var tool: SurfaceTool = _drawing()
+		for i: int in rim.size():
+			for point: Vector3 in [Vector3(0.4, 0.04, -0.02), rim[i], rim[(i + 1) % rim.size()]]:
+				tool.add_vertex(point)
+		_shapes[&"wing"] = _drawn(tool)
+		tool = _drawing()
+		var along: Basis = Basis(Vector3.RIGHT, -PI * 0.5)
+		_put(tool, Toon.cylinder(0.04, 0.13, 0.55, 6).get_faces(), Transform3D(along, Vector3(0, 0, 0.05)))
+		_put(tool, Toon.cylinder(0.13, 0.0, 0.32, 6).get_faces(), Transform3D(along, Vector3(0, 0, -0.38)))
+		var tail: PackedVector3Array = Toon.cylinder(0.07, 0.02, 0.5, 4).get_faces()
+		for side: float in [-0.35, 0.0, 0.35]:
+			_put(tool, tail, Transform3D(Basis(Vector3.UP, side) * along, Vector3(side * 0.4, 0, 0.5)))
+		_shapes[&"falcon"] = _drawn(tool)
+
+
+## Falcon that flies towards -Z. Its first two children are its wings.
+func _falcon(size: float) -> Node3D:
+	_falcon_meshes()
+	var bird: Node3D = Node3D.new()
+	for side: float in [1.0, -1.0]:
+		var wing: MeshInstance3D = Toon.instance(_shapes[&"wing"], Toon.flat(Color("f7e39a")))
+		wing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wing.scale.x = side
+		bird.add_child(wing)
+	var body: MeshInstance3D = Toon.instance(_shapes[&"falcon"], Toon.flat(Color("fff6d8")))
+	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bird.add_child(body)
+	bird.scale = Vector3.ONE * size
+	add_child(bird)
+	return bird
+
+
+static func _flap(bird: Node3D, angle: float) -> void:
+	for i: int in 2:
+		var side: float = 1.0 if i == 0 else -1.0
+		(bird.get_child(i) as Node3D).basis = Basis(Vector3.BACK, angle * side) * Basis.from_scale(Vector3(side, 1.0, 1.0))
+
+
+static func _paint(color: Color) -> ShaderMaterial:
+	if not _paints.has(color):
+		_paints[color] = Toon.material(color, 0.3, false)
+	return _paints[color]
+
+
+static func _drawing() -> SurfaceTool:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	return tool
+
+
+## Adds a shape, given by its triangles: reading them from the mesh each time took 4 ms, 215 for the net.
+static func _put(tool: SurfaceTool, faces: PackedVector3Array, where: Transform3D) -> void:
+	for point: Vector3 in where * faces:
+		tool.add_vertex(point)
+
+
+static func _drawn(tool: SurfaceTool) -> ArrayMesh:
+	tool.generate_normals()
+	return tool.commit()
 
 
 # --- pieces ------------------------------------------------------------------------
@@ -887,6 +1286,18 @@ static func _make_bits(color: Color, kind: Bit, size: float, count: int, duratio
 			bits.damping_min = speed * 0.8
 			bits.damping_max = speed * 1.2
 			big *= 0.7
+		Bit.PETAL, Bit.FEATHER:
+			bits.material_override = look(Shape.PETAL if kind == Bit.PETAL else Shape.FEATHER)
+			bits.spread = 88.0
+			bits.gravity = Vector3.DOWN * 0.7
+			bits.damping_min = speed * 1.2
+			bits.damping_max = speed * 1.8
+			bits.initial_velocity_min = speed * 0.8
+			bits.initial_velocity_max = speed * 2.2
+			bits.angular_velocity_min = -160.0
+			bits.angular_velocity_max = 160.0
+			sizes = Vector3(0.7, 1.0, 0.7)
+			big = (0.3 if kind == Bit.PETAL else 0.46) + size * 0.04
 	var curve: Curve = Curve.new()
 	curve.max_value = 1.5
 	for i: int in 3:

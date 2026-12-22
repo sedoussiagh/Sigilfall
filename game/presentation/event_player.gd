@@ -57,7 +57,8 @@ const COLLISION_SHAKE: float = 0.6
 const BRINK: float = 0.9
 const SOFT: Array[StringName] = [&"fire", &"burn"]
 const BANNER: float = 1.4
-const TRAP: StringName = &"trap"
+## Spells that leave a hidden trap.
+const TRAPS: Array[StringName] = [&"trap", &"wolf_trap"]
 const FALL: float = 0.3
 ## A barrel blows up, a pillar comes down, a slab goes.
 const EXPLOSION: float = 0.28
@@ -233,7 +234,7 @@ func _show(event: GameEvent) -> void:
 			var leap: bool = data["ability"] == LEAP
 			var before: float = LEAP_TIME if leap else ULTIMATE if ultimate else CAST
 			# Where a hidden trap goes is only for its owner.
-			var secret: bool = data["ability"] == TRAP and not board.viewer in [-1, unit.player]
+			var secret: bool = data["ability"] in TRAPS and not board.viewer in [-1, unit.player]
 			board.begin_cast(unit.player, data["ability"], unit.pos if secret else data["target"], before * time_scale)
 			if leap and time_scale > 0.0:
 				board.begin_leap(unit.player, before * time_scale)
@@ -256,6 +257,8 @@ func _show(event: GameEvent) -> void:
 				if data["source"] == &"collision":
 					board.show_collision(unit.player, _pushed_way(unit), HIT * time_scale)
 					board.shake(COLLISION_SHAKE, SHAKE_TIME * time_scale)
+				if _caster >= 0 and data["source"] == _ability:
+					board.show_cut(_caster, unit.player, _ability, CAST * time_scale)
 				await _blow(unit, data)
 				if data["source"] == &"chasm":
 					board.show_brink(unit.player, _pushed_way(unit), BRINK * time_scale)
@@ -305,7 +308,7 @@ func _show(event: GameEvent) -> void:
 			board.refresh()
 		&"TrapSprung":
 			board.shown.board.traps = board.shown.board.traps.filter(func(trap: Dictionary) -> bool: return trap["pos"] != data["tile"])
-			board.begin_trap(data["tile"], EXPLOSION * time_scale)
+			board.begin_trap(data["tile"], data["player"], EXPLOSION * time_scale)
 			board.refresh()
 			await _wait(EXPLOSION * 0.4)
 		&"MoveChanged":

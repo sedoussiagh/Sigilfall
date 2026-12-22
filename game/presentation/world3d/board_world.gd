@@ -23,7 +23,9 @@ const SHARD_GREATER_SIZE: float = 1.55
 const NO_BOLT: Array[StringName] = [
 	&"comet", &"frozen_wall", &"shatter", &"glide", &"blizzard", &"shadow_step", &"shadow_swap",
 	&"blast_jump", &"nova", &"trap", &"shadow_burst", &"shockwave", &"recall", &"vault", &"lightning_rod", &"arc",
-	&"red_waltz", &"black_rush", &"quench", &"sentence", &"blood_tithe", &"crimson_harvest"]
+	&"red_waltz", &"black_rush", &"quench", &"sentence", &"blood_tithe", &"crimson_harvest",
+	&"leap", &"arrow_rain", &"wolf_trap", &"crossing", &"wind_blade", &"flying_slash",
+	&"ember_rain", &"fire_wall", &"ground_slam", &"frost_step", &"tidal_wave", &"surf"]
 const GLIDE: StringName = &"glide"
 const CHAIN: StringName = &"chain_hook"
 ## Height of a jump: this much, and this much more per tile, up to JUMP_TOP.
@@ -191,6 +193,7 @@ func _build(state: MatchState) -> void:
 	_bolt.hide()
 	for unit: UnitState in state.units:
 		_heroes.append(HeroModel.create(unit.class_id, unit.player))
+		SpellFx.make_shapes(unit.class_id)
 		_heroes.back().set_bounce(_map.bounce())
 		_runes[unit.player] = []
 		for i: int in 3:
@@ -348,8 +351,7 @@ func begin_cast(player: int, ability_id: StringName, target: Vector2i, duration:
 		_bolt.basis = Basis.IDENTITY
 		_bolt.mesh = _ball
 		if SpellFx.POINTED.has(key):
-			var point: Vector3 = SpellFx.POINTED[key]
-			_bolt.mesh = Toon.cylinder(point.x, point.y, point.z, 5)
+			_bolt.mesh = SpellFx.pointed(key)
 			_bolt.basis = Basis(Quaternion(Vector3.UP, (to - from).normalized()))
 		# A ball is only the heart of the glow its trail draws around it.
 		_bolt.scale = Vector3.ONE * shape[0] * (1.0 if SpellFx.POINTED.has(key) else BALL_HEART)
@@ -372,8 +374,9 @@ func _show_spell(player: int, ability_id: StringName, target: Vector2i, duration
 	var here: Vector2i = shown.units[player].pos
 	var key: StringName = "%s_%s" % [shown.units[player].class_id, ability_id]
 	var path: Array[Vector3] = _path_of(player, ability_id, target)
-	fx.prepare(key, path, _spot(Vector2(target)), duration)
-	_after(duration, fx.hit.bind(key, path, _spot(Vector2(target)), length))
+	var at: Vector3 = _struck_by(player, ability_id, target, path)
+	fx.prepare(key, path, at, duration)
+	_after(duration, fx.hit.bind(key, path, at, length))
 	if ability_id == GLIDE:
 		var tiles: Array[Vector2i] = Targeting.slide_tiles(shown, here, target - here)
 		if not tiles.is_empty():
@@ -442,6 +445,16 @@ func _path_of(player: int, ability_id: StringName, target: Vector2i) -> Array[Ve
 	else:
 		path.append(_spot(Vector2(target)))
 	return path
+
+
+## Where a spell strikes: the tile clicked. For a line, which any of its tiles can aim: the enemy on it, else its end.
+func _struck_by(player: int, ability_id: StringName, target: Vector2i, path: Array[Vector3]) -> Vector3:
+	var hero: ClassDef = classes.get(shown.units[player].hero)
+	var ability: AbilityDef = hero.ability(ability_id) if hero != null else null
+	if ability == null or not ability.has_op("damage_line") or path.size() < 2:
+		return _spot(Vector2(target))
+	var enemy: Vector3 = _spot(Vector2(shown.units[1 - player].pos))
+	return enemy if enemy in path else path.back()
 
 
 ## Leaves from the hand, wherever it is when the spell goes.
@@ -556,9 +569,8 @@ func begin_spear_back(player: int, from: Vector2i, duration: float) -> void:
 		return
 	var here: Vector3 = _heroes[player].position + Vector3.UP * CHEST
 	var there: Vector3 = _spot(Vector2(from)) + Vector3.UP * CHEST
-	var point: Vector3 = SpellFx.POINTED[&"nyra_spear_throw"]
 	_bolt.material_override = Toon.flat(_heroes[player].accent())
-	_bolt.mesh = Toon.cylinder(point.x, point.y, point.z, 5)
+	_bolt.mesh = SpellFx.pointed(&"nyra_spear_throw")
 	_bolt.position = there
 	_bolt.scale = Vector3.ONE
 	_bolt.basis = Basis(Quaternion(Vector3.UP, (there - here).normalized()))
@@ -570,8 +582,12 @@ func begin_spear_back(player: int, from: Vector2i, duration: float) -> void:
 	tween.tween_callback(_bolt.hide)
 
 
-func begin_trap(tile: Vector2i, duration: float) -> void:
-	if duration > 0.0:
+func begin_trap(tile: Vector2i, player: int, duration: float) -> void:
+	if duration <= 0.0:
+		return
+	if shown.units[player].class_id == &"aela":
+		fx.jaws_close(_spot(Vector2(tile)), duration)
+	else:
 		fx.trap_springs(_spot(Vector2(tile)), duration)
 
 
@@ -585,6 +601,13 @@ func show_landing(player: int, ability_id: StringName, duration: float) -> void:
 	if duration > 0.0 and SpellFx.HIT.has(key):
 		var at: Vector3 = _heroes[player].position
 		fx.hit(key, [at], at, duration)
+
+
+func show_cut(player: int, target: int, ability_id: StringName, duration: float) -> void:
+	var key: StringName = "%s_%s_cuts" % [shown.units[player].class_id, ability_id]
+	if duration > 0.0 and SpellFx.HIT.has(key):
+		var path: Array[Vector3] = [_heroes[player].position, _heroes[target].position]
+		fx.hit(key, path, path[1], duration)
 
 
 func begin_leap(player: int, duration: float) -> void:

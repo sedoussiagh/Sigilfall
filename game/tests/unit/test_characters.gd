@@ -1,7 +1,7 @@
 extends GutTest
 ## Every class stands on the same skeleton and has the same clips.
 
-const CLASSES: Array[StringName] = [&"pyra", &"kael", &"warden", &"shade", &"nyra", &"morgrave"]
+const CLASSES: Array[StringName] = [&"pyra", &"kael", &"warden", &"shade", &"nyra", &"morgrave", &"aela", &"ren"]
 const MAX_TRIANGLES: int = 30000
 
 

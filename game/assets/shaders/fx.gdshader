@@ -3,7 +3,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, blend_p
 // Every effect of the spells, drawn without a texture. Works on particles and on single pieces.
 
 // 0 halo, 1 puff of smoke, 2 flame, 3 streak, 4 star, 5 wave on the ground, 6 cut, 7 stain on the ground, 8 column of light,
-// 9 sigil on the ground (circles, runes and a star that draw themselves, turn, flare and fade)
+// 9 sigil on the ground (circles, runes and a star that draw themselves, turn, flare and fade), 10 petal, 11 feather
 uniform int shape = 0;
 // 0 = adds light, 1 = hides what is behind.
 uniform float solid : hint_range(0.0, 1.0) = 0.0;
@@ -147,6 +147,23 @@ void fragment() {
 		float fade = 1.0 - smoothstep(0.72, 1.0, age);
 		alpha = (glyphs * (0.8 + flare * 1.2) + haze * step(r, 0.95)) * fade;
 		color = mix(color, vec3(1.0), glyphs * (0.25 + flare * 0.6));
+	} else if (shape >= 10) {
+		// Turns over while it falls: seen from the edge, then flat again.
+		float high = p.y * 0.5 + 0.5;
+		float x = p.x / (0.3 + 0.7 * abs(cos(age * 9.0 + own * 6.28)));
+		float wide = shape == 10 ? sin(pow(high, 0.65) * 3.14159) * 0.68 : pow(sin(clamp(high * 1.05, 0.0, 1.0) * 3.14159), 0.55) * 0.3;
+		if (shape == 10) {
+			// The notch at the tip.
+			high += max(0.0, 0.14 - abs(x)) * 0.9 * step(0.8, high);
+		}
+		float edge = wide - abs(x);
+		alpha = smoothstep(0.0, 0.06 + fwidth(x), edge) * step(high, 1.0) * (1.0 - smoothstep(0.75, 1.0, age));
+		color = mix(color * 0.72, mix(color, vec3(1.0), 0.45), smoothstep(0.0, 0.9, high));
+		if (shape == 11) {
+			// The quill, and barbs on both sides.
+			color *= 0.86 + 0.14 * step(0.45, fract((high - abs(x) * 1.4) * 7.0));
+			color = mix(color, vec3(1.0), 1.0 - smoothstep(0.02, 0.06, abs(x)));
+		}
 	} else {
 		float high = p.y * 0.5 + 0.5;
 		alpha = pow(1.0 - abs(p.x), 1.4) * pow(1.0 - high, 0.8) * (1.0 - age);

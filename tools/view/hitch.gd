@@ -31,7 +31,7 @@ func _run() -> void:
 				ids.append(id)
 	for id: StringName in ids:
 		var options: MatchOptions = MatchOptions.new()
-		options.class_ids = [&"pyra", &"kael"]
+		options.class_ids.assign(Array(String(_args.get("heroes", "pyra,kael")).split(",")).map(func(id: String) -> StringName: return StringName(id)))
 		options.map_id = id
 		options.use_timer = false
 		options.save_replay = false

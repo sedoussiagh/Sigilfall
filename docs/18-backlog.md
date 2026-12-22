@@ -589,14 +589,14 @@ Bloodbound 53%, Headsman 64% (304 matches). Not applied: waiting for the owner. 
 ### M1-28 Aëla and Ren: their own models
 P2 · L · After: M1-27
 
-Asked on 2026-12-21 with the two heroes. For now Aëla wears Nyra's outfit without the spear, and Ren Shade's outfit without the hood, with a dagger.
+Asked on 2026-12-21 with the two heroes. Models, idle poses, attacks and ultimates are done (`tools/blender/aela_ren.py`), and so are the effects of all their spells (doc 05, section 7).
 - Aëla: a bow, a quiver, a light hooded cape (not Shade's), green and gold. Effects of her arrows: a trail, a net, a rain.
 - Ren: a katana and its sheath, a scarf, a straw hat; white and pink. Crossing: a white stroke, the cut that bursts once he sheathes.
 - Icons and animations of their spells (today: the ones of other heroes).
 
 **Steps**
-- [ ] Models in `art/characters/heroes.blend`, then `heroes.glb`
-- [ ] Effects and clips of their spells
+- [x] Models in `art/characters/heroes.blend`, then `heroes.glb`
+- [x] Effects of their spells
 - [ ] The owner has played them and finds them fun
 
 **Accept**

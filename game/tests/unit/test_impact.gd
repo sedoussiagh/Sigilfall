@@ -1,6 +1,14 @@
 extends GutTest
 ## What makes a blow felt: effects of the spells, stop, shake, recoil, close-up. Nothing of it may stay.
 
+## Remembers where the last spell was aimed.
+class AimSpy extends BoardDisplay:
+	var aimed: Vector2i = NO_TILE
+
+	func begin_cast(_player: int, _ability_id: StringName, target: Vector2i, _duration: float) -> void:
+		aimed = target
+
+
 var screen: MatchScreen
 var world: BoardWorld
 
@@ -44,6 +52,69 @@ func test_every_spell_draws_something_when_it_hits() -> void:
 		var id: StringName = hero.id
 		for ability: AbilityDef in hero.abilities:
 			assert_true(SpellFx.HIT.has("%s_%s" % [id, ability.id]), "%s %s" % [id, ability.id])
+
+
+## Puts these heroes on the board, in the place of the usual ones.
+func _play(first: StringName, second: StringName, mine: Vector2i, theirs: Vector2i) -> void:
+	for i: int in 2:
+		var hero: ClassDef = Fixture.data().heroes[[first, second][i]]
+		world.shown.units[i].hero = [first, second][i]
+		world.shown.units[i].class_id = hero.id
+		world.shown.units[i].pos = [mine, theirs][i]
+
+
+func test_a_line_strikes_the_enemy_not_the_tile_clicked() -> void:
+	_play(&"aela", &"pyra", Vector2i(4, 2), Vector2i(7, 2))
+	var click: Vector2i = Vector2i(5, 2)
+	var path: Array[Vector3] = world._path_of(0, &"hawk_arrow", click)
+	assert_eq(world._struck_by(0, &"hawk_arrow", click, path), world._spot(Vector2(7, 2)))
+	world.shown.units[1].pos = Vector2i(7, 5)
+	assert_eq(world._struck_by(0, &"hawk_arrow", click, path), path.back(), "nobody on the line: its end")
+	assert_eq(world._struck_by(0, &"heavy_arrow", click, path), world._spot(Vector2(click)), "the others: the tile")
+
+
+func test_a_crossing_cuts_the_enemy_after_the_dash() -> void:
+	for id: StringName in [&"ren_crossing", &"ren_last_breath"]:
+		for step: Array in SpellFx.HIT[id]:
+			assert_ne(step[1], "target", "nothing on the landing tile")
+		assert_true(SpellFx.HIT.has("%s_cuts" % id))
+	_play(&"ren", &"pyra", Vector2i(6, 2), Vector2i(5, 2))
+	world.show_cut(0, 1, &"wind_blade", 0.1)
+	assert_eq(world.fx.get_child_count(), 0, "only the spells that cross")
+	world.show_cut(0, 1, &"crossing", 0.1)
+	assert_gt(world.fx.get_child_count(), 0)
+
+
+func test_the_enemy_does_not_see_where_a_trap_is_laid() -> void:
+	screen.player.time_scale = 0.05
+	for hero: Array in [[&"aela:sentinel", &"wolf_trap"], [&"shade:illusionist", &"trap"]]:
+		for viewer: int in [0, 1]:
+			_play(hero[0], &"pyra", Vector2i(4, 2), Vector2i(8, 2))
+			var board: AimSpy = AimSpy.new()
+			autofree(board)
+			board.shown = world.shown
+			board.viewer = viewer
+			screen.player.board = board
+			await screen.player._show(GameEvent.new(&"AbilityCast", {"player": 0, "ability": hero[1], "target": Vector2i(4, 4), "ap": 4}))
+			assert_eq(board.aimed, Vector2i(4, 4) if viewer == 0 else Vector2i(4, 2), "%s seen by %d" % [hero[1], viewer])
+	screen.player.board = world
+
+
+func test_nothing_flies_ahead_of_a_jump_a_trap_or_a_line() -> void:
+	for hero: ClassDef in Fixture.data().heroes.values():
+		for ability: AbilityDef in hero.abilities:
+			if ["jump", "set_trap", "strike_crossed", "damage_line"].any(ability.has_op) and ability.kind != &"ultimate":
+				assert_true(ability.id in BoardWorld.NO_BOLT, ability.id)
+
+
+func test_the_wolf_trap_closes_its_jaws_and_the_other_trap_does_not() -> void:
+	for hero: Array in [[&"aela:sentinel", 2], [&"shade:illusionist", 0]]:
+		_play(hero[0], &"pyra", Vector2i(4, 2), Vector2i(7, 2))
+		var before: Array[Node] = world.fx.get_children()
+		world.begin_trap(Vector2i(7, 2), 0, 0.05)
+		var jaws: Array[Node] = world.fx.get_children().filter(func(piece: Node) -> bool:
+			return not piece in before and piece is MeshInstance3D and piece.mesh == SpellFx._jaw_mesh())
+		assert_eq(jaws.size(), hero[1], String(hero[0]))
 
 
 func test_effects_remove_themselves() -> void:

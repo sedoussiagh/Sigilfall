@@ -39,6 +39,8 @@ so a new kind of tile needs both its temple and its tactical look.
 | 🗡️ Shade | `#7B4FD6` violet | `#1E1530` near-black | `#FF3D6E` red glint |
 | 🔱 Nyra | `#2FB5A8` turquoise | `#12474F` deep teal | `#FFD27A` gold |
 | 🩸 Morgrave | `#B3202F` crimson | `#343A48` black steel | `#FF4A4A` red glow |
+| 🏹 Aëla | `#35703A` forest green | `#1F4A2E` deep green | `#FFD27A` gold |
+| ⚔️ Ren | `#F7F1EE` white silk | `#24222E` ink | `#E8638C` cherry pink |
 | 🛡️ Kael | `#D9A441` gold | `#4A5560` steel | `#FFF1C9` warm white |
 
 Each character's outfit gets a **class trim** in its primary color so the class is readable whatever outfit the player picks.
@@ -91,6 +93,8 @@ Each character's outfit gets a **class trim** in its primary color so the class 
 | Shade | Pointed hood, long red scarf, torn cape | Two curved daggers | Low on the knees |
 | Nyra | Wings of gold on the head, long dark tail of hair, flying cloths (first version); her own face: narrow sea-green eyes, straight dark brows, two strokes of gold under each eye, sun-tanned skin | Spear longer than her | Upright |
 | Morgrave | Black plates all in points, closed helmet with red eyes, crimson plume and torn cape (first version) | Sword taller than him | Sword on the shoulder |
+| Aëla | A falcon: hood with a golden beak and swept feathers, mantle longer on the left shoulder, cape of feathers in rows, pale braid, golden eyes | Tall recurved bow like two wings, string of light | Half turned, the bow ahead of her |
+| Ren | A cherry tree in the wind: straw hat in bloom, white kimono off one shoulder, black lacquer arm, ink hakama that turns pink at the hem | Long katana, sheath at the hip | Low, one foot far ahead, the blade out |
 
 | Asset | Triangle budget | Textures |
 |-------|-----------------|----------|
@@ -115,6 +119,8 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
   - **Earthbreaker:** ground slam, ring of stone shards, golden shield bubble.
 - **In the game:** `SpellFx` holds one line of effects per spell, before and at the hit. A new spell needs its line (tested). Flames, smoke, sparks, halos, waves, cuts and stains on the ground are shapes of one shader without texture (`fx.gdshader`); burning tiles and smoke use it too.
 - **Ultimates:** 0.9 s before the hit. The world gets dark, the camera comes near the hero (near the enemy for Assassinate), the name of the spell appears, the hero has its own clip (`ult_<class>`). At the hit the light and the camera come back. Inferno: fire runs along the line. Earthbreaker: a jump, a crater, two rings of slabs. Blizzard: turning snow, falling icicles. Assassinate: three cuts, then a last one.
+- **Aëla:** real arrows with a head and feathers. Arrow Rain: a volley goes up, two arrows fall on each of the nine tiles and stay planted; Net Arrow: a rope net opens over the enemy and holds him; Hobbling Arrow: thorns around the feet; Hawk Eye: a small falcon turns above her; Wolf Trap: iron jaws when it springs; Falcon Arrow: a falcon of light down the line, feathers on every tile.
+- **Ren:** white for the blade, pink for the petals. Wind Blade and Flying Slash: a crescent flies, a pink one in its wake; Dance of Three Blades: one cut for each hit, with the sword; Whirlwind: two turns on himself (`cyclone`), petals turn with him; Sheath Guard and Gale Step: petals in orbit; Crossing: a white stroke through the enemy, then the cuts; Last Breath: the stroke, a silence, then everything opens in petals.
 - **A blow:** a short flash in the light color of the spell (white for the others), the hero's shading kept so its shape reads, the hero thrown back, everything stops 40 to 120 ms, then the camera shakes from 40 damage on and for every critical hit.
   Fire and the Sigil Burn do none of that. The numbers are in `EventPlayer`.
 - **Final blow:** the camera comes near, the fall is slower (1.4 s).
@@ -125,7 +131,7 @@ Targets: **60 fps** on a GTX 1060 / integrated Iris Xe at 1080p; mobile later at
 - **Sigils:** while a spell is prepared, a magic circle draws itself under the hero along its turn (two circles, a ring of runes, a six-pointed star turning the other way), tightens, flares at the hit and fades. Every spell has one but the basic attacks: small (0.75) unless its line asks for a bigger one. A shape of `fx.gdshader`.
 - **Tile marks:** a filled tile is light in its middle so the ground shows, with a brighter rounded edge; frames, crosses and dots keep their shape. Reach, range, area, targets and threat breathe a little, in a wave across the board (`mark.gdshader`).
 - **Whose turn:** a dashed ring of the team color turns under the hero who plays (slower with "Reduce motion").
-- **Auras:** a few bits always float around each hero and go with it, full from the start, 1.9× the size of a spell's bits, none in Low: embers over Pyra, blue frost for Warden, violet motes for Shade, blood motes for Morgrave, golden glints for Kael, foam for Nyra.
+- **Auras:** a few bits always float around each hero and go with it, full from the start, 1.9× the size of a spell's bits, none in Low: embers over Pyra, blue frost for Warden, violet motes for Shade, blood motes for Morgrave, golden glints for Kael, foam for Nyra, feathers for Aëla, falling petals for Ren.
 - **Marks on the ground** (burnt, frozen, bloody): they stay 3 turns, fainter at each, 24 at most (the oldest goes).
 - **Footsteps:** a little dust every half tile when walking; when dashing, more often, with sparks of the hero's color; dust and grit when pushed.
 - **Air of the map:** always floating, lit once, none in Low: golden dust (graybox), snow (Frozen Pass), embers and ash (Ashen Ruins).

@@ -44,7 +44,7 @@ Every class has:
 | 🔱 Nyra | Lancer | 300 | 4 | A spear that stays planted and comes back | First version |
 | 🩸 Morgrave | Cursed knight | 335 | 4 | A sword that drinks: Thirst, from 0 to 3 | First version |
 | 🏹 Aëla | Archer (beginner) | 290 | 4 | Each shot puts her back on the move | First version |
-| ⚔️ Ren | Ronin (beginner) | 310 | 4 | Cuts through the enemy and lands behind | First version |
+| ⚔️ Ren | Ronin (beginner) | 330 | 4 | Cuts through the enemy and lands behind | First version |
 
 ---
 
@@ -141,7 +141,7 @@ Every class has:
 ### 🏹 Aëla — Archer
 *Shoots, steps back, shoots again. Each arrow puts her back on the move. Nothing at contact, no shield.*
 
-290 HP, 4 Move. First version: the numbers are provisional, the model is Nyra's without the spear for now. Styles: Scout (below), Volley and Sentinel (styles table).
+290 HP, 4 Move. First version: the numbers are provisional. Styles: Scout (below), Volley and Sentinel (styles table).
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
@@ -158,7 +158,7 @@ Every class has:
 ### ⚔️ Ren — Ronin
 *Cuts through the enemy in one stroke and stands behind them. His wind blades push the other way.*
 
-330 HP, 4 Move. First version: the numbers are provisional, the model is a placeholder. Styles: Ronin (below), Whirlwind and Iaido (styles table).
+330 HP, 4 Move. First version: the numbers are provisional. Styles: Ronin (below), Whirlwind and Iaido (styles table).
 
 | Ability | AP | Effect | Cooldown |
 |---------|----|--------|----------|
