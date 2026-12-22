@@ -55,12 +55,25 @@ func _init(game_engine: GameEngine, bot_seed: int) -> void:
 	rng = SigilRng.new(bot_seed)
 
 
+## After a lost round, tries another style of its hero. Off in the balance simulations, where a hero keeps its style.
+var changes_style: bool = false
+
+
+## A style other than the current one when the last round was lost (the loser plays second), else the same.
+func _next_style(state: MatchState, player: int) -> StringName:
+	if not changes_style or state.round_index <= 1 or state.first_player == player:
+		return &""
+	var others: Array[StringName] = engine.legal_styles(state, player).filter(
+		func(key: StringName) -> bool: return key != state.units[player].hero)
+	return others[rng.roll(others.size())] if not others.is_empty() else &""
+
+
 func choose(state: MatchState) -> Command:
 	var player: int = state.active_player
 	if state.phase == MatchState.Phase.SPAWN_PICK:
 		_plan.clear()
 		var spawns: Array[Vector2i] = engine.legal_spawns(state, player)
-		return Command.pick_spawn(player, spawns[rng.roll(spawns.size())])
+		return Command.pick_spawn(player, spawns[rng.roll(spawns.size())], _next_style(state, player))
 	if state.phase == MatchState.Phase.BOON_PICK:
 		_plan.clear()
 		return Command.pick_boon(player, _best_boon(state.offers[player]))

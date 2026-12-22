@@ -264,7 +264,10 @@ func _add_spell(ability: AbilityDef, key: Key) -> void:
 func _show_tags() -> void:
 	var texts: Array[String] = []
 	for id: StringName in boons:
-		texts.append(BOON_MARK + EventText.boon(id))
+		var needs: StringName = engine.data.boons[id].needs
+		var asleep: bool = needs != &"" and engine.data.heroes[_unit.hero].ability(needs) == null
+		# For a spell of another style: kept, does nothing this round (docs/15 section 14).
+		texts.append(BOON_MARK + EventText.boon(id) + (tr("UI_BOON_ASLEEP") if asleep else ""))
 	for status: String in STATUSES:
 		if _unit.get(status) > 0:
 			texts.append(EventText.status(status, _unit.get(status)))

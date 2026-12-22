@@ -29,7 +29,7 @@ func test_both_players_pick_a_spawn_without_seeing_the_other_one() -> void:
 	assert_eq(match_state.phase, MatchState.Phase.SPAWN_PICK)
 	assert_ne(engine.validate(match_state, picks[0]), GameEngine.OK, "only once")
 	var events: Array[GameEvent] = engine.apply(match_state, picks[1])
-	assert_eq(Fixture.types(events).slice(0, 3), [&"UnitSpawned", &"UnitSpawned", &"TurnStarted"])
+	assert_eq(Fixture.types(events).slice(0, 5), [&"StyleShown", &"StyleShown", &"UnitSpawned", &"UnitSpawned", &"TurnStarted"])
 	assert_eq(match_state.units[second].pos, picks[0].target)
 	assert_eq(match_state.units[first].pos, picks[1].target)
 	engine.apply(other_order, picks[1])

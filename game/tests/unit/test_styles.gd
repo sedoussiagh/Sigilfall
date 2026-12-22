@@ -161,7 +161,64 @@ func test_shockwave_only_pushes_who_it_hits() -> void:
 	assert_eq([enemy.hp, enemy.pos], [300, Vector2i(6, 5)])
 
 
-func test_bonuses_for_a_missing_spell_are_not_offered() -> void:
+func test_bonuses_for_a_spell_of_another_style_are_offered_too() -> void:
 	_duel(&"warden:frost", Vector2i(6, 4))
-	for i: int in 100:
-		assert_false(&"thick_ice" in engine.boons.draw(state, 0))
+	var seen: bool = false
+	for i: int in 200:
+		seen = seen or &"thick_ice" in engine.boons.draw(state, 0)
+	assert_true(seen)
+
+
+## Docs/15 section 13: the style is picked with the spawn, hidden until both are ready.
+func _pick_both(styles: Array[StringName]) -> Array[GameEvent]:
+	var events: Array[GameEvent] = []
+	for i: int in 2:
+		var player: int = state.active_player
+		var cmd: Command = Command.pick_spawn(player, engine.legal_spawns(state, player)[0], styles[player])
+		assert_eq(engine.validate(state, cmd), GameEngine.OK)
+		events.append_array(engine.apply(state, cmd))
+	return events
+
+
+func test_the_style_is_picked_with_the_spawn_and_shown_when_both_are_ready() -> void:
+	state = engine.new_match(Fixture.data().maps[&"graybox_01"], [&"pyra", &"ren"] as Array[StringName], 7)
+	assert_eq(engine.legal_styles(state, 0), [&"pyra", &"pyra:explosive", &"pyra:ash"] as Array[StringName])
+	var first: int = state.active_player
+	engine.apply(state, Command.pick_spawn(first, engine.legal_spawns(state, first)[0], [&"pyra:ash", &"ren:iaido"][first]))
+	assert_eq([state.units[0].hero, state.units[1].hero], [&"pyra", &"ren"], "hidden until both are ready")
+	var other: int = state.active_player
+	var events: Array[GameEvent] = engine.apply(state, Command.pick_spawn(other, engine.legal_spawns(state, other)[0], [&"pyra:ash", &"ren:iaido"][other]))
+	assert_eq([state.units[0].hero, state.units[1].hero], [&"pyra:ash", &"ren:iaido"])
+	assert_true(events.any(func(event: GameEvent) -> bool: return event.type == &"StyleShown" and event.data["style"] == &"ash"))
+	assert_eq(state.units[0].cooldowns.has(&"ember_rain"), true)
+	assert_eq(state.units[0].cooldowns.has(&"comet"), false)
+
+
+func test_another_hero_style_or_no_style_at_all() -> void:
+	state = engine.new_match(Fixture.data().maps[&"graybox_01"], [&"pyra:explosive", &"ren"] as Array[StringName], 7)
+	var player: int = state.active_player
+	assert_eq(engine.validate(state, Command.pick_spawn(player, engine.legal_spawns(state, player)[0], &"kael:breaker")), "bad_style")
+	_pick_both([&"", &""])
+	assert_eq([state.units[0].hero, state.units[1].hero], [&"pyra:explosive", &"ren"], "kept")
+
+
+func test_the_style_travels_with_the_command_and_the_state() -> void:
+	var cmd: Command = Command.from_dict(Command.pick_spawn(1, Vector2i(2, 3), &"ren:iaido").to_dict())
+	assert_eq([cmd.style, cmd.target], [&"ren:iaido", Vector2i(2, 3)])
+	state = engine.new_match(Fixture.data().maps[&"graybox_01"], [&"pyra", &"ren"] as Array[StringName], 7)
+	state.style_picks[1] = &"ren:iaido"
+	assert_eq(MatchState.from_dict(state.to_dict(), state.board.map).style_picks[1], &"ren:iaido")
+	assert_eq(state.duplicate_state().style_picks[1], &"ren:iaido")
+
+
+func test_the_computer_tries_another_style_after_a_lost_round() -> void:
+	state = engine.new_match(Fixture.data().maps[&"graybox_01"], [&"pyra", &"ren"] as Array[StringName], 7)
+	var bot: GreedyBot = GreedyBot.new(engine, 3)
+	bot.changes_style = true
+	state.round_index = 2
+	state.first_player = 0
+	state.active_player = 1
+	var cmd: Command = bot.choose(state)
+	assert_true(cmd.style in [&"ren:whirlwind", &"ren:iaido"])
+	state.active_player = 0
+	assert_eq(bot.choose(state).style, &"", "the winner keeps its style")

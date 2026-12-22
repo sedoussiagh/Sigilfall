@@ -17,6 +17,8 @@ var ability_id: StringName
 var boon_id: StringName
 ## Ability and spawn pick. See Targeting.legal_targets for what it means per targeting type.
 var target: Vector2i
+## Spawn pick: the key of the style chosen for the round (GameData.heroes), empty to keep the one the hero has.
+var style: StringName
 ## Second tile of a Frozen Wall, NO_POS for everything else.
 var second: Vector2i = UnitState.NO_POS
 
@@ -39,9 +41,10 @@ static func end_turn(by: int) -> Command:
 	return _create(END_TURN, by)
 
 
-static func pick_spawn(by: int, at: Vector2i) -> Command:
+static func pick_spawn(by: int, at: Vector2i, with_style: StringName = &"") -> Command:
 	var cmd: Command = _create(PICK_SPAWN, by)
 	cmd.target = at
+	cmd.style = with_style
 	return cmd
 
 
@@ -68,6 +71,8 @@ func to_dict() -> Dictionary:
 		result["boon"] = String(boon_id)
 	if type == ABILITY or type == PICK_SPAWN:
 		result["target"] = [target.x, target.y]
+	if style != &"":
+		result["style"] = String(style)
 	if second != UnitState.NO_POS:
 		result["second"] = [second.x, second.y]
 	return result
@@ -77,6 +82,7 @@ static func from_dict(source: Dictionary) -> Command:
 	var cmd: Command = _create(StringName(source["type"]), int(source["player"]))
 	cmd.ability_id = StringName(source.get("ability", ""))
 	cmd.boon_id = StringName(source.get("boon", ""))
+	cmd.style = StringName(source.get("style", ""))
 	for step: Array in source.get("path", []):
 		cmd.path.append(Vector2i(int(step[0]), int(step[1])))
 	if source.has("target"):

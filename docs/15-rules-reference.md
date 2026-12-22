@@ -163,7 +163,7 @@ A hit is one of these four, Quench or Crimson Harvest. Black Rush and Blood Tith
 
 ## 9. Ability rulings
 
-- **Styles:** each class has three. Each style after the first replaces two spells of the first one, everything else is the same. The style is chosen before the match, seen by both players and kept until the end.
+- **Styles:** each class has three. Each style after the first replaces two spells of the first one, everything else is the same. The style is chosen with the spawn at the start of each round (§13); the launch screen only gives the first default.
 - **Shot** (Aëla): the damage, then +2 MP this turn (none if rooted), hit or not. Not at distance 1.
 - **Falcon Arrow** goes through everything to the edge of the map, like Inferno, and leaves Frozen Walls alone.
 - **Leap** (Aëla), **Ground Slam** (Kael) and **Frost Step** (Warden) are jumps, like Blast Jump. Ground Slam then hits around the landing tile ("Around a tile").
@@ -298,6 +298,8 @@ All on `game/data/maps/graybox_01.map.json`, coordinates `(x, y)`.
 - **Spawns:** at the start of each round, both heroes stand on the middle tile of their list of spawns (by y, then x). Both players then choose at the same
   time, in any order: keep it, or pick another of their spawns. The tile is final once the player is ready. The enemy sees the default one until both are ready;
   then both tiles are shown and the first player's turn starts. The result doesn't depend on who was ready first.
+- **Style:** with the spawn, each player picks one of the styles of their hero, hidden like the tile. The default is the style of the last round (round 1: the one chosen before the match).
+  Once both are ready, both styles are shown (`StyleShown`), then the tiles. A new style takes its cooldowns at the start of the round; HP, Move, AP kept and the shield of Opening Guard are the same.
 - Barrels, pillars and slabs are back at the start of each round (§15).
 - The round ends at the first unit at HP ≤ 0. Damage is applied one hit at a time, so both can't die together.
 - Timers live outside `core/`: on timeout, `MatchController` sends `EndTurnCommand`.
@@ -306,11 +308,11 @@ All on `game/data/maps/graybox_01.map.json`, coordinates `(x, y)`.
 
 After every round except the last, each player takes one bonus out of three and keeps it until the end of the match. Numbers: `game/data/boons.json`.
 
-- **Offer:** drawn when the round ends, for the loser, then for the winner. Pool: the bonuses for all heroes and those of the player's hero, in file order, except those for a spell their style doesn't have (`needs`),
+- **Offer:** drawn when the round ends, for the loser, then for the winner. Pool: the bonuses for all heroes and those of the player's hero, in file order, including those for a spell of any of its styles (`needs`),
   without the ones the player already has. Three times: `roll(size of the pool)`, and the bonus drawn leaves the pool. Both players may be offered the same one.
 - **Order:** the loser picks first, then the winner, who has seen that pick. Then the next round starts (§13). Nothing else is legal in between.
 - **Time:** 20 s each, outside `core/`. Then the first bonus of the offer is taken. The reserve of the turn doesn't count.
-- The bonuses of both players are visible all the time.
+- The bonuses of both players are visible all the time. A bonus for a spell the current style doesn't have is kept but does nothing; it works again in a style that has the spell.
 
 | Bonus | Ruling |
 |-------|--------|

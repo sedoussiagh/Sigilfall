@@ -53,6 +53,12 @@ var _entrance: Tween
 var _announce_tween: Tween
 ## Start tile shown here, before both players are ready. NO_TILE: the default one.
 var _spawn_choice: Vector2i = BoardDisplay.NO_TILE
+## Style chosen with the start tile, only in this window until both are ready: empty = the one the hero has.
+var _style_choice: StringName = &""
+## The styles of the hero and their spells, while choosing the start tile.
+var style_panel: HeroSpells
+var _style_back: Panel
+var _style_shown: StringName = &""
 var _tab_held: float = -1.0
 var _round_shown: int = 1
 var _turn_owner: int = -1
@@ -88,6 +94,7 @@ func start(match_options: MatchOptions, data: GameData, match_seed: int) -> void
 		coach.setup(self)
 	if options.opponent == MatchOptions.Opponent.COMPUTER:
 		_bot = BotLevel.make(options.bot_level, controller.engine, match_seed)
+		_bot.changes_style = true
 	elif options.opponent == MatchOptions.Opponent.FRIEND:
 		options.link.command_received.connect(func(cmd: Command, state_hash: int) -> void: _from_friend.append([cmd, state_hash]))
 		options.link.closed.connect(_on_friend_lost)
@@ -223,9 +230,11 @@ func end_turn() -> void:
 	var active: int = _actor()
 	if controller.state.phase == MatchState.Phase.SPAWN_PICK:
 		var tile: Vector2i = board.shown.units[active].pos
+		var style: StringName = _style_choice
 		if options.local_player == -1:
 			_spawn_choice = BoardDisplay.NO_TILE
-		_submit(Command.pick_spawn(active, tile))
+			_style_choice = &""
+		_submit(Command.pick_spawn(active, tile, style))
 	else:
 		_submit(Command.end_turn(active))
 
@@ -241,7 +250,11 @@ func _try_spawn(tile: Vector2i) -> void:
 func _show_spawn_choice() -> void:
 	if controller.state.phase != MatchState.Phase.SPAWN_PICK:
 		_spawn_choice = BoardDisplay.NO_TILE
-	elif _spawn_choice != BoardDisplay.NO_TILE:
+		_style_choice = &""
+		return
+	if _style_choice != &"" and board.shown.units[_actor()].hero != _style_choice:
+		board.shown.units[_actor()].set_style(controller.engine.data.heroes[_style_choice])
+	if _spawn_choice != BoardDisplay.NO_TILE:
 		board.shown.units[_actor()].pos = _spawn_choice
 		board.unit_tiles[_actor()] = Vector2(_spawn_choice)
 
@@ -298,6 +311,15 @@ func _build() -> void:
 	add_child(announcement)
 	boon_panel = BoonPanel.new()
 	add_child(boon_panel)
+	_style_back = Panel.new()
+	_style_back.add_theme_stylebox_override("panel", ButtonSlab.make(Color(0.05, 0.06, 0.1, 0.86), Color(1, 1, 1, 0.12)))
+	_style_back.hide()
+	add_child(_style_back)
+	style_panel = HeroSpells.new()
+	style_panel.rules = controller.engine.rules
+	style_panel.hide()
+	style_panel.style_chosen.connect(choose_style)
+	add_child(style_panel)
 	boon_panel.setup(controller.engine.data)
 	boon_panel.picked.connect(pick_boon)
 	_build_result()
@@ -494,14 +516,43 @@ func _refresh() -> void:
 	_refresh_highlights()
 
 
-## The bonuses of this window's player, whoever is choosing.
+## The bonuses of this window's player, whoever is choosing; the styles of the hero before the round.
 func _refresh_choice() -> void:
 	var state: MatchState = controller.state
+	_refresh_styles()
 	boon_panel.visible = state.phase == MatchState.Phase.BOON_PICK and options.replay == null \
 		and not player.is_playing and not result.visible
 	if boon_panel.visible:
 		var viewer: int = options.local_player if options.local_player != -1 else state.active_player
 		boon_panel.show_choice(state, viewer, Rect2(Vector2.ZERO, size))
+
+
+## Before each round, with the start tile: which style to play (docs/15 section 13).
+func choose_style(key: StringName) -> void:
+	if is_playable() and key in controller.engine.legal_styles(controller.state, _actor()):
+		_style_choice = key
+		_show_spawn_choice()
+		_refresh()
+
+
+func _refresh_styles() -> void:
+	var state: MatchState = controller.state
+	var styles: Array[StringName] = controller.engine.legal_styles(state, _actor())
+	var open: bool = state.phase == MatchState.Phase.SPAWN_PICK and is_playable() and styles.size() > 1 and options.replay == null
+	style_panel.visible = open
+	_style_back.visible = open
+	if not open:
+		_style_shown = &""
+		return
+	var unit: UnitState = board.shown.units[_actor()]
+	if _style_shown == unit.hero:
+		return
+	_style_shown = unit.hero
+	var data: GameData = controller.engine.data
+	style_panel.show_hero(data.heroes[unit.hero], data.styles_of(unit.class_id), LaunchTheme.ACCENTS.get(unit.class_id, LaunchTheme.GOLD))
+	style_panel.position = Vector2(size.x - HeroSpells.WIDTH - 40.0, 96.0)
+	_style_back.position = style_panel.position - Vector2(16, 14)
+	_style_back.size = Vector2(HeroSpells.WIDTH + 32.0, HeroSpells.HEIGHT + 22.0)
 
 
 func _refresh_highlights() -> void:
@@ -779,6 +830,7 @@ func _play_opponent(delta: float) -> void:
 			if not controller.submit(_bot_choice):
 				# Its plan no longer fits, for example after loading a situation.
 				_bot = BotLevel.make(options.bot_level, controller.engine, controller.state.match_seed)
+				_bot.changes_style = true
 
 
 func _is_bot_turn() -> bool:

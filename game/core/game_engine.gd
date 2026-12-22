@@ -52,6 +52,15 @@ func legal_spawns(state: MatchState, player: int) -> Array[Vector2i]:
 	return tiles
 
 
+## Keys of the styles this player can choose with their spawn, the first style first. Empty when they can't choose now.
+func legal_styles(state: MatchState, player: int) -> Array[StringName]:
+	var keys: Array[StringName] = []
+	if can_pick_spawn(state, player):
+		for def: ClassDef in data.styles_of(state.units[player].class_id):
+			keys.append(def.key)
+	return keys
+
+
 ## Both players choose at the same time: each one once, in any order.
 func can_pick_spawn(state: MatchState, player: int) -> bool:
 	return state.phase == MatchState.Phase.SPAWN_PICK and state.picks[player] == UnitState.NO_POS
@@ -114,6 +123,8 @@ func validate(state: MatchState, cmd: Command) -> String:
 		return "wrong_phase"
 	match cmd.type:
 		Command.PICK_SPAWN:
+			if cmd.style != &"" and not cmd.style in legal_styles(state, cmd.player):
+				return "bad_style"
 			return OK if cmd.target in legal_spawns(state, cmd.player) else "bad_target"
 		Command.PICK_BOON:
 			return OK if cmd.boon_id in state.offers[cmd.player] else "bad_boon"
@@ -196,10 +207,17 @@ func _place_units(state: MatchState) -> void:
 
 func _pick_spawn(state: MatchState, cmd: Command, events: Array[GameEvent]) -> void:
 	state.picks[cmd.player] = cmd.target
+	state.style_picks[cmd.player] = cmd.style
 	state.active_player = 1 - cmd.player
 	if can_pick_spawn(state, state.active_player):
 		return
 	# Whoever chose first, the result is the same: in a match between two windows, both orders happen.
+	for unit: UnitState in state.units:
+		var style: StringName = state.style_picks[unit.player]
+		if style != &"" and style != unit.hero:
+			unit.set_style(data.heroes[style])
+		state.style_picks[unit.player] = &""
+		events.append(GameEvent.new(&"StyleShown", {"player": unit.player, "hero": unit.hero, "style": class_of(unit).style}))
 	for unit: UnitState in state.units:
 		unit.pos = state.picks[unit.player]
 		state.picks[unit.player] = UnitState.NO_POS

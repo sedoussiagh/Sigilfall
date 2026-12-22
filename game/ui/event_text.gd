@@ -137,6 +137,8 @@ static func describe(event: GameEvent, state: MatchState) -> String:
 			return translate("LOG_ELIMINATED") % who
 		&"LastBreath":
 			return translate("LOG_LAST_BREATH") % [who, data["amount"]]
+		&"StyleShown":
+			return translate("LOG_STYLE") % [who, translate("STYLE_%s_%s" % [state.units[data["player"]].class_id, data["style"]])]
 		&"BoonPicked":
 			return translate("BOON_THEY_TOOK") % [who, boon(data["boon"])]
 		&"RoundEnded":

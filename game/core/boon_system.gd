@@ -9,12 +9,12 @@ func _init(game_data: GameData) -> void:
 	data = game_data
 
 
-## Different bonuses this player can take and doesn't have yet.
+## Different bonuses this player can take and doesn't have yet: for a spell of any style of the hero, since the style can change each round.
 func draw(state: MatchState, player: int) -> Array[StringName]:
 	var hero: ClassDef = data.heroes[state.units[player].hero]
 	var pool: Array[StringName] = []
 	for boon: BoonDef in data.boons.values():
-		if boon.class_id in [&"", hero.id] and (boon.needs == &"" or hero.ability(boon.needs) != null) and not boon.id in state.boons[player]:
+		if boon.class_id in [&"", hero.id] and (boon.needs == &"" or data.styles_of(hero.id).any(func(def: ClassDef) -> bool: return def.ability(boon.needs) != null)) and not boon.id in state.boons[player]:
 			pool.append(boon.id)
 	var offer: Array[StringName] = []
 	while offer.size() < data.boon_choices and not pool.is_empty():

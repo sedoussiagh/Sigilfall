@@ -60,6 +60,16 @@ static func create(owner: int, def: ClassDef, with_boosts: Dictionary[StringName
 	return unit
 
 
+## Another style of the same hero, before the round starts: same HP and Move, other spells (docs/15 section 13).
+func set_style(def: ClassDef) -> void:
+	hero = def.key
+	cooldowns.clear()
+	uses.clear()
+	for ability: AbilityDef in def.abilities:
+		cooldowns[ability.id] = ability.start_cooldown
+		uses[ability.id] = 0
+
+
 func boost(effect: StringName) -> int:
 	return boosts.get(effect, 0)
 

@@ -89,13 +89,14 @@ func _style(def: ClassDef, own: Array[AbilityDef], chosen: bool, y: float) -> vo
 	button.add_child(title)
 	var idea: Label = LaunchTheme.label(tr("STYLE_TEXT_%s_%s" % [def.id, def.style]), 13, LaunchTheme.IVORY if chosen else LaunchTheme.MIST)
 	idea.position = Vector2(14, 38)
-	idea.size = Vector2(WIDTH - 118.0, 30)
+	idea.size = Vector2(WIDTH - 26.0 - own.size() * 42.0, 30)
+	idea.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.add_child(idea)
 	for i: int in own.size():
 		var icon: TextureRect = TextureRect.new()
 		icon.texture = load(SpellButton.FOLDER % [def.id, own[i].id])
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.position = Vector2(WIDTH - 92.0 + i * 42.0, 19)
+		icon.position = Vector2(WIDTH - 8.0 - (own.size() - i) * 42.0, 19)
 		icon.size = Vector2(36, 36)
 		icon.modulate.a = 1.0 if chosen else 0.6
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
