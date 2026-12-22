@@ -8,6 +8,8 @@ From M0 on, the game gets its own tags (`vX.Y.Z`), see [`docs/README.md`](docs/R
 
 ## [Unreleased]
 
+## [game 0.1.0-alpha.11] — 2026-12-22
+
 ### Added
 - **Two new heroes**: Aëla the archer (290 HP; every Shot gives her 2 more steps; styles Scout, Volley, Sentinel) and Ren the ronin (330 HP; Crossing dashes through the enemy and lands behind; Dance of Three Blades; styles Ronin, Whirlwind, Iaido).
 - **Looks of their own for Aëla and Ren**: Aëla is a falcon (hood with a golden beak, mantle and cape of feathers, recurved bow, quiver), Ren a cherry tree in the wind (straw hat in bloom, white kimono off one shoulder, black lacquer arm, hakama dyed pink, katana and sheath). Their own faces, way of standing, attacks, ultimates and gestures.

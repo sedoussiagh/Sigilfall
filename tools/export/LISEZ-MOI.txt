@@ -6,7 +6,7 @@ POUR JOUER
 2. Double-clique sur Sigilfall.exe. Rien à installer.
 3. Windows peut afficher "Windows a protégé votre ordinateur", car le jeu n'est pas signé.
    Si tu fais confiance à la personne qui t'a envoyé le jeu : "Informations complémentaires", puis "Exécuter quand même".
-4. Choisis un héros et un de ses deux styles, écris un pseudo, choisis le niveau de l'ordinateur sous "Jouer"
+4. Choisis un héros et un de ses trois styles, écris un pseudo, choisis le niveau de l'ordinateur sous "Jouer"
    (Apprenti, Duelliste ou Maître), puis clique sur "Jouer".
 
 Le bouton "Comment jouer" explique les règles. Pendant le combat, la touche H montre les commandes.
